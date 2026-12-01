@@ -40,6 +40,10 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   "release" is meaningless. Release cannot be judged without a ball; smoothing the wrist speed (median 3 or 5)
   moved it by 0-2 frames only, so the code was not changed. Lesson: Claude misjudged events twice from thumbnails
   and once from coordinates; judge events from owner labels (video-pose-eval), not by eye.
+- 2026-12-01 (cloud): the owner's two clips (the owner is the person filmed, consent_id self-2026-12-01) are saved in
+  the private video-pose-eval: `videos/` (2 clips), clips.csv (9 reps), labels.csv (empty, owner to label), outputs/
+  (summary, pose, skeleton-only mp4). Rule fixed: evaluation clips live in that private repo so the cloud can evaluate
+  them; nothing with a face goes public. Visible 🔒 links to it from this README, the profile and pitching-pose-one-camera.
 
 ## What this is
 `statcast_correlation.py` downloads C3D trials from the OpenBiomechanics GitHub repo and builds `data/output/features_*.csv`; `body_efficiency_*.py` fit the efficiency models; `efficient_*_gif.py`, `llb_*.py`, `head_stability_*.py` draw the figures in `data/output/` that README embeds. `skeleton_video.py` is a MediaPipe demo on a user-supplied video (not in the repo).
@@ -56,7 +60,7 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
 
 ## Next tasks
 Waiting for the owner: a pitching clip **with a ball** (owner, 2026-12-01: "next time"). When it comes, ask the owner
-for the release and foot-plant frames, record clip + labels in video-pose-eval (no video in git), then evaluate the
+for the release and foot-plant frames, save the clip in video-pose-eval `videos/` with clips.csv + labels.csv, then evaluate the
 release estimate (peak wrist speed) against those labels. Recommended filming: one throw per clip, side-on, tripod,
 whole body, slow motion if possible.
 None scheduled; only act when the owner asks. Known problems, as candidates only:
