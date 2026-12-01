@@ -192,26 +192,46 @@ Red = lead leg (front foot/stride leg). Orange star = foot strike landing point.
 ## Your own video (pitcher or batter)
 
 `video_pose.py` turns one clip into a skeleton drawn on a dark background (no pixel of the original video is saved),
-a CSV of 2D keypoints and joint angles per frame, and `summary.json` (lead leg, active arm, rough foot-plant and
+a CSV of 2D keypoints and joint angles per frame, and `summary.json` (lead leg, throwing arm, foot plant and
 release/contact frames, angles there, warnings). Outputs go to `data/private/<clip name>/`, which git ignores.
 
 ```bash
 pip install rtmlib==0.0.16 onnxruntime==1.20.1 opencv-python numpy
-python video_pose.py --input my_pitch.mp4 --mode pitch            # or --mode bat
-python video_pose.py --input game.mp4 --mode bat --pick 640,360 --start 2.0 --end 4.5   # choose the person / time
+python video_pose.py --input my_pitch.mp4 --mode pitch
+python video_pose.py --input my_swing.mp4 --mode bat --view side           # where the camera stands (see below)
+python video_pose.py --input game.mp4 --mode bat --view side --pick 640,360 --start 2.0 --end 4.5
 ```
+`--view` (batter): `side` (square to the batter, either side), `pitcher45-chest` / `catcher45-chest` (45° toward the
+pitcher / catcher on the side the batter faces), `pitcher45-back` / `catcher45-back` (the same behind the batter's
+back), `pitcher` (straight in front), `catcher` (straight behind).
 
 - **Consent first.** Film and process only people who agreed (and their guardians for minors; school and tournament
   rules may also apply). Keep the clips on your own computer; share only the skeleton output.
-- **How far to trust it** (one throw, 8-camera study in
-  [pitching-pose-one-camera](https://github.com/yasumorishima/pitching-pose-one-camera)): lead-knee flexion from a
-  front-quarter, glove-side view was within about 4° RMSE of Theia3D; the elbow was 14–41° off from every single
-  view. Re-running that clip through this tool after dropping frames to 120, 60 and 30 fps gave the same knee error
-  (3.9–4.2°), but frame dropping does not reproduce a phone's motion blur or rolling shutter, so phone accuracy
-  itself is **not measured**. Foot plant came within 2–7 frames of the reference; the release estimate (peak wrist
-  speed) was off by up to 43 frames (at 360 fps).
-- **Batter mode is untested on real footage** (no consented batter clip yet); its logic is covered by unit tests only.
 - Pose weights (rtmlib: YOLOX-m, RTMPose-m) are trained on research-only datasets: non-commercial use.
+
+### How far to trust it
+**Batter** — checked without video: 645 OBP hitting swings (joint centres, 360 Hz, measured foot-plant and contact
+times) were seen by a virtual camera (7 m away, 1.2 m high) from 8 directions and decimated to phone frame rates
+(`validate_video_pose_hitting.py`). Rules and offsets were chosen on half of the swings; the numbers below are from
+the other 321. Keypoints are perfect here (or with added jitter), so the image detector is **not** tested: real
+clips will be worse. Medians of the absolute error at 60 fps ([full tables](data/output/)):
+
+| camera | lead leg found | foot plant (ms) | contact (ms) | lead knee at plant | back knee at contact | trunk tilt at contact | lead elbow at contact |
+|---|---|---|---|---|---|---|---|
+| side (chest or back) | 321/321 | −8 to 0 | −3 | 1.3–1.4° | 0.9–1.7° | 0.6–1.4° | 22–29° |
+| 45° (4 directions) | 321/321 | −19 to +11 | −8 to +3 | 3.5–8.2° | 3.7–14° | 1.3–20° | 31–46° |
+| straight in front / behind | 318–321/321 | +25 to +28 | +31 to +47 | 14–17° | 19–26° | 23–30° | 18–23° |
+
+With keypoint jitter of 2 % of body height the side view still found the lead leg in 320–321/321 swings and contact
+within −6 to −3 ms (median). At 30 fps contact comes about 20 ms late from the side. **Film batters square from the
+side**; the elbow is not measurable from any single 2D view here.
+
+**Pitcher** — one throw from the 8-camera study in
+[pitching-pose-one-camera](https://github.com/yasumorishima/pitching-pose-one-camera), run through this tool after
+dropping frames to 120, 60 and 30 fps: lead-knee RMSE vs Theia3D about 4° at every rate from the front-quarter,
+glove-side camera; elbow 29–39° off; foot plant within 13 frames at 360 fps (849–874 vs 861); release estimate (peak wrist
+speed) off by up to 43 frames. Frame dropping does not reproduce a phone's motion blur or rolling shutter, so phone
+accuracy itself is not measured.
 
 ## Setup
 

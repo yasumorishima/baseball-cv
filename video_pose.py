@@ -8,8 +8,8 @@ What it measures (all in the IMAGE plane, from one camera, so they depend on whe
   knee and elbow flexion (left and right), trunk tilt from image vertical, shoulder-line and hip-line angle to
   image horizontal, stride (ankle distance / lead-leg length). Sides are found from the motion:
   active arm = the faster wrist (pitcher: throwing arm); release / contact = peak speed of the active (pitcher) or
-  both (batter) wrists; lead leg = the ankle that travels further up to that moment; foot plant = lead ankle
-  comes to rest (below 20 % of its peak speed) before it. All rough 2D estimates.
+  both (batter) wrists; lead leg = the ankle with the longer (smoothed) path up to that moment; foot plant = the
+  lead ankle gets within 5 % of its largest distance from its planted position. All rough 2D estimates.
 Single-camera accuracy for one throw at 360 fps: github.com/yasumorishima/pitching-pose-one-camera
 (knee 4-28 deg RMSE depending on the angle, elbow 14-41 deg from any one camera). Phone clips (30-240 fps,
 rolling shutter, motion blur) are not measured there; treat every number as a rough guide.
@@ -28,6 +28,14 @@ COCO_EDGES = [(5, 7), (7, 9), (6, 8), (8, 10), (5, 6), (11, 12), (5, 11), (6, 12
               (14, 16), (0, 5), (0, 6)]
 BODY = list(range(5, 17))
 SCORE_MIN = 0.3
+# Batter contact = peak wrist speed + an offset that depends on where the camera stands. Offsets are the medians of
+# (contact - wrist peak) over the development half (324 even-numbered swings) of the OBP hitting landmarks seen by a
+# virtual 60 fps camera (validate_video_pose_hitting.py); the other half is kept for testing. From directly in front
+# or behind the wrist moves mostly toward the camera, so contact = foot plant + the median plant-to-contact time.
+CONTACT_OFFSET_MS = {"side": 55.5, "pitcher45-chest": 30.5, "catcher45-chest": 75.0, "catcher45-back": 33.3,
+                     "pitcher45-back": 69.4}
+PLANT_TO_CONTACT_MS = 127.8
+VIEWS = list(CONTACT_OFFSET_MS) + ["pitcher", "catcher"]
 
 
 # ---------------- person selection ----------------
@@ -112,10 +120,16 @@ def angles(K):
     return s
 
 
-def lead_leg(K, until=None):
-    """'left'/'right': the ankle with the longer image path up to frame `until` (stride leg), and the path lengths.
-    Stop at release/contact: afterwards the back leg often swings through and travels further."""
-    K = K if until is None else K[:until + 1]
+def lead_leg(K, until=None, fps=None):
+    """'left'/'right': the stride leg = the ankle with the longer image path up to frame `until` (release/contact),
+    measured after a 4 Hz low-pass (the stride is slow and large; this removes keypoint jitter that otherwise adds
+    path to both feet). Stop at `until`: afterwards the back leg often swings through. Chosen on the development
+    half of the OBP hitting swings (validate_video_pose_hitting.py)."""
+    K = (K if until is None else K[:until + 1]).copy()
+    if fps:
+        for j in (15, 16):
+            for d in range(2):
+                K[:, j, d] = lowpass(K[:, j, d], fps, min(4.0, 0.2 * fps))
     path = {side: float(np.nansum(np.linalg.norm(np.diff(K[:, j], axis=0), axis=1)))
             for side, j in (("left", 15), ("right", 16))}
     return max(path, key=path.get), path
@@ -141,17 +155,24 @@ def wrist_peak(K, fps, active, mode):
     return int(np.nanargmax(w)) + 1 if np.isfinite(w).any() else None
 
 
+PLANT_FRACTION = 0.05  # chosen on the development half of the OBP hitting swings (validate_video_pose_hitting.py)
+
+
 def events(K, fps, lead, rc):
-    """Rough 2D events (frame indices or None). release_or_contact = rc (wrist peak). foot_plant: before rc, the
-    first frame after the lead ankle's fastest moment where its speed drops below 20 % of that peak."""
+    """Rough 2D events (frame indices or None). release_or_contact = rc (wrist peak). foot_plant: the lead ankle's
+    planted position is where it is at rc; after its furthest point from there, the first frame where it is within
+    PLANT_FRACTION of that furthest distance."""
     a = 15 if lead == "left" else 16
     end = len(K) - 1 if rc is None else rc
-    v = np.linalg.norm(np.diff(K[:end + 1, a], axis=0), axis=1) * fps
-    if not np.isfinite(v).any():
+    P = K[end, a]
+    if not np.isfinite(P).all():
         return {"foot_plant": None, "release_or_contact": rc}
-    pk = int(np.nanargmax(v))
-    slow = np.flatnonzero(v[pk:] < 0.2 * v[pk])
-    fp = pk + int(slow[0]) if len(slow) else None  # v[k] is k -> k+1: at rest from frame pk+slow
+    d = np.linalg.norm(K[:end + 1, a] - P, axis=1)
+    if not np.isfinite(d).any() or np.nanmax(d) == 0:
+        return {"foot_plant": None, "release_or_contact": rc}
+    far = int(np.nanargmax(d))
+    near = np.flatnonzero(d[far:] <= PLANT_FRACTION * d[far])
+    fp = far + int(near[0]) if len(near) else None
     return {"foot_plant": fp, "release_or_contact": rc}
 
 
@@ -196,7 +217,16 @@ def detect(video, pick, start_s, end_s):
     return np.array(K, float), np.array(S, float), np.array(nbox), fps, W, H, first
 
 
-def analyse(K, S, fps, mode):
+def batter_contact(ev, wrist_peak_i, fps, view):
+    """Contact frame for a batter clip given the camera view (see CONTACT_OFFSET_MS); None if not possible."""
+    if view in CONTACT_OFFSET_MS and wrist_peak_i is not None:
+        return wrist_peak_i + int(round(CONTACT_OFFSET_MS[view] / 1000 * fps))
+    if view in ("pitcher", "catcher") and ev["foot_plant"] is not None:
+        return ev["foot_plant"] + int(round(PLANT_TO_CONTACT_MS / 1000 * fps))
+    return wrist_peak_i
+
+
+def analyse(K, S, fps, mode, view=None):
     Kf = K.copy()
     Kf[S < SCORE_MIN] = np.nan
     for j in range(17):
@@ -204,16 +234,27 @@ def analyse(K, S, fps, mode):
             Kf[:, j, d] = lowpass(Kf[:, j, d], fps)
     active, speed = fast_wrist(Kf, fps)
     rc = wrist_peak(Kf, fps, active, mode)
-    lead, path = lead_leg(Kf, rc)
+    lead, path = lead_leg(Kf, rc, fps)
     A = angles(Kf)
     A["stride_over_leg_length"] = stride(Kf, lead)
     ev = events(Kf, fps, lead, rc)
+    if mode == "bat":
+        ev["wrist_peak"] = rc
+        c = batter_contact(ev, rc, fps, view)
+        ev["release_or_contact"] = None if c is None else min(c, len(Kf) - 1)
     return Kf, A, {"lead_leg": lead, "ankle_path_px": path, "active_arm": active, "wrist_speed_p95_px_s": speed,
-                   "events": ev}
+                   "events": ev, "view": view}
 
 
-def warnings_for(fps, S):
+def warnings_for(fps, S, mode="pitch", view=None):
     w = []
+    if mode == "bat" and view is None:
+        w.append("no --view given: contact = peak wrist speed, which is 30-75 ms early from side and diagonal views "
+                 "and unreliable from directly in front or behind. Pass --view.")
+    if mode == "bat" and view in ("pitcher", "catcher"):
+        w.append("front/behind view: contact = foot plant + 128 ms (typical); knee and elbow angles are poor here.")
+    if mode == "pitch":
+        w.append("pitcher release = peak wrist speed: off by about 23 frames (64 ms) on the one throw it was checked on.")
     if fps < 120:
         w.append(f"{fps:.0f} fps: a fast arm moves far between frames and blurs; elbow, wrist and release are rough. "
                  "Slow motion (240 fps) helps.")
@@ -230,6 +271,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--input", required=True)
     ap.add_argument("--mode", choices=["pitch", "bat"], required=True)
+    ap.add_argument("--view", choices=VIEWS, default=None,
+                    help="batter: where the camera stands (side, pitcher45-chest = toward the pitcher on the batter's "
+                         "chest side, ..., pitcher = straight in front, catcher = straight behind)")
     ap.add_argument("--pick", default=None, help="X,Y pixel inside the target person on the first frame")
     ap.add_argument("--start", type=float, default=None, help="seconds")
     ap.add_argument("--end", type=float, default=None, help="seconds")
@@ -240,7 +284,7 @@ def main():
     K, S, nbox, fps, W, H, first = detect(a.input, pick, a.start, a.end)
     if len(K) == 0:
         raise SystemExit("no frame read")
-    Kf, A, info = analyse(K, S, fps, a.mode)
+    Kf, A, info = analyse(K, S, fps, a.mode, a.view)
     out = Path(a.out or Path("data/private") / Path(a.input).stem)
     out.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(out / "raw_keypoints.npz", keypoints=K.astype(np.float32), scores=S.astype(np.float32),
@@ -265,14 +309,14 @@ def main():
     vw.release()
     at = {}
     for name, i in ev.items():
-        if i is not None:
+        if i is not None and name != "wrist_peak":
             at[name] = {"frame": first + i, "time_s": round((first + i) / fps, 3),
                         **{k: (None if np.isnan(v[i]) else round(float(v[i]), 1)) for k, v in A.items()}}
     summary = {"input": Path(a.input).name, "mode": a.mode, "fps": round(fps, 2), "size": [W, H],
                "frames": len(K), "frames_without_person": int((nbox == 0).sum()),
                "frames_with_several_people": int((nbox > 1).sum()),
                "median_joint_score": round(float(np.nanmedian(S[:, BODY])), 3), **info, "at_events": at,
-               "warnings": warnings_for(fps, S),
+               "warnings": warnings_for(fps, S, a.mode, a.view),
                "note": "2D image angles from one camera; rough guide only. No video pixels are saved."}
     (out / "summary.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False) + "\n")
     print(json.dumps(summary, indent=1, ensure_ascii=False))

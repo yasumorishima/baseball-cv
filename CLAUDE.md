@@ -19,6 +19,18 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   tests added). Checked on the OBP camera-18 clip (pitching-pose-one-camera, frames 700–1199) decimated to
   360/120/60/30 fps (cloud): lead knee RMSE vs Theia 3.9–4.2° at every rate, elbow 29–39°; foot plant 859–868
   (reference 861), release estimate 952–1018 (reference 975). Batter mode not tried on real footage.
+- 2026-12-01 (cloud, owner: "batter first"): batter mode built and checked without video by
+  `validate_video_pose_hitting.py`: OBP hitting full-signal `landmarks.csv` (release dataset-v1 hitting_landmarks.zip,
+  sha256 9cc2bdc9… = OBP's committed checksum; 677 swings, 645 with all joints + events (324 dev + 321 test)) seen by a virtual camera from
+  8 directions at 60/30 fps. Development half (even swings, sorted) used to choose: contact = wrist peak + offset per
+  `--view` (30–75 ms), plant-to-contact 127.8 ms for front/behind, lead leg = 4 Hz-smoothed ankle path up to
+  contact (raw path / reach / net compared: raw path failed with 2 % jitter, reach failed from behind), foot plant
+  = within 5 % of the largest distance from the planted position (5/10/20 % compared). Test half (321 swings), 60 fps:
+  side view lead leg 321/321, plant −8…0 ms, contact −3 ms, lead knee at plant 1.3–1.4°, back knee 0.9–1.7°, trunk
+  0.6–1.4°, lead elbow 22–29°; front/behind poor (contact +31…+47 ms). Results `data/output/video_pose_hitting_
+  validation_{60fps,60fps_noise2,30fps}.json`. Pitcher clip re-checked after the rule change: lead right, plant
+  849–874 (861). `tests/test_video_pose.py` 6 tests; 13 planted defects caught (3 survived at first, tests added).
+  Perfect keypoints: the image detector is not tested on batters; real batter clips still needed (with consent).
 
 ## What this is
 `statcast_correlation.py` downloads C3D trials from the OpenBiomechanics GitHub repo and builds `data/output/features_*.csv`; `body_efficiency_*.py` fit the efficiency models; `efficient_*_gif.py`, `llb_*.py`, `head_stability_*.py` draw the figures in `data/output/` that README embeds. `skeleton_video.py` is a MediaPipe demo on a user-supplied video (not in the repo).

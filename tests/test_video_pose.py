@@ -53,11 +53,14 @@ def test_lead_leg_fast_wrist_and_events():
     rc = vp.wrist_peak(K, 60, act, "pitch")
     K[45:, 15, 0] = 100 + (np.arange(15)) * 30  # after release the back (left) foot swings through 420 px
     assert vp.lead_leg(K)[0] == "left"  # the whole clip would pick the wrong leg
-    lead, _ = vp.lead_leg(K, rc)
+    lead, _ = vp.lead_leg(K, rc, 60)
+    J = K.copy()
+    J[:, 15] += np.random.default_rng(1).normal(0, 6, (60, 2))  # a jittery back-foot keypoint (raw path 406 px)
+    assert vp.lead_leg(J, rc, 60)[0] == "right" and vp.lead_leg(J, rc)[0] == "left"  # smoothing is what saves it
     assert lead == "right" and act == "left" and 40 <= rc <= 42
     K[50:, 16, 0] += np.arange(10) * 50  # the lead foot also hops fast after release: must not count
     ev = vp.events(K, 60, lead, rc)
-    assert ev["foot_plant"] == 30 and ev["release_or_contact"] == rc
+    assert ev["foot_plant"] == 29 and ev["release_or_contact"] == rc  # within 5 % of 200 px: 1 frame before rest
 
 
 def test_lowpass_keeps_slow_and_nans():
@@ -66,3 +69,12 @@ def test_lowpass_keeps_slow_and_nans():
     x[100:103] = np.nan
     y = vp.lowpass(x, 60)
     assert np.isnan(y[100:103]).all() and np.nanmax(np.abs(y[20:90] - x[20:90])) < 0.02
+
+
+def test_batter_contact_offsets_by_view():
+    ev = {"foot_plant": 20}
+    assert vp.batter_contact(ev, 30, 60, "side") == 30 + 3  # 55.5 ms at 60 fps
+    assert vp.batter_contact(ev, 30, 60, "catcher45-chest") == 30 + 4  # 75 ms
+    assert vp.batter_contact(ev, 30, 60, "pitcher") == 20 + 8  # foot plant + 127.8 ms
+    assert vp.batter_contact(ev, 30, 60, None) == 30
+    assert vp.batter_contact({"foot_plant": None}, 30, 60, "catcher") == 30
