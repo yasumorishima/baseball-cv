@@ -15,7 +15,8 @@ Single-camera accuracy for one throw at 360 fps: github.com/yasumorishima/pitchi
 rolling shutter, motion blur) are not measured there; treat every number as a rough guide.
 
 Batter: the bat is drawn in red where a COCO object detector (official YOLOX-m, Apache-2.0; weights fetched once and
-sha256-checked) finds a "baseball bat" box next to the hands: bat = from the hands to the far corner of that box.
+sha256-checked) finds a "baseball bat" box near the hands: bat = that box's diagonal, from the corner nearest
+the hands to the opposite one.
 At 30 fps the fast part of the swing is blurred and the bat is usually not found there; it is then not drawn
 (never guessed). Slow motion helps.
 
@@ -46,7 +47,7 @@ BAT_MODEL_URL = "https://github.com/Megvii-BaseDetection/YOLOX/releases/download
 BAT_MODEL_SHA256 = "21ff6cfdeb53b013bac2249599e55f00bff3cfdfdab37ed7a4620818c1d15b3f"
 COCO_BAT = 34
 BAT_SCORE_MIN = 0.5
-BAT_HAND_MARGIN = 0.25  # the hands must lie within the bat box grown by this fraction of its diagonal
+BAT_REACH = 1.0  # a bat box counts as held if it lies within this many box diagonals of the wrists
 
 
 # ---------------- person selection ----------------
@@ -67,24 +68,27 @@ def choose_box(boxes, prev_centre=None, pick=None):
 
 
 # ---------------- bat ----------------
-def pick_bat(cands, hands, score_min=BAT_SCORE_MIN, margin=BAT_HAND_MARGIN):
-    """cands: (n, 5) [score, x0, y0, x1, y1]; hands: (2,) (NaN if unknown). Returns the far end (2,) of the
-    best-scoring bat box held at the hands (hands inside the box grown by `margin` x its diagonal), or NaN(2)."""
+def pick_bat(cands, hands, score_min=BAT_SCORE_MIN, reach=BAT_REACH):
+    """cands: (n, 5) [score, x0, y0, x1, y1]; hands: (2,) wrist midpoint (NaN if unknown). Takes the best-scoring bat
+    box within `reach` x its diagonal of the hands (the wrist keypoints can sit well below hands raised at the chin)
+    and returns the bat as that box's diagonal: (2, 2) [knob end = corner nearest the hands, far end], or NaN."""
     hands = np.asarray(hands, float)
+    none = np.full((2, 2), np.nan)
     if not np.isfinite(hands).all():
-        return np.full(2, np.nan)
+        return none
     best = None
     for sc, x0, y0, x1, y1 in np.asarray(cands, float).reshape(-1, 5):
-        g = margin * np.hypot(x1 - x0, y1 - y0)
-        if sc < score_min or not (x0 - g <= hands[0] <= x1 + g and y0 - g <= hands[1] <= y1 + g):
+        gap = np.hypot(max(x0 - hands[0], 0, hands[0] - x1), max(y0 - hands[1], 0, hands[1] - y1))
+        if sc < score_min or gap > reach * np.hypot(x1 - x0, y1 - y0):
             continue
         if best is None or sc > best[0]:
             best = (sc, x0, y0, x1, y1)
     if best is None:
-        return np.full(2, np.nan)
+        return none
     _, x0, y0, x1, y1 = best
     c = np.array([[x0, y0], [x0, y1], [x1, y0], [x1, y1]])
-    return c[np.argmax(np.linalg.norm(c - hands, axis=1))]
+    k = int(np.argmin(np.linalg.norm(c - hands, axis=1)))
+    return np.array([c[k], c[3 - k]])  # 3 - k = the opposite corner
 
 
 def yolox_decode(o, size=640):
@@ -261,10 +265,8 @@ def draw(K, S, W, H, active, i, label, bat_end=None):
         if S[i, p] >= SCORE_MIN and S[i, q] >= SCORE_MIN and np.isfinite(K[i, [p, q]]).all():
             col = (60, 60, 255) if (p, q) in arm else (80, 230, 80)
             cv2.line(img, tuple(map(int, K[i, p])), tuple(map(int, K[i, q])), col, max(2, W // 300))
-    if bat_end is not None and np.isfinite(bat_end).all():
-        h = (K[i, 9] + K[i, 10]) / 2
-        if np.isfinite(h).all():
-            cv2.line(img, tuple(map(int, h)), tuple(map(int, bat_end)), (60, 60, 255), max(3, W // 200))
+    if bat_end is not None and np.isfinite(bat_end).all():  # bat: (2, 2) knob end, far end
+        cv2.line(img, tuple(map(int, bat_end[0])), tuple(map(int, bat_end[1])), (60, 60, 255), max(3, W // 200))
     cv2.putText(img, label, (10, 30), 0, max(0.5, W / 1600), (230, 230, 230), 1)
     return img
 
@@ -371,14 +373,14 @@ def main():
     Kf, A, info = analyse(K, S, fps, a.mode, a.view)
     bat = np.array([pick_bat(B[i], (Kf[i, 9] + Kf[i, 10]) / 2) for i in range(len(K))]) if B else None
     if bat is not None:
-        info["bat_found_frames"] = f"{int(np.isfinite(bat[:, 0]).sum())}/{len(K)}"
+        info["bat_found_frames"] = f"{int(np.isfinite(bat[:, 0, 0]).sum())}/{len(K)}"
     out = Path(a.out or Path("data/private") / Path(a.input).stem)
     out.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(out / "raw_keypoints.npz", keypoints=K.astype(np.float32), scores=S.astype(np.float32),
                         n_boxes=nbox, fps=fps, first=first,
-                        **({"bat_end": bat.astype(np.float32)} if bat is not None else {}))
+                        **({"bat": bat.astype(np.float32)} if bat is not None else {}))
     # CSV: time, keypoints, angles
-    cols = ["frame", "time_s"] + [f"kp{j}_{c}" for j in range(17) for c in ("x", "y", "score")] + list(A) + (["bat_end_x", "bat_end_y"] if bat is not None else [])
+    cols = ["frame", "time_s"] + [f"kp{j}_{c}" for j in range(17) for c in ("x", "y", "score")] + list(A) + (["bat_knob_x", "bat_knob_y", "bat_end_x", "bat_end_y"] if bat is not None else [])
     rows = []
     for i in range(len(K)):
         r = [first + i, round((first + i) / fps, 4)]
@@ -386,7 +388,7 @@ def main():
             r += [round(float(Kf[i, j, 0]), 1), round(float(Kf[i, j, 1]), 1), round(float(S[i, j]), 3)]
         r += [round(float(A[n][i]), 2) for n in A]
         if bat is not None:
-            r += [round(float(bat[i, 0]), 1), round(float(bat[i, 1]), 1)]
+            r += [round(float(v), 1) for v in bat[i].ravel()]
         rows.append(",".join("" if (isinstance(v, float) and np.isnan(v)) else str(v) for v in r))
     (out / "pose.csv").write_text(",".join(cols) + "\n" + "\n".join(rows) + "\n")
     # skeleton-only video

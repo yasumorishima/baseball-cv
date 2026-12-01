@@ -80,19 +80,22 @@ def test_batter_contact_offsets_by_view():
     assert vp.batter_contact({"foot_plant": None}, 30, 60, "catcher") == 30
 
 
-def test_pick_bat_far_end_held_and_best_score():
+def test_pick_bat_diagonal_held_and_best_score():
     hands = np.array([100.0, 100])
-    # bat from the hands up-right: box (100,20)-(180,100); far corner (180,20)
-    assert np.allclose(vp.pick_bat([[0.9, 100, 20, 180, 100]], hands), [180, 20])
-    # bat down-left: far corner (20,180)
-    assert np.allclose(vp.pick_bat([[0.9, 20, 100, 100, 180]], hands), [20, 180])
-    # below the score threshold, or lying far from the hands, or hands unknown -> none
+    # bat from the hands up-right: box (100,20)-(180,100) -> knob (100,100), end (180,20)
+    assert np.allclose(vp.pick_bat([[0.9, 100, 20, 180, 100]], hands), [[100, 100], [180, 20]])
+    # bat down-left
+    assert np.allclose(vp.pick_bat([[0.9, 20, 100, 100, 180]], hands), [[100, 100], [20, 180]])
+    # wrists 60 px below a box of diagonal ~113 px: still held; the knob is the corner nearest the wrists
+    assert np.allclose(vp.pick_bat([[0.9, 60, -40, 140, 40]], hands), [[60, 40], [140, -40]])
+    # below the score threshold, more than one diagonal away, or hands unknown -> none
     assert np.isnan(vp.pick_bat([[0.4, 100, 20, 180, 100]], hands)).all()
     assert np.isnan(vp.pick_bat([[0.9, 400, 400, 480, 420]], hands)).all()
+    assert np.isnan(vp.pick_bat([[0.9, 0, 80, 40, 110]], hands)).all()  # box 60 px left of the wrists, diagonal 50
     assert np.isnan(vp.pick_bat([[0.9, 100, 20, 180, 100]], [np.nan, 1])).all()
-    # hands just outside the box but within the margin still count; the higher score wins
+    # the higher score wins
     two = [[0.6, 110, 20, 190, 95], [0.8, 20, 105, 95, 180]]
-    assert np.allclose(vp.pick_bat(two, hands), [20, 180])
+    assert np.allclose(vp.pick_bat(two, hands)[1], [20, 180])
 
 
 def test_yolox_decode_grid_and_stride():
