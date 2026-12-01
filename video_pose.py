@@ -14,6 +14,11 @@ Single-camera accuracy for one throw at 360 fps: github.com/yasumorishima/pitchi
 (knee 4-28 deg RMSE depending on the angle, elbow 14-41 deg from any one camera). Phone clips (30-240 fps,
 rolling shutter, motion blur) are not measured there; treat every number as a rough guide.
 
+Batter: the bat is drawn in red where a COCO object detector (official YOLOX-m, Apache-2.0; weights fetched once and
+sha256-checked) finds a "baseball bat" box next to the hands: bat = from the hands to the far corner of that box.
+At 30 fps the fast part of the swing is blurred and the bat is usually not found there; it is then not drawn
+(never guessed). Slow motion helps.
+
 Models: rtmlib (Apache-2.0) YOLOX-m + RTMPose-m, weights trained on research-only datasets -> non-commercial use.
 
 usage: python video_pose.py --input my_clip.mp4 --mode pitch|bat [--pick X,Y] [--start S --end S]
@@ -36,6 +41,12 @@ CONTACT_OFFSET_MS = {"side": 55.5, "pitcher45-chest": 30.5, "catcher45-chest": 7
                      "pitcher45-back": 69.4}
 PLANT_TO_CONTACT_MS = 127.8
 VIEWS = list(CONTACT_OFFSET_MS) + ["pitcher", "catcher"]
+# bat detector (batter mode): official YOLOX-m COCO weights, class 34 = baseball bat
+BAT_MODEL_URL = "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_m.onnx"
+BAT_MODEL_SHA256 = "21ff6cfdeb53b013bac2249599e55f00bff3cfdfdab37ed7a4620818c1d15b3f"
+COCO_BAT = 34
+BAT_SCORE_MIN = 0.5
+BAT_HAND_MARGIN = 0.25  # the hands must lie within the bat box grown by this fraction of its diagonal
 
 
 # ---------------- person selection ----------------
@@ -53,6 +64,70 @@ def choose_box(boxes, prev_centre=None, pick=None):
         return int(np.argmin(np.linalg.norm(centre - np.asarray(pick, float), axis=1)))
     area = (boxes[:, 2] - boxes[:, 0]) * (boxes[:, 3] - boxes[:, 1])
     return int(np.argmax(area))
+
+
+# ---------------- bat ----------------
+def pick_bat(cands, hands, score_min=BAT_SCORE_MIN, margin=BAT_HAND_MARGIN):
+    """cands: (n, 5) [score, x0, y0, x1, y1]; hands: (2,) (NaN if unknown). Returns the far end (2,) of the
+    best-scoring bat box held at the hands (hands inside the box grown by `margin` x its diagonal), or NaN(2)."""
+    hands = np.asarray(hands, float)
+    if not np.isfinite(hands).all():
+        return np.full(2, np.nan)
+    best = None
+    for sc, x0, y0, x1, y1 in np.asarray(cands, float).reshape(-1, 5):
+        g = margin * np.hypot(x1 - x0, y1 - y0)
+        if sc < score_min or not (x0 - g <= hands[0] <= x1 + g and y0 - g <= hands[1] <= y1 + g):
+            continue
+        if best is None or sc > best[0]:
+            best = (sc, x0, y0, x1, y1)
+    if best is None:
+        return np.full(2, np.nan)
+    _, x0, y0, x1, y1 = best
+    c = np.array([[x0, y0], [x0, y1], [x1, y0], [x1, y1]])
+    return c[np.argmax(np.linalg.norm(c - hands, axis=1))]
+
+
+def yolox_decode(o, size=640):
+    """Raw YOLOX output (N, 85) at input `size` -> boxes in input pixels (cx, cy, w, h) + scores (as YOLOX demo)."""
+    o = o.copy()
+    grids, strides = [], []
+    for st in (8, 16, 32):
+        n = size // st
+        yv, xv = np.meshgrid(np.arange(n), np.arange(n), indexing="ij")
+        grids.append(np.stack((xv, yv), 2).reshape(-1, 2))
+        strides.append(np.full((n * n, 1), st))
+    g, st = np.concatenate(grids), np.concatenate(strides)
+    o[:, :2] = (o[:, :2] + g) * st
+    o[:, 2:4] = np.exp(o[:, 2:4]) * st
+    return o
+
+
+class BatDetector:
+    def __init__(self, cache=Path.home() / ".cache" / "video_pose"):
+        import hashlib
+        import urllib.request
+        import onnxruntime as ort
+        f = cache / "yolox_m.onnx"
+        if not f.exists():
+            cache.mkdir(parents=True, exist_ok=True)
+            urllib.request.urlretrieve(BAT_MODEL_URL, f)
+        if hashlib.sha256(f.read_bytes()).hexdigest() != BAT_MODEL_SHA256:
+            raise SystemExit(f"{f}: sha256 differs from BAT_MODEL_SHA256; delete it and retry")
+        self.s = ort.InferenceSession(str(f), providers=["CPUExecutionProvider"])
+        self.name = self.s.get_inputs()[0].name
+
+    def __call__(self, img, keep=0.1):
+        """Bat candidates (n, 5) [score, x0, y0, x1, y1] in image pixels (score = objectness x class)."""
+        import cv2
+        H, W = img.shape[:2]
+        r = min(640 / H, 640 / W)
+        pad = np.full((640, 640, 3), 114, np.uint8)
+        pad[:int(H * r), :int(W * r)] = cv2.resize(img, (int(W * r), int(H * r)))
+        o = yolox_decode(self.s.run(None, {self.name: pad.transpose(2, 0, 1)[None].astype(np.float32)})[0][0])
+        sc = o[:, 4] * o[:, 5 + COCO_BAT]
+        o, sc = o[sc >= keep], sc[sc >= keep]
+        b = o[:, :4] / r
+        return np.c_[sc, b[:, 0] - b[:, 2] / 2, b[:, 1] - b[:, 3] / 2, b[:, 0] + b[:, 2] / 2, b[:, 1] + b[:, 3] / 2]
 
 
 # ---------------- filtering ----------------
@@ -177,25 +252,30 @@ def events(K, fps, lead, rc):
 
 
 # ---------------- drawing (skeleton only) ----------------
-def draw(K, S, W, H, active, i, label):
+def draw(K, S, W, H, active, i, label, bat_end=None):
+    """active: throwing arm drawn red ("left"/"right"), or None (batter: body one colour, the bat red)."""
     import cv2
     img = np.full((H, W, 3), 24, np.uint8)
-    # red = the throwing arm (pitch) or both arms (bat: both hands hold the bat; the bat itself is not detected)
-    arm = {(5, 7), (7, 9), (6, 8), (8, 10)} if active == "both" else \
-        {(5, 7), (7, 9)} if active == "left" else {(6, 8), (8, 10)}
+    arm = {(5, 7), (7, 9)} if active == "left" else {(6, 8), (8, 10)} if active == "right" else set()
     for p, q in COCO_EDGES:
         if S[i, p] >= SCORE_MIN and S[i, q] >= SCORE_MIN and np.isfinite(K[i, [p, q]]).all():
             col = (60, 60, 255) if (p, q) in arm else (80, 230, 80)
             cv2.line(img, tuple(map(int, K[i, p])), tuple(map(int, K[i, q])), col, max(2, W // 300))
+    if bat_end is not None and np.isfinite(bat_end).all():
+        h = (K[i, 9] + K[i, 10]) / 2
+        if np.isfinite(h).all():
+            cv2.line(img, tuple(map(int, h)), tuple(map(int, bat_end)), (60, 60, 255), max(3, W // 200))
     cv2.putText(img, label, (10, 30), 0, max(0.5, W / 1600), (230, 230, 230), 1)
     return img
 
 
 # ---------------- main ----------------
-def detect(video, pick, start_s, end_s):
+def detect(video, pick, start_s, end_s, bat=False):
     import cv2
     from rtmlib import Body
     body = Body(mode="balanced", backend="onnxruntime", device="cpu")
+    batdet = BatDetector() if bat else None
+    B = []
     cap = cv2.VideoCapture(str(video))
     fps = cap.get(cv2.CAP_PROP_FPS)
     W, H = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
@@ -207,6 +287,8 @@ def detect(video, pick, start_s, end_s):
         ok, img = cap.read()
         if not ok:
             break
+        if batdet is not None:
+            B.append(batdet(img))
         boxes = np.asarray(body.det_model(img), float).reshape(-1, 4)
         nbox.append(len(boxes))
         if len(boxes) == 0:
@@ -216,7 +298,7 @@ def detect(video, pick, start_s, end_s):
         k, s = body.pose_model(img, bboxes=[boxes[j].tolist()])
         K.append(np.asarray(k)[0]); S.append(np.asarray(s)[0])
     cap.release()
-    return np.array(K, float), np.array(S, float), np.array(nbox), fps, W, H, first
+    return np.array(K, float), np.array(S, float), np.array(nbox), fps, W, H, first, B
 
 
 def batter_contact(ev, wrist_peak_i, fps, view):
@@ -283,22 +365,28 @@ def main():
     a = ap.parse_args()
     import cv2
     pick = tuple(float(v) for v in a.pick.split(",")) if a.pick else None
-    K, S, nbox, fps, W, H, first = detect(a.input, pick, a.start, a.end)
+    K, S, nbox, fps, W, H, first, B = detect(a.input, pick, a.start, a.end, bat=a.mode == "bat")
     if len(K) == 0:
         raise SystemExit("no frame read")
     Kf, A, info = analyse(K, S, fps, a.mode, a.view)
+    bat = np.array([pick_bat(B[i], (Kf[i, 9] + Kf[i, 10]) / 2) for i in range(len(K))]) if B else None
+    if bat is not None:
+        info["bat_found_frames"] = f"{int(np.isfinite(bat[:, 0]).sum())}/{len(K)}"
     out = Path(a.out or Path("data/private") / Path(a.input).stem)
     out.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(out / "raw_keypoints.npz", keypoints=K.astype(np.float32), scores=S.astype(np.float32),
-                        n_boxes=nbox, fps=fps, first=first)
+                        n_boxes=nbox, fps=fps, first=first,
+                        **({"bat_end": bat.astype(np.float32)} if bat is not None else {}))
     # CSV: time, keypoints, angles
-    cols = ["frame", "time_s"] + [f"kp{j}_{c}" for j in range(17) for c in ("x", "y", "score")] + list(A)
+    cols = ["frame", "time_s"] + [f"kp{j}_{c}" for j in range(17) for c in ("x", "y", "score")] + list(A) + (["bat_end_x", "bat_end_y"] if bat is not None else [])
     rows = []
     for i in range(len(K)):
         r = [first + i, round((first + i) / fps, 4)]
         for j in range(17):
             r += [round(float(Kf[i, j, 0]), 1), round(float(Kf[i, j, 1]), 1), round(float(S[i, j]), 3)]
         r += [round(float(A[n][i]), 2) for n in A]
+        if bat is not None:
+            r += [round(float(bat[i, 0]), 1), round(float(bat[i, 1]), 1)]
         rows.append(",".join("" if (isinstance(v, float) and np.isnan(v)) else str(v) for v in r))
     (out / "pose.csv").write_text(",".join(cols) + "\n" + "\n".join(rows) + "\n")
     # skeleton-only video
@@ -307,7 +395,8 @@ def main():
     for i in range(len(K)):
         tag = " foot plant" if ev["foot_plant"] is not None and abs(i - ev["foot_plant"]) <= 1 else \
             (" release/contact" if ev["release_or_contact"] is not None and abs(i - ev["release_or_contact"]) <= 1 else "")
-        vw.write(draw(Kf, S, W, H, info["active_arm"] if a.mode == "pitch" else "both", i, f"t={(first + i) / fps:.3f}s{tag}"))
+        vw.write(draw(Kf, S, W, H, info["active_arm"] if a.mode == "pitch" else None, i,
+                      f"t={(first + i) / fps:.3f}s{tag}", None if bat is None else bat[i]))
     vw.release()
     at = {}
     for name, i in ev.items():

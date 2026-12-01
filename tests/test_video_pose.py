@@ -78,3 +78,28 @@ def test_batter_contact_offsets_by_view():
     assert vp.batter_contact(ev, 30, 60, "pitcher") == 20 + 8  # foot plant + 127.8 ms
     assert vp.batter_contact(ev, 30, 60, None) == 30
     assert vp.batter_contact({"foot_plant": None}, 30, 60, "catcher") == 30
+
+
+def test_pick_bat_far_end_held_and_best_score():
+    hands = np.array([100.0, 100])
+    # bat from the hands up-right: box (100,20)-(180,100); far corner (180,20)
+    assert np.allclose(vp.pick_bat([[0.9, 100, 20, 180, 100]], hands), [180, 20])
+    # bat down-left: far corner (20,180)
+    assert np.allclose(vp.pick_bat([[0.9, 20, 100, 100, 180]], hands), [20, 180])
+    # below the score threshold, or lying far from the hands, or hands unknown -> none
+    assert np.isnan(vp.pick_bat([[0.4, 100, 20, 180, 100]], hands)).all()
+    assert np.isnan(vp.pick_bat([[0.9, 400, 400, 480, 420]], hands)).all()
+    assert np.isnan(vp.pick_bat([[0.9, 100, 20, 180, 100]], [np.nan, 1])).all()
+    # hands just outside the box but within the margin still count; the higher score wins
+    two = [[0.6, 110, 20, 190, 95], [0.8, 20, 105, 95, 180]]
+    assert np.allclose(vp.pick_bat(two, hands), [20, 180])
+
+
+def test_yolox_decode_grid_and_stride():
+    o = np.zeros((8400, 85))
+    o[1, :4] = [0.5, 0.5, 0, np.log(2)]  # stride-8 cell (x=1, y=0)
+    o[6401, :2] = [0.0, 1.0]  # stride-16 cell (x=1, y=0), offset y+1
+    d = vp.yolox_decode(o)
+    assert np.allclose(d[1, :4], [12, 4, 8, 16])
+    assert np.allclose(d[6401, :2], [16, 16])
+    assert np.allclose(d[6400 + 40, :2], [0, 16])  # row 1 of the 40x40 grid starts at y=16
