@@ -31,6 +31,15 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   validation_{60fps,60fps_noise2,30fps}.json`. Pitcher clip re-checked after the rule change: lead right, plant
   849–874 (861). `tests/test_video_pose.py` 6 tests; 13 planted defects caught (3 survived at first, tests added).
   Perfect keypoints: the image detector is not tested on batters; real batter clips still needed (with consent).
+- 2026-12-01 (cloud): first real phone clips, uploaded by the owner (own clips; processed only in the session
+  scratchpad, nothing committed; skeleton-only videos sent back). Both 720x1280, 30 fps. (1) Dry swings, right-handed,
+  chest-side square view, 4 swings split by wrist-speed peaks: person found in every frame, lead leg left 4/4, foot
+  plant matched the video; contact estimate looks 3-5 frames late by eye (no ball, so no firm truth). (2) Shadow
+  pitching, right-handed, 5 reps (2 facing the camera, then side-on): lead leg left and arm right 5/5; foot plant
+  matched the ankle coordinates in all 5 (67, 242, 440, 535, 645). Rep 3 was a stride without an arm throw, so its
+  "release" is meaningless. Release cannot be judged without a ball; smoothing the wrist speed (median 3 or 5)
+  moved it by 0-2 frames only, so the code was not changed. Lesson: Claude misjudged events twice from thumbnails
+  and once from coordinates; judge events from owner labels (video-pose-eval), not by eye.
 
 ## What this is
 `statcast_correlation.py` downloads C3D trials from the OpenBiomechanics GitHub repo and builds `data/output/features_*.csv`; `body_efficiency_*.py` fit the efficiency models; `efficient_*_gif.py`, `llb_*.py`, `head_stability_*.py` draw the figures in `data/output/` that README embeds. `skeleton_video.py` is a MediaPipe demo on a user-supplied video (not in the repo).
