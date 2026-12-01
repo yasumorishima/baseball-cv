@@ -46,10 +46,9 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
 
 ## Non-negotiable discipline
 0. **People in videos**: never commit video pixels of a person to this public repo or publish them anywhere; publish
-   skeleton lines only. Clips the owner uploads of **themself** are saved at once in the private repo
-   video-pose-eval (`videos/self/`, with clips.csv and outputs/) — a cloud session's uploads vanish when it ends, so
-   never leave them only in the scratchpad (owner, 2026-12-01). Clips of other people need their consent (guardians
-   for minors) and stay on the owner's computer.
+   skeleton lines only. Clips for evaluation (the owner's own, or others' with consent that covers storage) are kept in
+   the private repo video-pose-eval (`videos/`) so cloud sessions can evaluate them; when the owner uploads a clip,
+   save it there at once (uploads vanish when the session ends) (owner, 2026-12-01).
 1. **Data licence (carry it everywhere).** All OpenBiomechanics data and anything derived from it (everything under `data/`) is CC BY-NC-SA 4.0: attribution, non-commercial only, derivatives under the same licence. The source adds: *"Any employee or contractor employed by, associated with, or a significant shareholder of a professional sports organization or financial analysis firm is forbidden to use The OpenBiomechanics Project data for any use whatsoever."* Keep the README disclaimer and `data/LICENSE.md`; put new derived outputs under `data/` so the licence covers them; never use this data for commercial work or work for a professional sports organisation.
 2. Only the two C3D files in `data/raw/` are committed (needed by the GIF workflow); downloaded trials stay git-ignored. Do not commit bulk raw data.
 3. Keep the code licence MIT and the plain MIT text in `LICENSE` (GitHub's licence detection depends on it).
