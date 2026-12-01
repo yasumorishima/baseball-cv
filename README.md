@@ -206,8 +206,8 @@ pitcher / catcher on the side the batter faces), `pitcher45-back` / `catcher45-b
 back), `pitcher` (straight in front), `catcher` (straight behind).
 
 Batter clips also draw the **bat in red** (body in one colour, like the C3D hitting skeleton above): a COCO object
-detector (official YOLOX-m, Apache-2.0, fetched once and sha256-checked) finds a "baseball bat" box at the hands, and
-the bat is drawn from the hands to the far corner of that box. At 30 fps the fast part of the swing blurs and the
+detector (official YOLOX-m, Apache-2.0, fetched once and sha256-checked) finds a "baseball bat" box near the hands,
+and the bat is drawn as that box's diagonal (from the corner nearest the hands). At 30 fps the fast part of the swing blurs and the
 bat is usually not found there; such frames show no bat (it is never guessed). Slow motion should help.
 
 - **Consent first.** Film and process only people who agreed (and their guardians for minors; school and tournament
