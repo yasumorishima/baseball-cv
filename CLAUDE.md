@@ -41,6 +41,7 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
 1. **Data licence (carry it everywhere).** All OpenBiomechanics data and anything derived from it (everything under `data/`) is CC BY-NC-SA 4.0: attribution, non-commercial only, derivatives under the same licence. The source adds: *"Any employee or contractor employed by, associated with, or a significant shareholder of a professional sports organization or financial analysis firm is forbidden to use The OpenBiomechanics Project data for any use whatsoever."* Keep the README disclaimer and `data/LICENSE.md`; put new derived outputs under `data/` so the licence covers them; never use this data for commercial work or work for a professional sports organisation.
 2. Only the two C3D files in `data/raw/` are committed (needed by the GIF workflow); downloaded trials stay git-ignored. Do not commit bulk raw data.
 3. Keep the code licence MIT and the plain MIT text in `LICENSE` (GitHub's licence detection depends on it).
+4. Never suggest paid plans, upgrades or paid services (e.g. GitHub Pro), not even as a side note. If a feature is not available for free, say so and work around it for free or leave it (owner, 2026-12-01).
 
 ## Next tasks
 None scheduled; only act when the owner asks. Known problems, as candidates only:
