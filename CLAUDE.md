@@ -45,8 +45,11 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
 `statcast_correlation.py` downloads C3D trials from the OpenBiomechanics GitHub repo and builds `data/output/features_*.csv`; `body_efficiency_*.py` fit the efficiency models; `efficient_*_gif.py`, `llb_*.py`, `head_stability_*.py` draw the figures in `data/output/` that README embeds. `skeleton_video.py` is a MediaPipe demo on a user-supplied video (not in the repo).
 
 ## Non-negotiable discipline
-0. **People in videos**: never commit or publish video pixels of a person; publish skeleton lines only. Clips of
-   other people need their consent (guardians for minors) and stay on the owner's computer (`data/private/`).
+0. **People in videos**: never commit video pixels of a person to this public repo or publish them anywhere; publish
+   skeleton lines only. Clips the owner uploads of **themself** are saved at once in the private repo
+   video-pose-eval (`videos/self/`, with clips.csv and outputs/) — a cloud session's uploads vanish when it ends, so
+   never leave them only in the scratchpad (owner, 2026-12-01). Clips of other people need their consent (guardians
+   for minors) and stay on the owner's computer.
 1. **Data licence (carry it everywhere).** All OpenBiomechanics data and anything derived from it (everything under `data/`) is CC BY-NC-SA 4.0: attribution, non-commercial only, derivatives under the same licence. The source adds: *"Any employee or contractor employed by, associated with, or a significant shareholder of a professional sports organization or financial analysis firm is forbidden to use The OpenBiomechanics Project data for any use whatsoever."* Keep the README disclaimer and `data/LICENSE.md`; put new derived outputs under `data/` so the licence covers them; never use this data for commercial work or work for a professional sports organisation.
 2. Only the two C3D files in `data/raw/` are committed (needed by the GIF workflow); downloaded trials stay git-ignored. Do not commit bulk raw data.
 3. Keep the code licence MIT and the plain MIT text in `LICENSE` (GitHub's licence detection depends on it).
