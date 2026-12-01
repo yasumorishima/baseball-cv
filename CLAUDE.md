@@ -53,6 +53,10 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
 4. Never suggest paid plans, upgrades or paid services (e.g. GitHub Pro), not even as a side note. If a feature is not available for free, say so and work around it for free or leave it (owner, 2026-12-01).
 
 ## Next tasks
+Waiting for the owner: a pitching clip **with a ball** (owner, 2026-12-01: "next time"). When it comes, ask the owner
+for the release and foot-plant frames, record clip + labels in video-pose-eval (no video in git), then evaluate the
+release estimate (peak wrist speed) against those labels. Recommended filming: one throw per clip, side-on, tripod,
+whole body, slow motion if possible.
 None scheduled; only act when the owner asks. Known problems, as candidates only:
 - `test-llb.yml` and the no-argument defaults of `skeleton_c3d.py` / `skeleton_analysis.py` read `data/raw/pitching_sample.c3d` and `data/raw/hitting_sample.c3d` (`statcast_correlation.py` also globs for `<mode>_sample*.c3d`), which were deleted in `65f542b` (2026-02-28). `test-llb.yml` last passed on 2026-02-28 06:10 UTC, before that deletion, so it would now fail at its first step; README's "Sample C3D files are included in `data/raw/`" is out of date.
 - There is no test that runs on push/PR.
