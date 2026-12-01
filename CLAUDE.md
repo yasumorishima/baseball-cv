@@ -12,11 +12,20 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
 - 2026-02-24 – 2026-03-04: pipeline, pitching (60 pitchers) and hitting (40 hitters) analyses, three articles (links in README). Last workflow runs 2026-03-02 (success).
 - 2026-10-08: licences added (PR #1, #2, merge `74dd2f8`): code MIT (`LICENSE`), everything under `data/` CC BY-NC-SA 4.0 with the source's exclusion (`data/LICENSE.md`).
 - 2026-11-01: this file written for cloud. Nothing run.
+- 2026-12-01 (cloud, owner's request): `video_pose.py` — own clip (pitcher or batter) → skeleton-lines-only video,
+  2D angles CSV, summary (sides from motion: active arm = faster wrist, release/contact = its peak speed, lead leg =
+  longer ankle path up to that point; the whole-clip path picked the wrong leg on the OBP clip). Outputs in
+  `data/private/` (git-ignored). `tests/test_video_pose.py` 5 tests, 9 planted defects caught (1 survived at first,
+  test added). Checked on the OBP camera-18 clip (pitching-pose-one-camera, frames 700–1199) decimated to
+  360/120/60/30 fps (cloud): lead knee RMSE vs Theia 3.9–4.2° at every rate, elbow 29–39°; foot plant 859–868
+  (reference 861), release estimate 952–1018 (reference 975). Batter mode not tried on real footage.
 
 ## What this is
 `statcast_correlation.py` downloads C3D trials from the OpenBiomechanics GitHub repo and builds `data/output/features_*.csv`; `body_efficiency_*.py` fit the efficiency models; `efficient_*_gif.py`, `llb_*.py`, `head_stability_*.py` draw the figures in `data/output/` that README embeds. `skeleton_video.py` is a MediaPipe demo on a user-supplied video (not in the repo).
 
 ## Non-negotiable discipline
+0. **People in videos**: never commit or publish video pixels of a person; publish skeleton lines only. Clips of
+   other people need their consent (guardians for minors) and stay on the owner's computer (`data/private/`).
 1. **Data licence (carry it everywhere).** All OpenBiomechanics data and anything derived from it (everything under `data/`) is CC BY-NC-SA 4.0: attribution, non-commercial only, derivatives under the same licence. The source adds: *"Any employee or contractor employed by, associated with, or a significant shareholder of a professional sports organization or financial analysis firm is forbidden to use The OpenBiomechanics Project data for any use whatsoever."* Keep the README disclaimer and `data/LICENSE.md`; put new derived outputs under `data/` so the licence covers them; never use this data for commercial work or work for a professional sports organisation.
 2. Only the two C3D files in `data/raw/` are committed (needed by the GIF workflow); downloaded trials stay git-ignored. Do not commit bulk raw data.
 3. Keep the code licence MIT and the plain MIT text in `LICENSE` (GitHub's licence detection depends on it).
