@@ -9,6 +9,7 @@ Biomechanical skeleton analysis pipeline for baseball pitching and hitting motio
 | **Getting Started** | `skeleton_c3d.py` | Load Driveline OBP C3D files with [ezc3d](https://github.com/pyomeca/ezc3d) → 3D skeleton visualization & animation |
 | | `skeleton_video.py` | MediaPipe Pose detection on video → skeleton overlay & keypoint CSV |
 | | `skeleton_analysis.py` | Joint angle & angular velocity extraction from C3D data |
+| **Your own video** | `video_pose.py` | Pitcher or batter clip (e.g. a phone) → **skeleton-lines-only** video + 2D joint angles, sides and rough events ([below](#your-own-video-pitcher-or-batter)) |
 | **Pitching Analysis** | `statcast_correlation.py --mode pitching` | Feature extraction: 100 biomechanical features across 60 pitchers |
 | | `body_efficiency_analysis.py` `efficient_thrower_gif.py` | **Efficient throwing**: 5-component model (R²=0.491→0.669), same arm speed → 10 mph gap |
 | **Hitting Analysis** | `statcast_correlation.py --mode hitting` | Feature extraction: biomechanical features across 40 hitters |
@@ -187,6 +188,30 @@ Red = lead leg (front foot/stride leg). Orange star = foot strike landing point.
 > **Root cause of short stride**: low ankle braking deceleration → foot fails to create a stable braking base → stride is curtailed → less forward momentum transfers into rotation at contact.
 
 > 📝 [Why Two Hitters with the Same Bat Speed Differ by 20 mph in Exit Velocity](https://zenn.dev/shogaku/articles/baseball-cv-hitting-frontleg) (Zenn · [DEV.to](https://dev.to/yasumorishima/does-exit-velocity-come-from-the-front-foot-exploring-driveline-motion-capture-data-4d40))
+
+## Your own video (pitcher or batter)
+
+`video_pose.py` turns one clip into a skeleton drawn on a dark background (no pixel of the original video is saved),
+a CSV of 2D keypoints and joint angles per frame, and `summary.json` (lead leg, active arm, rough foot-plant and
+release/contact frames, angles there, warnings). Outputs go to `data/private/<clip name>/`, which git ignores.
+
+```bash
+pip install rtmlib==0.0.16 onnxruntime==1.20.1 opencv-python numpy
+python video_pose.py --input my_pitch.mp4 --mode pitch            # or --mode bat
+python video_pose.py --input game.mp4 --mode bat --pick 640,360 --start 2.0 --end 4.5   # choose the person / time
+```
+
+- **Consent first.** Film and process only people who agreed (and their guardians for minors; school and tournament
+  rules may also apply). Keep the clips on your own computer; share only the skeleton output.
+- **How far to trust it** (one throw, 8-camera study in
+  [pitching-pose-one-camera](https://github.com/yasumorishima/pitching-pose-one-camera)): lead-knee flexion from a
+  front-quarter, glove-side view was within about 4° RMSE of Theia3D; the elbow was 14–41° off from every single
+  view. Re-running that clip through this tool after dropping frames to 120, 60 and 30 fps gave the same knee error
+  (3.9–4.2°), but frame dropping does not reproduce a phone's motion blur or rolling shutter, so phone accuracy
+  itself is **not measured**. Foot plant came within 2–7 frames of the reference; the release estimate (peak wrist
+  speed) was off by up to 43 frames (at 360 fps).
+- **Batter mode is untested on real footage** (no consented batter clip yet); its logic is covered by unit tests only.
+- Pose weights (rtmlib: YOLOX-m, RTMPose-m) are trained on research-only datasets: non-commercial use.
 
 ## Setup
 

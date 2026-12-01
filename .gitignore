@@ -37,3 +37,6 @@ env/
 # OS
 .DS_Store
 Thumbs.db
+
+# Your own clips and their outputs (never commit)
+data/private/
