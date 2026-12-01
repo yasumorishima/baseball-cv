@@ -180,7 +180,9 @@ def events(K, fps, lead, rc):
 def draw(K, S, W, H, active, i, label):
     import cv2
     img = np.full((H, W, 3), 24, np.uint8)
-    arm = {(5, 7), (7, 9)} if active == "left" else {(6, 8), (8, 10)}
+    # red = the throwing arm (pitch) or both arms (bat: both hands hold the bat; the bat itself is not detected)
+    arm = {(5, 7), (7, 9), (6, 8), (8, 10)} if active == "both" else \
+        {(5, 7), (7, 9)} if active == "left" else {(6, 8), (8, 10)}
     for p, q in COCO_EDGES:
         if S[i, p] >= SCORE_MIN and S[i, q] >= SCORE_MIN and np.isfinite(K[i, [p, q]]).all():
             col = (60, 60, 255) if (p, q) in arm else (80, 230, 80)
@@ -305,7 +307,7 @@ def main():
     for i in range(len(K)):
         tag = " foot plant" if ev["foot_plant"] is not None and abs(i - ev["foot_plant"]) <= 1 else \
             (" release/contact" if ev["release_or_contact"] is not None and abs(i - ev["release_or_contact"]) <= 1 else "")
-        vw.write(draw(Kf, S, W, H, info["active_arm"], i, f"t={(first + i) / fps:.3f}s{tag}"))
+        vw.write(draw(Kf, S, W, H, info["active_arm"] if a.mode == "pitch" else "both", i, f"t={(first + i) / fps:.3f}s{tag}"))
     vw.release()
     at = {}
     for name, i in ev.items():
