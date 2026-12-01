@@ -55,6 +55,7 @@ def test_lead_leg_fast_wrist_and_events():
     assert vp.lead_leg(K)[0] == "left"  # the whole clip would pick the wrong leg
     lead, _ = vp.lead_leg(K, rc)
     assert lead == "right" and act == "left" and 40 <= rc <= 42
+    K[50:, 16, 0] += np.arange(10) * 50  # the lead foot also hops fast after release: must not count
     ev = vp.events(K, 60, lead, rc)
     assert ev["foot_plant"] == 30 and ev["release_or_contact"] == rc
 

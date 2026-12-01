@@ -15,8 +15,8 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
 - 2026-12-01 (cloud, owner's request): `video_pose.py` — own clip (pitcher or batter) → skeleton-lines-only video,
   2D angles CSV, summary (sides from motion: active arm = faster wrist, release/contact = its peak speed, lead leg =
   longer ankle path up to that point; the whole-clip path picked the wrong leg on the OBP clip). Outputs in
-  `data/private/` (git-ignored). `tests/test_video_pose.py` 5 tests, 9 planted defects caught (1 survived at first,
-  test added). Checked on the OBP camera-18 clip (pitching-pose-one-camera, frames 700–1199) decimated to
+  `data/private/` (git-ignored). `tests/test_video_pose.py` 5 tests, 10 planted defects caught (2 survived at first,
+  tests added). Checked on the OBP camera-18 clip (pitching-pose-one-camera, frames 700–1199) decimated to
   360/120/60/30 fps (cloud): lead knee RMSE vs Theia 3.9–4.2° at every rate, elbow 29–39°; foot plant 859–868
   (reference 861), release estimate 952–1018 (reference 975). Batter mode not tried on real footage.
 
