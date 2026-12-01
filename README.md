@@ -233,7 +233,7 @@ glove-side camera; elbow 29–39° off; foot plant within 13 frames at 360 fps (
 speed) off by up to 43 frames. Frame dropping does not reproduce a phone's motion blur or rolling shutter, so phone
 accuracy itself is not measured.
 
-**Real-clip evaluation:** [video-pose-eval](https://github.com/yasumorishima/video-pose-eval) 🔒 *(private: clip list, hand labels, keypoints; videos are never stored in git)*
+**Real-clip evaluation:** [video-pose-eval](https://github.com/yasumorishima/video-pose-eval) 🔒 *(private: real phone clips, hand labels, keypoints and the evaluation; nothing from it is published except numbers and skeleton lines)*
 
 ## Setup
 
