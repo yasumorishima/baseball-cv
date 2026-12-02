@@ -1,0 +1,80 @@
+"""How far off are video_pose.py's pitching events on a real throw with a ball, by camera direction and frame rate?
+
+Input: the 2D keypoints that pitching-pose-one-camera already detected (rtmlib, the same detector as video_pose.py) on
+one OpenBiomechanics Computer Vision throw: 8 synchronized cameras, 360 fps, frames 700-1199
+(`results/kp2d/cam*.npz` there). Each camera is decimated to 120 / 60 / 30 fps at every starting phase, then
+`video_pose.analyse(..., mode="pitch")` is run unchanged. Nothing here is tuned.
+
+Reference (fixed in that study before this check): release = video frame 975 (ball leaves the fingertips, seen in
+cameras 17 and 21), foot plant = 861 (Theia3D right ankle, foot flat). The pitcher throws left-handed, lead leg right.
+Decimating 360 fps keypoints gives no extra motion blur, so a real phone clip at the same rate will do worse.
+
+usage: python validate_video_pose_obp_pitch.py --kp2d ../pitching-pose-one-camera/results/kp2d
+Output: data/output/video_pose_obp_pitch_validation.json (numbers only; OBP-derived -> CC BY-NC-SA 4.0).
+"""
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+
+import video_pose as vp
+
+SRC_FPS = 360.0
+RELEASE, FOOT_PLANT = 975, 861
+ARM, LEAD = "left", "right"
+
+
+def run(K, S, frames, step):
+    """All phases of one camera at SRC_FPS/step: per phase (arm, lead, release frame, plant frame) in source frames."""
+    fps = SRC_FPS / step
+    out = []
+    for ph in range(step):
+        k, s, f = K[ph::step], S[ph::step], frames[ph::step]
+        _, _, info = vp.analyse(k, s, fps, "pitch")
+        ev = info["events"]
+        g = lambda i: None if i is None else int(f[min(i, len(f) - 1)])
+        out.append({"phase": ph, "arm": info["active_arm"], "lead": info["lead_leg"],
+                    "release": g(ev["release_or_contact"]), "plant": g(ev["foot_plant"])})
+    return out
+
+
+def stats(rows, key, ref):
+    e = np.array([(r[key] - ref) / SRC_FPS * 1000 for r in rows if r[key] is not None])
+    if not len(e):
+        return None
+    return {"n": int(len(e)), "median_ms": round(float(np.median(e)), 1), "min_ms": round(float(e.min()), 1),
+            "max_ms": round(float(e.max()), 1)}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--kp2d", required=True)
+    ap.add_argument("--out", default="data/output/video_pose_obp_pitch_validation.json")
+    a = ap.parse_args()
+    res = {}
+    for p in sorted(Path(a.kp2d).glob("cam*.npz")):
+        d = np.load(p)
+        K, S, fr = d["keypoints"].astype(float), d["scores"].astype(float), d["frames"]
+        res[p.stem] = {}
+        for step in (1, 3, 6, 12):
+            rows = run(K, S, fr, step)
+            res[p.stem][f"{SRC_FPS / step:.0f}fps"] = {
+                "arm_ok": f"{sum(r['arm'] == ARM for r in rows)}/{len(rows)}",
+                "lead_ok": f"{sum(r['lead'] == LEAD for r in rows)}/{len(rows)}",
+                "release_error": stats(rows, "release", RELEASE), "plant_error": stats(rows, "plant", FOOT_PLANT)}
+    out = {"what": __doc__.split("\n")[0], "reference": {"release": RELEASE, "foot_plant": FOOT_PLANT,
+           "source_fps": SRC_FPS, "throwing_arm": ARM, "lead_leg": LEAD},
+           "note": "error = estimate - reference in ms; every starting phase of the decimation counted; one throw, "
+                   "one pitcher; decimated keypoints have no extra motion blur.",
+           "licence": "derived from OpenBiomechanics Project data, CC BY-NC-SA 4.0", "cameras": res}
+    Path(a.out).write_text(json.dumps(out, indent=1) + "\n")
+    print(f"{'cam':6}{'fps':>7}  arm ok lead ok  release ms (med [min,max])   plant ms (med [min,max])")
+    for c, v in res.items():
+        for r, x in v.items():
+            f = lambda s: "none" if s is None else f"{s['median_ms']:+6.1f} [{s['min_ms']:+.0f},{s['max_ms']:+.0f}] n{s['n']}"
+            print(f"{c:6}{r:>7}  {x['arm_ok']:>5} {x['lead_ok']:>5}  {f(x['release_error']):28} {f(x['plant_error'])}")
+
+
+if __name__ == "__main__":
+    main()
