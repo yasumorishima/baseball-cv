@@ -8,7 +8,8 @@ What it measures (all in the IMAGE plane, from one camera, so they depend on whe
   knee and elbow flexion (left and right), trunk tilt from image vertical, shoulder-line and hip-line angle to
   image horizontal, stride (ankle distance / lead-leg length). Sides are found from the motion:
   active arm = the faster wrist (pitcher: throwing arm); release / contact = peak speed of the active (pitcher) or
-  both (batter) wrists; lead leg = the ankle with the longer (smoothed) path up to that moment; foot plant = the
+  both (batter) wrists; lead leg = the ankle with the longer (smoothed) path up to that moment;
+  pitcher --view shifts release by the typical lag of the wrist peak from that direction (RELEASE_OFFSET_MS); foot plant = the
   lead ankle gets within 5 % of its largest distance from its planted position. All rough 2D estimates.
 Single-camera accuracy for one throw at 360 fps: github.com/yasumorishima/pitching-pose-one-camera
 (knee 4-28 deg RMSE depending on the angle, elbow 14-41 deg from any one camera). Phone clips (30-240 fps,
@@ -46,7 +47,20 @@ SCORE_MIN = 0.3
 CONTACT_OFFSET_MS = {"side": 55.5, "pitcher45-chest": 30.5, "catcher45-chest": 75.0, "catcher45-back": 33.3,
                      "pitcher45-back": 69.4}
 PLANT_TO_CONTACT_MS = 127.8
-VIEWS = list(CONTACT_OFFSET_MS) + ["pitcher", "catcher"]
+BAT_VIEWS = list(CONTACT_OFFSET_MS) + ["pitcher", "catcher"]
+# Pitcher release = peak throwing-wrist speed - an offset that depends on where the camera stands (seen from the
+# pitcher: home = toward home plate, behind = centre field, arm / glove = the throwing-arm / glove side; the arm side is
+# the side the chest faces at the set position). Offsets = medians of (wrist peak - BR_time) over the development half
+# (203 even-numbered pitches) of the OBP pitching landmarks seen by a virtual camera (validate_video_pose_pitching.py),
+# one table for 30 fps clips (used below 45 fps) and one for 60 fps (used at 45 fps and above); the other half is
+# kept for testing.
+RELEASE_OFFSET_MS = {
+    30: {"home": 66.7, "home45-arm": 30.6, "side-arm": -2.8, "behind45-arm": -30.5, "behind": 63.9,
+         "behind45-glove": 41.6, "side-glove": 11.1, "home45-glove": -16.6},
+    60: {"home": 41.7, "home45-arm": 19.5, "side-arm": -8.3, "behind45-arm": -25.0, "behind": 36.2,
+         "behind45-glove": 25.0, "side-glove": 2.8, "home45-glove": -16.7}}
+PITCH_VIEWS = list(RELEASE_OFFSET_MS[60])
+VIEWS = BAT_VIEWS + PITCH_VIEWS
 # bat detector (batter mode): official YOLOX-m COCO weights, class 34 = baseball bat
 BAT_MODEL_URL = "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_m.onnx"
 BAT_MODEL_SHA256 = "21ff6cfdeb53b013bac2249599e55f00bff3cfdfdab37ed7a4620818c1d15b3f"
@@ -398,6 +412,13 @@ def batter_contact(ev, wrist_peak_i, fps, view):
     return wrist_peak_i
 
 
+def pitch_release(wrist_peak_i, fps, view):
+    """Release frame for a pitcher clip given the camera view (see RELEASE_OFFSET_MS); the wrist peak if no view."""
+    if wrist_peak_i is None or view not in PITCH_VIEWS:
+        return wrist_peak_i
+    return max(0, wrist_peak_i - int(round(RELEASE_OFFSET_MS[30 if fps < 45 else 60][view] / 1000 * fps)))
+
+
 def analyse(K, S, fps, mode, view=None):
     Kf = K.copy()
     Kf[S < SCORE_MIN] = np.nan
@@ -414,6 +435,9 @@ def analyse(K, S, fps, mode, view=None):
         ev["wrist_peak"] = rc
         c = batter_contact(ev, rc, fps, view)
         ev["release_or_contact"] = None if c is None else min(c, len(Kf) - 1)
+    elif view is not None:
+        ev["wrist_peak"] = rc
+        ev["release_or_contact"] = pitch_release(rc, fps, view)
     return Kf, A, {"lead_leg": lead, "ankle_path_px": path, "active_arm": active, "wrist_speed_p95_px_s": speed,
                    "events": ev, "view": view}
 
@@ -425,8 +449,11 @@ def warnings_for(fps, S, mode="pitch", view=None):
                  "and unreliable from directly in front or behind. Pass --view.")
     if mode == "bat" and view in ("pitcher", "catcher"):
         w.append("front/behind view: contact = foot plant + 128 ms (typical); knee and elbow angles are poor here.")
-    if mode == "pitch":
-        w.append("pitcher release = peak wrist speed: off by about 23 frames (64 ms) on the one throw it was checked on.")
+    if mode == "pitch" and view is None:
+        w.append("no --view given: release = peak wrist speed, about 35-70 ms late from directly in front or behind "
+                 "(403 motion-capture pitches). Pass --view.")
+    if mode == "pitch" and view in ("home", "behind"):
+        w.append("front/behind view: the hand moves toward the camera, so release is rough; film from the side.")
     if fps < 120:
         w.append(f"{fps:.0f} fps: a fast arm moves far between frames and blurs; elbow, wrist and release are rough. "
                  "Slow motion (240 fps) helps.")
@@ -444,8 +471,10 @@ def main():
     ap.add_argument("--input", required=True)
     ap.add_argument("--mode", choices=["pitch", "bat"], required=True)
     ap.add_argument("--view", choices=VIEWS, default=None,
-                    help="batter: where the camera stands (side, pitcher45-chest = toward the pitcher on the batter's "
-                         "chest side, ..., pitcher = straight in front, catcher = straight behind)")
+                    help="where the camera stands. Batter: side, pitcher45-chest = toward the pitcher on the batter's "
+                         "chest side, ..., pitcher = straight in front, catcher = straight behind. Pitcher: "
+                         "side-arm / side-glove (square to the throwing-arm / glove side), home45-arm, home45-glove, "
+                         "behind45-arm, behind45-glove, home (from home plate), behind (from centre field)")
     ap.add_argument("--pick", default=None, help="X,Y pixel inside the target person on the first frame")
     ap.add_argument("--start", type=float, default=None, help="seconds")
     ap.add_argument("--end", type=float, default=None, help="seconds")
@@ -454,6 +483,8 @@ def main():
                     help="batter: draw a dashed body-only bat estimate where the bat is not detected (off by default: "
                          "it failed on a real 30 fps clip, see README)")
     a = ap.parse_args()
+    if a.view is not None and a.view not in (BAT_VIEWS if a.mode == "bat" else PITCH_VIEWS):
+        ap.error(f"--view {a.view} is not a {a.mode} view; choose from {BAT_VIEWS if a.mode == 'bat' else PITCH_VIEWS}")
     import cv2
     pick = tuple(float(v) for v in a.pick.split(",")) if a.pick else None
     K, S, nbox, fps, W, H, first, B = detect(a.input, pick, a.start, a.end, bat=a.mode == "bat")

@@ -1,0 +1,214 @@
+{
+ "what": "Check video_pose.py's pitcher mode without any video, on many pitchers: OBP pitching joint centres (3D, 360 Hz,",
+ "half": "test",
+ "pitches": 200,
+ "right_handed": 159,
+ "fps": 120.0,
+ "view_offset": true,
+ "noise_fraction_of_height": 0.0,
+ "views_deg": "0 home, +90 arm side, 180 behind",
+ "error": "estimate - truth (ms); release vs BR_time, plant vs fp_100_time / fp_10_time",
+ "licence": "derived from OpenBiomechanics Project data, CC BY-NC-SA 4.0",
+ "views": {
+  "0 home": {
+   "arm_ok": "200/200",
+   "lead_ok": "200/200",
+   "release": {
+    "n": 200,
+    "median_ms": -5.5,
+    "median_abs_ms": 5.5,
+    "p90_abs_ms": 11.1,
+    "within_50ms": 0.985
+   },
+   "plant_vs_fp100": {
+    "n": 200,
+    "median_ms": -25.0,
+    "median_abs_ms": 27.7,
+    "p90_abs_ms": 53.1,
+    "within_50ms": 0.875
+   },
+   "plant_vs_fp10": {
+    "n": 200,
+    "median_ms": -8.3,
+    "median_abs_ms": 8.4,
+    "p90_abs_ms": 25.0,
+    "within_50ms": 0.96
+   }
+  },
+  "45 home45-arm": {
+   "arm_ok": "197/200",
+   "lead_ok": "200/200",
+   "release": {
+    "n": 200,
+    "median_ms": 0.0,
+    "median_abs_ms": 2.8,
+    "p90_abs_ms": 5.6,
+    "within_50ms": 0.985
+   },
+   "plant_vs_fp100": {
+    "n": 200,
+    "median_ms": -36.1,
+    "median_abs_ms": 36.1,
+    "p90_abs_ms": 72.2,
+    "within_50ms": 0.71
+   },
+   "plant_vs_fp10": {
+    "n": 200,
+    "median_ms": -16.7,
+    "median_abs_ms": 16.7,
+    "p90_abs_ms": 44.5,
+    "within_50ms": 0.92
+   }
+  },
+  "90 side-arm": {
+   "arm_ok": "200/200",
+   "lead_ok": "200/200",
+   "release": {
+    "n": 200,
+    "median_ms": -5.5,
+    "median_abs_ms": 5.5,
+    "p90_abs_ms": 8.4,
+    "within_50ms": 1.0
+   },
+   "plant_vs_fp100": {
+    "n": 200,
+    "median_ms": -55.6,
+    "median_abs_ms": 58.3,
+    "p90_abs_ms": 116.7,
+    "within_50ms": 0.375
+   },
+   "plant_vs_fp10": {
+    "n": 200,
+    "median_ms": -36.1,
+    "median_abs_ms": 36.1,
+    "p90_abs_ms": 92.3,
+    "within_50ms": 0.655
+   }
+  },
+  "135 behind45-arm": {
+   "arm_ok": "200/200",
+   "lead_ok": "200/200",
+   "release": {
+    "n": 200,
+    "median_ms": -5.6,
+    "median_abs_ms": 5.6,
+    "p90_abs_ms": 11.1,
+    "within_50ms": 0.99
+   },
+   "plant_vs_fp100": {
+    "n": 200,
+    "median_ms": -115.3,
+    "median_abs_ms": 119.5,
+    "p90_abs_ms": 280.5,
+    "within_50ms": 0.245
+   },
+   "plant_vs_fp10": {
+    "n": 200,
+    "median_ms": -79.2,
+    "median_abs_ms": 88.8,
+    "p90_abs_ms": 258.7,
+    "within_50ms": 0.405
+   }
+  },
+  "180 behind": {
+   "arm_ok": "200/200",
+   "lead_ok": "200/200",
+   "release": {
+    "n": 200,
+    "median_ms": -2.7,
+    "median_abs_ms": 2.8,
+    "p90_abs_ms": 5.6,
+    "within_50ms": 0.99
+   },
+   "plant_vs_fp100": {
+    "n": 200,
+    "median_ms": -30.6,
+    "median_abs_ms": 30.6,
+    "p90_abs_ms": 69.5,
+    "within_50ms": 0.77
+   },
+   "plant_vs_fp10": {
+    "n": 200,
+    "median_ms": -11.1,
+    "median_abs_ms": 13.9,
+    "p90_abs_ms": 36.5,
+    "within_50ms": 0.945
+   }
+  },
+  "-135 behind45-glove": {
+   "arm_ok": "191/200",
+   "lead_ok": "200/200",
+   "release": {
+    "n": 200,
+    "median_ms": -5.6,
+    "median_abs_ms": 5.6,
+    "p90_abs_ms": 11.1,
+    "within_50ms": 0.955
+   },
+   "plant_vs_fp100": {
+    "n": 200,
+    "median_ms": -40.3,
+    "median_abs_ms": 41.7,
+    "p90_abs_ms": 80.5,
+    "within_50ms": 0.635
+   },
+   "plant_vs_fp10": {
+    "n": 200,
+    "median_ms": -19.5,
+    "median_abs_ms": 19.5,
+    "p90_abs_ms": 47.2,
+    "within_50ms": 0.92
+   }
+  },
+  "-90 side-glove": {
+   "arm_ok": "200/200",
+   "lead_ok": "200/200",
+   "release": {
+    "n": 200,
+    "median_ms": 0.0,
+    "median_abs_ms": 2.8,
+    "p90_abs_ms": 5.6,
+    "within_50ms": 1.0
+   },
+   "plant_vs_fp100": {
+    "n": 200,
+    "median_ms": -44.4,
+    "median_abs_ms": 44.4,
+    "p90_abs_ms": 75.3,
+    "within_50ms": 0.625
+   },
+   "plant_vs_fp10": {
+    "n": 200,
+    "median_ms": -22.2,
+    "median_abs_ms": 22.3,
+    "p90_abs_ms": 44.8,
+    "within_50ms": 0.925
+   }
+  },
+  "-45 home45-glove": {
+   "arm_ok": "200/200",
+   "lead_ok": "200/200",
+   "release": {
+    "n": 200,
+    "median_ms": -5.5,
+    "median_abs_ms": 5.5,
+    "p90_abs_ms": 8.3,
+    "within_50ms": 0.995
+   },
+   "plant_vs_fp100": {
+    "n": 200,
+    "median_ms": -38.9,
+    "median_abs_ms": 41.6,
+    "p90_abs_ms": 69.4,
+    "within_50ms": 0.71
+   },
+   "plant_vs_fp10": {
+    "n": 200,
+    "median_ms": -16.7,
+    "median_abs_ms": 18.1,
+    "p90_abs_ms": 38.9,
+    "within_50ms": 0.95
+   }
+  }
+ }
+}

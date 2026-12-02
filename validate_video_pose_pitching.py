@@ -14,7 +14,8 @@ Directions (degrees, seen from the pitcher): 0 = toward home plate, +90 = the th
 faces at the set position), 180 = behind (centre field), -90 = the glove side. Camera 7 m away, 1.2 m high.
 
 usage: python validate_video_pose_pitching.py --landmarks <dir>/landmarks.csv --poi <obp>/baseball_pitching/data/poi/poi_metrics.csv
-       [--fps 30] [--noise 0.0] [--half test|dev|all] [--out ...]
+       [--fps 30] [--noise 0.0] [--half test|dev|all] [--no-view] [--out ...]
+The --view release offsets in video_pose.py were chosen on --half dev --no-view (median release error per view).
 """
 import argparse
 import csv
@@ -29,6 +30,8 @@ import video_pose as vp
 SRC_FPS = 360.0
 DIST, HEIGHT, F, W, H = 7.0, 1.2, 1000.0, 1280, 720
 VIEWS = [0, 45, 90, 135, 180, -135, -90, -45]
+TOOL_VIEW = {0: "home", 45: "home45-arm", 90: "side-arm", 135: "behind45-arm", 180: "behind", -135: "behind45-glove",
+             -90: "side-glove", -45: "home45-glove"}
 # COCO index -> OBP column prefix, by throwing hand
 THROW = {"shoulder": "shoulder_jc", "elbow": "elbow_jc", "wrist": "wrist_jc"}
 GLOVE = {"shoulder": "glove_shoulder_jc", "elbow": "glove_elbow_jc", "wrist": "glove_wrist_jc"}
@@ -117,6 +120,7 @@ def main():
     ap.add_argument("--noise", type=float, default=0.0, help="keypoint jitter, fraction of body height in the image")
     ap.add_argument("--half", choices=["dev", "test", "all"], default="test")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--no-view", action="store_true", help="score the raw wrist peak (no --view offset)")
     a = ap.parse_args()
     with open(a.poi) as f:
         hands = {r["session_pitch"]: r["p_throws"] for r in csv.DictReader(f)}
@@ -139,7 +143,7 @@ def main():
             k, tt = K[ph::step], t[ph::step]
             S = np.where(np.isfinite(k[..., 0]), 1.0, 0.0)
             S[:, :5] = 0.0
-            _, _, info = vp.analyse(np.nan_to_num(k), S, fps, "pitch")
+            _, _, info = vp.analyse(np.nan_to_num(k), S, fps, "pitch", None if a.no_view else TOOL_VIEW[az])
             arm = "right" if hand == "R" else "left"
             lead = "left" if hand == "R" else "right"
             rec["arm_ok"].append(info["active_arm"] == arm)
@@ -149,21 +153,21 @@ def main():
             rec["release"].append(ms(e["release_or_contact"], ev["BR_time"]))
             rec["plant_vs_fp100"].append(ms(e["foot_plant"], ev["fp_100_time"]))
             rec["plant_vs_fp10"].append(ms(e["foot_plant"], ev["fp_10_time"]))
-        res[str(az)] = {"arm_ok": f"{sum(rec['arm_ok'])}/{len(names)}", "lead_ok": f"{sum(rec['lead_ok'])}/{len(names)}",
+        res[f"{az} {TOOL_VIEW[az]}"] = {"arm_ok": f"{sum(rec['arm_ok'])}/{len(names)}", "lead_ok": f"{sum(rec['lead_ok'])}/{len(names)}",
                         **{k: summarise(rec[k]) for k in ("release", "plant_vs_fp100", "plant_vs_fp10")}}
     nR = sum(data[s][3] == "R" for s in names)
     out = {"what": __doc__.split("\n")[0], "half": a.half, "pitches": len(names), "right_handed": nR,
-           "fps": round(fps, 2), "noise_fraction_of_height": a.noise, "views_deg": "0 home, +90 arm side, 180 behind",
+           "fps": round(fps, 2), "view_offset": not a.no_view, "noise_fraction_of_height": a.noise, "views_deg": "0 home, +90 arm side, 180 behind",
            "error": "estimate - truth (ms); release vs BR_time, plant vs fp_100_time / fp_10_time",
            "licence": "derived from OpenBiomechanics Project data, CC BY-NC-SA 4.0", "views": res}
     path = a.out or f"data/output/video_pose_pitching_validation_{a.half}_{fps:.0f}fps" + \
-        (f"_noise{a.noise * 100:g}" if a.noise else "") + ".json"
+        (f"_noise{a.noise * 100:g}" if a.noise else "") + ("_noview" if a.no_view else "") + ".json"
     Path(path).write_text(json.dumps(out, indent=1) + "\n")
     print(f"{a.half} {len(names)} pitches ({nR} R), {fps:.0f} fps, noise {a.noise}")
-    print(f"{'view':>5} {'arm':>8} {'lead':>8}  release med/|med|/p90/<=50   plant(fp100) med/|med|/p90/<=50   plant(fp10) med")
+    print(f"{'view':>19} {'arm':>8} {'lead':>8}  release med/|med|/p90/<=50   plant(fp100) med/|med|/p90/<=50   plant(fp10) med")
     for az, v in res.items():
         f = lambda x: "none" if x is None else f"{x['median_ms']:+6.0f} {x['median_abs_ms']:5.0f} {x['p90_abs_ms']:5.0f} {x['within_50ms']:.2f}"
-        print(f"{az:>5} {v['arm_ok']:>8} {v['lead_ok']:>8}  {f(v['release']):30} {f(v['plant_vs_fp100']):32} "
+        print(f"{az:>19} {v['arm_ok']:>8} {v['lead_ok']:>8}  {f(v['release']):30} {f(v['plant_vs_fp100']):32} "
               f"{'' if v['plant_vs_fp10'] is None else v['plant_vs_fp10']['median_ms']}")
     print("written:", path)
 

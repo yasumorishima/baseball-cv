@@ -4,20 +4,21 @@
  "pitches": 200,
  "right_handed": 159,
  "fps": 30.0,
+ "view_offset": true,
  "noise_fraction_of_height": 0.0,
  "views_deg": "0 home, +90 arm side, 180 behind",
  "error": "estimate - truth (ms); release vs BR_time, plant vs fp_100_time / fp_10_time",
  "licence": "derived from OpenBiomechanics Project data, CC BY-NC-SA 4.0",
  "views": {
-  "0": {
+  "0 home": {
    "arm_ok": "197/200",
    "lead_ok": "200/200",
    "release": {
     "n": 200,
-    "median_ms": 66.6,
-    "median_abs_ms": 66.7,
-    "p90_abs_ms": 80.9,
-    "within_50ms": 0.045
+    "median_ms": 0.0,
+    "median_abs_ms": 8.3,
+    "p90_abs_ms": 16.7,
+    "within_50ms": 0.985
    },
    "plant_vs_fp100": {
     "n": 200,
@@ -34,15 +35,15 @@
     "within_50ms": 0.97
    }
   },
-  "45": {
+  "45 home45-arm": {
    "arm_ok": "199/200",
    "lead_ok": "200/200",
    "release": {
     "n": 200,
-    "median_ms": 33.4,
-    "median_abs_ms": 33.4,
-    "p90_abs_ms": 47.2,
-    "within_50ms": 0.915
+    "median_ms": 0.0,
+    "median_abs_ms": 8.4,
+    "p90_abs_ms": 16.7,
+    "within_50ms": 0.995
    },
    "plant_vs_fp100": {
     "n": 200,
@@ -59,7 +60,7 @@
     "within_50ms": 0.955
    }
   },
-  "90": {
+  "90 side-arm": {
    "arm_ok": "200/200",
    "lead_ok": "200/200",
    "release": {
@@ -84,15 +85,15 @@
     "within_50ms": 0.71
    }
   },
-  "135": {
+  "135 behind45-arm": {
    "arm_ok": "200/200",
    "lead_ok": "200/200",
    "release": {
     "n": 200,
-    "median_ms": -30.5,
-    "median_abs_ms": 36.1,
-    "p90_abs_ms": 72.5,
-    "within_50ms": 0.8
+    "median_ms": 2.8,
+    "median_abs_ms": 11.1,
+    "p90_abs_ms": 102.8,
+    "within_50ms": 0.845
    },
    "plant_vs_fp100": {
     "n": 200,
@@ -109,15 +110,15 @@
     "within_50ms": 0.475
    }
   },
-  "180": {
+  "180 behind": {
    "arm_ok": "192/200",
    "lead_ok": "200/200",
    "release": {
     "n": 200,
-    "median_ms": 63.9,
-    "median_abs_ms": 66.6,
-    "p90_abs_ms": 80.5,
-    "within_50ms": 0.085
+    "median_ms": -2.8,
+    "median_abs_ms": 8.4,
+    "p90_abs_ms": 19.4,
+    "within_50ms": 0.96
    },
    "plant_vs_fp100": {
     "n": 200,
@@ -134,15 +135,15 @@
     "within_50ms": 0.935
    }
   },
-  "-135": {
+  "-135 behind45-glove": {
    "arm_ok": "188/200",
    "lead_ok": "200/200",
    "release": {
     "n": 200,
-    "median_ms": 41.7,
-    "median_abs_ms": 41.7,
-    "p90_abs_ms": 58.7,
-    "within_50ms": 0.675
+    "median_ms": 8.3,
+    "median_abs_ms": 11.1,
+    "p90_abs_ms": 25.3,
+    "within_50ms": 0.94
    },
    "plant_vs_fp100": {
     "n": 200,
@@ -159,7 +160,7 @@
     "within_50ms": 0.945
    }
   },
-  "-90": {
+  "-90 side-glove": {
    "arm_ok": "200/200",
    "lead_ok": "200/200",
    "release": {
@@ -184,7 +185,7 @@
     "within_50ms": 0.955
    }
   },
-  "-45": {
+  "-45 home45-glove": {
    "arm_ok": "200/200",
    "lead_ok": "200/200",
    "release": {
