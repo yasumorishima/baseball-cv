@@ -17,8 +17,11 @@ import numpy as np
 
 import video_pose as vp
 
-# Penn 13 joints -> COCO index: 1 head (skipped), 2/3 l/r shoulder, 4/5 elbow, 6/7 wrist, 8/9 hip, 10/11 knee, 12/13 ankle
-PENN2COCO = {1: 5, 2: 6, 3: 7, 4: 8, 5: 9, 6: 10, 7: 11, 8: 12, 9: 13, 10: 14, 11: 15, 12: 16}
+# Penn 13 joints (0-based columns here): 0 head (skipped), then pairs shoulder, elbow, wrist, hip, knee, ankle. The
+# dataset page lists each pair as left, right, but on these 340 sequences the first column of a pair matched the
+# detector's RIGHT joint in 96-100 % of frames in every viewpoint (front, back, left, right; first run of this
+# script), i.e. a fixed convention, not a viewpoint effect -> first column = right.
+PENN2COCO = {1: 6, 2: 5, 3: 8, 4: 7, 5: 10, 6: 9, 7: 12, 8: 11, 9: 14, 10: 13, 11: 16, 12: 15}
 PAIRS = [(5, 6), (7, 8), (9, 10), (11, 12), (13, 14), (15, 16)]
 ANG = {"knee_left": (11, 13, 15), "knee_right": (12, 14, 16), "elbow_left": (5, 7, 9), "elbow_right": (6, 8, 10)}
 
@@ -98,8 +101,8 @@ def main():
             "joint_error_over_torso_median": round(float(np.median(e)), 3),
             "pck_0.2": round(float(np.mean(r["pck"])), 3),
             "left_right_pair_swapped": round(float(np.mean(r["swap"])), 3),
-            "angle_abs_error_deg": {n: {"n": len(v), "median": round(float(np.median(v)), 1),
-                                        "p90": round(float(np.percentile(v, 90)), 1)} for n, v in r["ang"].items() if v}}
+            "angle_abs_error_deg": {n: {"n": len(v), "median": round(float(np.nanmedian(v)), 1),
+                                        "p90": round(float(np.nanpercentile(v, 90)), 1)} for n, v in r["ang"].items() if v}}
     Path(a.out).write_text(json.dumps(out, indent=1) + "\n")
     print(json.dumps(out["actions"], indent=1))
 
