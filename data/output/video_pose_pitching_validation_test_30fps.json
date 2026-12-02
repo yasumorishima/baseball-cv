@@ -4,6 +4,8 @@
  "pitches": 200,
  "right_handed": 159,
  "fps": 30.0,
+ "camera_dist_m": 7.0,
+ "camera_height_m": 1.2,
  "view_offset": true,
  "noise_fraction_of_height": 0.0,
  "views_deg": "0 home, +90 arm side, 180 behind",
