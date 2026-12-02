@@ -1,0 +1,89 @@
+{
+ "model": "kNN k=10 on standardised features, 20,000 rows drawn from the development sessions at 30 fps",
+ "dev_sessions": 49,
+ "test_sessions": 49,
+ "test_swings": 348,
+ "rows": {
+  "30fps_noise0.0": {
+   "swing_-250_+100ms_deg": [
+    7.3,
+    23.1
+   ],
+   "forearm_rule_deg": [
+    61.8,
+    122.0
+   ],
+   "by_view_median_deg": {
+    "pitcher (front)": 8.1,
+    "pitcher-chest 45": 6.3,
+    "chest side": 6.6,
+    "catcher-chest 45": 8.7,
+    "catcher (behind)": 7.7,
+    "catcher-back 45": 6.4,
+    "back side": 7.2,
+    "pitcher-back 45": 8.6
+   }
+  },
+  "30fps_noise0.02": {
+   "swing_-250_+100ms_deg": [
+    8.7,
+    27.4
+   ],
+   "forearm_rule_deg": [
+    61.7,
+    125.8
+   ],
+   "by_view_median_deg": {
+    "pitcher (front)": 9.1,
+    "pitcher-chest 45": 7.7,
+    "chest side": 8.2,
+    "catcher-chest 45": 10.0,
+    "catcher (behind)": 9.0,
+    "catcher-back 45": 7.7,
+    "back side": 8.2,
+    "pitcher-back 45": 10.0
+   }
+  },
+  "60fps_noise0.0": {
+   "swing_-250_+100ms_deg": [
+    7.4,
+    23.3
+   ],
+   "forearm_rule_deg": [
+    61.7,
+    121.6
+   ],
+   "by_view_median_deg": {
+    "pitcher (front)": 8.1,
+    "pitcher-chest 45": 6.3,
+    "chest side": 6.5,
+    "catcher-chest 45": 8.8,
+    "catcher (behind)": 7.9,
+    "catcher-back 45": 6.4,
+    "back side": 7.0,
+    "pitcher-back 45": 8.6
+   }
+  },
+  "60fps_noise0.02": {
+   "swing_-250_+100ms_deg": [
+    9.3,
+    30.8
+   ],
+   "forearm_rule_deg": [
+    62.0,
+    125.5
+   ],
+   "by_view_median_deg": {
+    "pitcher (front)": 10.1,
+    "pitcher-chest 45": 8.4,
+    "chest side": 8.2,
+    "catcher-chest 45": 10.6,
+    "catcher (behind)": 10.0,
+    "catcher-back 45": 8.4,
+    "back side": 8.8,
+    "pitcher-back 45": 10.4
+   }
+  }
+ },
+ "saved_model": "data/output/bat_direction_knn.npz (20,000 development samples, float32)"
+}
