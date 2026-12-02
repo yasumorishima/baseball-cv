@@ -242,7 +242,9 @@ times) were seen by a virtual camera (7 m away, 1.2 m high) from 8 directions an
 (`validate_video_pose_hitting.py`). The halves are split **by hitter** (98 hitters, one session each, sorted by user
 id: even-numbered = development, odd-numbered = test), so the numbers below come from 49 hitters the offsets never saw
 (326 swings). The contact offsets were chosen on the 49 development hitters (`dev_offsets_by_person.py`). The rules
-themselves (4 Hz ankle path, 5 % plant threshold) were chosen earlier on a split by swing and were not re-chosen.
+themselves (4 Hz ankle path, 5 % plant threshold) were re-checked on the 49 development hitters with criteria fixed
+beforehand and stayed (4 Hz path right in 5061 of 5104 view × noise cases vs 4731 unsmoothed; 10 % threshold 3.8 ms
+better on average, under the 5 ms required, and −36 ms early from the side without noise).
 Until 2026-12-02 the halves were split by swing (every hitter in both halves); those results are kept as
 `..._validation_{60fps,...}.json` and are within a few ms of these, except straight in front / behind (contact
 +31…+47 then, +36…+58 now). Keypoints are perfect here (or with added jitter), so the image detector is **not**
@@ -297,7 +299,11 @@ the arm-side diagonal a high camera makes the knees worse (up to 30°) (`..._30f
 before the force plate's full weight; against the 10 % weight moment it is −28…+8 ms at 30 fps except at +135°); it is not
 corrected. Here the lead leg is scored against handedness; on the real throw below, the ankle-path rule then in use
 picked the wrong leg from behind even on a projected 7-camera skeleton (no detector error), so pitchers now get the
-leg opposite the throwing arm (see below). **Film pitchers from the side (glove side or arm side).**
+leg opposite the throwing arm (see below). **Film pitchers from the side (glove side or arm side).** If the lead foot is
+still moving at the wrist-speed peak, the summary warns that foot plant and release are unreliable (a stride without
+a throw, or the wrong throwing arm: on the development pitchers every such case at 30 fps without jitter had the arm
+wrong). Searching on for the plant after the peak fixed one real shadow rep but made the motion-capture pitches and
+swings worse, so it is not done.
 
 Joint angles on the 200 test pitches of the old split by pitch (the angles do not depend on the offsets): the 2D image angle at the phone frame nearest the true foot plant / release
 against the 3D angle (knee and elbow flexion, trunk tilt from vertical), 30 fps, median absolute error, perfect
