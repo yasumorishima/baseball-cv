@@ -74,25 +74,36 @@ def main():
     ap.add_argument("--cams", default="15,16,17,18,19,20,21,22")
     ap.add_argument("--work", default=None)
     ap.add_argument("--out", default="data/output/video_pose_obp_blur_validation.json")
+    ap.add_argument("--kp-cache", default=None, help="folder for the detected keypoints of each blurred clip (npz); "
+                    "reused when present, so a rule change needs no new detection. Keep it out of git.")
     a = ap.parse_args()
     work = Path(a.work or tempfile.mkdtemp())
     work.mkdir(parents=True, exist_ok=True)
     res = json.loads(Path(a.out).read_text())["cameras"] if Path(a.out).exists() else {}
     for c in a.cams.split(","):
         cam = f"cam{c}"
-        frames = read(Path(a.videos) / f"{cam}.mp4")
+        need = [s_ for s_ in SETTINGS for ph in s_[2] if not (a.kp_cache and (Path(a.kp_cache) / f"{cam}_{s_[0]}_{s_[1]}_{ph}.npz").exists())]
+        frames = read(Path(a.videos) / f"{cam}.mp4") if need else None
         kb = np.load(Path(a.kp2d) / f"{cam}.npz")["box"]  # the study's pitcher box per frame: pick its centre
         res[cam] = {}
         for fps, n, phases in SETTINGS:
             step = int(round(SRC_FPS / fps))
             rows = []
             for ph in phases:
-                out, t = blurred(frames, step, n, ph)
-                path = work / f"{cam}_{fps}_{n}_{ph}.avi"
-                write(out, fps, path)
-                b = kb[min(int(round(t[0])) - FIRST, len(kb) - 1)]
-                K, S, nbox, vfps, *_ = vp.detect(path, ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), None, None)
-                path.unlink()
+                cache = Path(a.kp_cache) / f"{cam}_{fps}_{n}_{ph}.npz" if a.kp_cache else None
+                if cache is not None and cache.exists():
+                    z = np.load(cache)
+                    K, S, nbox, t = z["K"], z["S"], z["nbox"], z["t"]
+                else:
+                    out, t = blurred(frames, step, n, ph)
+                    path = work / f"{cam}_{fps}_{n}_{ph}.avi"
+                    write(out, fps, path)
+                    b = kb[min(int(round(t[0])) - FIRST, len(kb) - 1)]
+                    K, S, nbox, vfps, *_ = vp.detect(path, ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), None, None)
+                    path.unlink()
+                    if cache is not None:
+                        cache.parent.mkdir(parents=True, exist_ok=True)
+                        np.savez(cache, K=K, S=S, nbox=nbox, t=np.asarray(t))
                 r = {"phase": ph, "frames_without_person": int((nbox == 0).sum())}
                 for view in (None, CAM_VIEW[cam]):
                     _, _, info = vp.analyse(K, S, fps, "pitch", view)

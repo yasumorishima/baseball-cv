@@ -10,10 +10,13 @@ cameras 17 and 21), foot plant = 861 (Theia3D right ankle, foot flat). The pitch
 Decimating 360 fps keypoints gives no extra motion blur, so a real phone clip at the same rate will do worse.
 
 usage: python validate_video_pose_obp_pitch.py --kp2d ../pitching-pose-one-camera/results/kp2d
+       python validate_video_pose_obp_pitch.py --kp2d - --r2 ../pitching-pose-one-camera/results/r2 \\
+           --study ../pitching-pose-one-camera --out data/output/video_pose_obp_pitch_validation_r2.json
 Output: data/output/video_pose_obp_pitch_validation.json (numbers only; OBP-derived -> CC BY-NC-SA 4.0).
 """
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -56,11 +59,25 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--kp2d", required=True)
     ap.add_argument("--out", default="data/output/video_pose_obp_pitch_validation.json")
+    ap.add_argument("--r2", help="instead of the detector: the study's leave-one-out 7-camera skeletons "
+                    "(results/r2/r2_minus<cam>.npz) projected into each camera (no detector error); needs --study")
+    ap.add_argument("--study", help="pitching-pose-one-camera checkout (for src/rig.py and work/calibration)")
     a = ap.parse_args()
     res = {}
-    for p in sorted(Path(a.kp2d).glob("cam*.npz")):
+    if a.r2:
+        sys.path.insert(0, str(Path(a.study) / "src"))
+        import rig
+        Pc = rig.load(str(Path(a.study) / "work" / "calibration"))
+    for p in sorted(Path(a.r2 or a.kp2d).glob("r2_minus*.npz" if a.r2 else "cam*.npz")):
         d = np.load(p)
-        K, S, fr = d["keypoints"].astype(float), d["scores"].astype(float), d["frames"]
+        if a.r2:
+            cam = int(p.stem.replace("r2_minus", ""))
+            K = rig.project(Pc[cam], d["X"])
+            S, fr = np.isfinite(K).all(-1).astype(float), d["frames"]
+            K = np.nan_to_num(K)  # undefined joints get score 0, so analyse() ignores them
+            p = Path(f"cam{cam}")
+        else:
+            K, S, fr = d["keypoints"].astype(float), d["scores"].astype(float), d["frames"]
         res[p.stem] = {}
         for step in (1, 3, 6, 12):
             rows = run(K, S, fr, step)
@@ -72,6 +89,7 @@ def main():
                 f"release_error_view_{CAM_VIEW[p.stem]}": stats(rows_v, "release", RELEASE), "plant_error": stats(rows, "plant", FOOT_PLANT)}
     out = {"what": __doc__.split("\n")[0], "reference": {"release": RELEASE, "foot_plant": FOOT_PLANT,
            "source_fps": SRC_FPS, "throwing_arm": ARM, "lead_leg": LEAD},
+           "input": "projected 7-camera skeleton (r2_minus<cam>)" if a.r2 else "detector keypoints (kp2d)",
            "note": "error = estimate - reference in ms; every starting phase of the decimation counted; one throw, "
                    "one pitcher; decimated keypoints have no extra motion blur.",
            "licence": "derived from OpenBiomechanics Project data, CC BY-NC-SA 4.0", "cameras": res}

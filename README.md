@@ -240,13 +240,15 @@ Hence off by default.
 times) were seen by a virtual camera (7 m away, 1.2 m high) from 8 directions and decimated to phone frame rates
 (`validate_video_pose_hitting.py`). Rules and offsets were chosen on half of the swings; the numbers below are from
 the other 321. Keypoints are perfect here (or with added jitter), so the image detector is **not** tested: real
-clips will be worse. Medians of the absolute error at 60 fps ([full tables](data/output/)):
+clips will be worse. The split is by swing, not by hitter: every hitter has swings in both halves, so the offsets
+are not tested on unseen hitters. At 60 fps: event times = estimate − truth, median and (10th–90th percentile) in ms;
+angles = median absolute error. A range covers the views in that row ([full tables](data/output/)):
 
-| camera | lead leg found | foot plant (ms) | contact (ms) | lead knee at plant | back knee at contact | trunk tilt at contact | lead elbow at contact |
-|---|---|---|---|---|---|---|---|
-| side (chest or back) | 321/321 | −8 to 0 | −3 | 1.3–1.4° | 0.9–1.7° | 0.6–1.4° | 22–29° |
-| 45° (4 directions) | 321/321 | −19 to +11 | −8 to +3 | 3.5–8.2° | 3.7–14° | 1.3–20° | 31–46° |
-| straight in front / behind | 318–321/321 | +25 to +28 | +31 to +47 | 14–17° | 19–26° | 23–30° | 18–23° |
+| camera | lead leg found | foot plant (ms) | contact (ms) | lead knee at plant | lead knee at contact | back knee at contact | trunk tilt at contact | lead elbow at contact |
+|---|---|---|---|---|---|---|---|---|
+| side (chest or back) | 321/321 | −8 to 0 (−47…+31) | −3 (−14…+6) | 1.3–1.4° | 14–19° | 0.9–1.7° | 0.6–1.4° | 22–29° |
+| 45° (4 directions) | 321/321 | −19 to +11 (−56…+61) | −8 to +3 (−17…+19) | 3.5–8.2° | 1–40° | 3.7–14° | 1.3–20° | 31–46° |
+| straight in front / behind | 318–321/321 | +25 to +28 (−28…+181) | +31 to +47 (−19…+183) | 14–17° | 10° | 19–26° | 23–30° | 18–23° |
 
 With keypoint jitter of 2 % of body height the side view still found the lead leg in 320–321/321 swings and contact
 within −6 to −3 ms (median). At 30 fps contact comes about 20 ms late from the side. **Film batters square from the
@@ -255,14 +257,15 @@ side**; the elbow is not measurable from any single 2D view here.
 **Pitcher** — one throw from the 8-camera study in
 [pitching-pose-one-camera](https://github.com/yasumorishima/pitching-pose-one-camera), run through this tool after
 dropping frames to 120, 60 and 30 fps: lead-knee RMSE vs Theia3D about 4° at every rate from the front-quarter,
-glove-side camera; elbow 29–39° off. Frame dropping does not reproduce a phone's motion blur or rolling shutter, so
+glove-side camera (camera 18 only; that run's output was not kept); elbow 29–39° off. Frame dropping does not reproduce a phone's motion blur or rolling shutter, so
 phone accuracy itself is not measured.
 
 **Pitcher, many pitchers (no video)** — the same check as for batters: 403 OBP pitches with measured ball release
 (`BR_time`) and foot plant (`fp_100_time`, force plate) seen by a virtual camera (7 m, 1.2 m high) from 8 directions
 (`validate_video_pose_pitching.py`). The release offset per `--view` (one table for 30 fps clips, one for 60 fps) is
 the median error of the raw wrist-speed peak on the 203 even-numbered pitches; the other 200 were scored once with
-it, and the numbers below are those 200. Perfect keypoints: the image detector is **not** tested. Error = estimate −
+it, and the numbers below are those 200. The split is by pitch, not by pitcher: all 100 pitchers have pitches in both
+halves, so the offsets are not tested on unseen pitchers. Perfect keypoints: the image detector is **not** tested. Error = estimate −
 truth, median (90th percentile of the absolute error) in ms ([full tables](data/output/)):
 
 | camera (0° = toward home, + = throwing-arm side) | `--view` | throwing arm found (30 fps) | release, no view, 30 fps | release, 30 fps | release, 60 fps | foot plant, 30 fps |
@@ -282,9 +285,10 @@ from every direction (at 30 fps an offset under half a frame changes nothing). 1
 similar numbers (`data/output/`). Camera height 0.5 / 1.2 / 3 m at 7 m, and 4 / 15 m away (15 m also 5 m high), 30 fps: from the
 sides the release stays within −8…+17 ms (median) and the lead knee at plant within 2–5°; from the front, behind and
 the arm-side diagonal a high camera makes the knees worse (up to 30°) (`..._30fps_d*_h*.json`). The foot plant comes early everywhere (the "5 % of the stride left" rule fires
-before the force plate's full weight; against the 10 % weight moment it is −31…+8 ms except at +135°); it is not
-corrected. On the real 8-camera throw below the lead leg *was* wrong from behind, so that failure comes from the
-detected keypoints, not from the rule. **Film pitchers from the side (glove side or arm side).**
+before the force plate's full weight; against the 10 % weight moment it is −28…+8 ms at 30 fps except at +135°); it is not
+corrected. Here the lead leg is scored against handedness; on the real throw below, the ankle-path rule then in use
+picked the wrong leg from behind even on a projected 7-camera skeleton (no detector error), so pitchers now get the
+leg opposite the throwing arm (see below). **Film pitchers from the side (glove side or arm side).**
 
 Joint angles on the same 200 pitches: the 2D image angle at the phone frame nearest the true foot plant / release
 against the 3D angle (knee and elbow flexion, trunk tilt from vertical), 30 fps, median absolute error, perfect
@@ -306,33 +310,42 @@ From the sides the knees are within about 2–7° (up to 8° with jitter) and th
 From the front or behind the glove elbow and the knees are far off (foreshortening).
 
 Events on that throw (with a ball) from all 8 cameras (`validate_video_pose_obp_pitch.py`, the study's own 2D
-keypoints, every starting frame of the decimation; nothing tuned). Reference: release 975 (ball leaves the fingertips,
+keypoints, every starting frame of the decimation; nothing tuned on this throw; lead leg = opposite the throwing arm). Reference: release 975 (ball leaves the fingertips,
 seen in the video), foot plant 861 (Theia3D, foot flat). Left-handed pitcher; direction 0° = toward home plate,
 + = throwing-arm side. Error = estimate − reference, median [min, max] in ms
 ([full table](data/output/video_pose_obp_pitch_validation.json)):
 
 | camera (direction) | lead leg right, 30 fps | release, 60 fps | release, 30 fps | foot plant, 60 fps | foot plant, 30 fps | release, 30 fps, `--view` |
 |---|---|---|---|---|---|---|
-| 19 (+29°, catcher side) | 10/12 | +43 [+36, +50] | +63 [+47, +78] | +54 [+44, +183] | +72 [+39, +383] | +29 [+14, +44] (`home45-arm`) |
+| 19 (+29°, catcher side) | 12/12 | +43 [+36, +50] | +63 [+47, +78] | +54 [+44, +183] | +72 [+39, +203] | +29 [+14, +44] (`home45-arm`) |
 | 21 (+68°, arm side) | 12/12 | −7 [−14, +17] | +1 [−14, +50] | −54 [−61, −33] | −32 [−56, −14] | +1 [−14, +50] (`side-arm`) |
 | 18 (−70°, glove side) | 12/12 | −10 [−17, −3] | −14 [−78, +19] | +15 [+3, +25] | +14 [−19, +67] | −14 [−78, +19] (`side-glove`) |
 | 22 (−107°, glove side) | 12/12 | −24 [−33, −14] | −4 [−25, +25] | −17 [−28, 0] | +1 [−14, +42] | −4 [−25, +25] (`side-glove`) |
-| 17 (+115°, arm side, behind) | 12/12 | −10 [−25, +14] | −54 [−81, −36] | +93 [−125, +331] | −110 [−125, −94] | −21 [−47, −3] (`behind45-arm`) |
-| 20 (+133°, arm side, behind) | **0/12** | +21 [+14, +28] | +68 [+53, +83] | +321 [+314, +328] | +382 [+364, +400] | +101 [+86, +117] (`behind45-arm`) |
-| 15 (−146°, behind) | **2/12** | −7 [−17, +3] | +7 [−28, +67] | +310 [+172, +319] | +324 [+156, +383] | −26 [−61, +33] (`behind45-glove`) |
-| 16 (−177°, straight behind) | 5/12 | −225 [−475, +19] | +25 [−475, +42] | −79 [−158, +267] | +329 [−158, +356] | −42 [−542, −25] (`behind`) |
+| 17 (+115°, arm side, behind) | 12/12 | −10 [−25, +14] | −54 [−81, −36] | −121 [−128, +300] | −110 [−125, −94] | −21 [−47, −3] (`behind45-arm`) |
+| 20 (+133°, arm side, behind) | 12/12 | +21 [+14, +28] | +68 [+53, +83] | −118 [−128, −106] | −104 [−125, −28] | +101 [+86, +117] (`behind45-arm`) |
+| 15 (−146°, behind) | 12/12 | −7 [−17, +3] | +7 [−28, +67] | +178 [+142, +203] | +64 [+3, +214] | −26 [−61, +33] (`behind45-glove`) |
+| 16 (−177°, straight behind) | 11/12 | −225 [−475, +19] | +25 [−475, +42] | −79 [−158, +267] | +256 [−192, +294] | −42 [−542, −25] (`behind`) |
 
 From the sides (cameras 21, 18, 22) release and foot plant were within about ±80 ms at 30 fps (one frame = 33 ms).
 With the nearest `--view` (offsets chosen on motion capture, not on this throw) release moved closer from the catcher
 side and from camera 17, and further off from cameras 20, 15 and 16 (behind); the side views are unchanged (offset under half a frame).
-From behind the pitcher the lead leg was often wrong (the stride goes away from the camera), so the foot plant was
-off by 0.3 s; straight behind, the throwing arm was also sometimes wrong (−475 ms). **Film pitchers from the side.**
+Until 2026-12-02 the lead leg was the ankle with the longer image path; from behind it was wrong in 0/12 (camera 20),
+2/12 (15) and 5/12 (16) runs at 30 fps, with the foot plant +0.3 s off. The same failure (0/12 at cameras 15, 16, 20)
+happened on the study's leave-one-out 7-camera skeleton projected into each camera (`--r2`, no detector error;
+[table](data/output/video_pose_obp_pitch_validation_r2.json)): this clip starts after the leg lift, and from there
+to release the two ankles move about the same distance in 3D (1.86 vs 1.90 m), so the back foot's drag wins in the
+image. Now the lead leg follows the throwing arm (right in every run where the arm is right). The foot plant from
+behind is still 0.1–0.35 s off, also on the projected skeleton (camera 20 −110, 15 +40, 16 +211 ms median at 30 fps):
+the stride goes away from the camera. Straight behind, the throwing arm itself was sometimes wrong (−475 ms).
+Release on real keypoints tends to be early from the sides at 120 fps (−11…−31 ms at cameras 21, 18, 22; the iPhone
+clip below −15 ms), which motion capture (−8…+11 ms) does not show. **Film pitchers from the side.**
 One throw, one pitcher, no extra blur: a guide to camera placement, not an accuracy claim for phone clips.
 
 **A real phone clip of the same pitcher**: OBP's public `cv_media.zip` holds an iPhone 13 Pro slow-motion clip of a
 throw (about 200 fps, roughly from the throwing-arm side, `--view side-arm`). Labelled frame by frame at full
 resolution (release = first frame with a gap between ball and fingertips; foot plant = the lead foot stops and is flat):
-release estimate −15 ms (3 frames early), foot plant −30 ms (6 frames early). One clip; the clip is kept privately for
+release estimate −15 ms (3 frames early), foot plant −30 ms (6 frames early). Labelled by Claude by eye, one
+labeller, no second check (the owner asked for it). One clip; the clip is kept privately for
 evaluation, not here.
 
 **Motion blur on that throw** (`validate_video_pose_obp_blur.py`): the 360 fps videos were turned into 30 / 60 fps
@@ -344,16 +357,17 @@ starting frames each. "Sharp" = single frames at the same rate. Release error (n
 | camera | lead leg right (30 fps: sharp / full blur) | release, 30 fps sharp | 30 fps, 1/60 s blur | 30 fps, full 1/30 s blur | 60 fps, full 1/60 s blur | foot plant, 30 fps full blur |
 |---|---|---|---|---|---|---|
 | 21 (+68°, arm side) | 4/4 / 4/4 | −1 [−14, +11] | −7 [−40, +10] | −119 [−132, −107] | −36 [−57, −15] | −44 [−57, −32] |
-| 18 (−70°, glove side) | 4/4 / 3/4 | −10 [−72, +19] | −11 [−107, +18] | +22 [−24, +335] | −3 [−7, +1] | +6 [−7, +651] |
+| 18 (−70°, glove side) | 4/4 / 4/4 | −10 [−72, +19] | −11 [−107, +18] | +22 [−24, +335] | −3 [−7, +1] | −3 [−15, +10] |
 | 22 (−107°, glove side) | 4/4 / 4/4 | −10 [−22, +3] | −3 [−74, +35] | +31 [−74, +68] | −3 [−7, +1] | +131 [−24, +185] |
-| 19 (+29°, catcher side) | 4/4 / 2/4 | +65 [+53, +78] | +72 [+60, +85] | +60 [−107, +110] | +64 [+60, +68] | +243 [+10, +393] |
-| 17 (+115°, arm side, behind) | 4/4 / 3/4 | −60 [−81, −39] | +81 [−99, +93] | −153 [−174, +68] | −3 [−15, +10] | −103 [−124, +385] |
-| 20 (+133°, arm side, behind) | 0/4 / 2/4 | +65 [+53, +78] | +64 [+51, +76] | −44 [−157, +68] | +22 [+18, +26] | +122 [−140, +385] |
-| 15 (−146°, behind) | 0/4 / 1/4 | +7 [−6, +19] | +72 [−15, +93] | +31 [−40, +101] | +56 [+51, +60] | +330 [−24, +385] |
-| 16 (−177°, straight behind) | 2/4 / 0/4 | +24 [+11, +36] | +31 [+18, +43] | +39 [+26, +51] | −94 [−215, +26] | +347 [+335, +360] |
+| 19 (+29°, catcher side) | 4/4 / 4/4 | +65 [+53, +78] | +72 [+60, +85] | +60 [−107, +110] | +64 [+60, +68] | +114 [+10, +151] |
+| 17 (+115°, arm side, behind) | 4/4 / 4/4 | −60 [−81, −39] | +81 [−99, +93] | −153 [−174, +68] | −3 [−15, +10] | −111 [−124, −99] |
+| 20 (+133°, arm side, behind) | 4/4 / 4/4 | +65 [+53, +78] | +64 [+51, +76] | −44 [−157, +68] | +22 [+18, +26] | −111 [−140, −49] |
+| 15 (−146°, behind) | 4/4 / 4/4 | +7 [−6, +19] | +72 [−15, +93] | +31 [−40, +101] | +56 [+51, +60] | +176 [−24, +293] |
+| 16 (−177°, straight behind) | 4/4 / 4/4 | +24 [+11, +36] | +31 [+18, +43] | +39 [+26, +51] | −94 [−215, +26] | +239 [+218, +326] |
 
 From the sides, a 1/60 s shutter costs little, but **a full 1/30 s shutter at 30 fps breaks the release estimate**
-(camera 21: −119 ms in all 4 runs; camera 18: one run +335 ms) and sometimes the foot plant. At 60 fps with its full
+(camera 21: −119 ms in all 4 runs; camera 18: one run +335 ms) and sometimes the foot plant (camera 22 +131 ms).
+Lead leg (opposite the throwing arm, re-run 2026-12-02) right in every run. At 60 fps with its full
 1/60 s shutter the side views had medians of −36…−3 ms. **Film at 60 fps, or in bright light (short shutter)**.
 
 **The detector on real baseball footage** (`validate_video_pose_penn.py`): Penn Action (Zhang, Zhu & Derpanis,

@@ -108,6 +108,23 @@ def test_analyse_pitch_view_moves_release_only():
     assert b["events"]["foot_plant"] == a["events"]["foot_plant"] and b["view"] == "home"
 
 
+def test_analyse_pitch_lead_is_glove_side_bat_uses_path():
+    T, fps = 120, 60.0
+    K = np.zeros((T, 17, 2))
+    K[:, 5:17] = [[100.0, 100]] * 12
+    t = np.arange(T)
+    K[:, 9, 0] = 100 + 200 / (1 + np.exp(-(t - 60) / 2.0))  # left wrist fastest: left-handed thrower
+    K[:, 15, 0] = 100 + 80 / (1 + np.exp(-(t - 40) / 4.0))  # left ankle moves more (back foot drag seen from behind)
+    K[:, 16, 0] = 100 + 30 / (1 + np.exp(-(t - 40) / 4.0))
+    S = np.ones((T, 17))
+    _, _, p = vp.analyse(K, S, fps, "pitch")
+    _, _, b = vp.analyse(K, S, fps, "bat")
+    assert p["active_arm"] == "left" and p["lead_leg"] == "right"
+    assert p["ankle_path_px"]["left"] > p["ankle_path_px"]["right"] and b["lead_leg"] == "left"
+    K[:, 9, 0], K[:, 10, 0] = 100, 100 + 200 / (1 + np.exp(-(t - 60) / 2.0))
+    assert vp.analyse(K, S, fps, "pitch")[2]["lead_leg"] == "left"  # right-handed thrower
+
+
 def test_pick_bat_diagonal_held_and_best_score():
     hands = np.array([100.0, 100])
     # bat from the hands up-right: box (100,20)-(180,100) -> knob (100,100), end (180,20)
