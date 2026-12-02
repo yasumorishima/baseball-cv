@@ -39,14 +39,16 @@ def main():
     ap.add_argument("--root", required=True)
     ap.add_argument("--every", type=int, default=5)
     ap.add_argument("--out", default="data/output/video_pose_penn_validation.json")
+    ap.add_argument("--pose-mode", choices=["balanced", "performance"], default="balanced")
+    ap.add_argument("--actions", default="baseball_pitch,baseball_swing")
     a = ap.parse_args()
-    body = Body(mode="balanced", backend="onnxruntime", device="cpu")
+    body = Body(mode=a.pose_mode, backend="onnxruntime", device="cpu")
     root = Path(a.root)
     res = {}
     for f in sorted((root / "labels").glob("*.mat")):
         L = loadmat(f)
         act0 = str(L["action"][0])
-        if act0 not in ("baseball_pitch", "baseball_swing"):
+        if act0 not in a.actions.split(","):
             continue
         act = f"{act0} / {str(L['pose'][0])}"  # Penn's coarse viewpoint label
         r = res.setdefault(act, {"sequences": 0, "frames": 0, "no_person": 0, "err": [], "pck": [], "swap": [],
@@ -86,7 +88,7 @@ def main():
                     r["ang"][n].append(abs(flex(K, p, q, t) - flex(G, p, q, t)))
         if r["sequences"] % 20 == 0:
             print(act, f.stem, r["frames"], flush=True)
-    out = {"what": __doc__.split("\n")[0], "every_nth_frame": a.every,
+    out = {"what": __doc__.split("\n")[0], "every_nth_frame": a.every, "pose_mode": a.pose_mode,
            "source": "Penn Action, Zhang, Zhu & Derpanis, ICCV 2013 (licence not stated; aggregates only)", "actions": {}}
     for act0 in ("baseball_pitch", "baseball_swing"):  # pooled over viewpoints
         rs = [r for k, r in res.items() if k.startswith(act0)]

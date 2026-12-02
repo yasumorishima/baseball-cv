@@ -288,7 +288,8 @@ def lead_leg(K, until=None, fps=None):
     """'left'/'right': the stride leg = the ankle with the longer image path up to frame `until` (release/contact),
     measured after a 4 Hz low-pass (the stride is slow and large; this removes keypoint jitter that otherwise adds
     path to both feet). Stop at `until`: afterwards the back leg often swings through. Chosen on the development
-    half of the OBP hitting swings (validate_video_pose_hitting.py)."""
+    half of the OBP hitting swings (validate_video_pose_hitting.py). Batters only: analyse() gives pitchers the
+    leg opposite the throwing arm."""
     K = (K if until is None else K[:until + 1]).copy()
     if fps:
         for j in (15, 16):
@@ -363,10 +364,10 @@ def draw(K, S, W, H, active, i, label, bat_end=None, bat_estimated=False):
 
 
 # ---------------- main ----------------
-def detect(video, pick, start_s, end_s, bat=False):
+def detect(video, pick, start_s, end_s, bat=False, pose_mode="balanced"):
     import cv2
     from rtmlib import Body
-    body = Body(mode="balanced", backend="onnxruntime", device="cpu")
+    body = Body(mode=pose_mode, backend="onnxruntime", device="cpu")
     batdet = BatDetector() if bat else None
     B = []
     cap = cv2.VideoCapture(str(video))
@@ -428,6 +429,11 @@ def analyse(K, S, fps, mode, view=None):
     active, speed = fast_wrist(Kf, fps)
     rc = wrist_peak(Kf, fps, active, mode)
     lead, path = lead_leg(Kf, rc, fps)
+    if mode == "pitch":
+        # a pitcher strides with the glove-side leg. The ankle-path rule fails from behind when the clip starts after
+        # the leg lift: OBP 8-camera throw, cameras 15/16/20 with the study's 7-camera skeleton projected in, 0/12
+        # at 30 fps (3D paths over 700-975: 1.86 vs 1.90 m). The path stays in the summary for reference.
+        lead = "right" if active == "left" else "left"
     A = angles(Kf)
     A["stride_over_leg_length"] = stride(Kf, lead)
     ev = events(Kf, fps, lead, rc)
@@ -454,6 +460,11 @@ def warnings_for(fps, S, mode="pitch", view=None):
                  "(403 motion-capture pitches). Pass --view.")
     if mode == "pitch" and view in ("home", "behind"):
         w.append("front/behind view: the hand moves toward the camera, so release is rough; film from the side.")
+    if mode == "pitch" and view in ("behind", "behind45-arm", "behind45-glove"):
+        w.append("from behind, the stride goes away from the camera: foot plant was 0.1-0.35 s off on a real throw "
+                 "even with perfect keypoints. Film from the side for the foot plant.")
+    if mode == "pitch":
+        w.append("lead leg = the leg opposite the throwing arm (fastest wrist); if the throwing arm is wrong, so is it.")
     if fps < 120:
         w.append(f"{fps:.0f} fps: a fast arm moves far between frames and blurs; elbow, wrist and release are rough. "
                  "Slow motion (240 fps) helps.")
@@ -482,12 +493,14 @@ def main():
     ap.add_argument("--bat-estimate", action="store_true",
                     help="batter: draw a dashed body-only bat estimate where the bat is not detected (off by default: "
                          "it failed on a real 30 fps clip, see README)")
+    ap.add_argument("--pose-mode", choices=["balanced", "performance"], default="balanced",
+                    help="rtmlib model size: balanced = YOLOX-m + RTMPose-m; performance = YOLOX-x + RTMPose-x (slower)")
     a = ap.parse_args()
     if a.view is not None and a.view not in (BAT_VIEWS if a.mode == "bat" else PITCH_VIEWS):
         ap.error(f"--view {a.view} is not a {a.mode} view; choose from {BAT_VIEWS if a.mode == 'bat' else PITCH_VIEWS}")
     import cv2
     pick = tuple(float(v) for v in a.pick.split(",")) if a.pick else None
-    K, S, nbox, fps, W, H, first, B = detect(a.input, pick, a.start, a.end, bat=a.mode == "bat")
+    K, S, nbox, fps, W, H, first, B = detect(a.input, pick, a.start, a.end, bat=a.mode == "bat", pose_mode=a.pose_mode)
     if len(K) == 0:
         raise SystemExit("no frame read")
     Kf, A, info = analyse(K, S, fps, a.mode, a.view)
