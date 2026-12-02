@@ -51,6 +51,9 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   hitter, test scored once): 7–9° median mid-swing on motion capture, but on the owner's clip it pointed roughly
   right in only 1 of 9 mid-swing frames (blurred wrists) → `--bat-estimate`, off by default. 10 tests; planted
   defects all caught after test additions.
+- 2026-12-02 (cloud, owner: save context on video work): video-pose-eval gets `analyze.py` (clip → videos/, reps
+  at wrist-speed peaks, video_pose per rep, csv rows, skeleton-only check sheet, ~1 line per rep) and `label.html`
+  (local frame labeller, frame numbers checked against OpenCV on the owner's clip). Use them for every new clip.
 
 ## What this is
 `statcast_correlation.py` downloads C3D trials from the OpenBiomechanics GitHub repo and builds `data/output/features_*.csv`; `body_efficiency_*.py` fit the efficiency models; `efficient_*_gif.py`, `llb_*.py`, `head_stability_*.py` draw the figures in `data/output/` that README embeds. `skeleton_video.py` is a MediaPipe demo on a user-supplied video (not in the repo).
@@ -66,9 +69,9 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
 4. Never suggest paid plans, upgrades or paid services (e.g. GitHub Pro), not even as a side note. If a feature is not available for free, say so and work around it for free or leave it (owner, 2026-12-01).
 
 ## Next tasks
-Waiting for the owner: a pitching clip **with a ball** (owner, 2026-12-01: "next time"). When it comes, ask the owner
-for the release and foot-plant frames, save the clip in video-pose-eval `videos/` with clips.csv + labels.csv, then evaluate the
-release estimate (peak wrist speed) against those labels. Recommended filming: one throw per clip, side-on, tripod,
+Waiting for the owner: a pitching clip **with a ball** (owner, 2026-12-01: "next time"). When it comes, run video-pose-eval `analyze.py`
+on it at once (saves it in `videos/` with clips.csv + labels.csv rows), commit, ask the owner to label it with
+`label.html`, then evaluate the release estimate (peak wrist speed) against those labels. Recommended filming: one throw per clip, side-on, tripod,
 whole body, slow motion if possible.
 Also waiting (owner, 2026-12-02: "no video now"): a swing clip shot at 60 fps (phone video setting, set once), to see
 whether the bat detector keeps the bat through the swing and whether `--bat-estimate` works with less blur.
