@@ -198,6 +198,7 @@ release/contact frames, angles there, warnings). Outputs go to `data/private/<cl
 ```bash
 pip install rtmlib==0.0.16 onnxruntime==1.20.1 opencv-python numpy
 python video_pose.py --input my_pitch.mp4 --mode pitch --view side-glove     # pitcher views below
+python video_pose.py --input my_pitch.mp4 --mode pitch --view side-glove --pose-mode performance  # larger model, slower
 python video_pose.py --input my_swing.mp4 --mode bat --view side           # where the camera stands (see below)
 python video_pose.py --input game.mp4 --mode bat --view side --pick 640,360 --start 2.0 --end 4.5
 ```
@@ -385,6 +386,18 @@ small, compressed clips; it says the 2D keypoints are usable, while the single-v
 Penn Action states no licence: only these aggregate numbers are kept; no frame or label is committed. Its joint
 pairs are listed as left, right on its page, but the first column matched the person's right side in 96–100 % of
 frames in every viewpoint here, so it was read as right.
+
+**A larger pose model, `--pose-mode performance`** (YOLOX-x + RTMPose-x instead of YOLOX-m + RTMPose-m; free, same
+licence, about 3.6× slower on CPU). The rule was set before running it: it becomes the default only if the Penn pitching
+share within 20 % rises by at least 2 points with no worse elbow error, **and** the full-blur 30 fps release from the
+sides is no worse; the Penn swing clips were run once at the end as a check. Result: Penn pitching 90.2 → 91.5 %
+(+1.3 points; pairs swapped 2.2 → 1.2 %; elbow 6.2–6.3 → 5.5–6.0°), swing 94.4 → 95.0 % (swapped 1.0 → 0.6 %), so the
+first condition failed and **the default stays `balanced`**. On the blurred OBP throw (30 fps, full 1/30 s shutter, 4
+runs each) the release median moved from −119 / +22 / +31 ms to −69 / +14 / −11 ms at cameras 21 / 18 / 22 and the
++335 ms outlier went away; at 60 fps (full 1/60 s) it was mixed (camera 21 −36 → −3, camera 22 −3 → −36 ms). One
+throw: worth trying for a blurred 30 fps clip, not proven
+([Penn](data/output/video_pose_penn_validation_performance.json),
+[blur](data/output/video_pose_obp_blur_validation_performance.json)).
 
 **Real-clip evaluation:** [video-pose-eval](https://github.com/yasumorishima/video-pose-eval) 🔒 *(private: real phone clips, hand labels, keypoints and the evaluation; nothing from it is published except numbers and skeleton lines)*
 

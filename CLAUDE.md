@@ -102,6 +102,13 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   both halves; not tested on unseen people), fp_10 range −28…+8 at 30 fps, real keypoints release early from the
   sides at 120 fps (−11…−31 ms), iPhone labels by Claude by eye, the camera-18 4° knee run had no kept output.
   14 tests; 2 planted defects in the new rule caught.
+- 2026-12-02 (cloud, owner: same order, step c): `--pose-mode performance` (rtmlib YOLOX-x + RTMPose-x, ~1.0 vs
+  0.28 s/frame on Penn frames). Criterion declared before running: default only if Penn pitching PCK@0.2 +2 points
+  (elbow not worse) and full-blur 30 fps side release not worse; swing run once at the end. Penn pitch 90.2 → 91.5 %
+  (fails +2), swing 94.4 → 95.0 % → default stays balanced, option kept. Blur (cams 21/18/22, 30 fps full exposure,
+  4 runs): release −119/+22/+31 → −69/+14/−11 ms, +335 outlier gone; 60 fps mixed. `data/output/video_pose_penn_
+  validation_performance.json`, `..._obp_blur_validation_performance.json`. Penn Action is re-downloadable from
+  cis.upenn.edu (3.2 GB tar; baseball = 340 sequences, ~0.5 GB extracted).
 
 ## What this is
 `statcast_correlation.py` downloads C3D trials from the OpenBiomechanics GitHub repo and builds `data/output/features_*.csv`; `body_efficiency_*.py` fit the efficiency models; `efficient_*_gif.py`, `llb_*.py`, `head_stability_*.py` draw the figures in `data/output/` that README embeds. `skeleton_video.py` is a MediaPipe demo on a user-supplied video (not in the repo).
