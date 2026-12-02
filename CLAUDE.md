@@ -36,7 +36,7 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   chest-side square view, 4 swings split by wrist-speed peaks: person found in every frame, lead leg left 4/4, foot
   plant matched the video; contact estimate looks 3-5 frames late by eye (no ball, so no firm truth). (2) Shadow
   pitching, right-handed, 5 reps (2 facing the camera, then side-on): lead leg left and arm right 5/5; foot plant
-  matched the ankle coordinates in all 5 (67, 242, 440, 535, 645). Rep 3 was a stride without an arm throw, so its
+  matched the ankle coordinates in all 5 (67, 242, 440, 535, 645). (Wrong for rep 3: see the 2026-12-02 foot-plant labels line.) Rep 3 was a stride without an arm throw, so its
   "release" is meaningless. Release cannot be judged without a ball; smoothing the wrist speed (median 3 or 5)
   moved it by 0-2 frames only, so the code was not changed. Lesson: Claude misjudged events twice from thumbnails
   and once from coordinates; judge events from owner labels (video-pose-eval), not by eye.
@@ -109,6 +109,11 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   4 runs): release −119/+22/+31 → −69/+14/−11 ms, +335 outlier gone; 60 fps mixed. `data/output/video_pose_penn_
   validation_performance.json`, `..._obp_blur_validation_performance.json`. Penn Action is re-downloadable from
   cis.upenn.edu (3.2 GB tar; baseball = 340 sequences, ~0.5 GB extracted).
+
+- 2026-12-02 (cloud, owner: option 1): Claude labelled the foot plant of the owner's 9 reps by eye (full-resolution crops,
+  one frame at a time; rule: lead foot stops and is flat; video-pose-eval labels.csv, PR #20). video_pose vs label at 30 fps:
+  swings −1/−1/+4/−1 frames, throws 0/0/−12/+4/−3. Throw 3 (stride, no arm throw): the plant search ends at the wrist-speed
+  "release" (440), while the foot is still in the air until 451. No code changed.
 
 ## What this is
 `statcast_correlation.py` downloads C3D trials from the OpenBiomechanics GitHub repo and builds `data/output/features_*.csv`; `body_efficiency_*.py` fit the efficiency models; `efficient_*_gif.py`, `llb_*.py`, `head_stability_*.py` draw the figures in `data/output/` that README embeds. `skeleton_video.py` is a MediaPipe demo on a user-supplied video (not in the repo).
