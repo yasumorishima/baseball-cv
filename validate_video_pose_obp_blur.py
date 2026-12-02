@@ -74,19 +74,22 @@ def main():
     ap.add_argument("--cams", default="15,16,17,18,19,20,21,22")
     ap.add_argument("--work", default=None)
     ap.add_argument("--out", default="data/output/video_pose_obp_blur_validation.json")
+    ap.add_argument("--pose-mode", choices=["balanced", "performance"], default="balanced")
+    ap.add_argument("--settings", default=None, help="only these fps:exposure pairs, e.g. 30:12,60:6")
     ap.add_argument("--kp-cache", default=None, help="folder for the detected keypoints of each blurred clip (npz); "
                     "reused when present, so a rule change needs no new detection. Keep it out of git.")
     a = ap.parse_args()
+    settings = [s_ for s_ in SETTINGS if a.settings is None or f"{s_[0]}:{s_[1]}" in a.settings.split(",")]
     work = Path(a.work or tempfile.mkdtemp())
     work.mkdir(parents=True, exist_ok=True)
     res = json.loads(Path(a.out).read_text())["cameras"] if Path(a.out).exists() else {}
     for c in a.cams.split(","):
         cam = f"cam{c}"
-        need = [s_ for s_ in SETTINGS for ph in s_[2] if not (a.kp_cache and (Path(a.kp_cache) / f"{cam}_{s_[0]}_{s_[1]}_{ph}.npz").exists())]
+        need = [s_ for s_ in settings for ph in s_[2] if not (a.kp_cache and (Path(a.kp_cache) / f"{cam}_{s_[0]}_{s_[1]}_{ph}.npz").exists())]
         frames = read(Path(a.videos) / f"{cam}.mp4") if need else None
         kb = np.load(Path(a.kp2d) / f"{cam}.npz")["box"]  # the study's pitcher box per frame: pick its centre
         res[cam] = {}
-        for fps, n, phases in SETTINGS:
+        for fps, n, phases in settings:
             step = int(round(SRC_FPS / fps))
             rows = []
             for ph in phases:
@@ -99,7 +102,8 @@ def main():
                     path = work / f"{cam}_{fps}_{n}_{ph}.avi"
                     write(out, fps, path)
                     b = kb[min(int(round(t[0])) - FIRST, len(kb) - 1)]
-                    K, S, nbox, vfps, *_ = vp.detect(path, ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), None, None)
+                    K, S, nbox, vfps, *_ = vp.detect(path, ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), None, None,
+                                                  pose_mode=a.pose_mode)
                     path.unlink()
                     if cache is not None:
                         cache.parent.mkdir(parents=True, exist_ok=True)
@@ -125,7 +129,7 @@ def main():
             print(f"{cam} {fps}fps exp{n:2d}  arm {v['arm_ok']} lead {v['lead_ok']}  release {f(v['release_raw'])}"
                   f"  with view {f(v['release_view'])}  plant {f(v['plant'])}", flush=True)
         out = {"what": __doc__.split("\n")[0], "reference": {"release": RELEASE, "foot_plant": FOOT_PLANT},
-               "note": "error = estimate - reference (ms); exposure = 360 fps frames averaged per output frame",
+               "pose_mode": a.pose_mode, "note": "error = estimate - reference (ms); exposure = 360 fps frames averaged per output frame",
                "licence": "derived from OpenBiomechanics Project data, CC BY-NC-SA 4.0", "cameras": res}
         Path(a.out).write_text(json.dumps(out, indent=1) + "\n")
 
