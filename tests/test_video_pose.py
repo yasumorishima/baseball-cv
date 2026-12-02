@@ -143,3 +143,19 @@ def test_estimate_bat_window_missing_only_and_length(tmp_path):
     assert np.allclose(out[20], [[110, 200], [110, 120]])
     # no events -> nothing estimated
     assert not vp.estimate_bat(K, 30.0, bat, {"foot_plant": None, "release_or_contact": 40}, model)[1].any()
+
+
+def test_person_boxes_drops_low_score_boxes():
+    S = np.zeros((3, 17))
+    S[0, 5:17] = 0.8          # a person
+    S[1, 5:17] = 0.25         # a jacket
+    S[2, 5:17] = 0.5          # on the threshold: kept
+    S[1, :5] = 0.99           # head points do not count
+    assert vp.person_boxes(S).tolist() == [0, 2]
+    assert vp.person_boxes(S[[1]]).tolist() == [0]        # none passes: keep all
+    S2 = np.full((2, 17), 0.9); S2[1, 5:11] = 0.1           # half the body joints weak: median 0.5 -> kept
+    assert vp.person_boxes(S2).tolist() == [0, 1]
+    S2[1, 5:12] = 0.1                                       # most body joints weak -> dropped
+    assert vp.person_boxes(S2).tolist() == [0]
+    S3 = np.full((2, 17), 0.9); S3[1, 5:17] = 0.6; S3[1, 5:10] = 0.0  # 5 joints hidden, 7 at 0.6: median 0.6
+    assert vp.person_boxes(S3).tolist() == [0, 1]                       # (a mean, 0.35, would drop it)

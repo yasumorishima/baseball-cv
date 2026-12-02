@@ -72,6 +72,18 @@ def choose_box(boxes, prev_centre=None, pick=None):
     return int(np.argmax(area))
 
 
+PERSON_SCORE_MIN = 0.5  # median body-joint score for a box to count as a person when there are several (owner's
+#   clip: the person 0.68-0.87, a jacket on a clothes rack 0.19-0.30); if no box passes, all are kept
+
+
+def person_boxes(scores, score_min=PERSON_SCORE_MIN):
+    """scores: (n, 17) keypoint scores of n boxes. Indices of the boxes whose median body-joint (5-16) score is at
+    least score_min; all of them if none passes (better a doubtful box than losing the person)."""
+    med = np.median(np.asarray(scores, float)[:, BODY], axis=1)
+    keep = np.where(med >= score_min)[0]
+    return keep if len(keep) else np.arange(len(med))
+
+
 # ---------------- bat ----------------
 def pick_bat(cands, hands, score_min=BAT_SCORE_MIN, reach=BAT_REACH):
     """cands: (n, 5) [score, x0, y0, x1, y1]; hands: (2,) wrist midpoint (NaN if unknown). Takes the best-scoring bat
@@ -357,13 +369,22 @@ def detect(video, pick, start_s, end_s, bat=False):
         if batdet is not None:
             B.append(batdet(img))
         boxes = np.asarray(body.det_model(img), float).reshape(-1, 4)
-        nbox.append(len(boxes))
         if len(boxes) == 0:
+            nbox.append(0)
             K.append(np.full((17, 2), np.nan)); S.append(np.zeros(17)); continue
+        if len(boxes) > 1:  # pose on every box; drop boxes that do not look like a person (e.g. a hanging jacket)
+            kk, ss = (np.asarray(x) for x in body.pose_model(img, bboxes=boxes.tolist()))
+            keep = person_boxes(ss)
+            boxes, kk, ss = boxes[keep], kk[keep], ss[keep]
+        else:
+            kk = ss = None
+        nbox.append(len(boxes))
         j = choose_box(boxes, prev, pick)
         prev = (boxes[j, :2] + boxes[j, 2:]) / 2
-        k, s = body.pose_model(img, bboxes=[boxes[j].tolist()])
-        K.append(np.asarray(k)[0]); S.append(np.asarray(s)[0])
+        if kk is None:
+            k, s = body.pose_model(img, bboxes=[boxes[j].tolist()])
+            kk, ss, j = np.asarray(k), np.asarray(s), 0
+        K.append(kk[j]); S.append(ss[j])
     cap.release()
     return np.array(K, float), np.array(S, float), np.array(nbox), fps, W, H, first, B
 
