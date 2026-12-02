@@ -86,6 +86,9 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   652 — owner to label). (4) Penn Action (no licence stated; aggregates only): detector vs human labels PCK@0.2 90 %
   pitch / 94 % swing, knees 6°, elbows 6–8° median; its pair order is right-first (first run had 97–99 % "swaps").
   No public dataset with labelled release / contact frames was found (web search).
+- 2026-12-02 (cloud, owner: "you can see it in the images"): Claude labelled the OBP iPhone throw by eye from
+  full-resolution frame-by-frame crops: release 655 (654 ball on the fingertips, 655 gap), foot plant 592 (foot stops,
+  flat). video_pose (side-arm): release −15 ms, plant −30 ms. README line added.
 
 ## What this is
 `statcast_correlation.py` downloads C3D trials from the OpenBiomechanics GitHub repo and builds `data/output/features_*.csv`; `body_efficiency_*.py` fit the efficiency models; `efficient_*_gif.py`, `llb_*.py`, `head_stability_*.py` draw the figures in `data/output/` that README embeds. `skeleton_video.py` is a MediaPipe demo on a user-supplied video (not in the repo).

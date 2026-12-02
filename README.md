@@ -329,6 +329,12 @@ From behind the pitcher the lead leg was often wrong (the stride goes away from 
 off by 0.3 s; straight behind, the throwing arm was also sometimes wrong (−475 ms). **Film pitchers from the side.**
 One throw, one pitcher, no extra blur: a guide to camera placement, not an accuracy claim for phone clips.
 
+**A real phone clip of the same pitcher**: OBP's public `cv_media.zip` holds an iPhone 13 Pro slow-motion clip of a
+throw (about 200 fps, roughly from the throwing-arm side, `--view side-arm`). Labelled frame by frame at full
+resolution (release = first frame with a gap between ball and fingertips; foot plant = the lead foot stops and is flat):
+release estimate −15 ms (3 frames early), foot plant −30 ms (6 frames early). One clip; the clip is kept privately for
+evaluation, not here.
+
 **Motion blur on that throw** (`validate_video_pose_obp_blur.py`): the 360 fps videos were turned into 30 / 60 fps
 clips by averaging consecutive frames (the light a slower camera collects while its shutter is open; written
 losslessly, so no compression or rolling shutter), and the detector and rules were run on them, 4 (30 fps) or 2 (60 fps)
