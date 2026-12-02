@@ -44,6 +44,13 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   the private video-pose-eval: `videos/` (2 clips), clips.csv (9 reps), labels.csv (empty, owner to label), outputs/
   (summary, pose, skeleton-only mp4). Rule fixed: evaluation clips live in that private repo so the cloud can evaluate
   them; nothing with a face goes public. Visible 🔒 links to it from this README, the profile and pitching-pose-one-camera.
+- 2026-12-02 (cloud, owner: "the bat should be red, like the C3D hitting skeleton"): batter clips draw the bat in
+  red (body one colour): official YOLOX-m COCO "baseball bat" box near the wrists → box diagonal. Owner's 30 fps dry
+  swings: bat found in 46/20/31/18 of 77 frames, lost in the blurred fast part; 19/20 checked frames on the bat.
+  Body-only bat estimate for the gap (`estimate_bat_dev.py`, kNN k=10 on OBP hitting blast_hand→sweet_spot, split by
+  hitter, test scored once): 7–9° median mid-swing on motion capture, but on the owner's clip it pointed roughly
+  right in only 1 of 9 mid-swing frames (blurred wrists) → `--bat-estimate`, off by default. 10 tests; planted
+  defects all caught after test additions.
 
 ## What this is
 `statcast_correlation.py` downloads C3D trials from the OpenBiomechanics GitHub repo and builds `data/output/features_*.csv`; `body_efficiency_*.py` fit the efficiency models; `efficient_*_gif.py`, `llb_*.py`, `head_stability_*.py` draw the figures in `data/output/` that README embeds. `skeleton_video.py` is a MediaPipe demo on a user-supplied video (not in the repo).
