@@ -80,6 +80,34 @@ def test_batter_contact_offsets_by_view():
     assert vp.batter_contact({"foot_plant": None}, 30, 60, "catcher") == 30
 
 
+def test_pitch_release_offsets_by_view_and_fps():
+    assert vp.pitch_release(100, 60, "home") == 100 - int(round(41.7 / 1000 * 60))
+    assert vp.pitch_release(100, 60, "home") == 97  # 41.7 ms = 2.5 frames -> 3
+    assert vp.pitch_release(100, 60, "behind45-arm") == 100 + 2  # -25 ms: release after the wrist peak
+    assert vp.pitch_release(100, 30, "home") == 98  # 30 fps table: 66.7 ms -> 2 frames
+    assert vp.pitch_release(100, 40, "behind45-glove") == 98  # 30 fps table 41.6 ms -> 1.66 -> 2 (60 fps table: 1)
+    assert vp.pitch_release(100, 44, "behind") == 100 - int(round(63.9 / 1000 * 44))  # below 45 fps: 30 fps table
+    assert vp.pitch_release(100, 45, "behind") == 100 - int(round(36.2 / 1000 * 45))  # 45 fps and up: 60 fps table
+    assert vp.pitch_release(100, 60, None) == 100 and vp.pitch_release(100, 60, "side") == 100  # batter name: none
+    assert vp.pitch_release(None, 60, "home") is None
+    assert vp.pitch_release(1, 120, "home") == 0  # never before the first frame
+
+
+def test_analyse_pitch_view_moves_release_only():
+    T, fps = 120, 60.0
+    K = np.zeros((T, 17, 2))
+    K[:, 5:17] = [[100.0, 100]] * 12
+    t = np.arange(T)
+    K[:, 10, 0] = 100 + 200 / (1 + np.exp(-(t - 60) / 2.0))  # right wrist: fastest at frame 60
+    K[:, 15, 0] = 100 + 50 / (1 + np.exp(-(t - 40) / 4.0))  # left ankle strides
+    S = np.ones((T, 17))
+    _, _, a = vp.analyse(K, S, fps, "pitch")
+    _, _, b = vp.analyse(K, S, fps, "pitch", "home")
+    assert "wrist_peak" not in a["events"] and b["events"]["wrist_peak"] == a["events"]["release_or_contact"]
+    assert b["events"]["release_or_contact"] == a["events"]["release_or_contact"] - 3
+    assert b["events"]["foot_plant"] == a["events"]["foot_plant"] and b["view"] == "home"
+
+
 def test_pick_bat_diagonal_held_and_best_score():
     hands = np.array([100.0, 100])
     # bat from the hands up-right: box (100,20)-(180,100) -> knob (100,100), end (180,20)
