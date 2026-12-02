@@ -208,7 +208,24 @@ back), `pitcher` (straight in front), `catcher` (straight behind).
 Batter clips also draw the **bat in red** (body in one colour, like the C3D hitting skeleton above): a COCO object
 detector (official YOLOX-m, Apache-2.0, fetched once and sha256-checked) finds a "baseball bat" box near the hands,
 and the bat is drawn as that box's diagonal (from the corner nearest the hands). At 30 fps the fast part of the swing blurs and the
-bat is usually not found there; such frames show no bat (it is never guessed). Slow motion should help.
+bat is usually not found there, and such frames show no bat. An option, `--bat-estimate` (**off by default**), fills
+frames from 0.5 s before foot plant to 0.3 s after contact with the bat **estimated from the body alone, drawn dashed**: k-nearest neighbours (k = 10) on 2D joint positions and velocities,
+built from OBP hitting swings (bat = `blast_hand` → `sweet_spot`) seen by the same virtual cameras
+(`estimate_bat_dev.py`, model `data/output/bat_direction_knn.npz`, 20,000 rows). Split by hitter: settings chosen on
+the 49 even-numbered sessions, then scored once on the other 49 (`data/output/bat_direction_validation.json`).
+Mid-swing (contact −250…+100 ms), bat angle error in the image, median / 90th percentile:
+
+| | perfect keypoints | keypoint noise 2 % of body height | forearm direction (simple rule) |
+|---|---|---|---|
+| 30 fps | 7.3° / 23.1° | 8.7° / 27.4° | 61.8° |
+| 60 fps | 7.4° / 23.3° | 9.3° / 30.8° | 61.7° |
+
+On the owner's real 30 fps dry swings, in frames where the detector did find the bat, the shipped model's
+estimate was 17° off (median; 90th percentile 49°; 115 frames, mostly the stance). **But mid-swing, where it is
+meant to help, it failed on that clip**: compared by eye with the blurred bat in 9 frames (frames 134–148), it pointed
+roughly the right way in 1 and was 90–180° off in most others. At 30 fps the wrists and elbows blur too, so the
+body keypoints it relies on are wrong there; the motion-capture test, with clean keypoints, cannot show this.
+Hence off by default.
 
 - **Consent first.** Film and process only people who agreed (and their guardians for minors; school and tournament
   rules may also apply). Keep the clips on your own computer; share only the skeleton output.

@@ -18,7 +18,12 @@ Batter: the bat is drawn in red where a COCO object detector (official YOLOX-m, 
 sha256-checked) finds a "baseball bat" box near the hands: bat = that box's diagonal, from the corner nearest
 the hands to the opposite one.
 At 30 fps the fast part of the swing is blurred and the bat is usually not found there; it is then not drawn
-(never guessed). Slow motion helps.
+from the detector. Optional (--bat-estimate, off by default) inside foot plant - 0.5 s ... contact + 0.3 s: a
+body-only estimate (dashed):
+k-nearest neighbours (k=10) on joint positions/velocities, built from OBP hitting swings (blast_hand -> sweet_spot)
+seen by virtual cameras (estimate_bat_dev.py). Test hitters, mid-swing: 7-9 deg median, 22-30 deg 90th percentile;
+on the owner's real clip (frames where the detector found the bat) 17 deg median, 49 deg p90; but mid-swing on that
+30 fps clip it pointed roughly right in only 1 of 9 frames checked by eye (blurred wrists/elbows). Not reliable.
 
 Models: rtmlib (Apache-2.0) YOLOX-m + RTMPose-m, weights trained on research-only datasets -> non-commercial use.
 
@@ -132,6 +137,60 @@ class BatDetector:
         o, sc = o[sc >= keep], sc[sc >= keep]
         b = o[:, :4] / r
         return np.c_[sc, b[:, 0] - b[:, 2] / 2, b[:, 1] - b[:, 3] / 2, b[:, 0] + b[:, 2] / 2, b[:, 1] + b[:, 3] / 2]
+
+
+BAT_MODEL = Path(__file__).resolve().parent / "data" / "output" / "bat_direction_knn.npz"
+BAT_K = 10
+BAT_EST_WINDOW_S = (-0.5, 0.3)  # estimate only from foot plant - 0.5 s to contact + 0.3 s (the validated range)
+
+
+def bat_features(K, fps):
+    """Body-only features for the bat direction: joints 5-16 relative to the wrist midpoint and elbow/wrist velocity,
+    in 2D torso lengths (per 0.1 s). Returns (T, 40) features, the wrist midpoint (T, 2) and the torso length."""
+    h = (K[:, 9] + K[:, 10]) / 2
+    s = np.nanmedian(np.linalg.norm((K[:, 5] + K[:, 6]) / 2 - (K[:, 11] + K[:, 12]) / 2, axis=1))
+    rel = (K[:, 5:17] - h[:, None]) / s
+    v = np.gradient(K[:, [7, 8, 9, 10]], axis=0) * fps / s / 10
+    return np.concatenate([rel.reshape(len(K), -1), v.reshape(len(K), -1)], 1), h, s
+
+
+def knn_predict(Fm, Ym, F, k=BAT_K):
+    """Mean target of the k nearest model rows (features standardised by the model's mean / sd)."""
+    mu, sd = Fm.mean(0), Fm.std(0) + 1e-9
+    A, Z = (Fm - mu) / sd, (F - mu) / sd
+    out = []
+    for i in range(0, len(Z), 2000):
+        d = (Z[i:i + 2000] ** 2).sum(1)[:, None] - 2 * Z[i:i + 2000] @ A.T + (A ** 2).sum(1)[None]
+        out.append(Ym[np.argpartition(d, k, axis=1)[:, :k]].mean(1))
+    return np.concatenate(out) if out else np.zeros((0, Ym.shape[1]))
+
+
+def estimate_bat(Kf, fps, bat, ev, model=BAT_MODEL):
+    """Fill frames without a detected bat (inside the validated window) from the body alone. bat: (T, 2, 2), NaN
+    where not detected. Returns (bat filled, estimated mask). Length = median detected bat length in this clip
+    (>= 5 detections), else the model's length in torso lengths."""
+    est = np.zeros(len(Kf), bool)
+    if ev.get("foot_plant") is None or ev.get("release_or_contact") is None or not Path(model).exists():
+        return bat, est
+    lo = ev["foot_plant"] + int(round(BAT_EST_WINDOW_S[0] * fps))
+    hi = ev["release_or_contact"] + int(round(BAT_EST_WINDOW_S[1] * fps))
+    F, h, s = bat_features(Kf, fps)
+    need = np.zeros(len(Kf), bool)
+    need[max(lo, 0):hi + 1] = True
+    need &= ~np.isfinite(bat[:, 0, 0]) & np.isfinite(F).all(1)
+    if not need.any():
+        return bat, est
+    m = np.load(model)
+    p = knn_predict(m["F"], m["Y"], F[need])
+    det = np.isfinite(bat[:, 0, 0])
+    L = np.median(np.linalg.norm(bat[det, 1] - bat[det, 0], axis=1)) if det.sum() >= 5 else None
+    u = p[:, :2] / np.linalg.norm(p[:, :2], axis=1, keepdims=True)
+    ln = (np.full(len(p), L) if L is not None else p[:, 2] * s)[:, None]
+    out = bat.copy()
+    out[need, 0] = h[need]
+    out[need, 1] = h[need] + u * ln
+    est[need] = True
+    return out, est
 
 
 # ---------------- filtering ----------------
@@ -256,7 +315,7 @@ def events(K, fps, lead, rc):
 
 
 # ---------------- drawing (skeleton only) ----------------
-def draw(K, S, W, H, active, i, label, bat_end=None):
+def draw(K, S, W, H, active, i, label, bat_end=None, bat_estimated=False):
     """active: throwing arm drawn red ("left"/"right"), or None (batter: body one colour, the bat red)."""
     import cv2
     img = np.full((H, W, 3), 24, np.uint8)
@@ -266,7 +325,13 @@ def draw(K, S, W, H, active, i, label, bat_end=None):
             col = (60, 60, 255) if (p, q) in arm else (80, 230, 80)
             cv2.line(img, tuple(map(int, K[i, p])), tuple(map(int, K[i, q])), col, max(2, W // 300))
     if bat_end is not None and np.isfinite(bat_end).all():  # bat: (2, 2) knob end, far end
-        cv2.line(img, tuple(map(int, bat_end[0])), tuple(map(int, bat_end[1])), (60, 60, 255), max(3, W // 200))
+        a, b, th = np.asarray(bat_end[0], float), np.asarray(bat_end[1], float), max(3, W // 200)
+        if not bat_estimated:  # detected: solid
+            cv2.line(img, tuple(map(int, a)), tuple(map(int, b)), (60, 60, 255), th)
+        else:  # estimated from the body: dashed
+            for t0 in np.arange(0, 1, 0.125):
+                p, q = a + (b - a) * t0, a + (b - a) * (t0 + 0.07)
+                cv2.line(img, tuple(map(int, p)), tuple(map(int, q)), (60, 60, 255), th)
     cv2.putText(img, label, (10, 30), 0, max(0.5, W / 1600), (230, 230, 230), 1)
     return img
 
@@ -364,6 +429,9 @@ def main():
     ap.add_argument("--start", type=float, default=None, help="seconds")
     ap.add_argument("--end", type=float, default=None, help="seconds")
     ap.add_argument("--out", default=None, help="default data/private/<video name>")
+    ap.add_argument("--bat-estimate", action="store_true",
+                    help="batter: draw a dashed body-only bat estimate where the bat is not detected (off by default: "
+                         "it failed on a real 30 fps clip, see README)")
     a = ap.parse_args()
     import cv2
     pick = tuple(float(v) for v in a.pick.split(",")) if a.pick else None
@@ -372,15 +440,19 @@ def main():
         raise SystemExit("no frame read")
     Kf, A, info = analyse(K, S, fps, a.mode, a.view)
     bat = np.array([pick_bat(B[i], (Kf[i, 9] + Kf[i, 10]) / 2) for i in range(len(K))]) if B else None
+    bat_est = np.zeros(len(K), bool)
     if bat is not None:
         info["bat_found_frames"] = f"{int(np.isfinite(bat[:, 0, 0]).sum())}/{len(K)}"
+        if a.bat_estimate:
+            bat, bat_est = estimate_bat(Kf, fps, bat, info["events"])
+            info["bat_estimated_frames"] = f"{int(bat_est.sum())}/{len(K)} (dashed; body-only kNN, see README)"
     out = Path(a.out or Path("data/private") / Path(a.input).stem)
     out.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(out / "raw_keypoints.npz", keypoints=K.astype(np.float32), scores=S.astype(np.float32),
                         n_boxes=nbox, fps=fps, first=first,
-                        **({"bat": bat.astype(np.float32)} if bat is not None else {}))
+                        **({"bat": bat.astype(np.float32), "bat_estimated": bat_est} if bat is not None else {}))
     # CSV: time, keypoints, angles
-    cols = ["frame", "time_s"] + [f"kp{j}_{c}" for j in range(17) for c in ("x", "y", "score")] + list(A) + (["bat_knob_x", "bat_knob_y", "bat_end_x", "bat_end_y"] if bat is not None else [])
+    cols = ["frame", "time_s"] + [f"kp{j}_{c}" for j in range(17) for c in ("x", "y", "score")] + list(A) + (["bat_knob_x", "bat_knob_y", "bat_end_x", "bat_end_y", "bat_estimated"] if bat is not None else [])
     rows = []
     for i in range(len(K)):
         r = [first + i, round((first + i) / fps, 4)]
@@ -388,7 +460,7 @@ def main():
             r += [round(float(Kf[i, j, 0]), 1), round(float(Kf[i, j, 1]), 1), round(float(S[i, j]), 3)]
         r += [round(float(A[n][i]), 2) for n in A]
         if bat is not None:
-            r += [round(float(v), 1) for v in bat[i].ravel()]
+            r += [round(float(v), 1) for v in bat[i].ravel()] + [int(bat_est[i])]
         rows.append(",".join("" if (isinstance(v, float) and np.isnan(v)) else str(v) for v in r))
     (out / "pose.csv").write_text(",".join(cols) + "\n" + "\n".join(rows) + "\n")
     # skeleton-only video
@@ -398,7 +470,7 @@ def main():
         tag = " foot plant" if ev["foot_plant"] is not None and abs(i - ev["foot_plant"]) <= 1 else \
             (" release/contact" if ev["release_or_contact"] is not None and abs(i - ev["release_or_contact"]) <= 1 else "")
         vw.write(draw(Kf, S, W, H, info["active_arm"] if a.mode == "pitch" else None, i,
-                      f"t={(first + i) / fps:.3f}s{tag}", None if bat is None else bat[i]))
+                      f"t={(first + i) / fps:.3f}s{tag}", None if bat is None else bat[i], bool(bat_est[i])))
     vw.release()
     at = {}
     for name, i in ev.items():

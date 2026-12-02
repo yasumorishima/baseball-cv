@@ -106,3 +106,40 @@ def test_yolox_decode_grid_and_stride():
     assert np.allclose(d[1, :4], [12, 4, 8, 16])
     assert np.allclose(d[6401, :2], [16, 16])
     assert np.allclose(d[6400 + 40, :2], [0, 16])  # row 1 of the 40x40 grid starts at y=16
+
+
+def test_knn_predict_nearest_rows():
+    Fm = np.array([[0.0, 0], [0, 1], [10, 0], [10, 1]])
+    Ym = np.array([[1.0], [3], [100], [200]])
+    assert np.allclose(vp.knn_predict(Fm, Ym, np.array([[0.0, 0.5], [10, 0.5]]), k=2), [[2], [150]])
+    assert np.allclose(vp.knn_predict(Fm, Ym, np.array([[9.0, 0.9]]), k=1), [[200]])
+    # features are standardised: a step of 1 in a feature with sd 0.5 outweighs a step of 4 in one with sd ~47
+    Fm = np.array([[0.0, 0], [5, 1], [100, 0], [100, 1]])
+    assert np.allclose(vp.knn_predict(Fm, np.array([[1.0], [2], [9], [9]]), np.array([[4.0, 0]]), k=1), [[1]])
+
+
+def test_estimate_bat_window_missing_only_and_length(tmp_path):
+    T = 60
+    K = body(T)
+    F, _, _ = vp.bat_features(K, 30.0)
+    model = tmp_path / "m.npz"
+    np.savez(model, F=np.repeat(F[:1], 20, 0) + np.arange(20)[:, None] * 1e-3,
+             Y=np.tile([0.0, -1.0, 2.0], (20, 1)))  # always "straight up, 2 torso lengths"
+    bat = np.full((T, 2, 2), np.nan)
+    bat[10] = [[110, 200], [110, 120]]  # detections are kept as they are, also inside the window
+    bat[35] = [[110, 200], [190, 200]]
+    ev = {"foot_plant": 30, "release_or_contact": 40}  # window 30-15 .. 40+9 at 30 fps
+    out, est = vp.estimate_bat(K, 30.0, bat, ev, model)
+    assert np.allclose(out[10], bat[10]) and not est[10]
+    assert np.allclose(out[35], bat[35]) and not est[35]
+    assert est[15:35].all() and est[36:50].all() and not est[:15].any() and not est[50:].any()
+    assert np.isnan(out[14]).all()
+    # knob at the wrist midpoint (110, 200); up = -y; length = 2 torso lengths (torso 100 px; < 5 detections)
+    assert np.allclose(out[20], [[110, 200], [110, 0]])
+    # with >= 5 detections the clip's median detected length (80 px) is used
+    for i in (0, 1, 2, 3, 4):
+        bat[i] = [[110, 200], [110, 120]]
+    out, est = vp.estimate_bat(K, 30.0, bat, ev, model)
+    assert np.allclose(out[20], [[110, 200], [110, 120]])
+    # no events -> nothing estimated
+    assert not vp.estimate_bat(K, 30.0, bat, {"foot_plant": None, "release_or_contact": 40}, model)[1].any()
