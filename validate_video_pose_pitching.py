@@ -1,7 +1,8 @@
 """Check video_pose.py's pitcher mode without any video, on many pitchers: OBP pitching joint centres (3D, 360 Hz,
 with measured events) are seen by a virtual phone camera from 8 directions, decimated to a phone frame rate, and
 passed through the same analysis as a real clip (video_pose.analyse). Compared with the 3D truth:
-  throwing arm, lead leg, release (ball release, BR_time) and foot plant (fp_100_time; fp_10_time also reported).
+  throwing arm, lead leg, release (ball release, BR_time) and foot plant (fp_100_time; fp_10_time also reported),
+  and the 2D image angles (knees, elbows, trunk tilt) at the true foot plant and release vs the 3D angles.
 The image detector is not tested (keypoints are perfect, or with added noise), so real-video errors will be larger.
 Nothing in video_pose.py is changed or tuned here: its rules are scored as they are.
 
@@ -26,6 +27,7 @@ from pathlib import Path
 import numpy as np
 
 import video_pose as vp
+from validate_video_pose_hitting import angles3d
 
 SRC_FPS = 360.0
 DIST, HEIGHT, F, W, H = 7.0, 1.2, 1000.0, 1280, 720
@@ -143,7 +145,7 @@ def main():
             k, tt = K[ph::step], t[ph::step]
             S = np.where(np.isfinite(k[..., 0]), 1.0, 0.0)
             S[:, :5] = 0.0
-            _, _, info = vp.analyse(np.nan_to_num(k), S, fps, "pitch", None if a.no_view else TOOL_VIEW[az])
+            _, A, info = vp.analyse(np.nan_to_num(k), S, fps, "pitch", None if a.no_view else TOOL_VIEW[az])
             arm = "right" if hand == "R" else "left"
             lead = "left" if hand == "R" else "right"
             rec["arm_ok"].append(info["active_arm"] == arm)
@@ -153,8 +155,21 @@ def main():
             rec["release"].append(ms(e["release_or_contact"], ev["BR_time"]))
             rec["plant_vs_fp100"].append(ms(e["foot_plant"], ev["fp_100_time"]))
             rec["plant_vs_fp10"].append(ms(e["foot_plant"], ev["fp_10_time"]))
+            # 2D image angles at the phone frame nearest the true event vs the 3D angles at that instant
+            T3 = angles3d(X)
+            idx = np.arange(ph, len(t), step)
+            back = "right" if lead == "left" else "left"
+            for tag, tev in (("fp", ev["fp_100_time"]), ("br", ev["BR_time"])):
+                i2 = int(np.argmin(np.abs(tt - tev)))
+                for m, m2 in ((f"knee_flexion_{lead}", "lead_knee"), (f"knee_flexion_{back}", "back_knee"),
+                              (f"elbow_flexion_{arm}", "throwing_elbow"), (f"elbow_flexion_{lead}", "glove_elbow"),
+                              ("trunk_tilt_from_vertical", "trunk_tilt")):
+                    rec[f"{m2}_at_{tag}"].append(abs(A[m][i2] - T3[m][idx[i2]]))
         res[f"{az} {TOOL_VIEW[az]}"] = {"arm_ok": f"{sum(rec['arm_ok'])}/{len(names)}", "lead_ok": f"{sum(rec['lead_ok'])}/{len(names)}",
-                        **{k: summarise(rec[k]) for k in ("release", "plant_vs_fp100", "plant_vs_fp10")}}
+                        **{k: summarise(rec[k]) for k in ("release", "plant_vs_fp100", "plant_vs_fp10")},
+                        "abs_angle_error_deg": {k: {"median": round(float(np.nanmedian(v)), 1),
+                                                    "p90": round(float(np.nanpercentile(v, 90)), 1)}
+                                                for k, v in rec.items() if k.endswith(("_at_fp", "_at_br"))}}
     nR = sum(data[s][3] == "R" for s in names)
     out = {"what": __doc__.split("\n")[0], "half": a.half, "pitches": len(names), "right_handed": nR,
            "fps": round(fps, 2), "view_offset": not a.no_view, "noise_fraction_of_height": a.noise, "views_deg": "0 home, +90 arm side, 180 behind",
@@ -169,6 +184,11 @@ def main():
         f = lambda x: "none" if x is None else f"{x['median_ms']:+6.0f} {x['median_abs_ms']:5.0f} {x['p90_abs_ms']:5.0f} {x['within_50ms']:.2f}"
         print(f"{az:>19} {v['arm_ok']:>8} {v['lead_ok']:>8}  {f(v['release']):30} {f(v['plant_vs_fp100']):32} "
               f"{'' if v['plant_vs_fp10'] is None else v['plant_vs_fp10']['median_ms']}")
+    ang = ["lead_knee_at_fp", "back_knee_at_fp", "trunk_tilt_at_fp", "throwing_elbow_at_br", "glove_elbow_at_br",
+           "lead_knee_at_br", "trunk_tilt_at_br"]
+    print("|angle error, median deg| " + " ".join(f"{k[:16]:>16}" for k in ang))
+    for az, v in res.items():
+        print(f"{az:>19} " + " ".join(f"{v['abs_angle_error_deg'][k]['median']:>16}" for k in ang))
     print("written:", path)
 
 

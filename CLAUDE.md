@@ -72,6 +72,11 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   at 30 fps and ±11 ms at 60 fps in every view (raw: up to +67). Real 8-camera throw (nearest view): catcher side and cam17
   closer, cams 20/15/16 (behind) further off, sides unchanged. 13 tests; 7 planted defects caught (1 survived at first,
   test added). video-pose-eval analyze.py/eval.py accept the pitcher views (older pitch rows `side`/`catcher` = no offset).
+- 2026-12-02 (cloud, owner: continue with free samples): pitching validation also scores the 2D angles at the true
+  foot plant / release vs the 3D angles (test half, 30/60/120 fps, noise 0/2 %; no rule changed). From the sides knees
+  2–8°, trunk 3–10°; throwing elbow at release 10–23° from every view; front/behind knees and glove elbow far off.
+  Foot-plant offset not added: the truth is unclear (fp_10 vs fp_100 vs the foot-flat frame a person labels; on the real
+  throw, foot flat 861: cams 18 and 22 within −28…+25 ms at 60 fps, cam 21 −54 ms median).
 
 ## What this is
 `statcast_correlation.py` downloads C3D trials from the OpenBiomechanics GitHub repo and builds `data/output/features_*.csv`; `body_efficiency_*.py` fit the efficiency models; `efficient_*_gif.py`, `llb_*.py`, `head_stability_*.py` draw the figures in `data/output/` that README embeds. `skeleton_video.py` is a MediaPipe demo on a user-supplied video (not in the repo).
