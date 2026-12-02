@@ -357,16 +357,17 @@ starting frames each. "Sharp" = single frames at the same rate. Release error (n
 | camera | lead leg right (30 fps: sharp / full blur) | release, 30 fps sharp | 30 fps, 1/60 s blur | 30 fps, full 1/30 s blur | 60 fps, full 1/60 s blur | foot plant, 30 fps full blur |
 |---|---|---|---|---|---|---|
 | 21 (+68°, arm side) | 4/4 / 4/4 | −1 [−14, +11] | −7 [−40, +10] | −119 [−132, −107] | −36 [−57, −15] | −44 [−57, −32] |
-| 18 (−70°, glove side) | 4/4 / 3/4 | −10 [−72, +19] | −11 [−107, +18] | +22 [−24, +335] | −3 [−7, +1] | +6 [−7, +651] |
+| 18 (−70°, glove side) | 4/4 / 4/4 | −10 [−72, +19] | −11 [−107, +18] | +22 [−24, +335] | −3 [−7, +1] | −3 [−15, +10] |
 | 22 (−107°, glove side) | 4/4 / 4/4 | −10 [−22, +3] | −3 [−74, +35] | +31 [−74, +68] | −3 [−7, +1] | +131 [−24, +185] |
-| 19 (+29°, catcher side) | 4/4 / 2/4 | +65 [+53, +78] | +72 [+60, +85] | +60 [−107, +110] | +64 [+60, +68] | +243 [+10, +393] |
-| 17 (+115°, arm side, behind) | 4/4 / 3/4 | −60 [−81, −39] | +81 [−99, +93] | −153 [−174, +68] | −3 [−15, +10] | −103 [−124, +385] |
-| 20 (+133°, arm side, behind) | 0/4 / 2/4 | +65 [+53, +78] | +64 [+51, +76] | −44 [−157, +68] | +22 [+18, +26] | +122 [−140, +385] |
-| 15 (−146°, behind) | 0/4 / 1/4 | +7 [−6, +19] | +72 [−15, +93] | +31 [−40, +101] | +56 [+51, +60] | +330 [−24, +385] |
-| 16 (−177°, straight behind) | 2/4 / 0/4 | +24 [+11, +36] | +31 [+18, +43] | +39 [+26, +51] | −94 [−215, +26] | +347 [+335, +360] |
+| 19 (+29°, catcher side) | 4/4 / 4/4 | +65 [+53, +78] | +72 [+60, +85] | +60 [−107, +110] | +64 [+60, +68] | +114 [+10, +151] |
+| 17 (+115°, arm side, behind) | 4/4 / 4/4 | −60 [−81, −39] | +81 [−99, +93] | −153 [−174, +68] | −3 [−15, +10] | −111 [−124, −99] |
+| 20 (+133°, arm side, behind) | 4/4 / 4/4 | +65 [+53, +78] | +64 [+51, +76] | −44 [−157, +68] | +22 [+18, +26] | −111 [−140, −49] |
+| 15 (−146°, behind) | 4/4 / 4/4 | +7 [−6, +19] | +72 [−15, +93] | +31 [−40, +101] | +56 [+51, +60] | +176 [−24, +293] |
+| 16 (−177°, straight behind) | 4/4 / 4/4 | +24 [+11, +36] | +31 [+18, +43] | +39 [+26, +51] | −94 [−215, +26] | +239 [+218, +326] |
 
 From the sides, a 1/60 s shutter costs little, but **a full 1/30 s shutter at 30 fps breaks the release estimate**
-(camera 21: −119 ms in all 4 runs; camera 18: one run +335 ms) and sometimes the foot plant. At 60 fps with its full
+(camera 21: −119 ms in all 4 runs; camera 18: one run +335 ms) and sometimes the foot plant (camera 22 +131 ms).
+Lead leg (opposite the throwing arm, re-run 2026-12-02) right in every run. At 60 fps with its full
 1/60 s shutter the side views had medians of −36…−3 ms. **Film at 60 fps, or in bright light (short shutter)**.
 
 **The detector on real baseball footage** (`validate_video_pose_penn.py`): Penn Action (Zhang, Zhu & Derpanis,

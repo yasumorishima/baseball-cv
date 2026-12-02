@@ -64,7 +64,7 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   poi_metrics p_throws) seen by a virtual camera from 8 directions, rules unchanged. Dev = 203 even pitches (looked at),
   test = 200 odd pitches (scored once) at 30/60 fps, noise 0/2 % → `data/output/video_pose_pitching_validation_test_*.json`.
   Lead leg 200/200 every view; release from the sides −8…+11 ms median, front/behind +36…+67 ms; foot plant early
-  (−14…−118 ms vs fp_100). Real-throw lead-leg failures from behind therefore come from the detector. Candidates (not
+  (−14…−118 ms vs fp_100). Real-throw lead-leg failures from behind therefore come from the detector (wrong: see the audit line below). Candidates (not
   done): a `--view` release offset for pitchers as for batters (would need choosing on dev only).
 - 2026-12-02 (cloud, owner: "build it"): pitcher `--view` (home, home45-arm, side-arm, behind45-arm, behind,
   behind45-glove, side-glove, home45-glove): release = wrist peak − offset; offsets = dev-half medians of the raw error,
@@ -89,6 +89,19 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
 - 2026-12-02 (cloud, owner: "you can see it in the images"): Claude labelled the OBP iPhone throw by eye from
   full-resolution frame-by-frame crops: release 655 (654 ball on the fingertips, 655 gap), foot plant 592 (foot stops,
   flat). video_pose (side-arm): release −15 ms, plant −30 ms. README line added.
+- 2026-12-02 (cloud, owner asked whether ML is needed; owner asked for one Fable audit, read-only): the audit found
+  the pitcher lead-leg failure from behind is the rule, not the detector. Reproduced: the study's leave-one-out
+  7-camera skeleton (results/r2) projected into each camera, 30 fps, 12 phases: cameras 15/16/20 lead leg 0/12 (3D
+  ankle paths over 700-975: 1.86 vs 1.90 m; the clip starts after the leg lift, 609). Pitch mode now takes the leg
+  opposite the throwing arm (bat mode keeps the ankle path). 8 real cameras: lead leg 12/12 except camera 16 11/12
+  (arm wrong); foot plant from behind still 0.1-0.35 s off (also on the projected skeleton) → warning added.
+  `validate_video_pose_obp_pitch.py --r2` (output `..._validation_r2.json`); blur validation can cache keypoints
+  (`--kp-cache`, keep out of git) and was re-run with the new rule (128 runs, ~50 min on 4 processes): lead leg right in every run, release
+  unchanged. README corrected per the audit: batter table
+  (signed medians + p10-p90, lead knee at contact added), dev/test split is by pitch/swing (every pitcher/hitter in
+  both halves; not tested on unseen people), fp_10 range −28…+8 at 30 fps, real keypoints release early from the
+  sides at 120 fps (−11…−31 ms), iPhone labels by Claude by eye, the camera-18 4° knee run had no kept output.
+  14 tests; 2 planted defects in the new rule caught.
 
 ## What this is
 `statcast_correlation.py` downloads C3D trials from the OpenBiomechanics GitHub repo and builds `data/output/features_*.csv`; `body_efficiency_*.py` fit the efficiency models; `efficient_*_gif.py`, `llb_*.py`, `head_stability_*.py` draw the figures in `data/output/` that README embeds. `skeleton_video.py` is a MediaPipe demo on a user-supplied video (not in the repo).
