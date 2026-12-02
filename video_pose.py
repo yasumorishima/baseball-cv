@@ -41,23 +41,25 @@ COCO_EDGES = [(5, 7), (7, 9), (6, 8), (8, 10), (5, 6), (11, 12), (5, 11), (6, 12
 BODY = list(range(5, 17))
 SCORE_MIN = 0.3
 # Batter contact = peak wrist speed + an offset that depends on where the camera stands. Offsets are the medians of
-# (contact - wrist peak) over the development half (324 even-numbered swings) of the OBP hitting landmarks seen by a
-# virtual 60 fps camera (validate_video_pose_hitting.py); the other half is kept for testing. From directly in front
+# (contact - wrist peak) over the development half (the 49 even-numbered hitters in sorted user-id order, 319 swings) of
+# the OBP hitting landmarks seen by a virtual 60 fps camera (dev_offsets_by_person.py); the other hitters are kept for
+# testing, so no hitter is in both halves (until 2026-12-02 the halves were split by swing). From directly in front
 # or behind the wrist moves mostly toward the camera, so contact = foot plant + the median plant-to-contact time.
-CONTACT_OFFSET_MS = {"side": 55.5, "pitcher45-chest": 30.5, "catcher45-chest": 75.0, "catcher45-back": 33.3,
+CONTACT_OFFSET_MS = {"side": 52.8, "pitcher45-chest": 27.8, "catcher45-chest": 75.0, "catcher45-back": 33.3,
                      "pitcher45-back": 69.4}
-PLANT_TO_CONTACT_MS = 127.8
+PLANT_TO_CONTACT_MS = 125.0
 BAT_VIEWS = list(CONTACT_OFFSET_MS) + ["pitcher", "catcher"]
 # Pitcher release = peak throwing-wrist speed - an offset that depends on where the camera stands (seen from the
 # pitcher: home = toward home plate, behind = centre field, arm / glove = the throwing-arm / glove side; the arm side is
 # the side the chest faces at the set position). Offsets = medians of (wrist peak - BR_time) over the development half
-# (203 even-numbered pitches) of the OBP pitching landmarks seen by a virtual camera (validate_video_pose_pitching.py),
-# one table for 30 fps clips (used below 45 fps) and one for 60 fps (used at 45 fps and above); the other half is
-# kept for testing.
+# (the 50 even-numbered pitchers in sorted user-id order, 192 pitches) of the OBP pitching landmarks seen by a virtual
+# camera (validate_video_pose_pitching.py --split person --half dev --no-view; until 2026-12-02 split by pitch),
+# one table for 30 fps clips (used below 45 fps) and one for 60 fps (used at 45 fps and above); the other pitchers
+# are kept for testing.
 RELEASE_OFFSET_MS = {
-    30: {"home": 66.7, "home45-arm": 30.6, "side-arm": -2.8, "behind45-arm": -30.5, "behind": 63.9,
-         "behind45-glove": 41.6, "side-glove": 11.1, "home45-glove": -16.6},
-    60: {"home": 41.7, "home45-arm": 19.5, "side-arm": -8.3, "behind45-arm": -25.0, "behind": 36.2,
+    30: {"home": 66.7, "home45-arm": 33.4, "side-arm": -5.5, "behind45-arm": -30.6, "behind": 66.7,
+         "behind45-glove": 44.4, "side-glove": 11.1, "home45-glove": -13.9},
+    60: {"home": 44.4, "home45-arm": 19.5, "side-arm": -8.4, "behind45-arm": -27.8, "behind": 36.2,
          "behind45-glove": 25.0, "side-glove": 2.8, "home45-glove": -16.7}}
 PITCH_VIEWS = list(RELEASE_OFFSET_MS[60])
 VIEWS = BAT_VIEWS + PITCH_VIEWS

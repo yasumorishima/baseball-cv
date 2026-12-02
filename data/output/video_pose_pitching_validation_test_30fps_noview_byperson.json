@@ -1,0 +1,554 @@
+{
+ "what": "Check video_pose.py's pitcher mode without any video, on many pitchers: OBP pitching joint centres (3D, 360 Hz,",
+ "half": "test",
+ "split": "person",
+ "pitches": 211,
+ "pitchers": 50,
+ "right_handed": 171,
+ "fps": 30.0,
+ "camera_dist_m": 7.0,
+ "camera_height_m": 1.2,
+ "view_offset": false,
+ "noise_fraction_of_height": 0.0,
+ "views_deg": "0 home, +90 arm side, 180 behind",
+ "error": "estimate - truth (ms); release vs BR_time, plant vs fp_100_time / fp_10_time",
+ "licence": "derived from OpenBiomechanics Project data, CC BY-NC-SA 4.0",
+ "views": {
+  "0 home": {
+   "arm_ok": "207/211",
+   "lead_ok": "207/211",
+   "release": {
+    "n": 211,
+    "median_ms": 63.9,
+    "median_abs_ms": 63.9,
+    "p90_abs_ms": 80.6,
+    "within_50ms": 0.09
+   },
+   "plant_vs_fp100": {
+    "n": 211,
+    "median_ms": -13.9,
+    "median_abs_ms": 16.7,
+    "p90_abs_ms": 38.9,
+    "within_50ms": 0.943
+   },
+   "plant_vs_fp10": {
+    "n": 211,
+    "median_ms": 5.6,
+    "median_abs_ms": 13.9,
+    "p90_abs_ms": 33.4,
+    "within_50ms": 0.957
+   },
+   "abs_angle_error_deg": {
+    "lead_knee_at_fp": {
+     "median": 14.4,
+     "p90": 30.4
+    },
+    "back_knee_at_fp": {
+     "median": 25.3,
+     "p90": 45.6
+    },
+    "throwing_elbow_at_fp": {
+     "median": 28.1,
+     "p90": 61.3
+    },
+    "glove_elbow_at_fp": {
+     "median": 25.2,
+     "p90": 59.6
+    },
+    "trunk_tilt_at_fp": {
+     "median": 1.5,
+     "p90": 5.0
+    },
+    "lead_knee_at_br": {
+     "median": 32.5,
+     "p90": 48.1
+    },
+    "back_knee_at_br": {
+     "median": 42.2,
+     "p90": 86.9
+    },
+    "throwing_elbow_at_br": {
+     "median": 10.1,
+     "p90": 30.9
+    },
+    "glove_elbow_at_br": {
+     "median": 54.2,
+     "p90": 88.9
+    },
+    "trunk_tilt_at_br": {
+     "median": 11.3,
+     "p90": 21.5
+    }
+   }
+  },
+  "45 home45-arm": {
+   "arm_ok": "205/211",
+   "lead_ok": "205/211",
+   "release": {
+    "n": 211,
+    "median_ms": 33.3,
+    "median_abs_ms": 33.3,
+    "p90_abs_ms": 50.0,
+    "within_50ms": 0.9
+   },
+   "plant_vs_fp100": {
+    "n": 211,
+    "median_ms": -27.7,
+    "median_abs_ms": 27.8,
+    "p90_abs_ms": 61.1,
+    "within_50ms": 0.853
+   },
+   "plant_vs_fp10": {
+    "n": 211,
+    "median_ms": -5.6,
+    "median_abs_ms": 11.1,
+    "p90_abs_ms": 38.9,
+    "within_50ms": 0.948
+   },
+   "abs_angle_error_deg": {
+    "lead_knee_at_fp": {
+     "median": 22.3,
+     "p90": 46.3
+    },
+    "back_knee_at_fp": {
+     "median": 8.0,
+     "p90": 20.6
+    },
+    "throwing_elbow_at_fp": {
+     "median": 24.3,
+     "p90": 62.4
+    },
+    "glove_elbow_at_fp": {
+     "median": 28.0,
+     "p90": 60.6
+    },
+    "trunk_tilt_at_fp": {
+     "median": 3.2,
+     "p90": 9.2
+    },
+    "lead_knee_at_br": {
+     "median": 5.0,
+     "p90": 15.6
+    },
+    "back_knee_at_br": {
+     "median": 8.2,
+     "p90": 17.9
+    },
+    "throwing_elbow_at_br": {
+     "median": 14.3,
+     "p90": 34.2
+    },
+    "glove_elbow_at_br": {
+     "median": 6.7,
+     "p90": 16.1
+    },
+    "trunk_tilt_at_br": {
+     "median": 0.6,
+     "p90": 1.9
+    }
+   }
+  },
+  "90 side-arm": {
+   "arm_ok": "211/211",
+   "lead_ok": "211/211",
+   "release": {
+    "n": 211,
+    "median_ms": -5.5,
+    "median_abs_ms": 11.1,
+    "p90_abs_ms": 19.5,
+    "within_50ms": 1.0
+   },
+   "plant_vs_fp100": {
+    "n": 211,
+    "median_ms": -55.5,
+    "median_abs_ms": 55.6,
+    "p90_abs_ms": 111.1,
+    "within_50ms": 0.431
+   },
+   "plant_vs_fp10": {
+    "n": 211,
+    "median_ms": -33.3,
+    "median_abs_ms": 33.4,
+    "p90_abs_ms": 91.6,
+    "within_50ms": 0.654
+   },
+   "abs_angle_error_deg": {
+    "lead_knee_at_fp": {
+     "median": 3.3,
+     "p90": 13.2
+    },
+    "back_knee_at_fp": {
+     "median": 2.3,
+     "p90": 11.0
+    },
+    "throwing_elbow_at_fp": {
+     "median": 26.6,
+     "p90": 51.5
+    },
+    "glove_elbow_at_fp": {
+     "median": 52.6,
+     "p90": 78.4
+    },
+    "trunk_tilt_at_fp": {
+     "median": 4.1,
+     "p90": 14.2
+    },
+    "lead_knee_at_br": {
+     "median": 1.6,
+     "p90": 4.3
+    },
+    "back_knee_at_br": {
+     "median": 2.6,
+     "p90": 5.8
+    },
+    "throwing_elbow_at_br": {
+     "median": 16.7,
+     "p90": 40.0
+    },
+    "glove_elbow_at_br": {
+     "median": 1.8,
+     "p90": 5.2
+    },
+    "trunk_tilt_at_br": {
+     "median": 9.3,
+     "p90": 17.6
+    }
+   }
+  },
+  "135 behind45-arm": {
+   "arm_ok": "211/211",
+   "lead_ok": "211/211",
+   "release": {
+    "n": 211,
+    "median_ms": -33.3,
+    "median_abs_ms": 36.1,
+    "p90_abs_ms": 75.0,
+    "within_50ms": 0.834
+   },
+   "plant_vs_fp100": {
+    "n": 211,
+    "median_ms": -86.1,
+    "median_abs_ms": 108.4,
+    "p90_abs_ms": 277.8,
+    "within_50ms": 0.341
+   },
+   "plant_vs_fp10": {
+    "n": 211,
+    "median_ms": -69.5,
+    "median_abs_ms": 80.6,
+    "p90_abs_ms": 252.8,
+    "within_50ms": 0.445
+   },
+   "abs_angle_error_deg": {
+    "lead_knee_at_fp": {
+     "median": 6.4,
+     "p90": 11.0
+    },
+    "back_knee_at_fp": {
+     "median": 3.5,
+     "p90": 7.0
+    },
+    "throwing_elbow_at_fp": {
+     "median": 12.2,
+     "p90": 36.9
+    },
+    "glove_elbow_at_fp": {
+     "median": 20.1,
+     "p90": 70.0
+    },
+    "trunk_tilt_at_fp": {
+     "median": 2.0,
+     "p90": 8.8
+    },
+    "lead_knee_at_br": {
+     "median": 5.5,
+     "p90": 13.1
+    },
+    "back_knee_at_br": {
+     "median": 4.0,
+     "p90": 13.0
+    },
+    "throwing_elbow_at_br": {
+     "median": 10.3,
+     "p90": 40.3
+    },
+    "glove_elbow_at_br": {
+     "median": 9.7,
+     "p90": 32.6
+    },
+    "trunk_tilt_at_br": {
+     "median": 30.2,
+     "p90": 41.7
+    }
+   }
+  },
+  "180 behind": {
+   "arm_ok": "193/211",
+   "lead_ok": "193/211",
+   "release": {
+    "n": 211,
+    "median_ms": 61.2,
+    "median_abs_ms": 66.6,
+    "p90_abs_ms": 88.8,
+    "within_50ms": 0.085
+   },
+   "plant_vs_fp100": {
+    "n": 211,
+    "median_ms": -16.7,
+    "median_abs_ms": 22.2,
+    "p90_abs_ms": 52.8,
+    "within_50ms": 0.886
+   },
+   "plant_vs_fp10": {
+    "n": 211,
+    "median_ms": 2.8,
+    "median_abs_ms": 16.6,
+    "p90_abs_ms": 41.6,
+    "within_50ms": 0.924
+   },
+   "abs_angle_error_deg": {
+    "lead_knee_at_fp": {
+     "median": 9.8,
+     "p90": 27.3
+    },
+    "back_knee_at_fp": {
+     "median": 8.0,
+     "p90": 32.1
+    },
+    "throwing_elbow_at_fp": {
+     "median": 26.0,
+     "p90": 61.1
+    },
+    "glove_elbow_at_fp": {
+     "median": 30.4,
+     "p90": 63.0
+    },
+    "trunk_tilt_at_fp": {
+     "median": 1.2,
+     "p90": 5.6
+    },
+    "lead_knee_at_br": {
+     "median": 29.8,
+     "p90": 46.4
+    },
+    "back_knee_at_br": {
+     "median": 26.1,
+     "p90": 48.6
+    },
+    "throwing_elbow_at_br": {
+     "median": 11.0,
+     "p90": 32.6
+    },
+    "glove_elbow_at_br": {
+     "median": 46.5,
+     "p90": 78.3
+    },
+    "trunk_tilt_at_br": {
+     "median": 12.3,
+     "p90": 20.2
+    }
+   }
+  },
+  "-135 behind45-glove": {
+   "arm_ok": "191/211",
+   "lead_ok": "191/211",
+   "release": {
+    "n": 211,
+    "median_ms": 41.6,
+    "median_abs_ms": 44.5,
+    "p90_abs_ms": 69.5,
+    "within_50ms": 0.597
+   },
+   "plant_vs_fp100": {
+    "n": 211,
+    "median_ms": -27.8,
+    "median_abs_ms": 27.8,
+    "p90_abs_ms": 58.3,
+    "within_50ms": 0.82
+   },
+   "plant_vs_fp10": {
+    "n": 211,
+    "median_ms": -5.6,
+    "median_abs_ms": 11.1,
+    "p90_abs_ms": 33.3,
+    "within_50ms": 0.943
+   },
+   "abs_angle_error_deg": {
+    "lead_knee_at_fp": {
+     "median": 20.6,
+     "p90": 50.1
+    },
+    "back_knee_at_fp": {
+     "median": 18.9,
+     "p90": 36.7
+    },
+    "throwing_elbow_at_fp": {
+     "median": 27.2,
+     "p90": 57.2
+    },
+    "glove_elbow_at_fp": {
+     "median": 18.4,
+     "p90": 52.1
+    },
+    "trunk_tilt_at_fp": {
+     "median": 2.8,
+     "p90": 8.7
+    },
+    "lead_knee_at_br": {
+     "median": 6.2,
+     "p90": 16.8
+    },
+    "back_knee_at_br": {
+     "median": 5.1,
+     "p90": 22.2
+    },
+    "throwing_elbow_at_br": {
+     "median": 19.4,
+     "p90": 45.5
+    },
+    "glove_elbow_at_br": {
+     "median": 9.3,
+     "p90": 27.3
+    },
+    "trunk_tilt_at_br": {
+     "median": 0.8,
+     "p90": 3.9
+    }
+   }
+  },
+  "-90 side-glove": {
+   "arm_ok": "211/211",
+   "lead_ok": "211/211",
+   "release": {
+    "n": 211,
+    "median_ms": 11.1,
+    "median_abs_ms": 11.1,
+    "p90_abs_ms": 25.0,
+    "within_50ms": 1.0
+   },
+   "plant_vs_fp100": {
+    "n": 211,
+    "median_ms": -33.3,
+    "median_abs_ms": 33.3,
+    "p90_abs_ms": 63.9,
+    "within_50ms": 0.758
+   },
+   "plant_vs_fp10": {
+    "n": 211,
+    "median_ms": -11.1,
+    "median_abs_ms": 13.9,
+    "p90_abs_ms": 41.6,
+    "within_50ms": 0.943
+   },
+   "abs_angle_error_deg": {
+    "lead_knee_at_fp": {
+     "median": 4.2,
+     "p90": 14.8
+    },
+    "back_knee_at_fp": {
+     "median": 6.9,
+     "p90": 16.1
+    },
+    "throwing_elbow_at_fp": {
+     "median": 24.9,
+     "p90": 45.1
+    },
+    "glove_elbow_at_fp": {
+     "median": 51.8,
+     "p90": 75.6
+    },
+    "trunk_tilt_at_fp": {
+     "median": 4.3,
+     "p90": 11.8
+    },
+    "lead_knee_at_br": {
+     "median": 1.4,
+     "p90": 4.0
+    },
+    "back_knee_at_br": {
+     "median": 3.0,
+     "p90": 10.3
+    },
+    "throwing_elbow_at_br": {
+     "median": 21.2,
+     "p90": 32.6
+    },
+    "glove_elbow_at_br": {
+     "median": 2.0,
+     "p90": 7.1
+    },
+    "trunk_tilt_at_br": {
+     "median": 2.5,
+     "p90": 6.2
+    }
+   }
+  },
+  "-45 home45-glove": {
+   "arm_ok": "211/211",
+   "lead_ok": "211/211",
+   "release": {
+    "n": 211,
+    "median_ms": -13.9,
+    "median_abs_ms": 16.7,
+    "p90_abs_ms": 33.4,
+    "within_50ms": 0.957
+   },
+   "plant_vs_fp100": {
+    "n": 211,
+    "median_ms": -30.5,
+    "median_abs_ms": 30.6,
+    "p90_abs_ms": 55.6,
+    "within_50ms": 0.829
+   },
+   "plant_vs_fp10": {
+    "n": 211,
+    "median_ms": -8.4,
+    "median_abs_ms": 13.9,
+    "p90_abs_ms": 36.1,
+    "within_50ms": 0.967
+   },
+   "abs_angle_error_deg": {
+    "lead_knee_at_fp": {
+     "median": 2.0,
+     "p90": 5.9
+    },
+    "back_knee_at_fp": {
+     "median": 5.6,
+     "p90": 10.3
+    },
+    "throwing_elbow_at_fp": {
+     "median": 11.7,
+     "p90": 34.1
+    },
+    "glove_elbow_at_fp": {
+     "median": 34.6,
+     "p90": 74.3
+    },
+    "trunk_tilt_at_fp": {
+     "median": 2.4,
+     "p90": 10.6
+    },
+    "lead_knee_at_br": {
+     "median": 6.8,
+     "p90": 14.0
+    },
+    "back_knee_at_br": {
+     "median": 6.3,
+     "p90": 10.9
+    },
+    "throwing_elbow_at_br": {
+     "median": 15.9,
+     "p90": 37.7
+    },
+    "glove_elbow_at_br": {
+     "median": 8.0,
+     "p90": 23.2
+    },
+    "trunk_tilt_at_br": {
+     "median": 23.8,
+     "p90": 36.0
+    }
+   }
+  }
+ }
+}

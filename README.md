@@ -239,20 +239,24 @@ Hence off by default.
 ### How far to trust it
 **Batter** — checked without video: 645 OBP hitting swings (joint centres, 360 Hz, measured foot-plant and contact
 times) were seen by a virtual camera (7 m away, 1.2 m high) from 8 directions and decimated to phone frame rates
-(`validate_video_pose_hitting.py`). Rules and offsets were chosen on half of the swings; the numbers below are from
-the other 321. Keypoints are perfect here (or with added jitter), so the image detector is **not** tested: real
-clips will be worse. The split is by swing, not by hitter: every hitter has swings in both halves, so the offsets
-are not tested on unseen hitters. At 60 fps: event times = estimate − truth, median and (10th–90th percentile) in ms;
+(`validate_video_pose_hitting.py`). The halves are split **by hitter** (98 hitters, one session each, sorted by user
+id: even-numbered = development, odd-numbered = test), so the numbers below come from 49 hitters the offsets never saw
+(326 swings). The contact offsets were chosen on the 49 development hitters (`dev_offsets_by_person.py`). The rules
+themselves (4 Hz ankle path, 5 % plant threshold) were chosen earlier on a split by swing and were not re-chosen.
+Until 2026-12-02 the halves were split by swing (every hitter in both halves); those results are kept as
+`..._validation_{60fps,...}.json` and are within a few ms of these, except straight in front / behind (contact
++31…+47 then, +36…+58 now). Keypoints are perfect here (or with added jitter), so the image detector is **not**
+tested: real clips will be worse. At 60 fps: event times = estimate − truth, median and (10th–90th percentile) in ms;
 angles = median absolute error. A range covers the views in that row ([full tables](data/output/)):
 
 | camera | lead leg found | foot plant (ms) | contact (ms) | lead knee at plant | lead knee at contact | back knee at contact | trunk tilt at contact | lead elbow at contact |
 |---|---|---|---|---|---|---|---|---|
-| side (chest or back) | 321/321 | −8 to 0 (−47…+31) | −3 (−14…+6) | 1.3–1.4° | 14–19° | 0.9–1.7° | 0.6–1.4° | 22–29° |
-| 45° (4 directions) | 321/321 | −19 to +11 (−56…+61) | −8 to +3 (−17…+19) | 3.5–8.2° | 1–40° | 3.7–14° | 1.3–20° | 31–46° |
-| straight in front / behind | 318–321/321 | +25 to +28 (−28…+181) | +31 to +47 (−19…+183) | 14–17° | 10° | 19–26° | 23–30° | 18–23° |
+| side (chest or back) | 326/326 | −11 to −4 (−53…+31) | −6 to −3 (−14…+6) | 1.3° | 14–19° | 0.9–1.5° | 0.6–1.3° | 22–28° |
+| 45° (4 directions) | 326/326 | −20 to +11 (−78…+61) | −8 to +3 (−19…+14) | 3.9–7.7° | 1–40° | 3.9–14° | 1.3–19° | 30–47° |
+| straight in front / behind | 326/326 | +25 to +42 (−28…+192) | +36 to +58 (−19…+186) | 15–18° | 9° | 19–26° | 22–30° | 19–23° |
 
-With keypoint jitter of 2 % of body height the side view still found the lead leg in 320–321/321 swings and contact
-within −6 to −3 ms (median). At 30 fps contact comes about 20 ms late from the side. **Film batters square from the
+With keypoint jitter of 2 % of body height the side view still found the lead leg in 325–326/326 swings and contact
+within −6 ms (median). At 30 fps contact comes about 20 ms late from the side. **Film batters square from the
 side**; the elbow is not measurable from any single 2D view here.
 
 **Pitcher** — one throw from the 8-camera study in
@@ -264,34 +268,38 @@ phone accuracy itself is not measured.
 **Pitcher, many pitchers (no video)** — the same check as for batters: 403 OBP pitches with measured ball release
 (`BR_time`) and foot plant (`fp_100_time`, force plate) seen by a virtual camera (7 m, 1.2 m high) from 8 directions
 (`validate_video_pose_pitching.py`). The release offset per `--view` (one table for 30 fps clips, one for 60 fps) is
-the median error of the raw wrist-speed peak on the 203 even-numbered pitches; the other 200 were scored once with
-it, and the numbers below are those 200. The split is by pitch, not by pitcher: all 100 pitchers have pitches in both
-halves, so the offsets are not tested on unseen pitchers. Perfect keypoints: the image detector is **not** tested. Error = estimate −
+the median error of the raw wrist-speed peak on the development pitchers. The halves are split **by pitcher** (100
+pitchers, one session each, sorted by user id: even-numbered = development, 192 pitches; odd-numbered = test, 211
+pitches), so the numbers below come from 50 pitchers the offsets never saw, scored once. Until 2026-12-02 the halves
+were split by pitch (every pitcher in both halves; 200 test pitches, files without `_byperson`); the medians moved by at
+most one frame. Perfect keypoints: the image detector is **not** tested. Error = estimate −
 truth, median (90th percentile of the absolute error) in ms ([full tables](data/output/)):
 
 | camera (0° = toward home, + = throwing-arm side) | `--view` | throwing arm found (30 fps) | release, no view, 30 fps | release, 30 fps | release, 60 fps | foot plant, 30 fps |
 |---|---|---|---|---|---|---|---|
-| 0° (from home plate) | `home` | 197/200 | +67 (81) | +0 (17) | −8 (17) | −14 (47) |
-| +45° | `home45-arm` | 199/200 | +33 (47) | +0 (17) | +4 (11) | −28 (59) |
-| +90° (arm side) | `side-arm` | 200/200 | −6 (19) | −6 (19) | −8 (17) | −49 (100) |
-| +135° | `behind45-arm` | 200/200 | −30 (72) | +3 (103) | +6 (14) | −85 (264) |
-| 180° (from centre field) | `behind` | 192/200 | +64 (80) | −3 (19) | +3 (11) | −17 (53) |
-| −135° | `behind45-glove` | 188/200 | +42 (59) | +8 (25) | −11 (17) | −31 (61) |
-| −90° (glove side) | `side-glove` | 200/200 | +11 (25) | +11 (25) | +3 (11) | −33 (64) |
-| −45° | `home45-glove` | 200/200 | −17 (36) | −17 (36) | +0 (8) | −28 (61) |
+| 0° (from home plate) | `home` | 207/211 | +64 (81) | −3 (20) | −8 (17) | −14 (39) |
+| +45° | `home45-arm` | 205/211 | +33 (50) | +0 (19) | +3 (11) | −28 (61) |
+| +90° (arm side) | `side-arm` | 211/211 | −6 (20) | −6 (20) | +8 (17) | −56 (111) |
+| +135° | `behind45-arm` | 211/211 | −33 (75) | +0 (106) | +6 (14) | −86 (278) |
+| 180° (from centre field) | `behind` | 193/211 | +61 (89) | −6 (25) | +3 (11) | −17 (53) |
+| −135° | `behind45-glove` | 191/211 | +42 (70) | +8 (36) | −11 (19) | −28 (58) |
+| −90° (glove side) | `side-glove` | 211/211 | +11 (25) | +11 (25) | +3 (11) | −33 (64) |
+| −45° | `home45-glove` | 211/211 | −14 (33) | −14 (33) | +0 (8) | −30 (56) |
 
-The lead leg was right in 200/200 from every direction. Without `--view` the wrist peak is about 35–70 ms late from
+Pitchers' lead leg is the leg opposite the throwing arm, so it is right exactly when the arm is (the column above;
+the old ankle-path rule had 200/200 here). Without `--view` the wrist peak is about 35–70 ms late from
 the front or behind (the hand moves toward the camera); with it the median is within ±17 ms at 30 fps and ±11 ms at 60 fps
-from every direction (at 30 fps an offset under half a frame changes nothing). 120 fps and 2 % keypoint jitter give
-similar numbers (`data/output/`). Camera height 0.5 / 1.2 / 3 m at 7 m, and 4 / 15 m away (15 m also 5 m high), 30 fps: from the
+from every direction (at 30 fps an offset under half a frame changes nothing; at 60 fps `side-arm` −8.4 ms rounds to
+one frame, the old −8.3 ms to none, hence −8 then and +8 now). 2 % keypoint jitter gives similar numbers
+(`..._noise2_byperson.json`); 120 fps was checked on the old split only. Camera height 0.5 / 1.2 / 3 m at 7 m, and 4 / 15 m away (15 m also 5 m high), 30 fps: from the
 sides the release stays within −8…+17 ms (median) and the lead knee at plant within 2–5°; from the front, behind and
-the arm-side diagonal a high camera makes the knees worse (up to 30°) (`..._30fps_d*_h*.json`). The foot plant comes early everywhere (the "5 % of the stride left" rule fires
+the arm-side diagonal a high camera makes the knees worse (up to 30°) (`..._30fps_d*_h*.json`, old split). The foot plant comes early everywhere (the "5 % of the stride left" rule fires
 before the force plate's full weight; against the 10 % weight moment it is −28…+8 ms at 30 fps except at +135°); it is not
 corrected. Here the lead leg is scored against handedness; on the real throw below, the ankle-path rule then in use
 picked the wrong leg from behind even on a projected 7-camera skeleton (no detector error), so pitchers now get the
 leg opposite the throwing arm (see below). **Film pitchers from the side (glove side or arm side).**
 
-Joint angles on the same 200 pitches: the 2D image angle at the phone frame nearest the true foot plant / release
+Joint angles on the 200 test pitches of the old split by pitch (the angles do not depend on the offsets): the 2D image angle at the phone frame nearest the true foot plant / release
 against the 3D angle (knee and elbow flexion, trunk tilt from vertical), 30 fps, median absolute error, perfect
 keypoints (with 2 % jitter in brackets). This is what the camera direction alone costs; the detector adds its own error:
 
