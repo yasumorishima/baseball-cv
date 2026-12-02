@@ -152,6 +152,9 @@ Waiting for the owner: a pitching clip **with a ball** (owner, 2026-12-01: "next
 on it at once (saves it in `videos/` with clips.csv + labels.csv rows), commit, ask the owner to label it with
 `label.html`, then evaluate the release estimate (peak wrist speed) against those labels. Recommended filming: one throw per clip, side-on, tripod,
 whole body, slow motion if possible.
+Profile README (owner, 2026-12-02): add no video_pose numbers yet (motion-capture numbers alone would read as phone
+accuracy); once the ball clip is labelled and evaluated, add one line with the real-clip result next to the
+video-pose-eval link, with its bad cases (30 fps long shutter, behind views).
 Also waiting (owner, 2026-12-02: "no video now"): a swing clip shot at 60 fps (phone video setting, set once), to see
 whether the bat detector keeps the bat through the swing and whether `--bat-estimate` works with less blur.
 None scheduled; only act when the owner asks. Known problems, as candidates only:
