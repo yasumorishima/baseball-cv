@@ -54,6 +54,11 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
 - 2026-12-02 (cloud, owner: save context on video work): video-pose-eval gets `analyze.py` (clip → videos/, reps
   at wrist-speed peaks, video_pose per rep, csv rows, skeleton-only check sheet, ~1 line per rep) and `label.html`
   (local frame labeller, frame numbers checked against OpenCV on the owner's clip). Use them for every new clip.
+- 2026-12-02 (cloud, owner: use free sample throws with a ball): `validate_video_pose_obp_pitch.py` runs the pitch
+  events on all 8 OBP-CV cameras (the study's kp2d, frames 700-1199, decimated to 120/60/30 fps at every phase; reference
+  release 975, plant 861; nothing tuned) → `data/output/video_pose_obp_pitch_validation.json`, README table. Side views
+  (cams 21, 18, 22) within about ±80 ms at 30 fps; from behind (15, 20, 16) the lead leg is often wrong → plant +0.3 s;
+  straight behind (16) the arm is sometimes wrong. Candidate (not done, one throw only): warn when the view is behind.
 
 ## What this is
 `statcast_correlation.py` downloads C3D trials from the OpenBiomechanics GitHub repo and builds `data/output/features_*.csv`; `body_efficiency_*.py` fit the efficiency models; `efficient_*_gif.py`, `llb_*.py`, `head_stability_*.py` draw the figures in `data/output/` that README embeds. `skeleton_video.py` is a MediaPipe demo on a user-supplied video (not in the repo).

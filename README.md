@@ -251,9 +251,30 @@ side**; the elbow is not measurable from any single 2D view here.
 **Pitcher** — one throw from the 8-camera study in
 [pitching-pose-one-camera](https://github.com/yasumorishima/pitching-pose-one-camera), run through this tool after
 dropping frames to 120, 60 and 30 fps: lead-knee RMSE vs Theia3D about 4° at every rate from the front-quarter,
-glove-side camera; elbow 29–39° off; foot plant within 13 frames at 360 fps (849–874 vs 861); release estimate (peak wrist
-speed) off by up to 43 frames. Frame dropping does not reproduce a phone's motion blur or rolling shutter, so phone
-accuracy itself is not measured.
+glove-side camera; elbow 29–39° off. Frame dropping does not reproduce a phone's motion blur or rolling shutter, so
+phone accuracy itself is not measured.
+
+Events on that throw (with a ball) from all 8 cameras (`validate_video_pose_obp_pitch.py`, the study's own 2D
+keypoints, every starting frame of the decimation; nothing tuned). Reference: release 975 (ball leaves the fingertips,
+seen in the video), foot plant 861 (Theia3D, foot flat). Left-handed pitcher; direction 0° = toward home plate,
++ = throwing-arm side. Error = estimate − reference, median [min, max] in ms
+([full table](data/output/video_pose_obp_pitch_validation.json)):
+
+| camera (direction) | lead leg right, 30 fps | release, 60 fps | release, 30 fps | foot plant, 60 fps | foot plant, 30 fps |
+|---|---|---|---|---|---|
+| 19 (+29°, catcher side) | 10/12 | +43 [+36, +50] | +63 [+47, +78] | +54 [+44, +183] | +72 [+39, +383] |
+| 21 (+68°, arm side) | 12/12 | −7 [−14, +17] | +1 [−14, +50] | −54 [−61, −33] | −32 [−56, −14] |
+| 18 (−70°, glove side) | 12/12 | −10 [−17, −3] | −14 [−78, +19] | +15 [+3, +25] | +14 [−19, +67] |
+| 22 (−107°, glove side) | 12/12 | −24 [−33, −14] | −4 [−25, +25] | −17 [−28, 0] | +1 [−14, +42] |
+| 17 (+115°, arm side, behind) | 12/12 | −10 [−25, +14] | −54 [−81, −36] | +93 [−125, +331] | −110 [−125, −94] |
+| 20 (+133°, arm side, behind) | **0/12** | +21 [+14, +28] | +68 [+53, +83] | +321 [+314, +328] | +382 [+364, +400] |
+| 15 (−146°, behind) | **2/12** | −7 [−17, +3] | +7 [−28, +67] | +310 [+172, +319] | +324 [+156, +383] |
+| 16 (−177°, straight behind) | 5/12 | −225 [−475, +19] | +25 [−475, +42] | −79 [−158, +267] | +329 [−158, +356] |
+
+From the sides (cameras 21, 18, 22) release and foot plant were within about ±80 ms at 30 fps (one frame = 33 ms).
+From behind the pitcher the lead leg was often wrong (the stride goes away from the camera), so the foot plant was
+off by 0.3 s; straight behind, the throwing arm was also sometimes wrong (−475 ms). **Film pitchers from the side.**
+One throw, one pitcher, no extra blur: a guide to camera placement, not an accuracy claim for phone clips.
 
 **Real-clip evaluation:** [video-pose-eval](https://github.com/yasumorishima/video-pose-eval) 🔒 *(private: real phone clips, hand labels, keypoints and the evaluation; nothing from it is published except numbers and skeleton lines)*
 
