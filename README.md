@@ -284,6 +284,25 @@ before the force plate's full weight; against the 10 % weight moment it is −31
 corrected. On the real 8-camera throw below the lead leg *was* wrong from behind, so that failure comes from the
 detected keypoints, not from the rule. **Film pitchers from the side (glove side or arm side).**
 
+Joint angles on the same 200 pitches: the 2D image angle at the phone frame nearest the true foot plant / release
+against the 3D angle (knee and elbow flexion, trunk tilt from vertical), 30 fps, median absolute error, perfect
+keypoints (with 2 % jitter in brackets). This is what the camera direction alone costs; the detector adds its own error:
+
+| camera | lead knee at plant | back knee at plant | trunk tilt at plant | throwing elbow at release | glove elbow at release | lead knee at release | trunk tilt at release |
+|---|---|---|---|---|---|---|---|
+| 0° `home` | 15° (17°) | 24° (27°) | 1° (2°) | 10° (15°) | 51° (45°) | 30° (28°) | 11° (11°) |
+| +45° `home45-arm` | 21° (19°) | 8° (9°) | 4° (4°) | 15° (21°) | 7° (8°) | 5° (7°) | 0° (2°) |
+| +90° `side-arm` | 2° (6°) | 2° (5°) | 4° (4°) | 16° (18°) | 2° (5°) | 2° (4°) | 10° (10°) |
+| +135° `behind45-arm` | 6° (8°) | 3° (5°) | 2° (2°) | 11° (19°) | 10° (13°) | 7° (8°) | 32° (30°) |
+| 180° `behind` | 11° (13°) | 9° (11°) | 1° (2°) | 11° (17°) | 44° (41°) | 26° (24°) | 11° (12°) |
+| −135° `behind45-glove` | 19° (19°) | 19° (18°) | 3° (3°) | 18° (23°) | 10° (11°) | 6° (8°) | 1° (2°) |
+| −90° `side-glove` | 4° (7°) | 7° (8°) | 4° (5°) | 21° (18°) | 2° (5°) | 2° (4°) | 3° (3°) |
+| −45° `home45-glove` | 2° (5°) | 6° (7°) | 2° (3°) | 18° (20°) | 8° (10°) | 8° (7°) | 26° (25°) |
+
+From the sides the knees are within about 2–7° (up to 8° with jitter) and the trunk within about 3–10°; **the throwing elbow at release is
+10–23° off from every direction** (the forearm points toward or away from the camera), as in the 8-camera study.
+From the front or behind the glove elbow and the knees are far off (foreshortening).
+
 Events on that throw (with a ball) from all 8 cameras (`validate_video_pose_obp_pitch.py`, the study's own 2D
 keypoints, every starting frame of the decimation; nothing tuned). Reference: release 975 (ball leaves the fingertips,
 seen in the video), foot plant 861 (Theia3D, foot flat). Left-handed pitcher; direction 0° = toward home plate,
