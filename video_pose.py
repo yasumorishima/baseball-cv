@@ -18,10 +18,12 @@ Batter: the bat is drawn in red where a COCO object detector (official YOLOX-m, 
 sha256-checked) finds a "baseball bat" box near the hands: bat = that box's diagonal, from the corner nearest
 the hands to the opposite one.
 At 30 fps the fast part of the swing is blurred and the bat is usually not found there; it is then not drawn
-from the detector. Inside foot plant - 0.5 s ... contact + 0.3 s such frames get a body-only estimate (dashed):
+from the detector. Optional (--bat-estimate, off by default) inside foot plant - 0.5 s ... contact + 0.3 s: a
+body-only estimate (dashed):
 k-nearest neighbours (k=10) on joint positions/velocities, built from OBP hitting swings (blast_hand -> sweet_spot)
 seen by virtual cameras (estimate_bat_dev.py). Test hitters, mid-swing: 7-9 deg median, 22-30 deg 90th percentile;
-on the owner's real clip (frames where the detector found the bat) 17 deg median, 49 deg p90. Rough.
+on the owner's real clip (frames where the detector found the bat) 17 deg median, 49 deg p90; but mid-swing on that
+30 fps clip it pointed roughly right in only 1 of 9 frames checked by eye (blurred wrists/elbows). Not reliable.
 
 Models: rtmlib (Apache-2.0) YOLOX-m + RTMPose-m, weights trained on research-only datasets -> non-commercial use.
 
@@ -427,6 +429,9 @@ def main():
     ap.add_argument("--start", type=float, default=None, help="seconds")
     ap.add_argument("--end", type=float, default=None, help="seconds")
     ap.add_argument("--out", default=None, help="default data/private/<video name>")
+    ap.add_argument("--bat-estimate", action="store_true",
+                    help="batter: draw a dashed body-only bat estimate where the bat is not detected (off by default: "
+                         "it failed on a real 30 fps clip, see README)")
     a = ap.parse_args()
     import cv2
     pick = tuple(float(v) for v in a.pick.split(",")) if a.pick else None
@@ -438,8 +443,9 @@ def main():
     bat_est = np.zeros(len(K), bool)
     if bat is not None:
         info["bat_found_frames"] = f"{int(np.isfinite(bat[:, 0, 0]).sum())}/{len(K)}"
-        bat, bat_est = estimate_bat(Kf, fps, bat, info["events"])
-        info["bat_estimated_frames"] = f"{int(bat_est.sum())}/{len(K)} (dashed; body-only kNN, see README)"
+        if a.bat_estimate:
+            bat, bat_est = estimate_bat(Kf, fps, bat, info["events"])
+            info["bat_estimated_frames"] = f"{int(bat_est.sum())}/{len(K)} (dashed; body-only kNN, see README)"
     out = Path(a.out or Path("data/private") / Path(a.input).stem)
     out.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(out / "raw_keypoints.npz", keypoints=K.astype(np.float32), scores=S.astype(np.float32),
