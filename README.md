@@ -279,7 +279,9 @@ truth, median (90th percentile of the absolute error) in ms ([full tables](data/
 The lead leg was right in 200/200 from every direction. Without `--view` the wrist peak is about 35–70 ms late from
 the front or behind (the hand moves toward the camera); with it the median is within ±17 ms at 30 fps and ±11 ms at 60 fps
 from every direction (at 30 fps an offset under half a frame changes nothing). 120 fps and 2 % keypoint jitter give
-similar numbers (`data/output/`). The foot plant comes early everywhere (the "5 % of the stride left" rule fires
+similar numbers (`data/output/`). Camera height 0.5 / 1.2 / 3 m at 7 m, and 4 / 15 m away (15 m also 5 m high), 30 fps: from the
+sides the release stays within −8…+17 ms (median) and the lead knee at plant within 2–5°; from the front, behind and
+the arm-side diagonal a high camera makes the knees worse (up to 30°) (`..._30fps_d*_h*.json`). The foot plant comes early everywhere (the "5 % of the stride left" rule fires
 before the force plate's full weight; against the 10 % weight moment it is −31…+8 ms except at +135°); it is not
 corrected. On the real 8-camera throw below the lead leg *was* wrong from behind, so that failure comes from the
 detected keypoints, not from the rule. **Film pitchers from the side (glove side or arm side).**
@@ -326,6 +328,43 @@ side and from camera 17, and further off from cameras 20, 15 and 16 (behind); th
 From behind the pitcher the lead leg was often wrong (the stride goes away from the camera), so the foot plant was
 off by 0.3 s; straight behind, the throwing arm was also sometimes wrong (−475 ms). **Film pitchers from the side.**
 One throw, one pitcher, no extra blur: a guide to camera placement, not an accuracy claim for phone clips.
+
+**Motion blur on that throw** (`validate_video_pose_obp_blur.py`): the 360 fps videos were turned into 30 / 60 fps
+clips by averaging consecutive frames (the light a slower camera collects while its shutter is open; written
+losslessly, so no compression or rolling shutter), and the detector and rules were run on them, 4 (30 fps) or 2 (60 fps)
+starting frames each. "Sharp" = single frames at the same rate. Release error (no `--view`) and foot plant, median
+[min, max] in ms ([full table](data/output/video_pose_obp_blur_validation.json)):
+
+| camera | lead leg right (30 fps: sharp / full blur) | release, 30 fps sharp | 30 fps, 1/60 s blur | 30 fps, full 1/30 s blur | 60 fps, full 1/60 s blur | foot plant, 30 fps full blur |
+|---|---|---|---|---|---|---|
+| 21 (+68°, arm side) | 4/4 / 4/4 | −1 [−14, +11] | −7 [−40, +10] | −119 [−132, −107] | −36 [−57, −15] | −44 [−57, −32] |
+| 18 (−70°, glove side) | 4/4 / 3/4 | −10 [−72, +19] | −11 [−107, +18] | +22 [−24, +335] | −3 [−7, +1] | +6 [−7, +651] |
+| 22 (−107°, glove side) | 4/4 / 4/4 | −10 [−22, +3] | −3 [−74, +35] | +31 [−74, +68] | −3 [−7, +1] | +131 [−24, +185] |
+| 19 (+29°, catcher side) | 4/4 / 2/4 | +65 [+53, +78] | +72 [+60, +85] | +60 [−107, +110] | +64 [+60, +68] | +243 [+10, +393] |
+| 17 (+115°, arm side, behind) | 4/4 / 3/4 | −60 [−81, −39] | +81 [−99, +93] | −153 [−174, +68] | −3 [−15, +10] | −103 [−124, +385] |
+| 20 (+133°, arm side, behind) | 0/4 / 2/4 | +65 [+53, +78] | +64 [+51, +76] | −44 [−157, +68] | +22 [+18, +26] | +122 [−140, +385] |
+| 15 (−146°, behind) | 0/4 / 1/4 | +7 [−6, +19] | +72 [−15, +93] | +31 [−40, +101] | +56 [+51, +60] | +330 [−24, +385] |
+| 16 (−177°, straight behind) | 2/4 / 0/4 | +24 [+11, +36] | +31 [+18, +43] | +39 [+26, +51] | −94 [−215, +26] | +347 [+335, +360] |
+
+From the sides, a 1/60 s shutter costs little, but **a full 1/30 s shutter at 30 fps breaks the release estimate**
+(camera 21: −119 ms in all 4 runs; camera 18: one run +335 ms) and sometimes the foot plant. At 60 fps with its full
+1/60 s shutter the side views had medians of −36…−3 ms. **Film at 60 fps, or in bright light (short shutter)**.
+
+**The detector on real baseball footage** (`validate_video_pose_penn.py`): Penn Action (Zhang, Zhu & Derpanis,
+ICCV 2013) has human-labelled 2D joints on every frame of 167 pitching and 173 swing YouTube clips (≤ 640×480). The
+same detector, every 10th frame (1,524 + 835 frames), against those labels (not 3D truth):
+
+| | joints within 20 % of torso length | median joint error / torso | a left-right pair swapped | knee angle, median (p90) | elbow angle, median (p90) |
+|---|---|---|---|---|---|
+| pitching | 90 % | 0.07 | 2 % | 6° (16–17°) | 6° (21–22°) |
+| swing | 94 % | 0.06 | 1 % | 6° (15°) | 7–8° (24–28°) |
+
+A person was found in every frame. Per Penn viewpoint (front / back / left / right) the numbers are similar
+([full table](data/output/video_pose_penn_validation.json)). This is agreement with a human labeller on old,
+small, compressed clips; it says the 2D keypoints are usable, while the single-view limits above (elbow) remain.
+Penn Action states no licence: only these aggregate numbers are kept; no frame or label is committed. Its joint
+pairs are listed as left, right on its page, but the first column matched the person's right side in 96–100 % of
+frames in every viewpoint here, so it was read as right.
 
 **Real-clip evaluation:** [video-pose-eval](https://github.com/yasumorishima/video-pose-eval) 🔒 *(private: real phone clips, hand labels, keypoints and the evaluation; nothing from it is published except numbers and skeleton lines)*
 

@@ -115,6 +115,7 @@ def summarise(e):
 
 
 def main():
+    global DIST, HEIGHT
     ap = argparse.ArgumentParser()
     ap.add_argument("--landmarks", required=True)
     ap.add_argument("--poi", required=True)
@@ -122,8 +123,11 @@ def main():
     ap.add_argument("--noise", type=float, default=0.0, help="keypoint jitter, fraction of body height in the image")
     ap.add_argument("--half", choices=["dev", "test", "all"], default="test")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--dist", type=float, default=DIST, help="camera distance from the pitcher, m")
+    ap.add_argument("--height", type=float, default=HEIGHT, help="camera height, m")
     ap.add_argument("--no-view", action="store_true", help="score the raw wrist peak (no --view offset)")
     a = ap.parse_args()
+    DIST, HEIGHT = a.dist, a.height
     with open(a.poi) as f:
         hands = {r["session_pitch"]: r["p_throws"] for r in csv.DictReader(f)}
     data = load(a.landmarks, hands)
@@ -172,11 +176,12 @@ def main():
                                                 for k, v in rec.items() if k.endswith(("_at_fp", "_at_br"))}}
     nR = sum(data[s][3] == "R" for s in names)
     out = {"what": __doc__.split("\n")[0], "half": a.half, "pitches": len(names), "right_handed": nR,
-           "fps": round(fps, 2), "view_offset": not a.no_view, "noise_fraction_of_height": a.noise, "views_deg": "0 home, +90 arm side, 180 behind",
+           "fps": round(fps, 2), "camera_dist_m": DIST, "camera_height_m": HEIGHT, "view_offset": not a.no_view, "noise_fraction_of_height": a.noise, "views_deg": "0 home, +90 arm side, 180 behind",
            "error": "estimate - truth (ms); release vs BR_time, plant vs fp_100_time / fp_10_time",
            "licence": "derived from OpenBiomechanics Project data, CC BY-NC-SA 4.0", "views": res}
     path = a.out or f"data/output/video_pose_pitching_validation_{a.half}_{fps:.0f}fps" + \
-        (f"_noise{a.noise * 100:g}" if a.noise else "") + ("_noview" if a.no_view else "") + ".json"
+        (f"_noise{a.noise * 100:g}" if a.noise else "") + ("_noview" if a.no_view else "") + \
+        ("" if (DIST, HEIGHT) == (7.0, 1.2) else f"_d{DIST:g}_h{HEIGHT:g}") + ".json"
     Path(path).write_text(json.dumps(out, indent=1) + "\n")
     print(f"{a.half} {len(names)} pitches ({nR} R), {fps:.0f} fps, noise {a.noise}")
     print(f"{'view':>19} {'arm':>8} {'lead':>8}  release med/|med|/p90/<=50   plant(fp100) med/|med|/p90/<=50   plant(fp10) med")

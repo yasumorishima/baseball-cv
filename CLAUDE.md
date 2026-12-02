@@ -77,6 +77,15 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   2–8°, trunk 3–10°; throwing elbow at release 10–23° from every view; front/behind knees and glove elbow far off.
   Foot-plant offset not added: the truth is unclear (fp_10 vs fp_100 vs the foot-flat frame a person labels; on the real
   throw, foot flat 861: cams 18 and 22 within −28…+25 ms at 60 fps, cam 21 −54 ms median).
+- 2026-12-02 (cloud, owner asked "really done?": no, four checks left; done): (1) blur: OBP 360 fps videos averaged into
+  30/60 fps clips, detector + rules run (`validate_video_pose_obp_blur.py`): side views fine with 1/60 s blur, but a
+  full 1/30 s shutter at 30 fps breaks release (cam21 −119 ms, cam18 one run +335 ms); 60 fps full blur medians −36…−3 ms.
+  (2) camera height 0.5–5 m, distance 4–15 m on the pitching test half: side views unchanged. (3) OBP has no hitting
+  video; its public cv_media.zip has an iPhone 13 Pro slow-motion throw by the same pitcher → video-pose-eval
+  (original MOV + an even 200 fps copy with the same frames; analyze.py: arm left, lead right, plant 586, release
+  652 — owner to label). (4) Penn Action (no licence stated; aggregates only): detector vs human labels PCK@0.2 90 %
+  pitch / 94 % swing, knees 6°, elbows 6–8° median; its pair order is right-first (first run had 97–99 % "swaps").
+  No public dataset with labelled release / contact frames was found (web search).
 
 ## What this is
 `statcast_correlation.py` downloads C3D trials from the OpenBiomechanics GitHub repo and builds `data/output/features_*.csv`; `body_efficiency_*.py` fit the efficiency models; `efficient_*_gif.py`, `llb_*.py`, `head_stability_*.py` draw the figures in `data/output/` that README embeds. `skeleton_video.py` is a MediaPipe demo on a user-supplied video (not in the repo).

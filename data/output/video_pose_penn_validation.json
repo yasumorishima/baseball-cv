@@ -1,0 +1,308 @@
+{
+ "what": "The image detector on real baseball footage: Penn Action (Zhang, Zhu & Derpanis, ICCV 2013) baseball_pitch and",
+ "every_nth_frame": 10,
+ "source": "Penn Action, Zhang, Zhu & Derpanis, ICCV 2013 (licence not stated; aggregates only)",
+ "actions": {
+  "baseball_pitch / all": {
+   "sequences": 167,
+   "frames": 1524,
+   "frames_without_person": 0,
+   "joint_error_over_torso_median": 0.068,
+   "pck_0.2": 0.902,
+   "left_right_pair_swapped": 0.022,
+   "angle_abs_error_deg": {
+    "knee_left": {
+     "n": 1065,
+     "median": 5.8,
+     "p90": 17.4
+    },
+    "knee_right": {
+     "n": 1126,
+     "median": 5.7,
+     "p90": 16.4
+    },
+    "elbow_left": {
+     "n": 700,
+     "median": 6.3,
+     "p90": 21.3
+    },
+    "elbow_right": {
+     "n": 720,
+     "median": 6.2,
+     "p90": 21.7
+    }
+   }
+  },
+  "baseball_pitch / back": {
+   "sequences": 61,
+   "frames": 578,
+   "frames_without_person": 0,
+   "joint_error_over_torso_median": 0.069,
+   "pck_0.2": 0.898,
+   "left_right_pair_swapped": 0.011,
+   "angle_abs_error_deg": {
+    "knee_left": {
+     "n": 391,
+     "median": 5.9,
+     "p90": 16.8
+    },
+    "knee_right": {
+     "n": 489,
+     "median": 5.5,
+     "p90": 15.3
+    },
+    "elbow_left": {
+     "n": 190,
+     "median": 7.5,
+     "p90": 23.5
+    },
+    "elbow_right": {
+     "n": 308,
+     "median": 6.6,
+     "p90": 20.7
+    }
+   }
+  },
+  "baseball_pitch / front": {
+   "sequences": 45,
+   "frames": 406,
+   "frames_without_person": 0,
+   "joint_error_over_torso_median": 0.067,
+   "pck_0.2": 0.915,
+   "left_right_pair_swapped": 0.021,
+   "angle_abs_error_deg": {
+    "knee_left": {
+     "n": 321,
+     "median": 6.1,
+     "p90": 17.5
+    },
+    "knee_right": {
+     "n": 246,
+     "median": 6.5,
+     "p90": 16.9
+    },
+    "elbow_left": {
+     "n": 232,
+     "median": 6.3,
+     "p90": 21.2
+    },
+    "elbow_right": {
+     "n": 149,
+     "median": 7.2,
+     "p90": 24.4
+    }
+   }
+  },
+  "baseball_pitch / left": {
+   "sequences": 21,
+   "frames": 186,
+   "frames_without_person": 0,
+   "joint_error_over_torso_median": 0.069,
+   "pck_0.2": 0.902,
+   "left_right_pair_swapped": 0.025,
+   "angle_abs_error_deg": {
+    "knee_left": {
+     "n": 121,
+     "median": 6.0,
+     "p90": 17.5
+    },
+    "knee_right": {
+     "n": 128,
+     "median": 5.5,
+     "p90": 14.1
+    },
+    "elbow_left": {
+     "n": 78,
+     "median": 6.8,
+     "p90": 20.9
+    },
+    "elbow_right": {
+     "n": 87,
+     "median": 5.5,
+     "p90": 17.8
+    }
+   }
+  },
+  "baseball_pitch / right": {
+   "sequences": 40,
+   "frames": 354,
+   "frames_without_person": 0,
+   "joint_error_over_torso_median": 0.066,
+   "pck_0.2": 0.894,
+   "left_right_pair_swapped": 0.039,
+   "angle_abs_error_deg": {
+    "knee_left": {
+     "n": 232,
+     "median": 5.1,
+     "p90": 19.5
+    },
+    "knee_right": {
+     "n": 263,
+     "median": 5.6,
+     "p90": 20.9
+    },
+    "elbow_left": {
+     "n": 200,
+     "median": 5.0,
+     "p90": 16.6
+    },
+    "elbow_right": {
+     "n": 176,
+     "median": 5.4,
+     "p90": 20.5
+    }
+   }
+  },
+  "baseball_swing / all": {
+   "sequences": 173,
+   "frames": 835,
+   "frames_without_person": 0,
+   "joint_error_over_torso_median": 0.061,
+   "pck_0.2": 0.944,
+   "left_right_pair_swapped": 0.01,
+   "angle_abs_error_deg": {
+    "knee_left": {
+     "n": 669,
+     "median": 5.9,
+     "p90": 15.0
+    },
+    "knee_right": {
+     "n": 720,
+     "median": 6.0,
+     "p90": 14.5
+    },
+    "elbow_left": {
+     "n": 476,
+     "median": 8.1,
+     "p90": 23.7
+    },
+    "elbow_right": {
+     "n": 402,
+     "median": 7.1,
+     "p90": 27.6
+    }
+   }
+  },
+  "baseball_swing / back": {
+   "sequences": 33,
+   "frames": 153,
+   "frames_without_person": 0,
+   "joint_error_over_torso_median": 0.058,
+   "pck_0.2": 0.96,
+   "left_right_pair_swapped": 0.005,
+   "angle_abs_error_deg": {
+    "knee_left": {
+     "n": 91,
+     "median": 6.8,
+     "p90": 19.5
+    },
+    "knee_right": {
+     "n": 126,
+     "median": 5.0,
+     "p90": 12.0
+    },
+    "elbow_left": {
+     "n": 74,
+     "median": 10.0,
+     "p90": 22.7
+    },
+    "elbow_right": {
+     "n": 75,
+     "median": 5.4,
+     "p90": 26.1
+    }
+   }
+  },
+  "baseball_swing / front": {
+   "sequences": 15,
+   "frames": 75,
+   "frames_without_person": 0,
+   "joint_error_over_torso_median": 0.067,
+   "pck_0.2": 0.932,
+   "left_right_pair_swapped": 0.037,
+   "angle_abs_error_deg": {
+    "knee_left": {
+     "n": 57,
+     "median": 4.2,
+     "p90": 11.0
+    },
+    "knee_right": {
+     "n": 53,
+     "median": 5.7,
+     "p90": 14.1
+    },
+    "elbow_left": {
+     "n": 36,
+     "median": 7.6,
+     "p90": 25.2
+    },
+    "elbow_right": {
+     "n": 32,
+     "median": 9.5,
+     "p90": 23.9
+    }
+   }
+  },
+  "baseball_swing / left": {
+   "sequences": 41,
+   "frames": 205,
+   "frames_without_person": 0,
+   "joint_error_over_torso_median": 0.059,
+   "pck_0.2": 0.952,
+   "left_right_pair_swapped": 0.002,
+   "angle_abs_error_deg": {
+    "knee_left": {
+     "n": 204,
+     "median": 5.0,
+     "p90": 15.3
+    },
+    "knee_right": {
+     "n": 154,
+     "median": 7.6,
+     "p90": 14.8
+    },
+    "elbow_left": {
+     "n": 79,
+     "median": 9.3,
+     "p90": 44.9
+    },
+    "elbow_right": {
+     "n": 136,
+     "median": 5.8,
+     "p90": 19.8
+    }
+   }
+  },
+  "baseball_swing / right": {
+   "sequences": 84,
+   "frames": 402,
+   "frames_without_person": 0,
+   "joint_error_over_torso_median": 0.062,
+   "pck_0.2": 0.936,
+   "left_right_pair_swapped": 0.012,
+   "angle_abs_error_deg": {
+    "knee_left": {
+     "n": 317,
+     "median": 6.4,
+     "p90": 14.5
+    },
+    "knee_right": {
+     "n": 387,
+     "median": 6.0,
+     "p90": 14.8
+    },
+    "elbow_left": {
+     "n": 287,
+     "median": 7.3,
+     "p90": 20.7
+    },
+    "elbow_right": {
+     "n": 159,
+     "median": 8.4,
+     "p90": 43.1
+    }
+   }
+  }
+ },
+ "note": "detector vs human labels (not 3D truth); left/right: the first column of each Penn joint pair is the right side (checked on these sequences)"
+}
