@@ -1,0 +1,213 @@
+{
+ "what": "Check video_pose.py's pitcher mode without any video, on many pitchers: OBP pitching joint centres (3D, 360 Hz,",
+ "half": "test",
+ "pitches": 200,
+ "right_handed": 159,
+ "fps": 30.0,
+ "noise_fraction_of_height": 0.02,
+ "views_deg": "0 home, +90 arm side, 180 behind",
+ "error": "estimate - truth (ms); release vs BR_time, plant vs fp_100_time / fp_10_time",
+ "licence": "derived from OpenBiomechanics Project data, CC BY-NC-SA 4.0",
+ "views": {
+  "0": {
+   "arm_ok": "197/200",
+   "lead_ok": "200/200",
+   "release": {
+    "n": 200,
+    "median_ms": 66.7,
+    "median_abs_ms": 66.7,
+    "p90_abs_ms": 83.3,
+    "within_50ms": 0.055
+   },
+   "plant_vs_fp100": {
+    "n": 200,
+    "median_ms": 0.0,
+    "median_abs_ms": 22.2,
+    "p90_abs_ms": 97.8,
+    "within_50ms": 0.75
+   },
+   "plant_vs_fp10": {
+    "n": 200,
+    "median_ms": 19.4,
+    "median_abs_ms": 22.3,
+    "p90_abs_ms": 125.3,
+    "within_50ms": 0.765
+   }
+  },
+  "45": {
+   "arm_ok": "197/200",
+   "lead_ok": "200/200",
+   "release": {
+    "n": 200,
+    "median_ms": 30.6,
+    "median_abs_ms": 30.6,
+    "p90_abs_ms": 50.0,
+    "within_50ms": 0.915
+   },
+   "plant_vs_fp100": {
+    "n": 200,
+    "median_ms": -25.0,
+    "median_abs_ms": 30.5,
+    "p90_abs_ms": 61.1,
+    "within_50ms": 0.805
+   },
+   "plant_vs_fp10": {
+    "n": 200,
+    "median_ms": 0.0,
+    "median_abs_ms": 16.7,
+    "p90_abs_ms": 44.5,
+    "within_50ms": 0.92
+   }
+  },
+  "90": {
+   "arm_ok": "200/200",
+   "lead_ok": "200/200",
+   "release": {
+    "n": 200,
+    "median_ms": -8.3,
+    "median_abs_ms": 11.1,
+    "p90_abs_ms": 22.2,
+    "within_50ms": 0.995
+   },
+   "plant_vs_fp100": {
+    "n": 200,
+    "median_ms": -44.4,
+    "median_abs_ms": 47.2,
+    "p90_abs_ms": 106.2,
+    "within_50ms": 0.53
+   },
+   "plant_vs_fp10": {
+    "n": 200,
+    "median_ms": -25.0,
+    "median_abs_ms": 27.8,
+    "p90_abs_ms": 86.4,
+    "within_50ms": 0.715
+   }
+  },
+  "135": {
+   "arm_ok": "200/200",
+   "lead_ok": "200/200",
+   "release": {
+    "n": 200,
+    "median_ms": -30.6,
+    "median_abs_ms": 38.9,
+    "p90_abs_ms": 83.3,
+    "within_50ms": 0.74
+   },
+   "plant_vs_fp100": {
+    "n": 200,
+    "median_ms": -77.8,
+    "median_abs_ms": 82.0,
+    "p90_abs_ms": 270.3,
+    "within_50ms": 0.37
+   },
+   "plant_vs_fp10": {
+    "n": 200,
+    "median_ms": -52.8,
+    "median_abs_ms": 75.0,
+    "p90_abs_ms": 250.3,
+    "within_50ms": 0.4
+   }
+  },
+  "180": {
+   "arm_ok": "193/200",
+   "lead_ok": "200/200",
+   "release": {
+    "n": 200,
+    "median_ms": 63.9,
+    "median_abs_ms": 66.7,
+    "p90_abs_ms": 83.3,
+    "within_50ms": 0.055
+   },
+   "plant_vs_fp100": {
+    "n": 200,
+    "median_ms": -8.3,
+    "median_abs_ms": 27.8,
+    "p90_abs_ms": 148.0,
+    "within_50ms": 0.65
+   },
+   "plant_vs_fp10": {
+    "n": 200,
+    "median_ms": 12.5,
+    "median_abs_ms": 23.6,
+    "p90_abs_ms": 175.3,
+    "within_50ms": 0.71
+   }
+  },
+  "-135": {
+   "arm_ok": "187/200",
+   "lead_ok": "200/200",
+   "release": {
+    "n": 200,
+    "median_ms": 38.9,
+    "median_abs_ms": 41.7,
+    "p90_abs_ms": 63.9,
+    "within_50ms": 0.68
+   },
+   "plant_vs_fp100": {
+    "n": 200,
+    "median_ms": -29.2,
+    "median_abs_ms": 33.3,
+    "p90_abs_ms": 72.3,
+    "within_50ms": 0.74
+   },
+   "plant_vs_fp10": {
+    "n": 200,
+    "median_ms": -8.3,
+    "median_abs_ms": 19.4,
+    "p90_abs_ms": 52.8,
+    "within_50ms": 0.87
+   }
+  },
+  "-90": {
+   "arm_ok": "200/200",
+   "lead_ok": "200/200",
+   "release": {
+    "n": 200,
+    "median_ms": 11.1,
+    "median_abs_ms": 11.1,
+    "p90_abs_ms": 27.7,
+    "within_50ms": 1.0
+   },
+   "plant_vs_fp100": {
+    "n": 200,
+    "median_ms": -27.8,
+    "median_abs_ms": 30.6,
+    "p90_abs_ms": 66.6,
+    "within_50ms": 0.765
+   },
+   "plant_vs_fp10": {
+    "n": 200,
+    "median_ms": -5.5,
+    "median_abs_ms": 18.0,
+    "p90_abs_ms": 47.3,
+    "within_50ms": 0.915
+   }
+  },
+  "-45": {
+   "arm_ok": "200/200",
+   "lead_ok": "200/200",
+   "release": {
+    "n": 200,
+    "median_ms": -16.6,
+    "median_abs_ms": 16.7,
+    "p90_abs_ms": 33.4,
+    "within_50ms": 0.94
+   },
+   "plant_vs_fp100": {
+    "n": 200,
+    "median_ms": -29.2,
+    "median_abs_ms": 33.3,
+    "p90_abs_ms": 69.4,
+    "within_50ms": 0.72
+   },
+   "plant_vs_fp10": {
+    "n": 200,
+    "median_ms": -5.6,
+    "median_abs_ms": 22.2,
+    "p90_abs_ms": 50.0,
+    "within_50ms": 0.9
+   }
+  }
+ }
+}

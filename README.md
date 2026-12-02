@@ -254,6 +254,31 @@ dropping frames to 120, 60 and 30 fps: lead-knee RMSE vs Theia3D about 4° at ev
 glove-side camera; elbow 29–39° off. Frame dropping does not reproduce a phone's motion blur or rolling shutter, so
 phone accuracy itself is not measured.
 
+**Pitcher, many pitchers (no video)** — the same check as for batters: 403 OBP pitches with measured ball release
+(`BR_time`) and foot plant (`fp_100_time`, force plate) seen by a virtual camera (7 m, 1.2 m high) from 8 directions
+(`validate_video_pose_pitching.py`; video_pose.py's rules unchanged, nothing tuned; the 203 even-numbered pitches were
+looked at first, then the other 200 scored once; the numbers below are those 200). Perfect keypoints: the image detector
+is **not** tested. Error = estimate − truth, median (90th percentile of the absolute error) in ms
+([full tables](data/output/)):
+
+| camera (0° = toward home, + = throwing-arm side) | throwing arm found (30 fps) | release, 30 fps | release, 60 fps | foot plant, 30 fps | foot plant, 60 fps |
+|---|---|---|---|---|---|
+| 0° (catcher side, front) | 197/200 | +67 (81) | +42 (50) | −14 (47) | −22 (53) |
+| +45° | 199/200 | +33 (47) | +21 (28) | −28 (59) | −33 (70) |
+| **+90° (arm side)** | 200/200 | **−6 (19)** | **−8 (17)** | −49 (100) | −53 (117) |
+| +135° | 200/200 | −30 (72) | −28 (34) | −85 (264) | −118 (273) |
+| 180° (behind) | 192/200 | +64 (80) | +36 (44) | −17 (53) | −26 (64) |
+| −135° | 188/200 | +42 (59) | +22 (33) | −31 (61) | −36 (78) |
+| **−90° (glove side)** | 200/200 | **+11 (25)** | **+3 (11)** | −33 (64) | −39 (72) |
+| −45° | 200/200 | −17 (36) | −17 (25) | −28 (61) | −33 (64) |
+
+The lead leg was right in 200/200 from every direction. Release (peak wrist speed) is best from the side (within about
+±10 ms) and about 35–70 ms late from the front or behind, where the hand moves toward the camera. The foot plant comes
+early everywhere (the "5 % of the stride left" rule fires before the force plate's full weight; against the 10 %
+weight moment it is −31…+8 ms except at +135°). With 2 % keypoint jitter the release numbers barely change (all four
+tables in `data/output/`). On the real 8-camera throw below, the lead leg *was* wrong from behind, so that failure comes
+from the detected keypoints, not from the rule. **Film pitchers from the side (glove side or arm side).**
+
 Events on that throw (with a ball) from all 8 cameras (`validate_video_pose_obp_pitch.py`, the study's own 2D
 keypoints, every starting frame of the decimation; nothing tuned). Reference: release 975 (ball leaves the fingertips,
 seen in the video), foot plant 861 (Theia3D, foot flat). Left-handed pitcher; direction 0° = toward home plate,

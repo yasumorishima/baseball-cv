@@ -59,6 +59,13 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   release 975, plant 861; nothing tuned) → `data/output/video_pose_obp_pitch_validation.json`, README table. Side views
   (cams 21, 18, 22) within about ±80 ms at 30 fps; from behind (15, 20, 16) the lead leg is often wrong → plant +0.3 s;
   straight behind (16) the arm is sometimes wrong. Candidate (not done, one throw only): warn when the view is behind.
+- 2026-12-02 (cloud, owner: keep evaluating with free samples): `validate_video_pose_pitching.py`: OBP pitching
+  full-signal landmarks (pitching_landmarks.zip, sha256 efcc078d… = OBP's committed checksum; handedness from
+  poi_metrics p_throws) seen by a virtual camera from 8 directions, rules unchanged. Dev = 203 even pitches (looked at),
+  test = 200 odd pitches (scored once) at 30/60 fps, noise 0/2 % → `data/output/video_pose_pitching_validation_test_*.json`.
+  Lead leg 200/200 every view; release from the sides −8…+11 ms median, front/behind +36…+67 ms; foot plant early
+  (−14…−118 ms vs fp_100). Real-throw lead-leg failures from behind therefore come from the detector. Candidates (not
+  done): a `--view` release offset for pitchers as for batters (would need choosing on dev only).
 
 ## What this is
 `statcast_correlation.py` downloads C3D trials from the OpenBiomechanics GitHub repo and builds `data/output/features_*.csv`; `body_efficiency_*.py` fit the efficiency models; `efficient_*_gif.py`, `llb_*.py`, `head_stability_*.py` draw the figures in `data/output/` that README embeds. `skeleton_video.py` is a MediaPipe demo on a user-supplied video (not in the repo).
