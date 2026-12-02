@@ -115,6 +115,17 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   swings −1/−1/+4/−1 frames, throws 0/0/−12/+4/−3. Throw 3 (stride, no arm throw): the plant search ends at the wrist-speed
   "release" (440), while the foot is still in the air until 451. No code changed.
 
+- 2026-12-02 (cloud, owner: option 2): dev/test re-split **by person** (OBP: 100 pitchers / 98 hitters, one session
+  each; sorted user id, even = dev, odd = test; `--split person`, `dev_offsets_by_person.py`). Declared before scoring:
+  offsets = dev medians (same method; reproduced the old values exactly on the old split), put into video_pose.py, test
+  scored once. Pitcher release offsets moved ≤ 2.8 ms; batter contact side 55.5 → 52.8, pitcher45-chest
+  30.5 → 27.8 (others same), plant-to-contact 127.8 → 125.0. Test (unseen people, 211 pitches / 50 pitchers, 326 swings / 49 hitters): pitcher
+  release medians within ±14 ms at 30 fps and ±11 ms at 60 fps; batter side contact −6…−3 ms; front/behind contact
+  +36…+58 (was +31…+47). Pitcher lead leg = arm, so it now fails where the arm does (home / behind / behind45-glove:
+  191–207/211; README said 200/200 from the old ankle rule). Only cam21 60 fps `--view` moved a whole frame (−8.3 vs
+  −8.4 ms rounding); 8-camera and blur JSONs re-run (blur from cached keypoints), README tables unchanged there.
+  Plant threshold / 4 Hz smoothing were not re-chosen. tests/test_split_by_person.py; 3 planted defects caught.
+
 ## What this is
 `statcast_correlation.py` downloads C3D trials from the OpenBiomechanics GitHub repo and builds `data/output/features_*.csv`; `body_efficiency_*.py` fit the efficiency models; `efficient_*_gif.py`, `llb_*.py`, `head_stability_*.py` draw the figures in `data/output/` that README embeds. `skeleton_video.py` is a MediaPipe demo on a user-supplied video (not in the repo).
 

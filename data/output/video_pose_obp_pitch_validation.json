@@ -203,9 +203,9 @@
     },
     "release_error_view_behind45-arm": {
      "n": 1,
-     "median_ms": -2.8,
-     "min_ms": -2.8,
-     "max_ms": -2.8
+     "median_ms": 0.0,
+     "min_ms": 0.0,
+     "max_ms": 0.0
     },
     "plant_error": {
      "n": 1,
@@ -473,9 +473,9 @@
     },
     "release_error_view_behind45-arm": {
      "n": 1,
-     "median_ms": 41.7,
-     "min_ms": 41.7,
-     "max_ms": 41.7
+     "median_ms": 44.4,
+     "min_ms": 44.4,
+     "max_ms": 44.4
     },
     "plant_error": {
      "n": 1,
@@ -607,9 +607,9 @@
     },
     "release_error_view_side-arm": {
      "n": 6,
-     "median_ms": -6.9,
-     "min_ms": -13.9,
-     "max_ms": 16.7
+     "median_ms": 9.7,
+     "min_ms": 2.8,
+     "max_ms": 33.3
     },
     "plant_error": {
      "n": 6,

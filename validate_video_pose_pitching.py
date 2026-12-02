@@ -99,9 +99,15 @@ def project(X, R, C):
     return F * Y[..., :2] / Y[..., 2:3] + [W / 2, H / 2]
 
 
-def split(names, half):
-    s = sorted(names)
-    return s if half == "all" else s[0::2] if half == "dev" else s[1::2]
+def split(names, half, person=None):
+    """dev = even-numbered, test = odd-numbered items in sorted order. With person (pitch -> person id), the people
+    are numbered instead, so no pitcher is in both halves."""
+    if person is None:
+        s = sorted(names)
+        return s if half == "all" else s[0::2] if half == "dev" else s[1::2]
+    people = sorted({person[n] for n in names})
+    keep = set(people if half == "all" else people[0::2] if half == "dev" else people[1::2])
+    return sorted(n for n in names if person[n] in keep)
 
 
 def summarise(e):
@@ -125,13 +131,21 @@ def main():
     ap.add_argument("--out", default=None)
     ap.add_argument("--dist", type=float, default=DIST, help="camera distance from the pitcher, m")
     ap.add_argument("--height", type=float, default=HEIGHT, help="camera height, m")
+    ap.add_argument("--split", choices=["pitch", "person"], default="pitch",
+                    help="split the halves by pitch (old) or by pitcher (needs --metadata)")
+    ap.add_argument("--metadata", default=None, help="OBP baseball_pitching/data/metadata.csv (user per pitch)")
     ap.add_argument("--no-view", action="store_true", help="score the raw wrist peak (no --view offset)")
     a = ap.parse_args()
     DIST, HEIGHT = a.dist, a.height
     with open(a.poi) as f:
         hands = {r["session_pitch"]: r["p_throws"] for r in csv.DictReader(f)}
     data = load(a.landmarks, hands)
-    names = [s for s in split(data, a.half) if all(v is not None for v in data[s][2].values())]
+    person = None
+    if a.split == "person":
+        with open(a.metadata) as f:
+            person = {r["session_pitch"]: r["user"] for r in csv.DictReader(f)}
+        data = {k: v for k, v in data.items() if k in person}
+    names = [s for s in split(data, a.half, person) if all(v is not None for v in data[s][2].values())]
     step = int(round(SRC_FPS / a.fps))
     fps = SRC_FPS / step
     rng = np.random.default_rng(0)
@@ -175,12 +189,13 @@ def main():
                                                     "p90": round(float(np.nanpercentile(v, 90)), 1)}
                                                 for k, v in rec.items() if k.endswith(("_at_fp", "_at_br"))}}
     nR = sum(data[s][3] == "R" for s in names)
-    out = {"what": __doc__.split("\n")[0], "half": a.half, "pitches": len(names), "right_handed": nR,
+    out = {"what": __doc__.split("\n")[0], "half": a.half, "split": a.split, "pitches": len(names),
+           "pitchers": len({person[n] for n in names}) if person else None, "right_handed": nR,
            "fps": round(fps, 2), "camera_dist_m": DIST, "camera_height_m": HEIGHT, "view_offset": not a.no_view, "noise_fraction_of_height": a.noise, "views_deg": "0 home, +90 arm side, 180 behind",
            "error": "estimate - truth (ms); release vs BR_time, plant vs fp_100_time / fp_10_time",
            "licence": "derived from OpenBiomechanics Project data, CC BY-NC-SA 4.0", "views": res}
     path = a.out or f"data/output/video_pose_pitching_validation_{a.half}_{fps:.0f}fps" + \
-        (f"_noise{a.noise * 100:g}" if a.noise else "") + ("_noview" if a.no_view else "") + \
+        (f"_noise{a.noise * 100:g}" if a.noise else "") + ("_noview" if a.no_view else "") + ("_byperson" if a.split == "person" else "") + \
         ("" if (DIST, HEIGHT) == (7.0, 1.2) else f"_d{DIST:g}_h{HEIGHT:g}") + ".json"
     Path(path).write_text(json.dumps(out, indent=1) + "\n")
     print(f"{a.half} {len(names)} pitches ({nR} R), {fps:.0f} fps, noise {a.noise}")

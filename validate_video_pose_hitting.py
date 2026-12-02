@@ -93,12 +93,20 @@ def main():
     ap.add_argument("--max-swings", type=int, default=None)
     ap.add_argument("--half", choices=["all", "dev", "test"], default="test",
                     help="dev = even-numbered swings (sorted), used to set the contact offsets; test = the others")
+    ap.add_argument("--split", choices=["swing", "person"], default="swing",
+                    help="split the halves by swing (old) or by hitter (user column of --metadata)")
     ap.add_argument("--out", default="data/output/video_pose_hitting_validation.json")
     a = ap.parse_args()
     side = {r["session_swing"]: r["hitter_side"] for r in csv.DictReader(open(a.metadata))}
     data = load(a.landmarks)
     swings = sorted(s for s in data if s in side)
-    swings = {"all": swings, "dev": swings[0::2], "test": swings[1::2]}[a.half][: a.max_swings]
+    if a.split == "person":
+        person = {r["session_swing"]: r["user"] for r in csv.DictReader(open(a.metadata))}
+        people = sorted({person[s] for s in swings})
+        keep = set({"all": people, "dev": people[0::2], "test": people[1::2]}[a.half])
+        swings = [s for s in swings if person[s] in keep][: a.max_swings]
+    else:
+        swings = {"all": swings, "dev": swings[0::2], "test": swings[1::2]}[a.half][: a.max_swings]
     step = int(round(360 / a.fps))
     rng = np.random.default_rng(0)
     res = {v: defaultdict(list) for v in VIEWS}
@@ -139,7 +147,7 @@ def main():
                               (f"elbow_flexion_{lead}", "lead_elbow"), (f"elbow_flexion_{back}", "back_elbow"),
                               ("trunk_tilt_from_vertical", "trunk_tilt")):
                     r[f"{m2}_at_{tag}_abs_error_deg"].append(abs(A[m][i2] - T3[m][idx[i2]]))
-    summary = {"half": a.half, "fps": a.fps, "noise_fraction_of_body_height": a.noise, "swings_used": len(swings) - skipped,
+    summary = {"half": a.half, "split": a.split, "fps": a.fps, "noise_fraction_of_body_height": a.noise, "swings_used": len(swings) - skipped,
                "swings_skipped_missing_events_or_joints": skipped,
                "camera": f"{DIST} m from the batter, {HEIGHT} m high, f={F:.0f} px, {W}x{H}",
                "views": {}}
