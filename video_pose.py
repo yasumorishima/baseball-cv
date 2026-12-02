@@ -340,7 +340,14 @@ def events(K, fps, lead, rc):
     far = int(np.nanargmax(d))
     near = np.flatnonzero(d[far:] <= PLANT_FRACTION * d[far])
     fp = far + int(near[0]) if len(near) else None
-    return {"foot_plant": fp, "release_or_contact": rc}
+    ev = {"foot_plant": fp, "release_or_contact": rc}
+    if rc is not None and (fp is None or fp >= end - 1):
+        # the lead foot was still moving at the wrist peak: owner's shadow rep 3 (a stride without an arm throw) had
+        # the plant at the peak (440) while the foot was flat by eye at 452. Searching on to the end of the clip fixed
+        # that rep but made OBP motion-capture pitches worse (when the throwing arm is wrong the plant went from within
+        # 30 ms to 0.3-0.5 s late) and batters worse, so the events are only flagged.
+        ev["plant_at_wrist_peak"] = True
+    return ev
 
 
 # ---------------- drawing (skeleton only) ----------------
@@ -450,13 +457,23 @@ def analyse(K, S, fps, mode, view=None):
                    "events": ev, "view": view}
 
 
+def at_events(ev, A, first, fps):
+    """Frame, time and every angle at each event (frame numbers of the original clip); flags are not events."""
+    at = {}
+    for name, i in ev.items():
+        if i is not None and name not in ("wrist_peak", "plant_at_wrist_peak"):
+            at[name] = {"frame": first + i, "time_s": round((first + i) / fps, 3),
+                        **{k: (None if np.isnan(v[i]) else round(float(v[i]), 1)) for k, v in A.items()}}
+    return at
+
+
 def warnings_for(fps, S, mode="pitch", view=None):
     w = []
     if mode == "bat" and view is None:
         w.append("no --view given: contact = peak wrist speed, which is 30-75 ms early from side and diagonal views "
                  "and unreliable from directly in front or behind. Pass --view.")
     if mode == "bat" and view in ("pitcher", "catcher"):
-        w.append("front/behind view: contact = foot plant + 128 ms (typical); knee and elbow angles are poor here.")
+        w.append("front/behind view: contact = foot plant + 125 ms (typical); knee and elbow angles are poor here.")
     if mode == "pitch" and view is None:
         w.append("no --view given: release = peak wrist speed, about 35-70 ms late from directly in front or behind "
                  "(403 motion-capture pitches). Pass --view.")
@@ -539,16 +556,15 @@ def main():
         vw.write(draw(Kf, S, W, H, info["active_arm"] if a.mode == "pitch" else None, i,
                       f"t={(first + i) / fps:.3f}s{tag}", None if bat is None else bat[i], bool(bat_est[i])))
     vw.release()
-    at = {}
-    for name, i in ev.items():
-        if i is not None and name != "wrist_peak":
-            at[name] = {"frame": first + i, "time_s": round((first + i) / fps, 3),
-                        **{k: (None if np.isnan(v[i]) else round(float(v[i]), 1)) for k, v in A.items()}}
+    at = at_events(ev, A, first, fps)
     summary = {"input": Path(a.input).name, "mode": a.mode, "fps": round(fps, 2), "size": [W, H],
                "frames": len(K), "frames_without_person": int((nbox == 0).sum()),
                "frames_with_several_people": int((nbox > 1).sum()),
                "median_joint_score": round(float(np.nanmedian(S[:, BODY])), 3), **info, "at_events": at,
-               "warnings": warnings_for(fps, S, a.mode, a.view),
+               "warnings": warnings_for(fps, S, a.mode, a.view) + (
+                   ["the lead foot was still moving at the wrist-speed peak: foot plant and release / contact are "
+                    "unreliable (no throw or swing in this clip, or the throwing arm was picked wrong)."]
+                   if a.mode == "pitch" and info["events"].get("plant_at_wrist_peak") else []),
                "note": "2D image angles from one camera; rough guide only. No video pixels are saved."}
     (out / "summary.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False) + "\n")
     print(json.dumps(summary, indent=1, ensure_ascii=False))

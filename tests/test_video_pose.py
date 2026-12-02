@@ -61,6 +61,11 @@ def test_lead_leg_fast_wrist_and_events():
     K[50:, 16, 0] += np.arange(10) * 50  # the lead foot also hops fast after release: must not count
     ev = vp.events(K, 60, lead, rc)
     assert ev["foot_plant"] == 29 and ev["release_or_contact"] == rc  # within 5 % of 200 px: 1 frame before rest
+    assert "plant_at_wrist_peak" not in ev
+    M = K.copy()
+    M[:, 16, 0] = 120 + np.clip(t - 25, 0, 30) * 10  # a stride still going at the wrist peak (no throw)
+    em = vp.events(M, 60, lead, rc)
+    assert em.get("plant_at_wrist_peak") is True and em["foot_plant"] >= rc - 1
 
 
 def test_lowpass_keeps_slow_and_nans():
@@ -73,9 +78,9 @@ def test_lowpass_keeps_slow_and_nans():
 
 def test_batter_contact_offsets_by_view():
     ev = {"foot_plant": 20}
-    assert vp.batter_contact(ev, 30, 60, "side") == 30 + 3  # 55.5 ms at 60 fps
+    assert vp.batter_contact(ev, 30, 60, "side") == 30 + 3  # 52.8 ms at 60 fps
     assert vp.batter_contact(ev, 30, 60, "catcher45-chest") == 30 + 4  # 75 ms
-    assert vp.batter_contact(ev, 30, 60, "pitcher") == 20 + 8  # foot plant + 127.8 ms
+    assert vp.batter_contact(ev, 30, 60, "pitcher") == 20 + 8  # foot plant + 125.0 ms
     assert vp.batter_contact(ev, 30, 60, None) == 30
     assert vp.batter_contact({"foot_plant": None}, 30, 60, "catcher") == 30
 
@@ -204,3 +209,10 @@ def test_person_boxes_drops_low_score_boxes():
     assert vp.person_boxes(S2).tolist() == [0]
     S3 = np.full((2, 17), 0.9); S3[1, 5:17] = 0.6; S3[1, 5:10] = 0.0  # 5 joints hidden, 7 at 0.6: median 0.6
     assert vp.person_boxes(S3).tolist() == [0, 1]                       # (a mean, 0.35, would drop it)
+
+
+def test_at_events_skips_flags_and_wrist_peak():
+    A = {"knee": np.arange(10.0)}
+    at = vp.at_events({"foot_plant": 4, "release_or_contact": None, "wrist_peak": 6, "plant_at_wrist_peak": True},
+                      A, 100, 10.0)
+    assert list(at) == ["foot_plant"] and at["foot_plant"]["frame"] == 104 and at["foot_plant"]["knee"] == 4.0

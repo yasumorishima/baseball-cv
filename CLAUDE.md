@@ -126,6 +126,14 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   −8.4 ms rounding); 8-camera and blur JSONs re-run (blur from cached keypoints), README tables unchanged there.
   Plant threshold / 4 Hz smoothing were not re-chosen. tests/test_split_by_person.py; 3 planted defects caught.
 
+- 2026-12-02 (cloud, owner: 1 and 2): (1) batter lead-leg smoothing and plant threshold re-checked on the 49 dev
+  hitters (criteria fixed first): unchanged (4 Hz 5061/5104 vs raw 4731; 10 % only 3.8 ms better, < 5 ms required).
+  The "reach" candidate in the old comparison script is now the same as raw path (lead_leg changed). Not test-scored
+  (nothing changed). (2) Plant search beyond the wrist peak when the foot is still moving there: fixed the owner's
+  rep 3 (451 vs label 452) but on dev mocap made pitches with a wrong arm 0.3-0.5 s late and batters worse (fires in
+  10-60 % of swings) → not adopted; events flag `plant_at_wrist_peak` + a pitcher-only warning (fires on rep 3 only of
+  the owner's 9). `at_events()` factored out. 17 tests; 3 planted defects caught.
+
 ## What this is
 `statcast_correlation.py` downloads C3D trials from the OpenBiomechanics GitHub repo and builds `data/output/features_*.csv`; `body_efficiency_*.py` fit the efficiency models; `efficient_*_gif.py`, `llb_*.py`, `head_stability_*.py` draw the figures in `data/output/` that README embeds. `skeleton_video.py` is a MediaPipe demo on a user-supplied video (not in the repo).
 
