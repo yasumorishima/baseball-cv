@@ -66,6 +66,12 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   Lead leg 200/200 every view; release from the sides −8…+11 ms median, front/behind +36…+67 ms; foot plant early
   (−14…−118 ms vs fp_100). Real-throw lead-leg failures from behind therefore come from the detector. Candidates (not
   done): a `--view` release offset for pitchers as for batters (would need choosing on dev only).
+- 2026-12-02 (cloud, owner: "build it"): pitcher `--view` (home, home45-arm, side-arm, behind45-arm, behind,
+  behind45-glove, side-glove, home45-glove): release = wrist peak − offset; offsets = dev-half medians of the raw error,
+  a 30 fps table (< 45 fps) and a 60 fps table (decided before scoring). Test half scored once: median within ±17 ms
+  at 30 fps and ±11 ms at 60 fps in every view (raw: up to +67). Real 8-camera throw (nearest view): catcher side and cam17
+  closer, cams 20/15/16 (behind) further off, sides unchanged. 13 tests; 7 planted defects caught (1 survived at first,
+  test added). video-pose-eval analyze.py/eval.py accept the pitcher views (older pitch rows `side`/`catcher` = no offset).
 
 ## What this is
 `statcast_correlation.py` downloads C3D trials from the OpenBiomechanics GitHub repo and builds `data/output/features_*.csv`; `body_efficiency_*.py` fit the efficiency models; `efficient_*_gif.py`, `llb_*.py`, `head_stability_*.py` draw the figures in `data/output/` that README embeds. `skeleton_video.py` is a MediaPipe demo on a user-supplied video (not in the repo).

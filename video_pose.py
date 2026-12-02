@@ -8,7 +8,8 @@ What it measures (all in the IMAGE plane, from one camera, so they depend on whe
   knee and elbow flexion (left and right), trunk tilt from image vertical, shoulder-line and hip-line angle to
   image horizontal, stride (ankle distance / lead-leg length). Sides are found from the motion:
   active arm = the faster wrist (pitcher: throwing arm); release / contact = peak speed of the active (pitcher) or
-  both (batter) wrists; lead leg = the ankle with the longer (smoothed) path up to that moment; foot plant = the
+  both (batter) wrists; lead leg = the ankle with the longer (smoothed) path up to that moment;
+  pitcher --view shifts release by the typical lag of the wrist peak from that direction (RELEASE_OFFSET_MS); foot plant = the
   lead ankle gets within 5 % of its largest distance from its planted position. All rough 2D estimates.
 Single-camera accuracy for one throw at 360 fps: github.com/yasumorishima/pitching-pose-one-camera
 (knee 4-28 deg RMSE depending on the angle, elbow 14-41 deg from any one camera). Phone clips (30-240 fps,
