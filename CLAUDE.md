@@ -172,6 +172,16 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   within ±1 153/167, ±2 165/167, median 0. video_pose re-scored against these labels: pooled within ±1 detector 47 → 49 %,
   `--view` 61 → 57 %; conclusions unchanged. `data/output/penn_release_second_look.json` (aggregates); per clip in
   video-pose-eval (PR #25). Still Claude checking Claude.
+- 2026-12-03 (cloud, owner: "one Fable audit, then fix"): read-only Fable audit (both repos), fixes: (1) `video_pose.py`
+  counts frames by sequential decoding (`read_frames`), no seek: on the OBP iPhone 200 fps copy the seek landed one
+  frame late from frame 515 on (checked by pixel diff), against label.html / claude_label.py; the blur check's seek
+  to 700 was exact on all 8 OBP videos (checked) and now reads the same way. (2) `--fps` = real rate for slow motion
+  (summary gets `file_fps`). (3) README: pitcher table delimiter (8 → 7 cells, it did not render), fp_10 range
+  −33…+6 ms (by-person; was the old split's −28…+8), batter 45° p10 −76 (was −78), Penn per-view shares under both
+  label sets (sides 55–71 %, not "about 70 %"; the two Claude label sets agree exactly in 100/167). (4)
+  `penn_second_look_eval.py` reproduces `penn_release_second_look.json` (same content) from the private csv;
+  `penn_release_eval.py score` refactored (`score_labels`), its JSON reproduced byte for byte. (5)
+  `.github/workflows/tests.yml` runs pytest on every push / PR. 21 tests; 2 planted defects in `read_frames` caught.
 
 ## What this is
 `statcast_correlation.py` downloads C3D trials from the OpenBiomechanics GitHub repo and builds `data/output/features_*.csv`; `body_efficiency_*.py` fit the efficiency models; `efficient_*_gif.py`, `llb_*.py`, `head_stability_*.py` draw the figures in `data/output/` that README embeds. `skeleton_video.py` is a MediaPipe demo on a user-supplied video (not in the repo).
@@ -204,7 +214,7 @@ $22.32. Step (3) built (owner: yes): video-pose-eval `claude_label.py` pre-label
 analyze.py; the owner checks it in label.html (owner's label = truth).
 None scheduled; only act when the owner asks. Known problems, as candidates only:
 - `test-llb.yml` and the no-argument defaults of `skeleton_c3d.py` / `skeleton_analysis.py` read `data/raw/pitching_sample.c3d` and `data/raw/hitting_sample.c3d` (`statcast_correlation.py` also globs for `<mode>_sample*.c3d`), which were deleted in `65f542b` (2026-02-28). `test-llb.yml` last passed on 2026-02-28 06:10 UTC, before that deletion, so it would now fail at its first step; README's "Sample C3D files are included in `data/raw/`" is out of date.
-- There is no test that runs on push/PR.
+- (Fixed 2026-12-03: `tests.yml` runs pytest on every push / PR.)
 
 ## How to run (cloud, not yet tried there)
 ```bash

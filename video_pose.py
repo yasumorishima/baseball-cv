@@ -373,6 +373,21 @@ def draw(K, S, W, H, active, i, label, bat_end=None, bat_estimated=False):
 
 
 # ---------------- main ----------------
+def read_frames(cap, first, last):
+    """Frames first..last of an open capture, counted by sequential decoding from frame 0.
+    Seeking (CAP_PROP_POS_FRAMES) is not used: on the OBP iPhone clip (200 fps copy) it landed one frame late from
+    frame 515 on, and 3-4 frames early on the original MOV, while label.html, claude_label.py and the labels count
+    frames from the start (audit 2026-12-03)."""
+    for _ in range(first):
+        if not cap.grab():
+            return
+    for _ in range(first, last + 1):
+        ok, img = cap.read()
+        if not ok:
+            return
+        yield img
+
+
 def detect(video, pick, start_s, end_s, bat=False, pose_mode="balanced"):
     import cv2
     from rtmlib import Body
@@ -384,12 +399,8 @@ def detect(video, pick, start_s, end_s, bat=False, pose_mode="balanced"):
     W, H = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     first = int(round((start_s or 0) * fps))
     last = int(round(end_s * fps)) if end_s else int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) - 1
-    cap.set(cv2.CAP_PROP_POS_FRAMES, first)
     K, S, nbox, prev = [], [], [], None
-    for _ in range(first, last + 1):
-        ok, img = cap.read()
-        if not ok:
-            break
+    for img in read_frames(cap, first, last):
         if batdet is not None:
             B.append(batdet(img))
         boxes = np.asarray(body.det_model(img), float).reshape(-1, 4)
@@ -514,12 +525,20 @@ def main():
                          "it failed on a real 30 fps clip, see README)")
     ap.add_argument("--pose-mode", choices=["balanced", "performance"], default="balanced",
                     help="rtmlib model size: balanced = YOLOX-m + RTMPose-m; performance = YOLOX-x + RTMPose-x (slower)")
+    ap.add_argument("--fps", type=float, default=None,
+                    help="real frames per second when it differs from the file's rate (a slow-motion clip saved at "
+                         "30 fps but filmed at 240: --fps 240). --start/--end stay in file seconds; frame numbers "
+                         "are the file's; times and every rule (filters, offsets) use this rate.")
     a = ap.parse_args()
+    if a.fps is not None and a.fps <= 0:
+        ap.error("--fps must be positive")
     if a.view is not None and a.view not in (BAT_VIEWS if a.mode == "bat" else PITCH_VIEWS):
         ap.error(f"--view {a.view} is not a {a.mode} view; choose from {BAT_VIEWS if a.mode == 'bat' else PITCH_VIEWS}")
     import cv2
     pick = tuple(float(v) for v in a.pick.split(",")) if a.pick else None
-    K, S, nbox, fps, W, H, first, B = detect(a.input, pick, a.start, a.end, bat=a.mode == "bat", pose_mode=a.pose_mode)
+    K, S, nbox, file_fps, W, H, first, B = detect(a.input, pick, a.start, a.end, bat=a.mode == "bat",
+                                                  pose_mode=a.pose_mode)
+    fps = a.fps or file_fps
     if len(K) == 0:
         raise SystemExit("no frame read")
     Kf, A, info = analyse(K, S, fps, a.mode, a.view)
@@ -533,7 +552,7 @@ def main():
     out = Path(a.out or Path("data/private") / Path(a.input).stem)
     out.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(out / "raw_keypoints.npz", keypoints=K.astype(np.float32), scores=S.astype(np.float32),
-                        n_boxes=nbox, fps=fps, first=first,
+                        n_boxes=nbox, fps=fps, file_fps=file_fps, first=first,
                         **({"bat": bat.astype(np.float32), "bat_estimated": bat_est} if bat is not None else {}))
     # CSV: time, keypoints, angles
     cols = ["frame", "time_s"] + [f"kp{j}_{c}" for j in range(17) for c in ("x", "y", "score")] + list(A) + (["bat_knob_x", "bat_knob_y", "bat_end_x", "bat_end_y", "bat_estimated"] if bat is not None else [])
@@ -548,7 +567,7 @@ def main():
         rows.append(",".join("" if (isinstance(v, float) and np.isnan(v)) else str(v) for v in r))
     (out / "pose.csv").write_text(",".join(cols) + "\n" + "\n".join(rows) + "\n")
     # skeleton-only video
-    vw = cv2.VideoWriter(str(out / "skeleton.mp4"), cv2.VideoWriter_fourcc(*"mp4v"), min(fps, 60.0), (W, H))
+    vw = cv2.VideoWriter(str(out / "skeleton.mp4"), cv2.VideoWriter_fourcc(*"mp4v"), min(file_fps, 60.0), (W, H))
     ev = info["events"]
     for i in range(len(K)):
         tag = " foot plant" if ev["foot_plant"] is not None and abs(i - ev["foot_plant"]) <= 1 else \
@@ -557,7 +576,7 @@ def main():
                       f"t={(first + i) / fps:.3f}s{tag}", None if bat is None else bat[i], bool(bat_est[i])))
     vw.release()
     at = at_events(ev, A, first, fps)
-    summary = {"input": Path(a.input).name, "mode": a.mode, "fps": round(fps, 2), "size": [W, H],
+    summary = {"input": Path(a.input).name, "mode": a.mode, "fps": round(fps, 2), "file_fps": round(file_fps, 3), "size": [W, H],
                "frames": len(K), "frames_without_person": int((nbox == 0).sum()),
                "frames_with_several_people": int((nbox > 1).sum()),
                "median_joint_score": round(float(np.nanmedian(S[:, BODY])), 3), **info, "at_events": at,

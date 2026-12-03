@@ -201,7 +201,12 @@ python video_pose.py --input my_pitch.mp4 --mode pitch --view side-glove     # p
 python video_pose.py --input my_pitch.mp4 --mode pitch --view side-glove --pose-mode performance  # larger model, slower
 python video_pose.py --input my_swing.mp4 --mode bat --view side           # where the camera stands (see below)
 python video_pose.py --input game.mp4 --mode bat --view side --pick 640,360 --start 2.0 --end 4.5
+python video_pose.py --input slowmo.mov --mode pitch --view side-glove --fps 240   # slow motion saved at a lower rate
 ```
+`--fps` is the real (capture) rate when the file plays slower; filters, offsets and times then use it, while frame
+numbers and `--start` / `--end` stay the file's. Frames are counted by decoding from the start (no seeking), so they
+match `label.html` and `claude_label.py` in video-pose-eval: on the OBP iPhone clip, seeking had landed one frame late
+from frame 515 on (fixed 2026-12-03). Earlier results are unaffected: the blur check sought frame 700 of the OBP videos, which was exact on all 8 (checked), and the owner's clips gave the same events when re-run.
 `--view` (batter): `side` (square to the batter, either side), `pitcher45-chest` / `catcher45-chest` (45° toward the
 pitcher / catcher on the side the batter faces), `pitcher45-back` / `catcher45-back` (the same behind the batter's
 back), `pitcher` (straight in front), `catcher` (straight behind).
@@ -277,9 +282,13 @@ against which `video_pose` was scored for the first time on real footage: table 
 11-frame strips shifted at random so the label's place was hidden, release judged by eye with the same rule by Claude
 in the coding session (40 clips) and six Claude subagents (127), none told the API label. Within ±1 frame 153/167,
 within ±2 165/167, median 0 (the second look slightly later on average, +0.4 frame); the ball was visible in 95 clips,
-judged from the arm only in 72. Scoring `video_pose` against the second-look labels instead changes the pooled
-within-±1 shares by 2–4 points (detector 47 → 49 %, with `--view` 61 → 57 %) and none of the conclusions. Both looks
-are Claude, so they are not independent; no person has checked these labels.
+judged from the arm only in 72. The two label sets agree exactly in only
+100 of 167 clips (the second look rated itself low confidence in 88), so a "within ±1 frame" share is about as fine as
+these labels allow. Scoring `video_pose` against the second-look labels instead moves the pooled within-±1 shares by
+2–4 points (detector 47 → 49 %, with `--view` 61 → 57 %) but single views by up to 16 points (detector: right 70 → 55 %,
+front 44 → 60 %, left 71 → 67 %, back 26 → 31 %). What holds under both: behind is the worst view, the `behind` offset
+moves the median the wrong way there, and the `home` offset helps from the front. Both looks are Claude, so they are not
+independent; no person has checked these labels.
 
 **3. Pre-labels for new clips**: the private video-pose-eval has `claude_label.py`, which asks Claude for the release
 frame around `video_pose`'s estimate (about $0.1 per clip); a person checks and corrects it, and the person's label is
@@ -307,7 +316,7 @@ angles = median absolute error. A range covers the views in that row ([full tabl
 | camera | lead leg found | foot plant (ms) | contact (ms) | lead knee at plant | lead knee at contact | back knee at contact | trunk tilt at contact | lead elbow at contact |
 |---|---|---|---|---|---|---|---|---|
 | side (chest or back) | 326/326 | −11 to −3 (−53…+32) | −6 to −3 (−14…+6) | 28–29° | 1.4–2.0° | 0.8–2.4° | 14° | 22–28° |
-| 45° (4 directions) | 326/326 | −20 to +11 (−78…+61) | −8 to +3 (−19…+14) | 3.5–23° | 0.8–7.8° | 2.0–23° | 1.1–19° | 30–47° |
+| 45° (4 directions) | 326/326 | −20 to +11 (−76…+61) | −8 to +3 (−19…+14) | 3.5–23° | 0.8–7.8° | 2.0–23° | 1.1–19° | 30–47° |
 | straight in front / behind | 326/326 | +25 to +42 (−28…+192) | +36 to +58 (−19…+186) | 1.5–3.8° | 3.6–5.6° | 27–47° | 2.2–2.9° | 19–23° |
 
 **Corrected 2026-12-03:** until then this check read OBP's `lhjc` / `rhjc` columns as the hips; they are the
@@ -340,7 +349,7 @@ most one frame. Perfect keypoints: the image detector is **not** tested. Error =
 truth, median (90th percentile of the absolute error) in ms ([full tables](data/output/)):
 
 | camera (0° = toward home, + = throwing-arm side) | `--view` | throwing arm found (30 fps) | release, no view, 30 fps | release, 30 fps | release, 60 fps | foot plant, 30 fps |
-|---|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|
 | 0° (from home plate) | `home` | 207/211 | +64 (81) | −3 (20) | −8 (17) | −14 (39) |
 | +45° | `home45-arm` | 205/211 | +33 (50) | +0 (19) | +3 (11) | −28 (61) |
 | +90° (arm side) | `side-arm` | 211/211 | −6 (20) | −6 (20) | +8 (17) | −56 (111) |
@@ -358,7 +367,7 @@ one frame, the old −8.3 ms to none, hence −8 then and +8 now). 2 % keypoint 
 (`..._noise2_byperson.json`); 120 fps was checked on the old split only. Camera height 0.5 / 1.2 / 3 m at 7 m, and 4 / 15 m away (15 m also 5 m high), 30 fps: from the
 sides the release stays within −8…+17 ms (median) and the lead knee at plant within 2–5°; from the front, behind and
 the arm-side diagonal a high camera makes the knees worse (up to 30°) (`..._30fps_d*_h*.json`, old split). The foot plant comes early everywhere (the "5 % of the stride left" rule fires
-before the force plate's full weight; against the 10 % weight moment it is −28…+8 ms at 30 fps except at +135°); it is not
+before the force plate's full weight; against the 10 % weight moment it is −33…+6 ms at 30 fps except at +135°, −70 ms there; medians, test half); it is not
 corrected. Here the lead leg is scored against handedness; on the real throw below, the ankle-path rule then in use
 picked the wrong leg from behind even on a projected 7-camera skeleton (no detector error), so pitchers now get the
 leg opposite the throwing arm (see below). **Film pitchers from the side (glove side or arm side).** If the lead foot is
@@ -440,7 +449,9 @@ labels failed, so only release is used). 30 fps is assumed (Penn states none); e
 | left (21) | −1 [71 % / 90 %] | (no offset) | 0 [52 % / 67 %] | −15 |
 | right (40) | −1 [70 % / 78 %] | (no offset) | 0 [65 % / 78 %] | −17 |
 
-From the sides about 70 % of estimates are within one frame of Claude's label; from the front the `home` offset helps;
+From the sides 55–71 % of estimates are within one frame of a Claude label (70 / 71 % against the first labels,
+55 / 67 % against the blind second look; the two label sets differ by a frame or more in 67 of 167 clips, so these
+shares are as uncertain as the labels); from the front the `home` offset helps;
 from behind (centre-field camera) it is worst, and the `behind` offset moves the median the wrong way there. Penn's
 human keypoints did not do better than the detector (not investigated why). Limits: the "truth" is
 Claude's label (33 low / 124 medium / 10 high confidence by its own account; a blind second look by Claude at all 167 agreed

@@ -32,13 +32,7 @@ SETTINGS = [(30, 12, (0, 3, 6, 9)), (30, 6, (0, 3, 6, 9)), (30, 1, (0, 3, 6, 9))
 def read(video):
     import cv2
     cap = cv2.VideoCapture(str(video))
-    cap.set(cv2.CAP_PROP_POS_FRAMES, FIRST)
-    fr = []
-    for _ in range(FIRST, LAST + 1):
-        ok, img = cap.read()
-        if not ok:
-            break
-        fr.append(img)
+    fr = list(vp.read_frames(cap, FIRST, LAST))  # sequential decode (the old seek to 700 was exact on all 8 videos)
     cap.release()
     return np.stack(fr)
 
