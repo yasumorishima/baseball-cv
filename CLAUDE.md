@@ -154,6 +154,13 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   max 6 frames; it picks first touch, the truth is foot-flat). Limits: one throw, lab light, frames decimated from 360
   fps (no motion blur, unlike real 30 fps video).
 
+- 2026-12-03 (cloud, owner: step 2): `penn_release_eval.py` (pre-registered in its docstring, commit 7a29bfb, before
+  any label or score): Claude Opus 5.5 labelled release on all 167 Penn Action pitch clips (0 null; $18.55, estimate
+  was ~$10, cap $30); video_pose scored against it at an assumed 30 fps → `data/output/penn_release_eval.json`, README
+  table. Detector, no view: median 0, within ±1 frame 47 % (sides ~70 %, behind 26 %); with `--view` (back→behind,
+  front→home) 61 %, front 76 %, behind 39 % but median −3; Penn's human keypoints 37 %; middle frame 2 %. Nothing
+  changed in video_pose. Per-clip labels in video-pose-eval (PR #22). Truth = Claude labels, not human-checked.
+
 ## What this is
 `statcast_correlation.py` downloads C3D trials from the OpenBiomechanics GitHub repo and builds `data/output/features_*.csv`; `body_efficiency_*.py` fit the efficiency models; `efficient_*_gif.py`, `llb_*.py`, `head_stability_*.py` draw the figures in `data/output/` that README embeds. `skeleton_video.py` is a MediaPipe demo on a user-supplied video (not in the repo).
 
@@ -180,9 +187,8 @@ whether the bat detector keeps the bat through the swing and whether `--bat-esti
 Claude API for evaluation (owner, 2026-12-03: "use it if evaluation needs it; up to $100/month"). The key is the
 cloud environment variable `SCOREBOOK_API_KEY` (shared with baseball-scorebook-ocr; `ANTHROPIC_API_KEY` never reaches a
 cloud session); check with `test -n "$SCOREBOOK_API_KEY"`, never print it. Rule (as in that repo): pre-register with a
-cost cap before each run, record the cost. Step (1) done (log line 2026-12-03); next candidate (owner to confirm):
-(2) Claude labels release on Penn Action pitch clips (release only: plant failed; swing contact not validated),
-then score video_pose release on real broadcast video (aggregates only).
+cost cap before each run, record the cost. Steps (1) and (2) done (log lines 2026-12-03). Spent 2026-12-03:
+$22.16. Candidate (owner to confirm): pre-label the owner's new clips with Claude (release only).
 None scheduled; only act when the owner asks. Known problems, as candidates only:
 - `test-llb.yml` and the no-argument defaults of `skeleton_c3d.py` / `skeleton_analysis.py` read `data/raw/pitching_sample.c3d` and `data/raw/hitting_sample.c3d` (`statcast_correlation.py` also globs for `<mode>_sample*.c3d`), which were deleted in `65f542b` (2026-02-28). `test-llb.yml` last passed on 2026-02-28 06:10 UTC, before that deletion, so it would now fail at its first step; README's "Sample C3D files are included in `data/raw/`" is out of date.
 - There is no test that runs on push/PR.
