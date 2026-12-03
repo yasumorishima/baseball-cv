@@ -222,11 +222,13 @@ Mid-swing (contact −250…+100 ms), bat angle error in the image, median / 90t
 
 | | perfect keypoints | keypoint noise 2 % of body height | forearm direction (simple rule) |
 |---|---|---|---|
-| 30 fps | 7.3° / 23.1° | 8.7° / 27.4° | 61.8° |
-| 60 fps | 7.4° / 23.3° | 9.3° / 30.8° | 61.7° |
+| 30 fps | 8.2° / 26.2° | 9.5° / 29.9° | 61.8° |
+| 60 fps | 8.2° / 26.6° | 10.2° / 34.6° | 61.7° |
+
+(Re-fitted and re-scored once on 2026-12-03 with the real hip columns; before, with the hands read as hips: 7.3–9.3°.)
 
 On the owner's real 30 fps dry swings, in frames where the detector did find the bat, the shipped model's
-estimate was 17° off (median; 90th percentile 49°; 115 frames, mostly the stance). **But mid-swing, where it is
+estimate (model before the 2026-12-03 hip fix) was 17° off (median; 90th percentile 49°; 115 frames, mostly the stance). **But mid-swing, where it is
 meant to help, it failed on that clip**: compared by eye with the blurred bat in 9 frames (frames 134–148), it pointed
 roughly the right way in 1 and was 90–180° off in most others. At 30 fps the wrists and elbows blur too, so the
 body keypoints it relies on are wrong there; the motion-capture test, with clean keypoints, cannot show this.
@@ -235,6 +237,17 @@ Hence off by default.
 - **Consent first.** Film and process only people who agreed (and their guardians for minors; school and tournament
   rules may also apply). Keep the clips on your own computer; share only the skeleton output.
 - Pose weights (rtmlib: YOLOX-m, RTMPose-m) are trained on research-only datasets: non-commercial use.
+
+### Compare with professional players (`compare_to_pros.py`)
+MLB broadcast video cannot be used here (MLB's terms forbid automated collection and derivative works), but OBP has
+motion capture of professional players: 18 pitchers (MiLB 6, independent 12; 65 pitches) and 12 hitters (MiLB 8,
+independent 4; 77 swings). `compare_to_pros.py` puts their 3D joint centres in front of a virtual camera **from the
+same direction and at the same frame rate as your clip** and runs the same `video_pose.analyse()` on both, so both
+sides get the same 2D angles at the same estimated events (with the same estimation errors). Each player counts
+once (median of their trials); the result is your value and its percentile among the pros, with the pro 10th–90th
+range ([`data/output/pro_reference_2d.json`](data/output/pro_reference_2d.json), college players for context).
+Limits: the pro side has perfect keypoints (the detector places hips differently from motion capture, a few
+degrees on the knees), the reference is small and not MLB, and the throwing elbow is poor from any single view.
 
 ### How far to trust it
 **Batter** — checked without video: 645 OBP hitting swings (joint centres, 360 Hz, measured foot-plant and contact
@@ -253,13 +266,22 @@ angles = median absolute error. A range covers the views in that row ([full tabl
 
 | camera | lead leg found | foot plant (ms) | contact (ms) | lead knee at plant | lead knee at contact | back knee at contact | trunk tilt at contact | lead elbow at contact |
 |---|---|---|---|---|---|---|---|---|
-| side (chest or back) | 326/326 | −11 to −4 (−53…+31) | −6 to −3 (−14…+6) | 1.3° | 14–19° | 0.9–1.5° | 0.6–1.3° | 22–28° |
-| 45° (4 directions) | 326/326 | −20 to +11 (−78…+61) | −8 to +3 (−19…+14) | 3.9–7.7° | 1–40° | 3.9–14° | 1.3–19° | 30–47° |
-| straight in front / behind | 326/326 | +25 to +42 (−28…+192) | +36 to +58 (−19…+186) | 15–18° | 9° | 19–26° | 22–30° | 19–23° |
+| side (chest or back) | 326/326 | −11 to −3 (−53…+32) | −6 to −3 (−14…+6) | 28–29° | 1.4–2.0° | 0.8–2.4° | 14° | 22–28° |
+| 45° (4 directions) | 326/326 | −20 to +11 (−78…+61) | −8 to +3 (−19…+14) | 3.5–23° | 0.8–7.8° | 2.0–23° | 1.1–19° | 30–47° |
+| straight in front / behind | 326/326 | +25 to +42 (−28…+192) | +36 to +58 (−19…+186) | 1.5–3.8° | 3.6–5.6° | 27–47° | 2.2–2.9° | 19–23° |
+
+**Corrected 2026-12-03:** until then this check read OBP's `lhjc` / `rhjc` columns as the hips; they are the
+**hand** joint centres (`left_hip` / `right_hip` are the hips). Events (lead leg, foot plant, contact) were almost
+unchanged (≤ 1.4 ms in the medians), but every angle that uses a hip was wrong: the old table said the side view
+measured the lead knee at plant to 1.3° and the trunk to 0.6–1.3°. With the real hips the side view is the
+**worst** view for the knee at plant and for trunk tilt (both bend toward the plate, i.e. toward the camera), and
+straight in front / behind is the best for them. `load()` now stops if the "hips" are not between the knees and the
+shoulders.
 
 With keypoint jitter of 2 % of body height the side view still found the lead leg in 325–326/326 swings and contact
 within −6 ms (median). At 30 fps contact comes about 20 ms late from the side. **Film batters square from the
-side**; the elbow is not measurable from any single 2D view here.
+side** for the events and the knees at contact; the knee at foot plant and the trunk tilt are seen well only from
+straight in front / behind, where the event times are poor. The elbow is not measurable from any single 2D view here.
 
 **Pitcher** — one throw from the 8-camera study in
 [pitching-pose-one-camera](https://github.com/yasumorishima/pitching-pose-one-camera), run through this tool after

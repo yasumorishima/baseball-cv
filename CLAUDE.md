@@ -134,6 +134,17 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   10-60 % of swings) → not adopted; events flag `plant_at_wrist_peak` + a pitcher-only warning (fires on rep 3 only of
   the owner's 9). `at_events()` factored out. 17 tests; 3 planted defects caught.
 
+- 2026-12-03 (cloud, owner: "compare with pros; MLB video not allowed?"): MLB Terms of Use read (automated collection
+  and derivative works forbidden) → not used. OBP pros instead (pitch: MiLB 6 + independent 12 = 18 pitchers / 65 pitches;
+  hit: MiLB 8 + independent 4 = 12 hitters / 77 swings). `compare_to_pros.py`: pros' 3D seen from the clip's view and fps,
+  same video_pose.analyse() on both, one value per player; owner's results only in video-pose-eval (results/owner_vs_pros.*).
+  **Bug found and fixed:** validate_video_pose_hitting.py read OBP `lhjc`/`rhjc` (HAND joint centres) as hips since
+  2026-12-01. Events unchanged (≤ 1.4 ms medians; dev contact offsets identical), but every batter angle using a hip was
+  wrong: the side view is the worst view for the knee at plant (28–29°) and trunk (14–21°), front/behind the best (1.5–3.8°).
+  README table corrected; hitting validation JSONs (6) re-run; bat kNN re-fitted / re-scored once (7.3 → 8.2° mid-swing,
+  30 fps). `check_hips()` stops on swapped columns. 20 tests; 3 planted defects caught. Older log lines quoting batter
+  knee / trunk angles (2026-12-01) are wrong for that reason.
+
 ## What this is
 `statcast_correlation.py` downloads C3D trials from the OpenBiomechanics GitHub repo and builds `data/output/features_*.csv`; `body_efficiency_*.py` fit the efficiency models; `efficient_*_gif.py`, `llb_*.py`, `head_stability_*.py` draw the figures in `data/output/` that README embeds. `skeleton_video.py` is a MediaPipe demo on a user-supplied video (not in the repo).
 
