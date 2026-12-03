@@ -1,0 +1,125 @@
+{
+ "what": "Blind third look at 40 Penn release frames (Claude subagents, no window from any label)",
+ "method": "penn_blind_look.py docstring (video-pose-eval, pre-registered before any image): 40 clips seeded 20261206, 10 per Penn view; overview of every frame, then a <= 12-frame strip chosen by the checker. Same model family as the labeller: not a human check.",
+ "agreement": {
+  "all": {
+   "minus_api": {
+    "n": 40,
+    "median_frames": 0.0,
+    "within_1": 39,
+    "within_2": 40,
+    "over_2": 0
+   },
+   "minus_second_look": {
+    "n": 40,
+    "median_frames": 0.0,
+    "within_1": 40,
+    "within_2": 40,
+    "over_2": 0
+   }
+  },
+  "ball_seen": {
+   "minus_api": {
+    "n": 20,
+    "median_frames": 0.0,
+    "within_1": 19,
+    "within_2": 20,
+    "over_2": 0
+   },
+   "minus_second_look": {
+    "n": 20,
+    "median_frames": 0.0,
+    "within_1": 20,
+    "within_2": 20,
+    "over_2": 0
+   }
+  },
+  "arm_only": {
+   "minus_api": {
+    "n": 20,
+    "median_frames": 0.0,
+    "within_1": 20,
+    "within_2": 20,
+    "over_2": 0
+   },
+   "minus_second_look": {
+    "n": 20,
+    "median_frames": 0.0,
+    "within_1": 20,
+    "within_2": 20,
+    "over_2": 0
+   }
+  },
+  "back": {
+   "minus_api": {
+    "n": 10,
+    "median_frames": 0.0,
+    "within_1": 9,
+    "within_2": 10,
+    "over_2": 0
+   },
+   "minus_second_look": {
+    "n": 10,
+    "median_frames": 0.0,
+    "within_1": 10,
+    "within_2": 10,
+    "over_2": 0
+   }
+  },
+  "front": {
+   "minus_api": {
+    "n": 10,
+    "median_frames": 0.0,
+    "within_1": 10,
+    "within_2": 10,
+    "over_2": 0
+   },
+   "minus_second_look": {
+    "n": 10,
+    "median_frames": 0.0,
+    "within_1": 10,
+    "within_2": 10,
+    "over_2": 0
+   }
+  },
+  "left": {
+   "minus_api": {
+    "n": 10,
+    "median_frames": 0.0,
+    "within_1": 10,
+    "within_2": 10,
+    "over_2": 0
+   },
+   "minus_second_look": {
+    "n": 10,
+    "median_frames": 0.0,
+    "within_1": 10,
+    "within_2": 10,
+    "over_2": 0
+   }
+  },
+  "right": {
+   "minus_api": {
+    "n": 10,
+    "median_frames": 0.0,
+    "within_1": 10,
+    "within_2": 10,
+    "over_2": 0
+   },
+   "minus_second_look": {
+    "n": 10,
+    "median_frames": 0.0,
+    "within_1": 10,
+    "within_2": 10,
+    "over_2": 0
+   }
+  }
+ },
+ "outside_api_label_pm8": 0,
+ "confidence": {
+  "low": 18,
+  "medium": 15,
+  "high": 7
+ },
+ "source": "Penn Action, Zhang, Zhu & Derpanis, ICCV 2013 (licence not stated; aggregates only)"
+}

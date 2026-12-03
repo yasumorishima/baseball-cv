@@ -182,6 +182,11 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   `penn_second_look_eval.py` reproduces `penn_release_second_look.json` (same content) from the private csv;
   `penn_release_eval.py score` refactored (`score_labels`), its JSON reproduced byte for byte. (5)
   `.github/workflows/tests.yml` runs pytest on every push / PR. 21 tests; 2 planted defects in `read_frames` caught.
+- 2026-12-03 (cloud, owner: "label them yourself without seeing Claude's labels"): fully blind third look at 40 Penn
+  release frames (video-pose-eval `penn_blind_look.py`, pre-registered 941d771; seeded 20261206, 10 per view; whole clip
+  shown, checker picks its own strip; four Claude subagents, isolation checked in all 195 tool calls). vs API label exact
+  29/40, ±1 39/40, ±2 40/40, none outside ±8; vs second look ±1 40/40. `data/output/penn_release_blind_look.json`.
+  Still Claude, not a person.
 
 ## What this is
 `statcast_correlation.py` downloads C3D trials from the OpenBiomechanics GitHub repo and builds `data/output/features_*.csv`; `body_efficiency_*.py` fit the efficiency models; `efficient_*_gif.py`, `llb_*.py`, `head_stability_*.py` draw the figures in `data/output/` that README embeds. `skeleton_video.py` is a MediaPipe demo on a user-supplied video (not in the repo).
