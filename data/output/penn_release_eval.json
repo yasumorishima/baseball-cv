@@ -1,0 +1,180 @@
+{
+ "what": "video_pose's pitcher release estimate on real broadcast-style video: Penn Action baseball_pitch clips, with the",
+ "fps_assumed": 30.0,
+ "labels": "Claude Opus 5.5 (effort high), see docstring",
+ "source": "Penn Action, Zhang, Zhu & Derpanis, ICCV 2013 (licence not stated; aggregates only)",
+ "excluded": {
+  "claude_null_or_no_reply": 0,
+  "no_estimate": {}
+ },
+ "arms": {
+  "A_detector": {
+   "all": {
+    "n": 167,
+    "median_frames": 0.0,
+    "median_abs_frames": 2.0,
+    "within_1": 0.473,
+    "within_2": 0.725,
+    "p90_abs_frames": 6.0
+   },
+   "back": {
+    "n": 61,
+    "median_frames": -1.0,
+    "median_abs_frames": 2.0,
+    "within_1": 0.262,
+    "within_2": 0.557,
+    "p90_abs_frames": 7.0
+   },
+   "front": {
+    "n": 45,
+    "median_frames": 1.0,
+    "median_abs_frames": 2.0,
+    "within_1": 0.444,
+    "within_2": 0.822,
+    "p90_abs_frames": 3.0
+   },
+   "left": {
+    "n": 21,
+    "median_frames": -1.0,
+    "median_abs_frames": 1.0,
+    "within_1": 0.714,
+    "within_2": 0.905,
+    "p90_abs_frames": 2.0
+   },
+   "right": {
+    "n": 40,
+    "median_frames": -1.0,
+    "median_abs_frames": 1.0,
+    "within_1": 0.7,
+    "within_2": 0.775,
+    "p90_abs_frames": 3.0
+   }
+  },
+  "B_penn_keypoints": {
+   "all": {
+    "n": 167,
+    "median_frames": -1.0,
+    "median_abs_frames": 2.0,
+    "within_1": 0.371,
+    "within_2": 0.599,
+    "p90_abs_frames": 9.400000000000006
+   },
+   "back": {
+    "n": 61,
+    "median_frames": -3.0,
+    "median_abs_frames": 4.0,
+    "within_1": 0.131,
+    "within_2": 0.311,
+    "p90_abs_frames": 12.0
+   },
+   "front": {
+    "n": 45,
+    "median_frames": 2.0,
+    "median_abs_frames": 2.0,
+    "within_1": 0.378,
+    "within_2": 0.8,
+    "p90_abs_frames": 3.0
+   },
+   "left": {
+    "n": 21,
+    "median_frames": 0.0,
+    "median_abs_frames": 1.0,
+    "within_1": 0.524,
+    "within_2": 0.667,
+    "p90_abs_frames": 5.0
+   },
+   "right": {
+    "n": 40,
+    "median_frames": 0.0,
+    "median_abs_frames": 1.0,
+    "within_1": 0.65,
+    "within_2": 0.775,
+    "p90_abs_frames": 9.0
+   }
+  },
+  "C_detector_view_offset": {
+   "all": {
+    "n": 167,
+    "median_frames": -1.0,
+    "median_abs_frames": 1.0,
+    "within_1": 0.605,
+    "within_2": 0.683,
+    "p90_abs_frames": 8.0
+   },
+   "back": {
+    "n": 61,
+    "median_frames": -3.0,
+    "median_abs_frames": 4.0,
+    "within_1": 0.393,
+    "within_2": 0.41,
+    "p90_abs_frames": 9.0
+   },
+   "front": {
+    "n": 45,
+    "median_frames": -1.0,
+    "median_abs_frames": 1.0,
+    "within_1": 0.756,
+    "within_2": 0.867,
+    "p90_abs_frames": 4.200000000000003
+   },
+   "left": {
+    "n": 21,
+    "median_frames": -1.0,
+    "median_abs_frames": 1.0,
+    "within_1": 0.714,
+    "within_2": 0.905,
+    "p90_abs_frames": 2.0
+   },
+   "right": {
+    "n": 40,
+    "median_frames": -1.0,
+    "median_abs_frames": 1.0,
+    "within_1": 0.7,
+    "within_2": 0.775,
+    "p90_abs_frames": 3.0
+   }
+  },
+  "0_middle_frame": {
+   "all": {
+    "n": 167,
+    "median_frames": -17.0,
+    "median_abs_frames": 17.0,
+    "within_1": 0.024,
+    "within_2": 0.024,
+    "p90_abs_frames": 33.0
+   },
+   "back": {
+    "n": 61,
+    "median_frames": -20.0,
+    "median_abs_frames": 20.0,
+    "within_1": 0.016,
+    "within_2": 0.016,
+    "p90_abs_frames": 34.0
+   },
+   "front": {
+    "n": 45,
+    "median_frames": -17.0,
+    "median_abs_frames": 17.0,
+    "within_1": 0.067,
+    "within_2": 0.067,
+    "p90_abs_frames": 33.0
+   },
+   "left": {
+    "n": 21,
+    "median_frames": -15.0,
+    "median_abs_frames": 15.0,
+    "within_1": 0.0,
+    "within_2": 0.0,
+    "p90_abs_frames": 31.0
+   },
+   "right": {
+    "n": 40,
+    "median_frames": -17.0,
+    "median_abs_frames": 17.0,
+    "within_1": 0.0,
+    "within_2": 0.0,
+    "p90_abs_frames": 33.0
+   }
+  }
+ }
+}

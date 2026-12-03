@@ -385,6 +385,28 @@ release estimate −15 ms (3 frames early), foot plant −30 ms (6 frames early)
 labeller, no second check (the owner asked for it). One clip; the clip is kept privately for
 evaluation, not here.
 
+**Real broadcast-style video, many pitchers** (`penn_release_eval.py`, pre-registered in its docstring): the 167
+baseball-pitch clips of Penn Action (YouTube footage, frames ≤ 480 px, motion blur). The release frame was labelled by
+Claude (Opus 5.5) from every frame of each clip; Claude was first checked on the OBP 8-camera throw, where release was
+within 1 frame at 30 and 60 fps (`label_events_claude.py`, [result](data/output/claude_labeller_obp.json); its foot-plant
+labels failed, so only release is used). 30 fps is assumed (Penn states none); error = estimate − label, in frames
+([full table](data/output/penn_release_eval.json)):
+
+| Penn view (clips) | detector, no `--view`: median [share within ±1 / ±2] | detector + `--view` (back→`behind`, front→`home`) | Penn's human keypoints, no `--view` | middle frame (do-nothing) |
+|---|---|---|---|---|
+| all (167) | 0 [47 % / 73 %] | −1 [61 % / 68 %] | −1 [37 % / 60 %] | −17 [2 % / 2 %] |
+| back (61) | −1 [26 % / 56 %] | −3 [39 % / 41 %] | −3 [13 % / 31 %] | −20 |
+| front (45) | +1 [44 % / 82 %] | −1 [76 % / 87 %] | +2 [38 % / 80 %] | −17 |
+| left (21) | −1 [71 % / 90 %] | (no offset) | 0 [52 % / 67 %] | −15 |
+| right (40) | −1 [70 % / 78 %] | (no offset) | 0 [65 % / 78 %] | −17 |
+
+From the sides about 70 % of estimates are within one frame of Claude's label; from the front the `home` offset helps;
+from behind (centre-field camera) it is worst, and the `behind` offset moves the median the wrong way there. Penn's
+human keypoints did not do better than the detector (not investigated why). Limits: the "truth" is
+Claude's label (33 low / 124 medium / 10 high confidence by its own account; no human check on these clips), the frame
+rate is assumed, and nothing in `video_pose` was changed on this result. Per-clip labels are kept privately (Penn
+Action states no licence).
+
 **Motion blur on that throw** (`validate_video_pose_obp_blur.py`): the 360 fps videos were turned into 30 / 60 fps
 clips by averaging consecutive frames (the light a slower camera collects while its shutter is open; written
 losslessly, so no compression or rolling shutter), and the detector and rules were run on them, 4 (30 fps) or 2 (60 fps)
