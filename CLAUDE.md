@@ -216,6 +216,8 @@ accuracy); once the ball clip is labelled and evaluated, add one line with the r
 video-pose-eval link, with its bad cases (30 fps long shutter, behind views).
 Also waiting (owner, 2026-12-02: "no video now"): a swing clip shot at 60 fps (phone video setting, set once), to see
 whether the bat detector keeps the bat through the swing and whether `--bat-estimate` works with less blur.
+(2026-12-03, Mixkit smoke test: on two slow-motion stock swings the bat was still lost for a few frames around contact;
+a tripod 60 fps clip of a whole swing is still needed.)
 Claude API for evaluation (owner, 2026-12-03: "use it if evaluation needs it; up to $100/month"). The key is the
 cloud environment variable `SCOREBOOK_API_KEY` (shared with baseball-scorebook-ocr; `ANTHROPIC_API_KEY` never reaches a
 cloud session); check with `test -n "$SCOREBOOK_API_KEY"`, never print it. Rule (as in that repo): pre-register with a

@@ -576,6 +576,8 @@ python efficient_hitter_gif.py
 
 - **Driveline OpenBiomechanics Project**: https://openbiomechanics.org/ (CC BY-NC-SA 4.0)
 - **Pexels**: Free video clips (Pexels License)
+- **Mixkit**: four free stock clips for the `video_pose` smoke test (Mixkit Free License; not stored, URLs only)
+- **Penn Action** (Zhang, Zhu & Derpanis, ICCV 2013): 167 pitch clips for the detector and release checks (no licence stated; aggregates only)
 - **Baseball Savant / Statcast**: Public leaderboard data
 
 See [DATA_SOURCES.md](DATA_SOURCES.md) for full details and license restrictions.

@@ -36,6 +36,18 @@
 2. Download a short batting or pitching clip (720p recommended for RAM-constrained environments)
 3. Save to `data/videos/` folder
 
+## Mixkit (video_pose smoke test, 2026-12-03)
+
+- **Source**: https://mixkit.co/free-stock-video/baseball/ (clips 853, 856, 871, 881)
+- **License**: Mixkit Free License (free use; no redistribution of the clips themselves)
+- **Usage**: `video_pose.py` run on them in a cloud session; only event frames and counts are kept
+  (`data/output/video_pose_mixkit_check.json`, which lists the download URLs). No video file is in the repository.
+
+## Penn Action (detector and release checks, 2026-12-02/03)
+
+- **Source**: Zhang, Zhu & Derpanis, "From Actemes to Action", ICCV 2013 (cis.upenn.edu)
+- **License**: none stated, so only aggregate numbers are committed here; per-clip labels stay private.
+
 ## Baseball Savant / Statcast
 
 - **URL**: https://baseballsavant.mlb.com/
