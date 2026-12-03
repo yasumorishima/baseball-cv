@@ -18,6 +18,8 @@
 
 **自分の動画でも:** スマホで撮った投球・スイングの動画から、棒人間の線だけの動画と関節の角度を作れます（元の映像は保存しません。使い方と、どこまで信頼できるかは下の [Your own video](#your-own-video-pitcher-or-batter)）。
 
+<p align="center"><img src="data/output/video_pose_demo.gif" alt="投球動画から作った棒人間と、手首の速さのグラフ" width="420"></p>
+
 ```mermaid
 flowchart LR
   A[モーションキャプチャ<br>または自分の動画] --> B[棒人間<br>関節の角度・速さ]
@@ -220,6 +222,44 @@ Red = lead leg (front foot/stride leg). Orange star = foot strike landing point.
 
 ## Your own video (pitcher or batter)
 
+### かんたんに言うと
+動画 1 本（スマホでも可）から、次の 3 つを作ります。元の映像は保存せず、線だけを残します。
+
+- **棒人間の動画**（関節を線で結んだもの。投手は投げる腕、打者はバットが赤）
+- **関節の角度**（ひざ・ひじ・体の傾きなど、フレームごと）
+- **タイミング**: 踏み出した足が着いた瞬間と、ボールが手から離れた瞬間（打者はインパクト）
+
+<p align="center"><img src="data/output/video_pose_demo.gif" alt="棒人間と手首の速さのグラフ。手首がいちばん速い瞬間をリリースと推定する" width="460"></p>
+
+下のグラフは投げる腕の手首の速さです。**いちばん速い瞬間を「リリース」と推定**します。実際にボールが離れる瞬間より
+少し（この動画では 21 ms ＝ 約 50 分の 1 秒）早めに出ます。
+
+#### どこから撮ればいい？
+<p align="center"><img src="data/output/video_pose_camera_views.png" alt="カメラの位置ごとの向き不向き。投手も打者も真横がおすすめ" width="760"></p>
+
+- **三脚で固定して、全身が入るように、真横から**。スローモーション（120〜240 fps）や 60 fps だとさらに良い。
+- 後ろから（センター側・捕手側）は、投げる腕や踏み出し足、タイミングを間違えやすい。
+- 30 fps で暗い場所（シャッターが遅く腕がブレる）だと、リリースを大きく外すことがある。
+- 投手を真横から撮ると、ひざの角度は 2〜8°、体の傾きは 3〜10° の誤差でした（モーションキャプチャでの検証）。
+  ひじの角度は、どの 1 方向からでも正確には測れませんでした。打者はカメラの向きで測りやすい関節が違います（下の表）。
+
+#### 他の人が映っていても大丈夫？
+<p align="center"><img src="data/output/video_pose_tracking.gif" alt="左: これまでのルールは立っているだけの人を解析してしまう。右: 改良後は投げている人を追う" width="760"></p>
+
+以前は「いちばん大きく映った人」を解析していたため、手前に立っている人を投手と取り違えることがありました。
+2026-12-03 に「**手足がいちばん動いている人**を追い、途中で別の人に乗り換えない」方式に改良しました。
+まだ使っていなかった実際の投球動画 20 本で、取り違えは **4 本 → 0 本**（事前に決めた基準で採用）。
+
+#### 実際の動画でどれくらい合う？
+<p align="center"><img src="data/output/video_pose_real_accuracy.png" alt="実際の投球動画20本で、リリース推定の誤差。改良後は全部±42ms以内" width="620"></p>
+
+- 実験室の 240 fps 動画 20 本（投手 10 人）: リリースの推定は全部 **42 ms（10 フレーム）以内**、だいたい 13〜25 ms 早め。
+- テレビ中継のような動画 167 本（30 fps 相当）: 横からなら半分以上が ±1 フレーム以内、後ろからは 3〜4 割。
+- 「正解」の多くは Claude（AI）が画像を見て付けたもので、人の目での確認ではありません。詳しい表と注意点は下の
+  「How far to trust it」（英語）にあります。
+
+### 使い方（コマンド）
+
 `video_pose.py` turns one clip into a skeleton drawn on a dark background (no pixel of the original video is saved),
 a CSV of 2D keypoints and joint angles per frame, and `summary.json` (lead leg, throwing arm, foot plant and
 release/contact frames, angles there, warnings). Outputs go to `data/private/<clip name>/`, which git ignores.
@@ -232,6 +272,9 @@ python video_pose.py --input my_swing.mp4 --mode bat --view side           # whe
 python video_pose.py --input game.mp4 --mode bat --view side --pick 640,360 --start 2.0 --end 4.5
 python video_pose.py --input slowmo.mov --mode pitch --view side-glove --fps 240   # slow motion saved at a lower rate
 ```
+<details>
+<summary><b>オプションの詳しい説明（--fps, --track, --view, バットの描画）</b></summary>
+
 `--fps` is the real (capture) rate when the file plays slower; filters, offsets and times then use it, while frame
 numbers and `--start` / `--end` stay the file's. Frames are counted by decoding from the start (no seeking), so they
 match `label.html` and `claude_label.py` in video-pose-eval: on the OBP iPhone clip, seeking had landed one frame late
@@ -275,6 +318,8 @@ roughly the right way in 1 and was 90–180° off in most others. At 30 fps the 
 body keypoints it relies on are wrong there; the motion-capture test, with clean keypoints, cannot show this.
 Hence off by default.
 
+</details>
+
 - **Consent first.** Film and process only people who agreed (and their guardians for minors; school and tournament
   rules may also apply). Keep the clips on your own computer; share only the skeleton output.
 - Pose weights (rtmlib: YOLOX-m, RTMPose-m) are trained on research-only datasets: non-commercial use.
@@ -291,6 +336,11 @@ Limits: the pro side has perfect keypoints (the detector places hips differently
 degrees on the knees), the reference is small and not MLB, and the throwing elbow is poor from any single view.
 
 ### Claude (API) as an event labeller
+人の手でリリースや足が着いた瞬間に印を付けるのは大変なので、Claude（AI）に動画のコマ画像を見せて付けさせ、正解が分かっている投球で先に確かめてから使いました。リリースは合格、足が着く瞬間は不合格（いつも早め）でした。
+
+<details>
+<summary><b>詳細（英語）</b></summary>
+
 Hand-labelling release and foot-plant frames is slow, and no public dataset has them. Can Claude (Opus 5.5, effort
 high, via the API) label them from video frames? Checked first where the answer is known, then used.
 
@@ -339,7 +389,14 @@ first frame sent after 655).
 All runs: the API key comes from the cloud environment, each run is pre-registered with a cost cap and its cost is
 recorded. Images go to the API only; no frame with a person's pixels is saved or committed.
 
+</details>
+
 ### How far to trust it
+モーションキャプチャ（正解が分かっているデータ）を仮想のカメラで 8 方向から見た検証と、実際の動画での検証の全記録です。要点は上の「かんたんに言うと」にまとめています。
+
+<details>
+<summary><b>検証の表と注意点（英語）</b></summary>
+
 **Batter** — checked without video: 645 OBP hitting swings (joint centres, 360 Hz, measured foot-plant and contact
 times) were seen by a virtual camera (7 m away, 1.2 m high) from 8 directions and decimated to phone frame rates
 (`validate_video_pose_hitting.py`). The halves are split **by hitter** (98 hitters, one session each, sorted by user
@@ -578,6 +635,8 @@ throw: worth trying for a blurred 30 fps clip, not proven
 [blur](data/output/video_pose_obp_blur_validation_performance.json)).
 
 **Real-clip evaluation:** [video-pose-eval](https://github.com/yasumorishima/video-pose-eval) 🔒 *(private: real phone clips, hand labels, keypoints and the evaluation; nothing from it is published except numbers and skeleton lines)*
+
+</details>
 
 ## Setup
 
