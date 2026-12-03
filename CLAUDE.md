@@ -168,6 +168,10 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
 - 2026-12-03 (cloud, owner: "you check the labels"): blind second look at 40 of the 167 Penn release labels (seeded,
   10 per view, strips shifted at random, checker = Claude by eye, not told the label; video-pose-eval PR #24): within
   ±1 frame 37/40, ±2 40/40, median 0. Ball visible in 16; arm only in 24. Not independent (same model family). README.
+- 2026-12-03 (cloud, owner: "check all of them"): second look extended to all 167 (six subagents for the other 127):
+  within ±1 153/167, ±2 165/167, median 0. video_pose re-scored against these labels: pooled within ±1 detector 47 → 49 %,
+  `--view` 61 → 57 %; conclusions unchanged. `data/output/penn_release_second_look.json` (aggregates); per clip in
+  video-pose-eval (PR #25). Still Claude checking Claude.
 
 ## What this is
 `statcast_correlation.py` downloads C3D trials from the OpenBiomechanics GitHub repo and builds `data/output/features_*.csv`; `body_efficiency_*.py` fit the efficiency models; `efficient_*_gif.py`, `llb_*.py`, `head_stability_*.py` draw the figures in `data/output/` that README embeds. `skeleton_video.py` is a MediaPipe demo on a user-supplied video (not in the repo).

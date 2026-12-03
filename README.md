@@ -273,11 +273,13 @@ foot-flat frame). 48 requests, $3.61. Limits: one throw, lab lighting, frames de
 
 **2. Used on real broadcast video**: release labels for the 167 Penn Action pitch clips ($18.55, 0 refusals),
 against which `video_pose` was scored for the first time on real footage: table under
-[How far to trust it](#how-far-to-trust-it) ("Real broadcast-style video"). Second look at 40 of them (seeded, 10 per
-Penn view): 11-frame strips shifted at random so the label's place was hidden, release judged by eye with the same rule
-by Claude in the coding session, not told the API label. Within ±1 frame 37/40, within ±2 40/40, median 0 (the second
-look 0–2 frames later). The ball was visible in 16 clips (15 within ±1); in 24 it was judged from the arm only. Both
-looks are Claude, so they are not independent; no person has checked these labels.
+[How far to trust it](#how-far-to-trust-it) ("Real broadcast-style video"). Second look at **all 167** ([aggregates](data/output/penn_release_second_look.json)):
+11-frame strips shifted at random so the label's place was hidden, release judged by eye with the same rule by Claude
+in the coding session (40 clips) and six Claude subagents (127), none told the API label. Within ±1 frame 153/167,
+within ±2 165/167, median 0 (the second look slightly later on average, +0.4 frame); the ball was visible in 95 clips,
+judged from the arm only in 72. Scoring `video_pose` against the second-look labels instead changes the pooled
+within-±1 shares by 2–4 points (detector 47 → 49 %, with `--view` 61 → 57 %) and none of the conclusions. Both looks
+are Claude, so they are not independent; no person has checked these labels.
 
 **3. Pre-labels for new clips**: the private video-pose-eval has `claude_label.py`, which asks Claude for the release
 frame around `video_pose`'s estimate (about $0.1 per clip); a person checks and corrects it, and the person's label is
@@ -441,8 +443,8 @@ labels failed, so only release is used). 30 fps is assumed (Penn states none); e
 From the sides about 70 % of estimates are within one frame of Claude's label; from the front the `home` offset helps;
 from behind (centre-field camera) it is worst, and the `behind` offset moves the median the wrong way there. Penn's
 human keypoints did not do better than the detector (not investigated why). Limits: the "truth" is
-Claude's label (33 low / 124 medium / 10 high confidence by its own account; a second look by Claude at 40 clips agreed
-within ±1 frame in 37, see [Claude as an event labeller](#claude-api-as-an-event-labeller); no person checked them), the frame
+Claude's label (33 low / 124 medium / 10 high confidence by its own account; a blind second look by Claude at all 167 agreed
+within ±1 frame in 153, see [Claude as an event labeller](#claude-api-as-an-event-labeller); no person checked them), the frame
 rate is assumed, and nothing in `video_pose` was changed on this result. Per-clip labels are kept privately (Penn
 Action states no licence).
 
