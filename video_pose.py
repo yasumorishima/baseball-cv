@@ -34,6 +34,8 @@ import argparse
 import json
 from pathlib import Path
 
+import warnings
+
 import numpy as np
 
 COCO_EDGES = [(5, 7), (7, 9), (6, 8), (8, 10), (5, 6), (11, 12), (5, 11), (6, 12), (11, 13), (13, 15), (12, 14),
@@ -388,40 +390,125 @@ def read_frames(cap, first, last):
         yield img
 
 
-def detect(video, pick, start_s, end_s, bat=False, pose_mode="balanced"):
+TRACK_GATE = 0.5      # a box joins a track if its centre is within this many track box heights of the track's last box
+TRACK_MAX_GAP = 5     # frames a track may go unseen and still be joined
+
+
+def link_tracks(cands, gate=TRACK_GATE, max_gap=TRACK_MAX_GAP):
+    """cands: per frame (boxes (n, 4), keypoints (n, 17, 2), scores (n, 17)). Greedy nearest-centre linking of every
+    person box into tracks. Returns a list of tracks, each {frame index: candidate index}."""
+    tracks, last = [], []  # last: (frame, centre, height) per track
+    for i, (boxes, _, _) in enumerate(cands):
+        boxes = np.asarray(boxes, float).reshape(-1, 4)
+        c = (boxes[:, :2] + boxes[:, 2:]) / 2
+        pairs = []
+        for t, (fi, ct, h) in enumerate(last):
+            if i - fi - 1 <= max_gap:  # unseen for at most max_gap frames
+                d = np.linalg.norm(c - ct, axis=1) / max(h, 1.0)
+                pairs += [(d[b], t, b) for b in range(len(boxes)) if d[b] < gate]
+        used_t, used_b = set(), set()
+        for d, t, b in sorted(pairs):
+            if t in used_t or b in used_b:
+                continue
+            used_t.add(t); used_b.add(b)
+            tracks[t][i] = b
+            last[t] = (i, c[b], boxes[b, 3] - boxes[b, 1])
+        for b in range(len(boxes)):
+            if b not in used_b:
+                tracks.append({i: b})
+                last.append((i, c[b], boxes[b, 3] - boxes[b, 1]))
+    return tracks
+
+
+def track_motion(cands, track, min_frames=10):
+    """How much a track's person moves their limbs: sum over wrists and ankles of the spread (sd of x and y combined)
+    of the joint relative to the hip centre, in the track's median box heights. Per-frame paths were tried first and
+    let keypoint jitter of a small, far bystander outscore the pitcher (TU Delft development clips pp07 fb_15, pp10
+    fb_09); the spread does not add up jitter. Development clips: pitcher 0.57-0.91, everyone else <= 0.34."""
+    R, H = [], []
+    for i in sorted(track):
+        b, k, s = (np.asarray(x[track[i]], float) for x in cands[i])
+        if s[11] < 0.3 or s[12] < 0.3:
+            continue
+        hip = (k[11] + k[12]) / 2
+        R.append([k[j] - hip if s[j] >= 0.3 else (np.nan, np.nan) for j in (9, 10, 15, 16)])
+        H.append(b[3] - b[1])
+    if len(R) < min_frames:
+        return 0.0
+    R = np.array(R, float) / max(float(np.median(H)), 1.0)
+    with np.errstate(invalid="ignore"), warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        sd = np.sqrt(np.nanvar(R[..., 0], axis=0) + np.nanvar(R[..., 1], axis=0))
+    return float(np.nansum(sd))
+
+
+def select_person(cands, pick=None, track="motion"):
+    """Per frame, the candidate index of the target person (None where not seen).
+    track="nearest" (the rule up to 2026-12-03): first frame by `pick` or the largest box, then the box nearest the
+      previous one in every frame (it can jump to another person and stay there).
+    track="motion": link every box into tracks (link_tracks); with `pick`, the track holding the box choose_box picks in
+      the first frame with boxes; else the track that moves most (track_motion). Frames where that track is not seen
+      are left empty rather than filled with someone else."""
+    if track == "nearest":
+        out, prev = [], None
+        for boxes, _, _ in cands:
+            if len(boxes) == 0:
+                out.append(None); continue
+            j = choose_box(boxes, prev, pick if prev is None else None)
+            prev = (np.asarray(boxes[j][:2], float) + np.asarray(boxes[j][2:], float)) / 2
+            out.append(j)
+        return out
+    tracks = link_tracks(cands)
+    if not tracks:
+        return [None] * len(cands)
+    if pick is not None:
+        i0 = next(i for i, c in enumerate(cands) if len(c[0]))
+        j0 = choose_box(cands[i0][0], pick=pick)
+        best = next(t for t in tracks if t.get(i0) == j0)
+    else:
+        best = max(tracks, key=lambda t: track_motion(cands, t))
+    return [best.get(i) for i in range(len(cands))]
+
+
+def detect_candidates(video, start_s, end_s, bat=False, pose_mode="balanced"):
+    """Every person box in every frame with its keypoints (boxes that do not look like a person are dropped, see
+    person_boxes). Returns cands, file fps, W, H, first frame, bat boxes."""
     import cv2
     from rtmlib import Body
     body = Body(mode=pose_mode, backend="onnxruntime", device="cpu")
     batdet = BatDetector() if bat else None
-    B = []
+    B, cands = [], []
     cap = cv2.VideoCapture(str(video))
     fps = cap.get(cv2.CAP_PROP_FPS)
     W, H = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     first = int(round((start_s or 0) * fps))
     last = int(round(end_s * fps)) if end_s else int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) - 1
-    K, S, nbox, prev = [], [], [], None
     for img in read_frames(cap, first, last):
         if batdet is not None:
             B.append(batdet(img))
         boxes = np.asarray(body.det_model(img), float).reshape(-1, 4)
         if len(boxes) == 0:
-            nbox.append(0)
-            K.append(np.full((17, 2), np.nan)); S.append(np.zeros(17)); continue
-        if len(boxes) > 1:  # pose on every box; drop boxes that do not look like a person (e.g. a hanging jacket)
-            kk, ss = (np.asarray(x) for x in body.pose_model(img, bboxes=boxes.tolist()))
+            cands.append((np.zeros((0, 4)), np.zeros((0, 17, 2)), np.zeros((0, 17)))); continue
+        kk, ss = (np.asarray(x).reshape(len(boxes), 17, -1) for x in body.pose_model(img, bboxes=boxes.tolist()))
+        ss = ss[..., 0]
+        if len(boxes) > 1:  # drop boxes that do not look like a person (e.g. a hanging jacket)
             keep = person_boxes(ss)
             boxes, kk, ss = boxes[keep], kk[keep], ss[keep]
-        else:
-            kk = ss = None
-        nbox.append(len(boxes))
-        j = choose_box(boxes, prev, pick)
-        prev = (boxes[j, :2] + boxes[j, 2:]) / 2
-        if kk is None:
-            k, s = body.pose_model(img, bboxes=[boxes[j].tolist()])
-            kk, ss, j = np.asarray(k), np.asarray(s), 0
-        K.append(kk[j]); S.append(ss[j])
+        cands.append((boxes, kk, ss))
     cap.release()
-    return np.array(K, float), np.array(S, float), np.array(nbox), fps, W, H, first, B
+    return cands, fps, W, H, first, B
+
+
+def from_selection(cands, sel):
+    K = np.array([c[1][j] if j is not None else np.full((17, 2), np.nan) for c, j in zip(cands, sel)], float)
+    S = np.array([c[2][j] if j is not None else np.zeros(17) for c, j in zip(cands, sel)], float)
+    return K, S, np.array([len(c[0]) for c in cands])
+
+
+def detect(video, pick, start_s, end_s, bat=False, pose_mode="balanced", track="motion"):
+    cands, fps, W, H, first, B = detect_candidates(video, start_s, end_s, bat, pose_mode)
+    K, S, nbox = from_selection(cands, select_person(cands, pick, track))
+    return K, S, nbox, fps, W, H, first, B
 
 
 def batter_contact(ev, wrist_peak_i, fps, view):
@@ -525,6 +612,10 @@ def main():
                          "it failed on a real 30 fps clip, see README)")
     ap.add_argument("--pose-mode", choices=["balanced", "performance"], default="balanced",
                     help="rtmlib model size: balanced = YOLOX-m + RTMPose-m; performance = YOLOX-x + RTMPose-x (slower)")
+    ap.add_argument("--track", choices=["motion", "nearest"], default="motion",
+                    help="which person to follow: motion = the one who moves their limbs most, never jumping to "
+                         "someone else (default since 2026-12-03, TU Delft test: wrong person 0/20 vs 4/20); nearest = "
+                         "the old rule (largest box first, then the nearest box)")
     ap.add_argument("--fps", type=float, default=None,
                     help="real frames per second when it differs from the file's rate (a slow-motion clip saved at "
                          "30 fps but filmed at 240: --fps 240). --start/--end stay in file seconds; frame numbers "
@@ -537,7 +628,7 @@ def main():
     import cv2
     pick = tuple(float(v) for v in a.pick.split(",")) if a.pick else None
     K, S, nbox, file_fps, W, H, first, B = detect(a.input, pick, a.start, a.end, bat=a.mode == "bat",
-                                                  pose_mode=a.pose_mode)
+                                                  pose_mode=a.pose_mode, track=a.track)
     fps = a.fps or file_fps
     if len(K) == 0:
         raise SystemExit("no frame read")
