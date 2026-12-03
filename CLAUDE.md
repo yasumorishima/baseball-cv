@@ -207,6 +207,12 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   none broken; release (new) median −20.8 ms, p10-p90 −25…−13, 20/20 within 10 frames → `--track motion` default,
   `--track nearest` kept; blur check pinned to nearest (its JSONs). 25 tests; 6 planted defects caught (1 after a test
   was added; it also found an off-by-one in the gap count). video-pose-eval clips re-run: see its log.
+- 2026-12-03 (cloud, owner: "make the README easy for non-engineers with images / GIFs"): `make_readme_visuals.py`
+  (skeleton lines and charts only) → `data/output/video_pose_{demo,tracking}.gif`, `video_pose_camera_views.png`
+  (ratings from the README tables), `video_pose_real_accuracy.png` (TU Delft test, old vs new rule). README "Your own
+  video" opens with a plain-Japanese part (what you get, where to film, other people in the picture, real-video
+  accuracy); option details and the two long English subsections are folded in `<details>`; demo GIF also in the top
+  overview. Rendered locally (python-markdown + Chromium) and looked at. Needs the TU Delft candidate cache to re-make.
 - 2026-12-03 (cloud, owner: 「各レポジトリ、非エンジニアでも分かるように…」): README got a plain-Japanese 「ひと目でわかる」 section at the top (question, what was done, main results quoted from the existing Results section, own-video pointer, a Mermaid flow, the CC BY-NC-SA note); it reuses the existing `data/output/skeleton_pitching_anim.gif` and `efficient_thrower_comparison.gif` (no new image, no script or data changed, so `generate-gif.yml` is not triggered).
 
 ## What this is
