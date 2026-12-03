@@ -216,3 +216,29 @@ def test_at_events_skips_flags_and_wrist_peak():
     at = vp.at_events({"foot_plant": 4, "release_or_contact": None, "wrist_peak": 6, "plant_at_wrist_peak": True},
                       A, 100, 10.0)
     assert list(at) == ["foot_plant"] and at["foot_plant"]["frame"] == 104 and at["foot_plant"]["knee"] == 4.0
+
+
+def test_read_frames_counts_from_start_without_seeking():
+    class Cap:  # decodes frame numbers in order; seeking is forbidden (it lands off by frames on phone clips)
+        def __init__(self, n):
+            self.i, self.n = 0, n
+
+        def grab(self):
+            if self.i >= self.n:
+                return False
+            self.i += 1
+            return True
+
+        def read(self):
+            if self.i >= self.n:
+                return False, None
+            self.i += 1
+            return True, self.i - 1
+
+        def set(self, *a):
+            raise AssertionError("read_frames must not seek")
+
+    assert list(vp.read_frames(Cap(10), 3, 6)) == [3, 4, 5, 6]
+    assert list(vp.read_frames(Cap(5), 3, 9)) == [3, 4]
+    assert list(vp.read_frames(Cap(2), 3, 9)) == []
+    assert list(vp.read_frames(Cap(4), 0, 1)) == [0, 1]

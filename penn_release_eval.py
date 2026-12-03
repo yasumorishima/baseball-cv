@@ -141,17 +141,23 @@ def summarise(err):
 
 
 def score(a):
+    out = score_labels(json.loads(Path(a.labels).read_text()), a.root, a.cache)
+    Path(a.out).write_text(json.dumps(out, indent=1) + "\n")
+    print(json.dumps(out, indent=1))
+
+
+def score_labels(lab, root, cache):
+    """video_pose against labels {clip: {"frame": ..}} (also used by penn_second_look_eval.py)."""
     import video_pose as vp
-    lab = json.loads(Path(a.labels).read_text())
     arms = {k: {} for k in ("A_detector", "B_penn_keypoints", "C_detector_view_offset", "0_middle_frame")}
     excluded = {"claude_null_or_no_reply": 0, "no_estimate": {}}
-    for sid, L in clips(a.root):
+    for sid, L in clips(root):
         rec = lab.get(sid)
         if rec is None or rec.get("frame") is None:
             excluded["claude_null_or_no_reply"] += 1
             continue
         y, view, T = rec["frame"], str(L["pose"][0]), int(L["nframes"][0][0])
-        z = np.load(Path(a.cache) / f"{sid}.npz")
+        z = np.load(Path(cache) / f"{sid}.npz")
         G, Sg = np.zeros((T, 17, 2)), np.zeros((T, 17))
         for p, c in PENN2COCO.items():
             G[:, c] = np.c_[L["x"][:T, p], L["y"][:T, p]]
@@ -171,8 +177,7 @@ def score(a):
            "excluded": excluded, "arms": {}}
     for arm, byv in arms.items():
         out["arms"][arm] = {"all": summarise(sum(byv.values(), [])), **{v: summarise(e) for v, e in sorted(byv.items())}}
-    Path(a.out).write_text(json.dumps(out, indent=1) + "\n")
-    print(json.dumps(out, indent=1))
+    return out
 
 
 def main():
