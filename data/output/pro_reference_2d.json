@@ -1,0 +1,318 @@
+{
+ "what": "Compare a person's phone clip with professional players measured by motion capture, under the same conditions.",
+ "reference_levels": [
+  "milb",
+  "independent"
+ ],
+ "values": "2D image angles (deg) / stride over leg length, p10 / p50 / p90 across players (median per player)",
+ "events": "estimated by video_pose.analyse on both sides (same rules, same --view)",
+ "licence": "derived from OpenBiomechanics Project data, CC BY-NC-SA 4.0",
+ "views": {
+  "bat side 30fps": {
+   "players_and_trials_by_level": {
+    "high_school": [
+     12,
+     83
+    ],
+    "college": [
+     74,
+     512
+    ],
+    "independent": [
+     4,
+     30
+    ],
+    "milb": [
+     8,
+     47
+    ]
+   },
+   "measures": {
+    "lead_knee at foot_plant": {
+     "pro": [
+      9.4,
+      18.2,
+      26.8
+     ],
+     "college": [
+      6.3,
+      17.0,
+      29.0
+     ]
+    },
+    "back_knee at foot_plant": {
+     "pro": [
+      8.5,
+      25.6,
+      36.1
+     ],
+     "college": [
+      10.3,
+      27.8,
+      58.9
+     ]
+    },
+    "trunk_tilt at foot_plant": {
+     "pro": [
+      1.2,
+      5.2,
+      8.9
+     ],
+     "college": [
+      2.2,
+      5.6,
+      10.9
+     ]
+    },
+    "stride at foot_plant": {
+     "pro": [
+      1.0,
+      1.1,
+      1.2
+     ],
+     "college": [
+      1.0,
+      1.1,
+      1.3
+     ]
+    },
+    "lead_knee at release_or_contact": {
+     "pro": [
+      2.0,
+      9.1,
+      12.8
+     ],
+     "college": [
+      2.8,
+      11.5,
+      22.1
+     ]
+    },
+    "trunk_tilt at release_or_contact": {
+     "pro": [
+      8.7,
+      14.4,
+      23.6
+     ],
+     "college": [
+      5.6,
+      13.4,
+      25.4
+     ]
+    }
+   }
+  },
+  "pitch home 30fps": {
+   "players_and_trials_by_level": {
+    "college": [
+     75,
+     314
+    ],
+    "independent": [
+     12,
+     42
+    ],
+    "milb": [
+     6,
+     23
+    ],
+    "high_school": [
+     7,
+     32
+    ]
+   },
+   "measures": {
+    "lead_knee at foot_plant": {
+     "pro": [
+      22.8,
+      33.9,
+      55.2
+     ],
+     "college": [
+      10.4,
+      39.8,
+      58.8
+     ]
+    },
+    "back_knee at foot_plant": {
+     "pro": [
+      39.0,
+      63.7,
+      79.9
+     ],
+     "college": [
+      48.2,
+      68.2,
+      95.5
+     ]
+    },
+    "trunk_tilt at foot_plant": {
+     "pro": [
+      1.7,
+      6.2,
+      13.7
+     ],
+     "college": [
+      1.5,
+      5.4,
+      12.2
+     ]
+    },
+    "stride at foot_plant": {
+     "pro": [
+      0.4,
+      0.5,
+      0.6
+     ],
+     "college": [
+      0.4,
+      0.5,
+      0.6
+     ]
+    },
+    "lead_knee at release_or_contact": {
+     "pro": [
+      1.8,
+      8.9,
+      19.0
+     ],
+     "college": [
+      2.0,
+      8.2,
+      26.1
+     ]
+    },
+    "trunk_tilt at release_or_contact": {
+     "pro": [
+      16.5,
+      25.1,
+      34.3
+     ],
+     "college": [
+      12.8,
+      24.6,
+      38.1
+     ]
+    },
+    "throwing_elbow at release_or_contact": {
+     "pro": [
+      17.5,
+      29.0,
+      50.7
+     ],
+     "college": [
+      12.5,
+      35.1,
+      60.1
+     ]
+    }
+   }
+  },
+  "pitch side-arm 30fps": {
+   "players_and_trials_by_level": {
+    "college": [
+     75,
+     314
+    ],
+    "independent": [
+     12,
+     42
+    ],
+    "milb": [
+     6,
+     23
+    ],
+    "high_school": [
+     7,
+     32
+    ]
+   },
+   "measures": {
+    "lead_knee at foot_plant": {
+     "pro": [
+      14.7,
+      31.1,
+      44.9
+     ],
+     "college": [
+      15.9,
+      32.3,
+      48.8
+     ]
+    },
+    "back_knee at foot_plant": {
+     "pro": [
+      19.8,
+      32.2,
+      46.9
+     ],
+     "college": [
+      13.3,
+      35.2,
+      50.9
+     ]
+    },
+    "trunk_tilt at foot_plant": {
+     "pro": [
+      6.3,
+      10.0,
+      16.2
+     ],
+     "college": [
+      2.9,
+      9.7,
+      19.3
+     ]
+    },
+    "stride at foot_plant": {
+     "pro": [
+      1.5,
+      1.6,
+      1.7
+     ],
+     "college": [
+      1.5,
+      1.7,
+      1.8
+     ]
+    },
+    "lead_knee at release_or_contact": {
+     "pro": [
+      25.4,
+      32.6,
+      56.4
+     ],
+     "college": [
+      24.4,
+      40.4,
+      56.6
+     ]
+    },
+    "trunk_tilt at release_or_contact": {
+     "pro": [
+      14.8,
+      26.0,
+      34.1
+     ],
+     "college": [
+      15.4,
+      26.4,
+      35.9
+     ]
+    },
+    "throwing_elbow at release_or_contact": {
+     "pro": [
+      10.7,
+      31.6,
+      64.1
+     ],
+     "college": [
+      5.9,
+      23.6,
+      67.0
+     ]
+    }
+   }
+  }
+ }
+}

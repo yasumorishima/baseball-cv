@@ -6,82 +6,82 @@
  "rows": {
   "30fps_noise0.0": {
    "swing_-250_+100ms_deg": [
-    7.3,
-    23.1
+    8.2,
+    26.2
    ],
    "forearm_rule_deg": [
     61.8,
-    122.0
+    122.1
    ],
    "by_view_median_deg": {
-    "pitcher (front)": 8.1,
-    "pitcher-chest 45": 6.3,
-    "chest side": 6.6,
-    "catcher-chest 45": 8.7,
-    "catcher (behind)": 7.7,
-    "catcher-back 45": 6.4,
-    "back side": 7.2,
-    "pitcher-back 45": 8.6
+    "pitcher (front)": 8.4,
+    "pitcher-chest 45": 7.7,
+    "chest side": 7.6,
+    "catcher-chest 45": 9.4,
+    "catcher (behind)": 8.0,
+    "catcher-back 45": 7.8,
+    "back side": 7.9,
+    "pitcher-back 45": 9.0
    }
   },
   "30fps_noise0.02": {
    "swing_-250_+100ms_deg": [
-    8.7,
-    27.4
+    9.5,
+    29.9
    ],
    "forearm_rule_deg": [
     61.7,
-    125.8
+    125.5
    ],
    "by_view_median_deg": {
-    "pitcher (front)": 9.1,
-    "pitcher-chest 45": 7.7,
-    "chest side": 8.2,
-    "catcher-chest 45": 10.0,
-    "catcher (behind)": 9.0,
-    "catcher-back 45": 7.7,
-    "back side": 8.2,
-    "pitcher-back 45": 10.0
+    "pitcher (front)": 9.7,
+    "pitcher-chest 45": 8.8,
+    "chest side": 9.3,
+    "catcher-chest 45": 10.8,
+    "catcher (behind)": 9.5,
+    "catcher-back 45": 8.8,
+    "back side": 8.8,
+    "pitcher-back 45": 10.4
    }
   },
   "60fps_noise0.0": {
    "swing_-250_+100ms_deg": [
-    7.4,
-    23.3
+    8.2,
+    26.6
    ],
    "forearm_rule_deg": [
     61.7,
-    121.6
+    121.7
    ],
    "by_view_median_deg": {
-    "pitcher (front)": 8.1,
-    "pitcher-chest 45": 6.3,
-    "chest side": 6.5,
-    "catcher-chest 45": 8.8,
-    "catcher (behind)": 7.9,
-    "catcher-back 45": 6.4,
-    "back side": 7.0,
-    "pitcher-back 45": 8.6
+    "pitcher (front)": 8.6,
+    "pitcher-chest 45": 7.6,
+    "chest side": 7.6,
+    "catcher-chest 45": 9.3,
+    "catcher (behind)": 8.4,
+    "catcher-back 45": 7.9,
+    "back side": 7.9,
+    "pitcher-back 45": 8.9
    }
   },
   "60fps_noise0.02": {
    "swing_-250_+100ms_deg": [
-    9.3,
-    30.8
+    10.2,
+    34.6
    ],
    "forearm_rule_deg": [
-    62.0,
-    125.5
+    61.9,
+    125.2
    ],
    "by_view_median_deg": {
-    "pitcher (front)": 10.1,
-    "pitcher-chest 45": 8.4,
-    "chest side": 8.2,
-    "catcher-chest 45": 10.6,
-    "catcher (behind)": 10.0,
-    "catcher-back 45": 8.4,
-    "back side": 8.8,
-    "pitcher-back 45": 10.4
+    "pitcher (front)": 10.6,
+    "pitcher-chest 45": 9.4,
+    "chest side": 9.4,
+    "catcher-chest 45": 11.5,
+    "catcher (behind)": 10.3,
+    "catcher-back 45": 9.4,
+    "back side": 9.8,
+    "pitcher-back 45": 11.3
    }
   }
  },

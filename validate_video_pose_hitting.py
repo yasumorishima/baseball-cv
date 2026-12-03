@@ -23,8 +23,10 @@ import numpy as np
 
 import video_pose as vp
 
-JC = {5: "lsjc", 6: "rsjc", 7: "lejc", 8: "rejc", 9: "lwjc", 10: "rwjc", 11: "lhjc", 12: "rhjc", 13: "lkjc",
+JC = {5: "lsjc", 6: "rsjc", 7: "lejc", 8: "rejc", 9: "lwjc", 10: "rwjc", 11: "left_hip", 12: "right_hip", 13: "lkjc",
       14: "rkjc", 15: "lajc", 16: "rajc"}
+# 11/12 are the hip joint centres: OBP's lhjc / rhjc are the HAND joint centres (2026-12-03: lhjc sat at the wrist,
+# 1.6 m up; left_hip at 1.0 m). Until then the "hips" here were the hands (knee and trunk angles, stride, camera aim).
 # camera directions as seen from the batter, degrees from +x (toward the mound), positive toward the batter's chest
 TOOL_VIEW = {"pitcher (front)": "pitcher", "pitcher-chest 45": "pitcher45-chest", "chest side": "side",
              "catcher-chest 45": "catcher45-chest", "catcher (behind)": "catcher", "catcher-back 45": "catcher45-back",
@@ -48,7 +50,17 @@ def load(path):
         ev = {k: (float(rows[0][k]) if rows[0][k] not in ("", "nan") else None)
               for k in ("fp_10_time", "fp_100_time", "contact_time")}
         out[s] = (t, X, ev)
+    check_hips(out)
     return out
+
+
+def check_hips(data):
+    """The hips must lie between the knees and the shoulders (median over swings, first frame)."""
+    z = np.array([[np.nanmean(X[0, [13, 14], 2]), np.nanmean(X[0, [11, 12], 2]), np.nanmean(X[0, [5, 6], 2])]
+                  for _, X, _ in data.values()])
+    knee, hip, sho = np.nanmedian(z, 0)
+    if not knee < hip < sho - 0.2:
+        raise ValueError(f"hip columns look wrong: median heights knee {knee:.2f}, hip {hip:.2f}, shoulder {sho:.2f} m")
 
 
 def camera(X0, az_deg, chest_sign):

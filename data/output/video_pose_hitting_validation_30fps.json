@@ -1,5 +1,6 @@
 {
  "half": "test",
+ "split": "swing",
  "fps": 30.0,
  "noise_fraction_of_body_height": 0.0,
  "swings_used": 321,
@@ -33,44 +34,44 @@
     "missing": 0
    },
    "lead_knee_at_fp_abs_error_deg": {
-    "median": 16.9,
-    "p90": 28.2
+    "median": 1.6,
+    "p90": 5.5
    },
    "back_knee_at_fp_abs_error_deg": {
-    "median": 28.2,
-    "p90": 44.3
+    "median": 4.7,
+    "p90": 10.7
    },
    "lead_elbow_at_fp_abs_error_deg": {
-    "median": 68.7,
-    "p90": 102.0
+    "median": 68.6,
+    "p90": 101.9
    },
    "back_elbow_at_fp_abs_error_deg": {
-    "median": 12.3,
+    "median": 12.2,
     "p90": 34.1
    },
    "trunk_tilt_at_fp_abs_error_deg": {
-    "median": 8.0,
-    "p90": 21.7
+    "median": 0.8,
+    "p90": 2.6
    },
    "lead_knee_at_contact_abs_error_deg": {
-    "median": 9.7,
-    "p90": 19.6
+    "median": 5.1,
+    "p90": 15.6
    },
    "back_knee_at_contact_abs_error_deg": {
-    "median": 19.3,
-    "p90": 37.7
+    "median": 26.4,
+    "p90": 50.0
    },
    "lead_elbow_at_contact_abs_error_deg": {
     "median": 23.4,
-    "p90": 48.7
+    "p90": 48.6
    },
    "back_elbow_at_contact_abs_error_deg": {
-    "median": 51.8,
-    "p90": 91.4
+    "median": 51.7,
+    "p90": 91.3
    },
    "trunk_tilt_at_contact_abs_error_deg": {
-    "median": 23.3,
-    "p90": 45.7
+    "median": 2.7,
+    "p90": 8.3
    }
   },
   "pitcher-chest 45": {
@@ -100,50 +101,50 @@
     "missing": 0
    },
    "lead_knee_at_fp_abs_error_deg": {
-    "median": 4.2,
-    "p90": 15.7
+    "median": 23.4,
+    "p90": 38.8
    },
    "back_knee_at_fp_abs_error_deg": {
-    "median": 25.4,
-    "p90": 41.7
+    "median": 37.8,
+    "p90": 57.7
    },
    "lead_elbow_at_fp_abs_error_deg": {
     "median": 8.5,
-    "p90": 23.5
+    "p90": 23.6
    },
    "back_elbow_at_fp_abs_error_deg": {
-    "median": 14.2,
-    "p90": 45.5
+    "median": 14.3,
+    "p90": 45.6
    },
    "trunk_tilt_at_fp_abs_error_deg": {
-    "median": 2.3,
-    "p90": 4.1
+    "median": 4.0,
+    "p90": 7.6
    },
    "lead_knee_at_contact_abs_error_deg": {
-    "median": 38.1,
-    "p90": 52.2
+    "median": 9.4,
+    "p90": 21.9
    },
    "back_knee_at_contact_abs_error_deg": {
-    "median": 14.5,
-    "p90": 25.4
+    "median": 10.9,
+    "p90": 28.4
    },
    "lead_elbow_at_contact_abs_error_deg": {
-    "median": 26.9,
-    "p90": 51.7
+    "median": 27.0,
+    "p90": 51.5
    },
    "back_elbow_at_contact_abs_error_deg": {
-    "median": 17.8,
-    "p90": 46.5
+    "median": 17.6,
+    "p90": 46.7
    },
    "trunk_tilt_at_contact_abs_error_deg": {
-    "median": 24.8,
-    "p90": 44.6
+    "median": 1.3,
+    "p90": 4.8
    }
   },
   "chest side": {
    "lead_leg_correct": "321/321",
    "foot_plant_error_ms": {
-    "median": -5.5,
+    "median": -5.6,
     "p10_p90": [
      -38.9,
      36.1
@@ -167,44 +168,44 @@
     "missing": 0
    },
    "lead_knee_at_fp_abs_error_deg": {
-    "median": 1.6,
-    "p90": 6.9
+    "median": 27.7,
+    "p90": 50.3
    },
    "back_knee_at_fp_abs_error_deg": {
-    "median": 2.7,
-    "p90": 5.6
+    "median": 27.9,
+    "p90": 48.7
    },
    "lead_elbow_at_fp_abs_error_deg": {
     "median": 6.6,
     "p90": 17.9
    },
    "back_elbow_at_fp_abs_error_deg": {
-    "median": 15.3,
+    "median": 15.1,
     "p90": 43.5
    },
    "trunk_tilt_at_fp_abs_error_deg": {
-    "median": 2.3,
-    "p90": 8.1
+    "median": 20.5,
+    "p90": 26.9
    },
    "lead_knee_at_contact_abs_error_deg": {
-    "median": 16.0,
-    "p90": 29.4
+    "median": 2.4,
+    "p90": 7.9
    },
    "back_knee_at_contact_abs_error_deg": {
-    "median": 2.2,
-    "p90": 5.4
+    "median": 1.2,
+    "p90": 3.7
    },
    "lead_elbow_at_contact_abs_error_deg": {
     "median": 27.3,
-    "p90": 49.3
+    "p90": 49.2
    },
    "back_elbow_at_contact_abs_error_deg": {
-    "median": 10.6,
+    "median": 10.5,
     "p90": 24.6
    },
    "trunk_tilt_at_contact_abs_error_deg": {
-    "median": 2.8,
-    "p90": 7.3
+    "median": 14.2,
+    "p90": 22.3
    }
   },
   "catcher-chest 45": {
@@ -234,44 +235,44 @@
     "missing": 0
    },
    "lead_knee_at_fp_abs_error_deg": {
-    "median": 9.9,
-    "p90": 25.8
+    "median": 3.3,
+    "p90": 12.2
    },
    "back_knee_at_fp_abs_error_deg": {
-    "median": 6.3,
-    "p90": 15.2
+    "median": 2.1,
+    "p90": 9.4
    },
    "lead_elbow_at_fp_abs_error_deg": {
-    "median": 48.1,
-    "p90": 71.7
+    "median": 47.9,
+    "p90": 71.6
    },
    "back_elbow_at_fp_abs_error_deg": {
     "median": 43.3,
     "p90": 56.8
    },
    "trunk_tilt_at_fp_abs_error_deg": {
-    "median": 18.2,
-    "p90": 59.0
+    "median": 10.3,
+    "p90": 15.8
    },
    "lead_knee_at_contact_abs_error_deg": {
-    "median": 1.2,
-    "p90": 3.1
+    "median": 1.3,
+    "p90": 3.8
    },
    "back_knee_at_contact_abs_error_deg": {
-    "median": 9.7,
-    "p90": 23.3
+    "median": 6.1,
+    "p90": 13.3
    },
    "lead_elbow_at_contact_abs_error_deg": {
     "median": 45.6,
-    "p90": 67.1
+    "p90": 67.0
    },
    "back_elbow_at_contact_abs_error_deg": {
-    "median": 9.1,
+    "median": 8.9,
     "p90": 25.2
    },
    "trunk_tilt_at_contact_abs_error_deg": {
-    "median": 3.7,
-    "p90": 7.4
+    "median": 15.7,
+    "p90": 27.1
    }
   },
   "catcher (behind)": {
@@ -301,44 +302,44 @@
     "missing": 0
    },
    "lead_knee_at_fp_abs_error_deg": {
-    "median": 13.3,
-    "p90": 25.1
+    "median": 3.5,
+    "p90": 7.1
    },
    "back_knee_at_fp_abs_error_deg": {
-    "median": 36.3,
-    "p90": 53.7
+    "median": 4.2,
+    "p90": 18.6
    },
    "lead_elbow_at_fp_abs_error_deg": {
-    "median": 46.4,
-    "p90": 83.8
+    "median": 46.2,
+    "p90": 83.7
    },
    "back_elbow_at_fp_abs_error_deg": {
     "median": 9.6,
     "p90": 32.2
    },
    "trunk_tilt_at_fp_abs_error_deg": {
-    "median": 5.6,
-    "p90": 15.0
+    "median": 0.9,
+    "p90": 2.2
    },
    "lead_knee_at_contact_abs_error_deg": {
-    "median": 9.4,
-    "p90": 20.1
+    "median": 3.6,
+    "p90": 13.7
    },
    "back_knee_at_contact_abs_error_deg": {
-    "median": 27.5,
-    "p90": 40.8
+    "median": 45.4,
+    "p90": 67.1
    },
    "lead_elbow_at_contact_abs_error_deg": {
-    "median": 20.5,
-    "p90": 45.4
+    "median": 20.4,
+    "p90": 45.2
    },
    "back_elbow_at_contact_abs_error_deg": {
     "median": 62.6,
     "p90": 92.2
    },
    "trunk_tilt_at_contact_abs_error_deg": {
-    "median": 29.0,
-    "p90": 54.3
+    "median": 1.9,
+    "p90": 6.6
    }
   },
   "catcher-back 45": {
@@ -346,8 +347,8 @@
    "foot_plant_error_ms": {
     "median": 22.2,
     "p10_p90": [
-     -33.3,
-     94.4
+     -30.6,
+     91.7
     ],
     "missing": 0
    },
@@ -355,7 +356,7 @@
     "median": 75.0,
     "p10_p90": [
      13.9,
-     233.3
+     230.6
     ],
     "missing": 0
    },
@@ -368,44 +369,44 @@
     "missing": 0
    },
    "lead_knee_at_fp_abs_error_deg": {
-    "median": 3.1,
-    "p90": 13.9
+    "median": 20.1,
+    "p90": 35.8
    },
    "back_knee_at_fp_abs_error_deg": {
-    "median": 25.1,
-    "p90": 38.5
+    "median": 39.7,
+    "p90": 58.8
    },
    "lead_elbow_at_fp_abs_error_deg": {
     "median": 9.5,
-    "p90": 24.9
+    "p90": 25.0
    },
    "back_elbow_at_fp_abs_error_deg": {
-    "median": 13.1,
-    "p90": 45.5
+    "median": 13.2,
+    "p90": 45.6
    },
    "trunk_tilt_at_fp_abs_error_deg": {
-    "median": 1.8,
-    "p90": 3.4
+    "median": 4.2,
+    "p90": 8.2
    },
    "lead_knee_at_contact_abs_error_deg": {
-    "median": 37.6,
-    "p90": 52.2
+    "median": 8.5,
+    "p90": 22.3
    },
    "back_knee_at_contact_abs_error_deg": {
-    "median": 5.6,
-    "p90": 12.6
+    "median": 23.1,
+    "p90": 39.0
    },
    "lead_elbow_at_contact_abs_error_deg": {
     "median": 26.5,
-    "p90": 50.2
+    "p90": 50.1
    },
    "back_elbow_at_contact_abs_error_deg": {
-    "median": 19.0,
+    "median": 18.9,
     "p90": 55.6
    },
    "trunk_tilt_at_contact_abs_error_deg": {
-    "median": 24.5,
-    "p90": 44.9
+    "median": 1.3,
+    "p90": 5.0
    }
   },
   "back side": {
@@ -413,13 +414,13 @@
    "foot_plant_error_ms": {
     "median": 5.6,
     "p10_p90": [
-     -36.1,
+     -38.9,
      44.5
     ],
     "missing": 0
    },
    "foot_contact10_error_ms": {
-    "median": 52.7,
+    "median": 50.0,
     "p10_p90": [
      5.6,
      197.3
@@ -435,44 +436,44 @@
     "missing": 0
    },
    "lead_knee_at_fp_abs_error_deg": {
-    "median": 1.8,
-    "p90": 7.6
+    "median": 28.6,
+    "p90": 49.9
    },
    "back_knee_at_fp_abs_error_deg": {
-    "median": 1.7,
-    "p90": 7.0
+    "median": 32.2,
+    "p90": 51.3
    },
    "lead_elbow_at_fp_abs_error_deg": {
     "median": 7.1,
-    "p90": 18.5
+    "p90": 18.4
    },
    "back_elbow_at_fp_abs_error_deg": {
-    "median": 18.5,
+    "median": 18.4,
     "p90": 45.2
    },
    "trunk_tilt_at_fp_abs_error_deg": {
-    "median": 2.9,
-    "p90": 8.2
+    "median": 19.6,
+    "p90": 26.4
    },
    "lead_knee_at_contact_abs_error_deg": {
-    "median": 21.1,
-    "p90": 35.4
+    "median": 2.2,
+    "p90": 7.4
    },
    "back_knee_at_contact_abs_error_deg": {
-    "median": 1.7,
-    "p90": 3.7
+    "median": 2.6,
+    "p90": 7.6
    },
    "lead_elbow_at_contact_abs_error_deg": {
-    "median": 22.3,
-    "p90": 44.5
+    "median": 22.1,
+    "p90": 44.4
    },
    "back_elbow_at_contact_abs_error_deg": {
     "median": 8.7,
     "p90": 19.2
    },
    "trunk_tilt_at_contact_abs_error_deg": {
-    "median": 3.3,
-    "p90": 8.9
+    "median": 13.8,
+    "p90": 21.1
    }
   },
   "pitcher-back 45": {
@@ -502,32 +503,32 @@
     "missing": 0
    },
    "lead_knee_at_fp_abs_error_deg": {
-    "median": 9.5,
-    "p90": 23.9
+    "median": 5.8,
+    "p90": 15.4
    },
    "back_knee_at_fp_abs_error_deg": {
-    "median": 4.2,
-    "p90": 10.7
+    "median": 3.3,
+    "p90": 8.4
    },
    "lead_elbow_at_fp_abs_error_deg": {
-    "median": 40.4,
-    "p90": 60.2
+    "median": 40.2,
+    "p90": 60.1
    },
    "back_elbow_at_fp_abs_error_deg": {
     "median": 44.1,
     "p90": 59.0
    },
    "trunk_tilt_at_fp_abs_error_deg": {
-    "median": 14.9,
-    "p90": 54.3
+    "median": 11.6,
+    "p90": 17.4
    },
    "lead_knee_at_contact_abs_error_deg": {
-    "median": 2.5,
-    "p90": 5.9
+    "median": 1.3,
+    "p90": 3.8
    },
    "back_knee_at_contact_abs_error_deg": {
-    "median": 3.4,
-    "p90": 14.1
+    "median": 1.9,
+    "p90": 6.2
    },
    "lead_elbow_at_contact_abs_error_deg": {
     "median": 45.4,
@@ -535,11 +536,11 @@
    },
    "back_elbow_at_contact_abs_error_deg": {
     "median": 6.2,
-    "p90": 17.7
+    "p90": 17.6
    },
    "trunk_tilt_at_contact_abs_error_deg": {
-    "median": 2.8,
-    "p90": 5.5
+    "median": 17.2,
+    "p90": 28.0
    }
   }
  }
