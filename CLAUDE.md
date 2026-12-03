@@ -199,6 +199,7 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   bystander standing still; 15 scored: median −16.7 ms; 3 of them switched person mid-clip (post hoc: > 150 px jump;
   −1150/−654/+279 ms); 12 without a jump −29…−9 ms (p10-p90). Wrong person = 6/19: candidate (not done) person
   tracking / a warning on jumps. Nothing in video_pose changed.
+- 2026-12-03 (cloud, owner: 「各レポジトリ、非エンジニアでも分かるように…」): README got a plain-Japanese 「ひと目でわかる」 section at the top (question, what was done, main results quoted from the existing Results section, own-video pointer, a Mermaid flow, the CC BY-NC-SA note); it reuses the existing `data/output/skeleton_pitching_anim.gif` and `efficient_thrower_comparison.gif` (no new image, no script or data changed, so `generate-gif.yml` is not triggered).
 
 ## What this is
 `statcast_correlation.py` downloads C3D trials from the OpenBiomechanics GitHub repo and builds `data/output/features_*.csv`; `body_efficiency_*.py` fit the efficiency models; `efficient_*_gif.py`, `llb_*.py`, `head_stability_*.py` draw the figures in `data/output/` that README embeds. `skeleton_video.py` is a MediaPipe demo on a user-supplied video (not in the repo).
