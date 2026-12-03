@@ -1,5 +1,34 @@
 # baseball-cv: Baseball Skeleton Analysis with Computer Vision
 
+## ひと目でわかる（野球ファン向けの説明）
+
+**問い:** 腕の振りの速さが同じ投手でも、球速が 10 mph（約 16 km/h）も違うのはなぜか？ バットの速さが同じ打者でも、打球の速さが大きく違うのはなぜか？
+
+**やったこと:** 研究用に公開されているモーションキャプチャ（体に付けた印の動きをカメラで 3D に記録したデータ、OpenBiomechanics Project）から、投手 60 人・打者 40 人の体の動きを棒人間として再現し、関節の角度や回る速さを数えました。
+
+<p align="center"><img src="data/output/skeleton_pitching_anim.gif" alt="投球動作を 3D の棒人間で再現したアニメーション" width="420"></p>
+
+**わかったこと（下の Results の要約）:**
+- 投手: 腕の速さ（と身長）で説明できる球速の差は約半分（R² 0.49。R² は「どれだけ説明できたか」を 0〜1 で表す数）。踏み出し幅・足の上げ方・腕への力の伝わり方・膝の動きの滑らかさを加えると 0.67 まで上がりました。腕の速さが同じくらいでも、下位 20% と上位 20% で平均球速は 79 mph と 89 mph。
+- 打者: バットの速さ（と身長）では打球速度はあまり説明できず（R² 0.16）、腰の回転と体重移動（踏み出し）を加えると 0.55、前足のブレーキを加えると 0.60 に上がりました。体の使い方の上位 20% は、下位 20% より体格が小さくても打球が約 19 mph 速い。
+
+**左が下位 20%、右が上位 20% の投手（腕の速さはほぼ同じ）:**
+
+<p align="center"><img src="data/output/efficient_thrower_comparison.gif" alt="腕の速さが同じ 2 人の投手の動きを並べたアニメーション" width="640"></p>
+
+**自分の動画でも:** スマホで撮った投球・スイングの動画から、棒人間の線だけの動画と関節の角度を作れます（元の映像は保存しません。使い方と、どこまで信頼できるかは下の [Your own video](#your-own-video-pitcher-or-batter)）。
+
+```mermaid
+flowchart LR
+  A[モーションキャプチャ<br>または自分の動画] --> B[棒人間<br>関節の角度・速さ]
+  B --> C[投手 60 人 / 打者 40 人の<br>特徴を表に]
+  C --> D[球速・打球速度との関係<br>グラフ・アニメ]
+```
+
+データの利用条件: OpenBiomechanics のデータと、それから作ったもの（`data/` 以下すべて）は CC BY-NC-SA 4.0（出典表示・非営利・同じ条件で共有）。詳しくは下の License Disclaimer を参照してください。
+
+---
+
 Biomechanical skeleton analysis pipeline for baseball pitching and hitting motions. Combines motion capture data (C3D) with computer vision (MediaPipe) to extract joint angles, angular velocities, and correlate body mechanics with performance metrics.
 
 ## Pipeline Overview
