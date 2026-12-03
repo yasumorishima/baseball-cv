@@ -1,0 +1,226 @@
+{
+ "what": "Second look at all 167 Claude (API) release labels of the Penn Action pitch clips, by eye, blind to the API label",
+ "method": "11-frame strips cropped to Penn's box union +25 %, x2, window shifted at random (-3..+3) so the label's place is hidden; checker = Claude in the coding session (40 clips, seeded 10 per view) and six Claude subagents (127 clips), same release rule, not told the API label. Same model family as the labeller: not independent; no person checked.",
+ "agreement_second_look_minus_api": {
+  "all": {
+   "n": 167,
+   "median_frames": 0.0,
+   "within_1": 153,
+   "within_2": 165,
+   "over_2": 2
+  },
+  "ball_seen": {
+   "n": 95,
+   "median_frames": 0.0,
+   "within_1": 87,
+   "within_2": 93,
+   "over_2": 2
+  },
+  "arm_only": {
+   "n": 72,
+   "median_frames": 0.0,
+   "within_1": 66,
+   "within_2": 72,
+   "over_2": 0
+  },
+  "back": {
+   "n": 61,
+   "median_frames": 0.0,
+   "within_1": 51,
+   "within_2": 59,
+   "over_2": 2
+  },
+  "front": {
+   "n": 45,
+   "median_frames": 0.0,
+   "within_1": 44,
+   "within_2": 45,
+   "over_2": 0
+  },
+  "left": {
+   "n": 21,
+   "median_frames": 0.0,
+   "within_1": 20,
+   "within_2": 21,
+   "over_2": 0
+  },
+  "right": {
+   "n": 40,
+   "median_frames": 0.0,
+   "within_1": 38,
+   "within_2": 40,
+   "over_2": 0
+  }
+ },
+ "video_pose_scored_against_second_look": {
+  "A_detector": {
+   "all": {
+    "n": 167,
+    "median_frames": 0.0,
+    "median_abs_frames": 2.0,
+    "within_1": 0.491,
+    "within_2": 0.701,
+    "p90_abs_frames": 6.400000000000006
+   },
+   "back": {
+    "n": 61,
+    "median_frames": -2.0,
+    "median_abs_frames": 2.0,
+    "within_1": 0.311,
+    "within_2": 0.508,
+    "p90_abs_frames": 8.0
+   },
+   "front": {
+    "n": 45,
+    "median_frames": 1.0,
+    "median_abs_frames": 1.0,
+    "within_1": 0.6,
+    "within_2": 0.867,
+    "p90_abs_frames": 3.0
+   },
+   "left": {
+    "n": 21,
+    "median_frames": -1.0,
+    "median_abs_frames": 1.0,
+    "within_1": 0.667,
+    "within_2": 0.81,
+    "p90_abs_frames": 3.0
+   },
+   "right": {
+    "n": 40,
+    "median_frames": -1.0,
+    "median_abs_frames": 1.0,
+    "within_1": 0.55,
+    "within_2": 0.75,
+    "p90_abs_frames": 4.100000000000001
+   }
+  },
+  "B_penn_keypoints": {
+   "all": {
+    "n": 167,
+    "median_frames": -1.0,
+    "median_abs_frames": 2.0,
+    "within_1": 0.365,
+    "within_2": 0.599,
+    "p90_abs_frames": 9.400000000000006
+   },
+   "back": {
+    "n": 61,
+    "median_frames": -4.0,
+    "median_abs_frames": 4.0,
+    "within_1": 0.082,
+    "within_2": 0.279,
+    "p90_abs_frames": 13.0
+   },
+   "front": {
+    "n": 45,
+    "median_frames": 1.0,
+    "median_abs_frames": 2.0,
+    "within_1": 0.489,
+    "within_2": 0.822,
+    "p90_abs_frames": 3.0
+   },
+   "left": {
+    "n": 21,
+    "median_frames": 0.0,
+    "median_abs_frames": 1.0,
+    "within_1": 0.619,
+    "within_2": 0.714,
+    "p90_abs_frames": 5.0
+   },
+   "right": {
+    "n": 40,
+    "median_frames": -1.0,
+    "median_abs_frames": 1.0,
+    "within_1": 0.525,
+    "within_2": 0.775,
+    "p90_abs_frames": 9.0
+   }
+  },
+  "C_detector_view_offset": {
+   "all": {
+    "n": 167,
+    "median_frames": -1.0,
+    "median_abs_frames": 1.0,
+    "within_1": 0.569,
+    "within_2": 0.665,
+    "p90_abs_frames": 8.0
+   },
+   "back": {
+    "n": 61,
+    "median_frames": -4.0,
+    "median_abs_frames": 4.0,
+    "within_1": 0.377,
+    "within_2": 0.41,
+    "p90_abs_frames": 10.0
+   },
+   "front": {
+    "n": 45,
+    "median_frames": -1.0,
+    "median_abs_frames": 1.0,
+    "within_1": 0.8,
+    "within_2": 0.867,
+    "p90_abs_frames": 4.200000000000003
+   },
+   "left": {
+    "n": 21,
+    "median_frames": -1.0,
+    "median_abs_frames": 1.0,
+    "within_1": 0.667,
+    "within_2": 0.81,
+    "p90_abs_frames": 3.0
+   },
+   "right": {
+    "n": 40,
+    "median_frames": -1.0,
+    "median_abs_frames": 1.0,
+    "within_1": 0.55,
+    "within_2": 0.75,
+    "p90_abs_frames": 4.100000000000001
+   }
+  },
+  "0_middle_frame": {
+   "all": {
+    "n": 167,
+    "median_frames": -17.0,
+    "median_abs_frames": 17.0,
+    "within_1": 0.018,
+    "within_2": 0.024,
+    "p90_abs_frames": 34.0
+   },
+   "back": {
+    "n": 61,
+    "median_frames": -20.0,
+    "median_abs_frames": 20.0,
+    "within_1": 0.0,
+    "within_2": 0.016,
+    "p90_abs_frames": 34.0
+   },
+   "front": {
+    "n": 45,
+    "median_frames": -18.0,
+    "median_abs_frames": 18.0,
+    "within_1": 0.067,
+    "within_2": 0.067,
+    "p90_abs_frames": 33.6
+   },
+   "left": {
+    "n": 21,
+    "median_frames": -16.0,
+    "median_abs_frames": 16.0,
+    "within_1": 0.0,
+    "within_2": 0.0,
+    "p90_abs_frames": 32.0
+   },
+   "right": {
+    "n": 40,
+    "median_frames": -17.5,
+    "median_abs_frames": 17.5,
+    "within_1": 0.0,
+    "within_2": 0.0,
+    "p90_abs_frames": 32.1
+   }
+  }
+ },
+ "source": "Penn Action, Zhang, Zhu & Derpanis, ICCV 2013 (licence not stated; aggregates only)"
+}
