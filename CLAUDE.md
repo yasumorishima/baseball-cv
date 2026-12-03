@@ -165,6 +165,9 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   sent frame at or after 655); $0.16. One clip.
 - 2026-12-03 (cloud, owner: "results belong on GitHub, not in memory"): README section "Claude (API) as an event
   labeller" (OBP check table by camera/fps, Penn use, pre-labels, costs). Nothing re-run.
+- 2026-12-03 (cloud, owner: "you check the labels"): blind second look at 40 of the 167 Penn release labels (seeded,
+  10 per view, strips shifted at random, checker = Claude by eye, not told the label; video-pose-eval PR #24): within
+  ±1 frame 37/40, ±2 40/40, median 0. Ball visible in 16; arm only in 24. Not independent (same model family). README.
 
 ## What this is
 `statcast_correlation.py` downloads C3D trials from the OpenBiomechanics GitHub repo and builds `data/output/features_*.csv`; `body_efficiency_*.py` fit the efficiency models; `efficient_*_gif.py`, `llb_*.py`, `head_stability_*.py` draw the figures in `data/output/` that README embeds. `skeleton_video.py` is a MediaPipe demo on a user-supplied video (not in the repo).
