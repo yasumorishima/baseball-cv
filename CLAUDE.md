@@ -168,6 +168,13 @@ accuracy); once the ball clip is labelled and evaluated, add one line with the r
 video-pose-eval link, with its bad cases (30 fps long shutter, behind views).
 Also waiting (owner, 2026-12-02: "no video now"): a swing clip shot at 60 fps (phone video setting, set once), to see
 whether the bat detector keeps the bat through the swing and whether `--bat-estimate` works with less blur.
+Claude API for evaluation (owner, 2026-12-03: "use it if evaluation needs it; up to $100/month"). Planned, not started:
+(1) validate Claude as an event labeller on the OBP 8-camera throw (release 975, plant 861; cameras x 30/60/120 fps;
+criterion fixed first: median |error| <= 1 frame at 60 fps and none > 3 frames, else not used); (2) if it passes, label
+release / contact on Penn Action (167 pitch + 173 swing clips; aggregates only) to score video_pose on real video;
+(3) pre-label the owner's new clips for the owner to check. Estimated $5 for (1), $30-40 for (2) with Batches; report
+the measured cost. Needs an API key: Network secrets cannot hold Anthropic keys, so only an environment variable
+(ANTHROPIC_API_KEY, readable by anyone using the environment); the owner decides and a new session picks it up.
 None scheduled; only act when the owner asks. Known problems, as candidates only:
 - `test-llb.yml` and the no-argument defaults of `skeleton_c3d.py` / `skeleton_analysis.py` read `data/raw/pitching_sample.c3d` and `data/raw/hitting_sample.c3d` (`statcast_correlation.py` also globs for `<mode>_sample*.c3d`), which were deleted in `65f542b` (2026-02-28). `test-llb.yml` last passed on 2026-02-28 06:10 UTC, before that deletion, so it would now fail at its first step; README's "Sample C3D files are included in `data/raw/`" is out of date.
 - There is no test that runs on push/PR.
