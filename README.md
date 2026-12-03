@@ -287,8 +287,13 @@ judged from the arm only in 72. The two label sets agree exactly in only
 these labels allow. Scoring `video_pose` against the second-look labels instead moves the pooled within-±1 shares by
 2–4 points (detector 47 → 49 %, with `--view` 61 → 57 %) but single views by up to 16 points (detector: right 70 → 55 %,
 front 44 → 60 %, left 71 → 67 %, back 26 → 31 %). What holds under both: behind is the worst view, the `behind` offset
-moves the median the wrong way there, and the `home` offset helps from the front. Both looks are Claude, so they are not
-independent; no person has checked these labels.
+moves the median the wrong way there, and the `home` offset helps from the front. Those strips were centred near the
+API label, so a third look was made fully blind (pre-registered in video-pose-eval `penn_blind_look.py`): 40 clips (seeded,
+10 per view), every frame of each clip shown, the checker (four Claude subagents) choosing its own strip, no window from
+any label. Against the API label: exact 29/40, within ±1 39/40, ±2 40/40, none outside ±8; against the second look:
+within ±1 40/40 ([aggregates](data/output/penn_release_blind_look.json)). So the labels are stable to about one frame
+across three Claude looks; whether Claude's release frame matches a person's is still untested. All looks are Claude,
+so they are not independent; no person has checked these labels.
 
 **3. Pre-labels for new clips**: the private video-pose-eval has `claude_label.py`, which asks Claude for the release
 frame around `video_pose`'s estimate (about $0.1 per clip); a person checks and corrects it, and the person's label is
