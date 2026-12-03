@@ -97,7 +97,7 @@ def main():
                     write(out, fps, path)
                     b = kb[min(int(round(t[0])) - FIRST, len(kb) - 1)]
                     K, S, nbox, vfps, *_ = vp.detect(path, ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), None, None,
-                                                  pose_mode=a.pose_mode)
+                                                  pose_mode=a.pose_mode, track="nearest")  # as its JSONs
                     path.unlink()
                     if cache is not None:
                         cache.parent.mkdir(parents=True, exist_ok=True)

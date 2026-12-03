@@ -207,6 +207,13 @@ python video_pose.py --input slowmo.mov --mode pitch --view side-glove --fps 240
 numbers and `--start` / `--end` stay the file's. Frames are counted by decoding from the start (no seeking), so they
 match `label.html` and `claude_label.py` in video-pose-eval: on the OBP iPhone clip, seeking had landed one frame late
 from frame 515 on (fixed 2026-12-03). Earlier results are unaffected: the blur check sought frame 700 of the OBP videos, which was exact on all 8 (checked), and the owner's clips gave the same events when re-run.
+Which person is followed (`--track`, since 2026-12-03 `motion`): every person box is linked into tracks and the one
+that moves its wrists and ankles most around its hips is kept; where it is not seen the frame stays empty instead of
+switching to someone else. The old rule (`--track nearest`: largest box first, then the nearest box) followed a
+bystander or jumped to one in 6 of 19 TU Delft clips; on 20 new clips (`tudelft_tracking_eval.py`, pre-registered
+commit ab4c8da) the wrong person was followed in 4/20 by the old rule and 0/20 by the new one, with the same release
+times where both followed the pitcher ([result](data/output/tudelft_tracking_eval.json)). `--pick X,Y` still chooses
+the person by hand.
 `--view` (batter): `side` (square to the batter, either side), `pitcher45-chest` / `catcher45-chest` (45° toward the
 pitcher / catcher on the side the batter faces), `pitcher45-back` / `catcher45-back` (the same behind the batter's
 back), `pitcher` (straight in front), `catcher` (straight behind).
@@ -462,7 +469,8 @@ by Claude (Opus 5.5) without seeing `video_pose`; `video_pose --fps 240`, no `--
 
 So on sharp 240 Hz video the wrist-speed peak comes a steady ~17 ms before the ball leaves the hand (as the OBP real
 keypoints from the sides at 120 fps, −11…−31 ms), but **6 of 19 clips failed because the wrong person was tracked**
-when someone else was in the picture. Labels are Claude's (low confidence in 9 of 15: the ball is a blur); 10 amateur
+when someone else was in the picture (rule changed afterwards, see `--track` above: on 20 new clips 0/20 wrong, release
+median −20.8 ms, p10–p90 −25…−13 ms, all within 10 frames). Labels are Claude's (low confidence in 9 of 15: the ball is a blur); 10 amateur
 pitchers, two labs.
 
 **Real broadcast-style video, many pitchers** (`penn_release_eval.py`, pre-registered in its docstring): the 167

@@ -1,0 +1,302 @@
+{
+ "what": "Which person does video_pose follow when others are in the picture? Old rule (track=\"nearest\": largest box first,",
+ "source": "TU Delft, DOI 10.4121/17021966, CC BY-NC 4.0",
+ "labels": "Claude Opus 5.5 (effort high), not a person; see the docstring of tudelft_tracking_eval.py",
+ "api_cost_usd": 5.1,
+ "clips_judged": 20,
+ "rules": {
+  "nearest": {
+   "wrong_person": [
+    "pp03_video_fb_06_fc.mp4",
+    "pp03_video_fb_15_fc.mp4",
+    "pp04_video_fb_11_fc.mp4",
+    "pp04_video_fb_12_fc.mp4"
+   ],
+   "release_all_labelled": {
+    "n": 20,
+    "median_ms": -20.8,
+    "p10_ms": -1060.8,
+    "p90_ms": -12.5,
+    "within_1_frame": 0.0,
+    "within_3_frames": 0.15,
+    "within_10_frames": 0.8
+   }
+  },
+  "motion": {
+   "wrong_person": [],
+   "release_all_labelled": {
+    "n": 20,
+    "median_ms": -20.8,
+    "p10_ms": -25.0,
+    "p90_ms": -12.5,
+    "within_1_frame": 0.0,
+    "within_3_frames": 0.15,
+    "within_10_frames": 1.0
+   }
+  }
+ },
+ "both_right_person_release": {
+  "nearest": {
+   "n": 16,
+   "median_ms": -18.8,
+   "p10_ms": -25.0,
+   "p90_ms": -12.5,
+   "within_1_frame": 0.0,
+   "within_3_frames": 0.188,
+   "within_10_frames": 1.0
+  },
+  "motion": {
+   "n": 16,
+   "median_ms": -18.8,
+   "p10_ms": -25.0,
+   "p90_ms": -12.5,
+   "within_1_frame": 0.0,
+   "within_3_frames": 0.188,
+   "within_10_frames": 1.0
+  }
+ },
+ "right_under_nearest_wrong_under_motion": [],
+ "decision_new_rule_default": true,
+ "clips": [
+  {
+   "file": "pp02_video_fb_06_fc.mp4",
+   "coarse": 976,
+   "label": 971,
+   "label_confidence": "medium",
+   "nearest_right_person": true,
+   "nearest_estimate": 967,
+   "nearest_error_ms": -16.7,
+   "motion_right_person": true,
+   "motion_estimate": 967,
+   "motion_error_ms": -16.7
+  },
+  {
+   "file": "pp02_video_fb_13_fc.mp4",
+   "coarse": 1163,
+   "label": 1144,
+   "label_confidence": "medium",
+   "nearest_right_person": true,
+   "nearest_estimate": 1139,
+   "nearest_error_ms": -20.8,
+   "motion_right_person": true,
+   "motion_estimate": 1139,
+   "motion_error_ms": -20.8
+  },
+  {
+   "file": "pp03_video_fb_06_fc.mp4",
+   "coarse": 821,
+   "label": 823,
+   "label_confidence": "medium",
+   "nearest_right_person": false,
+   "nearest_estimate": 481,
+   "nearest_error_ms": -1425.0,
+   "motion_right_person": true,
+   "motion_estimate": 818,
+   "motion_error_ms": -20.8
+  },
+  {
+   "file": "pp03_video_fb_15_fc.mp4",
+   "coarse": 964,
+   "label": 961,
+   "label_confidence": "medium",
+   "nearest_right_person": false,
+   "nearest_estimate": 620,
+   "nearest_error_ms": -1420.8,
+   "motion_right_person": true,
+   "motion_estimate": 956,
+   "motion_error_ms": -20.8
+  },
+  {
+   "file": "pp04_video_fb_11_fc.mp4",
+   "coarse": 950,
+   "label": 935,
+   "label_confidence": "medium",
+   "nearest_right_person": false,
+   "nearest_estimate": 732,
+   "nearest_error_ms": -845.8,
+   "motion_right_person": true,
+   "motion_estimate": 930,
+   "motion_error_ms": -20.8
+  },
+  {
+   "file": "pp04_video_fb_12_fc.mp4",
+   "coarse": 1111,
+   "label": 1095,
+   "label_confidence": "medium",
+   "nearest_right_person": false,
+   "nearest_estimate": 850,
+   "nearest_error_ms": -1020.8,
+   "motion_right_person": true,
+   "motion_estimate": 1090,
+   "motion_error_ms": -20.8
+  },
+  {
+   "file": "pp05_video_fb_02_fc.mp4",
+   "coarse": 814,
+   "label": 823,
+   "label_confidence": "low",
+   "nearest_right_person": true,
+   "nearest_estimate": 820,
+   "nearest_error_ms": -12.5,
+   "motion_right_person": true,
+   "motion_estimate": 820,
+   "motion_error_ms": -12.5
+  },
+  {
+   "file": "pp05_video_fb_12_fc.mp4",
+   "coarse": 816,
+   "label": 827,
+   "label_confidence": "low",
+   "nearest_right_person": true,
+   "nearest_estimate": 823,
+   "nearest_error_ms": -16.7,
+   "motion_right_person": true,
+   "motion_estimate": 823,
+   "motion_error_ms": -16.7
+  },
+  {
+   "file": "pp06_video_fb_03_fc.mp4",
+   "coarse": 920,
+   "label": 913,
+   "label_confidence": "low",
+   "nearest_right_person": true,
+   "nearest_estimate": 910,
+   "nearest_error_ms": -12.5,
+   "motion_right_person": true,
+   "motion_estimate": 910,
+   "motion_error_ms": -12.5
+  },
+  {
+   "file": "pp06_video_fb_12_fc.mp4",
+   "coarse": 961,
+   "label": 959,
+   "label_confidence": "low",
+   "nearest_right_person": true,
+   "nearest_estimate": 956,
+   "nearest_error_ms": -12.5,
+   "motion_right_person": true,
+   "motion_estimate": 956,
+   "motion_error_ms": -12.5
+  },
+  {
+   "file": "pp07_video_fb_04_fc.mp4",
+   "coarse": 1259,
+   "label": 1272,
+   "label_confidence": "low",
+   "nearest_right_person": true,
+   "nearest_estimate": 1268,
+   "nearest_error_ms": -16.7,
+   "motion_right_person": true,
+   "motion_estimate": 1268,
+   "motion_error_ms": -16.7
+  },
+  {
+   "file": "pp07_video_fb_07_fc.mp4",
+   "coarse": 1225,
+   "label": 1210,
+   "label_confidence": "medium",
+   "nearest_right_person": true,
+   "nearest_estimate": 1204,
+   "nearest_error_ms": -25.0,
+   "motion_right_person": true,
+   "motion_estimate": 1204,
+   "motion_error_ms": -25.0
+  },
+  {
+   "file": "pp08_video_fb_09_fc.mp4",
+   "coarse": 1322,
+   "label": 1313,
+   "label_confidence": "low",
+   "nearest_right_person": true,
+   "nearest_estimate": 1308,
+   "nearest_error_ms": -20.8,
+   "motion_right_person": true,
+   "motion_estimate": 1308,
+   "motion_error_ms": -20.8
+  },
+  {
+   "file": "pp08_video_fb_13_fc.mp4",
+   "coarse": 1180,
+   "label": 1166,
+   "label_confidence": "low",
+   "nearest_right_person": true,
+   "nearest_estimate": 1161,
+   "nearest_error_ms": -20.8,
+   "motion_right_person": true,
+   "motion_estimate": 1161,
+   "motion_error_ms": -20.8
+  },
+  {
+   "file": "pp09_video_fb_02_fc.mp4",
+   "coarse": 1177,
+   "label": 1192,
+   "label_confidence": "low",
+   "nearest_right_person": true,
+   "nearest_estimate": 1186,
+   "nearest_error_ms": -25.0,
+   "motion_right_person": true,
+   "motion_estimate": 1186,
+   "motion_error_ms": -25.0
+  },
+  {
+   "file": "pp09_video_fb_08_fc.mp4",
+   "coarse": 1137,
+   "label": 1134,
+   "label_confidence": "low",
+   "nearest_right_person": true,
+   "nearest_estimate": 1128,
+   "nearest_error_ms": -25.0,
+   "motion_right_person": true,
+   "motion_estimate": 1128,
+   "motion_error_ms": -25.0
+  },
+  {
+   "file": "pp10_video_fb_08_fc.mp4",
+   "coarse": 788,
+   "label": 789,
+   "label_confidence": "medium",
+   "nearest_right_person": true,
+   "nearest_estimate": 785,
+   "nearest_error_ms": -16.7,
+   "motion_right_person": true,
+   "motion_estimate": 785,
+   "motion_error_ms": -16.7
+  },
+  {
+   "file": "pp10_video_fb_13_fc.mp4",
+   "coarse": 753,
+   "label": 754,
+   "label_confidence": "medium",
+   "nearest_right_person": true,
+   "nearest_estimate": 750,
+   "nearest_error_ms": -16.7,
+   "motion_right_person": true,
+   "motion_estimate": 750,
+   "motion_error_ms": -16.7
+  },
+  {
+   "file": "pp11_video_fb_02_fc.mp4",
+   "coarse": 1208,
+   "label": 1196,
+   "label_confidence": "low",
+   "nearest_right_person": true,
+   "nearest_estimate": 1191,
+   "nearest_error_ms": -20.8,
+   "motion_right_person": true,
+   "motion_estimate": 1191,
+   "motion_error_ms": -20.8
+  },
+  {
+   "file": "pp11_video_fb_05_fc.mp4",
+   "coarse": 978,
+   "label": 975,
+   "label_confidence": "low",
+   "nearest_right_person": true,
+   "nearest_estimate": 968,
+   "nearest_error_ms": -29.2,
+   "motion_right_person": true,
+   "motion_estimate": 968,
+   "motion_error_ms": -29.2
+  }
+ ]
+}

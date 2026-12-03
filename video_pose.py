@@ -505,7 +505,7 @@ def from_selection(cands, sel):
     return K, S, np.array([len(c[0]) for c in cands])
 
 
-def detect(video, pick, start_s, end_s, bat=False, pose_mode="balanced", track="nearest"):
+def detect(video, pick, start_s, end_s, bat=False, pose_mode="balanced", track="motion"):
     cands, fps, W, H, first, B = detect_candidates(video, start_s, end_s, bat, pose_mode)
     K, S, nbox = from_selection(cands, select_person(cands, pick, track))
     return K, S, nbox, fps, W, H, first, B
@@ -612,6 +612,10 @@ def main():
                          "it failed on a real 30 fps clip, see README)")
     ap.add_argument("--pose-mode", choices=["balanced", "performance"], default="balanced",
                     help="rtmlib model size: balanced = YOLOX-m + RTMPose-m; performance = YOLOX-x + RTMPose-x (slower)")
+    ap.add_argument("--track", choices=["motion", "nearest"], default="motion",
+                    help="which person to follow: motion = the one who moves their limbs most, never jumping to "
+                         "someone else (default since 2026-12-03, TU Delft test: wrong person 0/20 vs 4/20); nearest = "
+                         "the old rule (largest box first, then the nearest box)")
     ap.add_argument("--fps", type=float, default=None,
                     help="real frames per second when it differs from the file's rate (a slow-motion clip saved at "
                          "30 fps but filmed at 240: --fps 240). --start/--end stay in file seconds; frame numbers "
@@ -624,7 +628,7 @@ def main():
     import cv2
     pick = tuple(float(v) for v in a.pick.split(",")) if a.pick else None
     K, S, nbox, file_fps, W, H, first, B = detect(a.input, pick, a.start, a.end, bat=a.mode == "bat",
-                                                  pose_mode=a.pose_mode)
+                                                  pose_mode=a.pose_mode, track=a.track)
     fps = a.fps or file_fps
     if len(K) == 0:
         raise SystemExit("no frame read")
