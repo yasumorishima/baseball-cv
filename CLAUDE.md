@@ -192,6 +192,13 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   moving camera; not stored, URLs only). Events labelled by one Claude subagent blind to video_pose; reps split as
   analyze.py. Error in file frames: release −5 / −1 (arm only), contact −4 / −3; bat found 175/266, 273/511 with gaps at
   contact. `data/output/video_pose_mixkit_check.json`, README paragraph. Smoke test only.
+- 2026-12-03 (cloud, owner: "find samples like that" -> yes): TU Delft fastball videos (DOI 10.4121/17021966, CC BY-NC
+  4.0, 240 Hz saved at 25 fps, single files via remotezip; pp01 out of focus). `tudelft_release_eval.py` pre-registered
+  (01d298f): 20 clips seeded 20261207 (2 per pitcher pp02-11), Claude coarse + fine release labels blind to video_pose
+  ($4.36), video_pose --fps 240 no --view on 2 s around the throw. 1 no throw, 1 ends before release, 3 tracked a
+  bystander standing still; 15 scored: median −16.7 ms; 3 of them switched person mid-clip (post hoc: > 150 px jump;
+  −1150/−654/+279 ms); 12 without a jump −29…−9 ms (p10-p90). Wrong person = 6/19: candidate (not done) person
+  tracking / a warning on jumps. Nothing in video_pose changed.
 
 ## What this is
 `statcast_correlation.py` downloads C3D trials from the OpenBiomechanics GitHub repo and builds `data/output/features_*.csv`; `body_efficiency_*.py` fit the efficiency models; `efficient_*_gif.py`, `llb_*.py`, `head_stability_*.py` draw the figures in `data/output/` that README embeds. `skeleton_video.py` is a MediaPipe demo on a user-supplied video (not in the repo).
@@ -222,7 +229,7 @@ Claude API for evaluation (owner, 2026-12-03: "use it if evaluation needs it; up
 cloud environment variable `SCOREBOOK_API_KEY` (shared with baseball-scorebook-ocr; `ANTHROPIC_API_KEY` never reaches a
 cloud session); check with `test -n "$SCOREBOOK_API_KEY"`, never print it. Rule (as in that repo): pre-register with a
 cost cap before each run, record the cost. Steps (1) and (2) done (log lines 2026-12-03). Spent 2026-12-03:
-$22.32. Step (3) built (owner: yes): video-pose-eval `claude_label.py` pre-labels release on a new ball clip after
+$26.68 ($22.32 + TU Delft $4.36). Step (3) built (owner: yes): video-pose-eval `claude_label.py` pre-labels release on a new ball clip after
 analyze.py; the owner checks it in label.html (owner's label = truth).
 None scheduled; only act when the owner asks. Known problems, as candidates only:
 - `test-llb.yml` and the no-argument defaults of `skeleton_c3d.py` / `skeleton_analysis.py` read `data/raw/pitching_sample.c3d` and `data/raw/hitting_sample.c3d` (`statcast_correlation.py` also globs for `<mode>_sample*.c3d`), which were deleted in `65f542b` (2026-02-28). `test-llb.yml` last passed on 2026-02-28 06:10 UTC, before that deletion, so it would now fail at its first step; README's "Sample C3D files are included in `data/raw/`" is out of date.

@@ -43,6 +43,15 @@
 - **Usage**: `video_pose.py` run on them in a cloud session; only event frames and counts are kept
   (`data/output/video_pose_mixkit_check.json`, which lists the download URLs). No video file is in the repository.
 
+## TU Delft fastball pitching dataset (release check, 2026-12-03)
+
+- **Source**: 4TU.ResearchData, DOI 10.4121/17021966 (https://data.4tu.nl/articles/_/17021966), Kinematics.zip
+  (videos of fastball pitches of 11 pitchers at 240 Hz)
+- **License**: CC BY-NC 4.0 (attribution, non-commercial)
+- **Usage**: 20 clips read in a cloud session by `tudelft_release_eval.py` (single files fetched from the zip); frames sent
+  to the Claude API for release labels; only frame numbers and errors are kept (`data/output/tudelft_release_eval.json`).
+  No video or image is in the repository.
+
 ## Penn Action (detector and release checks, 2026-12-02/03)
 
 - **Source**: Zhang, Zhu & Derpanis, "From Actemes to Action", ICCV 2013 (cis.upenn.edu)
