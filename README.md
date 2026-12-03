@@ -249,6 +249,40 @@ range ([`data/output/pro_reference_2d.json`](data/output/pro_reference_2d.json),
 Limits: the pro side has perfect keypoints (the detector places hips differently from motion capture, a few
 degrees on the knees), the reference is small and not MLB, and the throwing elbow is poor from any single view.
 
+### Claude (API) as an event labeller
+Hand-labelling release and foot-plant frames is slow, and no public dataset has them. Can Claude (Opus 5.5, effort
+high, via the API) label them from video frames? Checked first where the answer is known, then used.
+
+**1. Check on a throw with known truth** (`label_events_claude.py`, pre-registered in its docstring before any call;
+[result](data/output/claude_labeller_obp.json)). The OBP 8-camera throw (release = source frame 975, foot plant = 861,
+360 fps), each camera decimated to 30 / 60 / 120 fps; one request per case with a 0.5 s window of cropped, numbered
+frames, starting at a random point 0.15–0.35 s before the event. Rule declared first: usable if, at 60 fps, the
+median |error| over the 8 cameras is ≤ 1 frame and none is off by more than 3. Error = Claude − truth, in frames:
+
+| event | fps | cameras 15, 16, 17, 18, 19, 20, 21, 22 | median \|error\| | largest | usable? |
+|---|---|---|---|---|---|
+| release | 30 | 0, +1, 0, 0, 0, 0, 0, 0 | 0 | 1 | |
+| release | **60** | +1, +1, 0, −1, 0, 0, 0, 0 | 0 | 1 | **yes** |
+| release | 120 | +3, +5, 0, 0, 0, 0, 0, +1 | 0 | 5 (behind) | |
+| foot plant | 30 | 0, −1, −2, 0, −2, −2, −3, 0 | 1.5 | 3 | |
+| foot plant | **60** | −2, 0, −5, 0, −2, −6, −3, −1 | 2 | 6 | **no** |
+| foot plant | 120 | −5, −12, −11, −2, −6, −8, −8, −3 | 7 | 12 | |
+
+Release: usable. Foot plant: not usable; Claude is always early (it picks the first touch, the truth is the
+foot-flat frame). 48 requests, $3.61. Limits: one throw, lab lighting, frames decimated from 360 fps (no motion blur).
+
+**2. Used on real broadcast video**: release labels for the 167 Penn Action pitch clips ($18.55, 0 refusals),
+against which `video_pose` was scored for the first time on real footage: table under
+[How far to trust it](#how-far-to-trust-it) ("Real broadcast-style video"). Those labels are not human-checked.
+
+**3. Pre-labels for new clips**: the private video-pose-eval has `claude_label.py`, which asks Claude for the release
+frame around `video_pose`'s estimate (about $0.1 per clip); a person checks and corrects it, and the person's label is
+what is scored. On the OBP iPhone throw it gave the same frame as the by-eye label (655 at 199 fps; at ~28 fps the
+first frame sent after 655).
+
+All runs: the API key comes from the cloud environment, each run is pre-registered with a cost cap and its cost is
+recorded. Images go to the API only; no frame with a person's pixels is saved or committed.
+
 ### How far to trust it
 **Batter** — checked without video: 645 OBP hitting swings (joint centres, 360 Hz, measured foot-plant and contact
 times) were seen by a virtual camera (7 m away, 1.2 m high) from 8 directions and decimated to phone frame rates

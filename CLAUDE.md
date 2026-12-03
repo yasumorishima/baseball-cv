@@ -163,6 +163,8 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
 - 2026-12-03 (cloud, owner: yes to pre-labels): video-pose-eval `claude_label.py` (PR #23): Claude pre-labels release on
   a pitch clip around video_pose's estimate. OBP iPhone throw: 655 at 199 fps (= by-eye label), 659 at ~28 fps (= first
   sent frame at or after 655); $0.16. One clip.
+- 2026-12-03 (cloud, owner: "results belong on GitHub, not in memory"): README section "Claude (API) as an event
+  labeller" (OBP check table by camera/fps, Penn use, pre-labels, costs). Nothing re-run.
 
 ## What this is
 `statcast_correlation.py` downloads C3D trials from the OpenBiomechanics GitHub repo and builds `data/output/features_*.csv`; `body_efficiency_*.py` fit the efficiency models; `efficient_*_gif.py`, `llb_*.py`, `head_stability_*.py` draw the figures in `data/output/` that README embeds. `skeleton_video.py` is a MediaPipe demo on a user-supplied video (not in the repo).
