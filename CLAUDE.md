@@ -160,6 +160,9 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   table. Detector, no view: median 0, within ±1 frame 47 % (sides ~70 %, behind 26 %); with `--view` (back→behind,
   front→home) 61 %, front 76 %, behind 39 % but median −3; Penn's human keypoints 37 %; middle frame 2 %. Nothing
   changed in video_pose. Per-clip labels in video-pose-eval (PR #22). Truth = Claude labels, not human-checked.
+- 2026-12-03 (cloud, owner: yes to pre-labels): video-pose-eval `claude_label.py` (PR #23): Claude pre-labels release on
+  a pitch clip around video_pose's estimate. OBP iPhone throw: 655 at 199 fps (= by-eye label), 659 at ~28 fps (= first
+  sent frame at or after 655); $0.16. One clip.
 
 ## What this is
 `statcast_correlation.py` downloads C3D trials from the OpenBiomechanics GitHub repo and builds `data/output/features_*.csv`; `body_efficiency_*.py` fit the efficiency models; `efficient_*_gif.py`, `llb_*.py`, `head_stability_*.py` draw the figures in `data/output/` that README embeds. `skeleton_video.py` is a MediaPipe demo on a user-supplied video (not in the repo).
@@ -176,7 +179,7 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
 
 ## Next tasks
 Waiting for the owner: a pitching clip **with a ball** (owner, 2026-12-01: "next time"). When it comes, run video-pose-eval `analyze.py`
-on it at once (saves it in `videos/` with clips.csv + labels.csv rows), commit, ask the owner to label it with
+on it at once (saves it in `videos/` with clips.csv + labels.csv rows), then `claude_label.py <clip_id>`, commit, ask the owner to label it with
 `label.html`, then evaluate the release estimate (peak wrist speed) against those labels. Recommended filming: one throw per clip, side-on, tripod,
 whole body, slow motion if possible.
 Profile README (owner, 2026-12-02): add no video_pose numbers yet (motion-capture numbers alone would read as phone
@@ -188,7 +191,8 @@ Claude API for evaluation (owner, 2026-12-03: "use it if evaluation needs it; up
 cloud environment variable `SCOREBOOK_API_KEY` (shared with baseball-scorebook-ocr; `ANTHROPIC_API_KEY` never reaches a
 cloud session); check with `test -n "$SCOREBOOK_API_KEY"`, never print it. Rule (as in that repo): pre-register with a
 cost cap before each run, record the cost. Steps (1) and (2) done (log lines 2026-12-03). Spent 2026-12-03:
-$22.16. Candidate (owner to confirm): pre-label the owner's new clips with Claude (release only).
+$22.32. Step (3) built (owner: yes): video-pose-eval `claude_label.py` pre-labels release on a new ball clip after
+analyze.py; the owner checks it in label.html (owner's label = truth).
 None scheduled; only act when the owner asks. Known problems, as candidates only:
 - `test-llb.yml` and the no-argument defaults of `skeleton_c3d.py` / `skeleton_analysis.py` read `data/raw/pitching_sample.c3d` and `data/raw/hitting_sample.c3d` (`statcast_correlation.py` also globs for `<mode>_sample*.c3d`), which were deleted in `65f542b` (2026-02-28). `test-llb.yml` last passed on 2026-02-28 06:10 UTC, before that deletion, so it would now fail at its first step; README's "Sample C3D files are included in `data/raw/`" is out of date.
 - There is no test that runs on push/PR.
