@@ -446,6 +446,25 @@ the thighs, moving camera, capture rate unknown, so errors are in file frames). 
 in all four. The bat was found in 175/266 and 273/511 frames, with gaps right around contact even in slow motion. Four
 clips, Claude labels, foot plant not scorable: a smoke test, not an accuracy figure.
 
+**Real 240 Hz lab video with a ball, 10 pitchers** (`tudelft_release_eval.py`, pre-registered in its docstring, commit
+01d298f): TU Delft fastball dataset (DOI 10.4121/17021966, CC BY-NC 4.0; fixed camera, whole body; pp02-04 side-on,
+pp05-11 front three-quarter with other people in the room). 20 clips drawn with a seed (2 per pitcher); release labelled
+by Claude (Opus 5.5) without seeing `video_pose`; `video_pose --fps 240`, no `--view`, on 2 s around the throw
+([result](data/output/tudelft_release_eval.json), API $4.36).
+| | clips |
+|---|---|
+| drawn | 20 |
+| no throw found / clip ends before release | 1 / 1 |
+| `video_pose` followed a person standing still in the background (label: no throw in its crop) | 3 |
+| scored | 15: median −16.7 ms (4 frames early), p10–p90 −406…−8 ms |
+| of these, the tracked person jumped to someone else (> 150 px between frames; checked after scoring) | 3: −1150, −654, +279 ms |
+| scored, no jump | 12: median −16.7 ms, p10–p90 −29…−9 ms, all within 10 frames (42 ms), none within 1 frame |
+
+So on sharp 240 Hz video the wrist-speed peak comes a steady ~17 ms before the ball leaves the hand (as the OBP real
+keypoints from the sides at 120 fps, −11…−31 ms), but **6 of 19 clips failed because the wrong person was tracked**
+when someone else was in the picture. Labels are Claude's (low confidence in 9 of 15: the ball is a blur); 10 amateur
+pitchers, two labs.
+
 **Real broadcast-style video, many pitchers** (`penn_release_eval.py`, pre-registered in its docstring): the 167
 baseball-pitch clips of Penn Action (YouTube footage, frames ≤ 480 px, motion blur). The release frame was labelled by
 Claude (Opus 5.5) from every frame of each clip; Claude was first checked on the OBP 8-camera throw, where release was
@@ -577,6 +596,7 @@ python efficient_hitter_gif.py
 - **Driveline OpenBiomechanics Project**: https://openbiomechanics.org/ (CC BY-NC-SA 4.0)
 - **Pexels**: Free video clips (Pexels License)
 - **Mixkit**: four free stock clips for the `video_pose` smoke test (Mixkit Free License; not stored, URLs only)
+- **TU Delft fastball pitching dataset** (4TU.ResearchData, DOI 10.4121/17021966): 20 clips for the 240 Hz release check (CC BY-NC 4.0; not stored)
 - **Penn Action** (Zhang, Zhu & Derpanis, ICCV 2013): 167 pitch clips for the detector and release checks (no licence stated; aggregates only)
 - **Baseball Savant / Statcast**: Public leaderboard data
 

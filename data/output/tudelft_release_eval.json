@@ -1,0 +1,274 @@
+{
+ "what": "video_pose's pitcher release estimate on real 240 Hz lab video with a ball: TU Delft fastball pitching dataset",
+ "source": "TU Delft, DOI 10.4121/17021966, CC BY-NC 4.0",
+ "labels": "Claude Opus 5.5 (effort high), not a person; see the docstring of tudelft_release_eval.py",
+ "estimate": "video_pose.py --mode pitch --fps 240, no --view (release = wrist-speed peak)",
+ "api_cost_usd": 4.36,
+ "excluded": [
+  "pp02_video_fb_05_fc.mp4",
+  "pp03_video_fb_08_fc.mp4",
+  "pp04_video_fb_05_fc.mp4",
+  "pp04_video_fb_10_fc.mp4",
+  "pp09_video_fb_11_fc.mp4"
+ ],
+ "summary": {
+  "pooled": {
+   "n": 15,
+   "median_ms": -16.7,
+   "p10_ms": -405.8,
+   "p90_ms": -8.3,
+   "within_1_frame": 0.0,
+   "within_3_frames": 0.267,
+   "within_10_frames": 0.8
+  },
+  "side lab pp02-04": {
+   "n": 2,
+   "median_ms": -25.0,
+   "p10_ms": -31.6,
+   "p90_ms": -18.4,
+   "within_1_frame": 0.0,
+   "within_3_frames": 0.0,
+   "within_10_frames": 1.0
+  },
+  "front three-quarter lab pp05-11": {
+   "n": 13,
+   "median_ms": -16.7,
+   "p10_ms": -529.2,
+   "p90_ms": -8.3,
+   "within_1_frame": 0.0,
+   "within_3_frames": 0.308,
+   "within_10_frames": 0.769
+  }
+ },
+ "posthoc_not_preregistered": {
+  "note": "added after scoring: clips where the tracked person's median x jumped > 150 px between two frames (video_pose switched to another person) vs the rest",
+  "clips_with_a_jump": [
+   "pp05_video_fb_07_fc.mp4",
+   "pp07_video_fb_15_fc.mp4",
+   "pp10_video_fb_16_fc.mp4"
+  ],
+  "scored_clips_without_a_jump": {
+   "n": 12,
+   "median_ms": -16.7,
+   "p10_ms": -28.8,
+   "p90_ms": -8.7,
+   "within_1_frame": 0.0,
+   "within_3_frames": 0.333,
+   "within_10_frames": 1.0
+  }
+ },
+ "clips": [
+  {
+   "file": "pp02_video_fb_05_fc.mp4",
+   "coarse": 1122,
+   "label": null,
+   "label_confidence": "high",
+   "edge": false,
+   "arm": "right",
+   "estimate": 803,
+   "posthoc_person_jumps_150px": 0
+  },
+  {
+   "file": "pp02_video_fb_14_fc.mp4",
+   "coarse": 1099,
+   "label": 1086,
+   "label_confidence": "medium",
+   "edge": false,
+   "arm": "right",
+   "estimate": 1082,
+   "posthoc_person_jumps_150px": 0,
+   "error_ms": -16.7
+  },
+  {
+   "file": "pp03_video_fb_08_fc.mp4",
+   "coarse": 900,
+   "label": null,
+   "label_confidence": "high",
+   "edge": false,
+   "arm": "right",
+   "estimate": 604,
+   "posthoc_person_jumps_150px": 0
+  },
+  {
+   "file": "pp03_video_fb_09_fc.mp4",
+   "coarse": 914,
+   "label": 906,
+   "label_confidence": "low",
+   "edge": false,
+   "arm": "right",
+   "estimate": 898,
+   "posthoc_person_jumps_150px": 0,
+   "error_ms": -33.3
+  },
+  {
+   "file": "pp04_video_fb_05_fc.mp4",
+   "coarse": null,
+   "label": null,
+   "label_confidence": null,
+   "edge": null
+  },
+  {
+   "file": "pp04_video_fb_10_fc.mp4",
+   "coarse": 1038,
+   "label": null,
+   "label_confidence": "high",
+   "edge": false,
+   "arm": "left",
+   "estimate": 726,
+   "posthoc_person_jumps_150px": 0
+  },
+  {
+   "file": "pp05_video_fb_07_fc.mp4",
+   "coarse": 816,
+   "label": 816,
+   "label_confidence": "medium",
+   "edge": false,
+   "arm": "right",
+   "estimate": 540,
+   "posthoc_person_jumps_150px": 1,
+   "error_ms": -1150.0
+  },
+  {
+   "file": "pp05_video_fb_13_fc.mp4",
+   "coarse": 846,
+   "label": 840,
+   "label_confidence": "medium",
+   "edge": false,
+   "arm": "right",
+   "estimate": 836,
+   "posthoc_person_jumps_150px": 0,
+   "error_ms": -16.7
+  },
+  {
+   "file": "pp06_video_fb_01_fc.mp4",
+   "coarse": 894,
+   "label": 897,
+   "label_confidence": "low",
+   "edge": false,
+   "arm": "left",
+   "estimate": 895,
+   "posthoc_person_jumps_150px": 0,
+   "error_ms": -8.3
+  },
+  {
+   "file": "pp06_video_fb_06_fc.mp4",
+   "coarse": 1019,
+   "label": 1004,
+   "label_confidence": "low",
+   "edge": false,
+   "arm": "left",
+   "estimate": 1000,
+   "posthoc_person_jumps_150px": 0,
+   "error_ms": -16.7
+  },
+  {
+   "file": "pp07_video_fb_08_fc.mp4",
+   "coarse": 1145,
+   "label": 1139,
+   "label_confidence": "medium",
+   "edge": false,
+   "arm": "right",
+   "estimate": 1133,
+   "posthoc_person_jumps_150px": 0,
+   "error_ms": -25.0
+  },
+  {
+   "file": "pp07_video_fb_15_fc.mp4",
+   "coarse": 984,
+   "label": 983,
+   "label_confidence": "low",
+   "edge": false,
+   "arm": "right",
+   "estimate": 1050,
+   "posthoc_person_jumps_150px": 1,
+   "error_ms": 279.2
+  },
+  {
+   "file": "pp08_video_fb_02_fc.mp4",
+   "coarse": 773,
+   "label": 785,
+   "label_confidence": "low",
+   "edge": false,
+   "arm": "right",
+   "estimate": 782,
+   "posthoc_person_jumps_150px": 0,
+   "error_ms": -12.5
+  },
+  {
+   "file": "pp08_video_fb_08_fc.mp4",
+   "coarse": 1206,
+   "label": 1216,
+   "label_confidence": "low",
+   "edge": false,
+   "arm": "right",
+   "estimate": 1214,
+   "posthoc_person_jumps_150px": 0,
+   "error_ms": -8.3
+  },
+  {
+   "file": "pp09_video_fb_11_fc.mp4",
+   "coarse": 1032,
+   "label": null,
+   "label_confidence": "medium",
+   "edge": false,
+   "arm": "right",
+   "estimate": 1078,
+   "posthoc_person_jumps_150px": 0
+  },
+  {
+   "file": "pp09_video_fb_13_fc.mp4",
+   "coarse": 958,
+   "label": 984,
+   "label_confidence": "low",
+   "edge": false,
+   "arm": "right",
+   "estimate": 979,
+   "posthoc_person_jumps_150px": 0,
+   "error_ms": -20.8
+  },
+  {
+   "file": "pp10_video_fb_09_fc.mp4",
+   "coarse": 723,
+   "label": 730,
+   "label_confidence": "medium",
+   "edge": false,
+   "arm": "left",
+   "estimate": 726,
+   "posthoc_person_jumps_150px": 0,
+   "error_ms": -16.7
+  },
+  {
+   "file": "pp10_video_fb_16_fc.mp4",
+   "coarse": 704,
+   "label": 700,
+   "label_confidence": "medium",
+   "edge": false,
+   "arm": "left",
+   "estimate": 543,
+   "posthoc_person_jumps_150px": 1,
+   "error_ms": -654.2
+  },
+  {
+   "file": "pp11_video_fb_10_fc.mp4",
+   "coarse": 968,
+   "label": 983,
+   "label_confidence": "low",
+   "edge": false,
+   "arm": "right",
+   "estimate": 980,
+   "posthoc_person_jumps_150px": 0,
+   "error_ms": -12.5
+  },
+  {
+   "file": "pp11_video_fb_16_fc.mp4",
+   "coarse": 875,
+   "label": 875,
+   "label_confidence": "low",
+   "edge": false,
+   "arm": "right",
+   "estimate": 868,
+   "posthoc_person_jumps_150px": 0,
+   "error_ms": -29.2
+  }
+ ]
+}

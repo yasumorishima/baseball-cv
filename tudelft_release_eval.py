@@ -224,16 +224,27 @@ def score(a):
             s = json.loads(sm.read_text())
             row["arm"] = s["active_arm"]
             row["estimate"] = s["at_events"]["release_or_contact"]["frame"]
+            # post hoc (added after scoring, not pre-registered): did the tracked person jump between frames?
+            K = np.load(sm.parent / "raw_keypoints.npz")["keypoints"]
+            cx = np.nanmedian(K[:, :, 0], axis=1)
+            row["posthoc_person_jumps_150px"] = int((np.abs(np.diff(cx)) > 150).sum())
         if row.get("label") is not None and row.get("estimate") is not None:
             row["error_ms"] = round((row["estimate"] - row["label"]) / REAL_FPS * 1000, 1)
             err["pooled"].append(row["error_ms"])
             err["side lab pp02-04" if p <= 4 else "front three-quarter lab pp05-11"].append(row["error_ms"])
         rows.append(row)
+    clean = [r["error_ms"] for r in rows if "error_ms" in r and r.get("posthoc_person_jumps_150px") == 0]
     out = {"what": __doc__.split("\n")[0], "source": "TU Delft, DOI 10.4121/17021966, CC BY-NC 4.0",
            "labels": "Claude Opus 5.5 (effort high), not a person; see the docstring of tudelft_release_eval.py",
            "estimate": "video_pose.py --mode pitch --fps 240, no --view (release = wrist-speed peak)",
            "api_cost_usd": round(spent(W), 2), "excluded": [r["file"] for r in rows if "error_ms" not in r],
-           "summary": {k: summarise(v) for k, v in err.items()}, "clips": rows}
+           "summary": {k: summarise(v) for k, v in err.items()},
+           "posthoc_not_preregistered": {
+               "note": "added after scoring: clips where the tracked person's median x jumped > 150 px between two "
+                       "frames (video_pose switched to another person) vs the rest",
+               "clips_with_a_jump": [r["file"] for r in rows if r.get("posthoc_person_jumps_150px")],
+               "scored_clips_without_a_jump": summarise(clean)},
+           "clips": rows}
     jsave(a.out, out)
     print(json.dumps(out["summary"], indent=1))
 
