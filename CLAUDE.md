@@ -145,6 +145,15 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   30 fps). `check_hips()` stops on swapped columns. 20 tests; 3 planted defects caught. Older log lines quoting batter
   knee / trunk angles (2026-12-01) are wrong for that reason.
 
+- 2026-12-03 (cloud, owner: Claude API allowed for evaluation, $100/month): `label_events_claude.py`, pre-registered in
+  its docstring before any call: Claude Opus 5.5 (effort high) labels release / foot plant from cropped, numbered frames
+  of the OBP 8-camera throw (truth release 975, plant 861), 8 cameras x 30/60/120 fps, one 0.5 s window each (seeded
+  random start and phase); usable if at 60 fps median |error| <= 1 frame and none > 3. Result
+  (`data/output/claude_labeller_obp.json`, 48 requests, $3.61): **release passes** (60 fps errors 1,1,0,-1,0,0,0,0;
+  30 fps 7/8 exact; 120 fps 6/8 within 1, behind cams 15/16 +3/+5); **plant fails** (always early: 60 fps median 2,
+  max 6 frames; it picks first touch, the truth is foot-flat). Limits: one throw, lab light, frames decimated from 360
+  fps (no motion blur, unlike real 30 fps video).
+
 ## What this is
 `statcast_correlation.py` downloads C3D trials from the OpenBiomechanics GitHub repo and builds `data/output/features_*.csv`; `body_efficiency_*.py` fit the efficiency models; `efficient_*_gif.py`, `llb_*.py`, `head_stability_*.py` draw the figures in `data/output/` that README embeds. `skeleton_video.py` is a MediaPipe demo on a user-supplied video (not in the repo).
 
@@ -168,13 +177,12 @@ accuracy); once the ball clip is labelled and evaluated, add one line with the r
 video-pose-eval link, with its bad cases (30 fps long shutter, behind views).
 Also waiting (owner, 2026-12-02: "no video now"): a swing clip shot at 60 fps (phone video setting, set once), to see
 whether the bat detector keeps the bat through the swing and whether `--bat-estimate` works with less blur.
-Claude API for evaluation (owner, 2026-12-03: "use it if evaluation needs it; up to $100/month"). Planned, not started:
-(1) validate Claude as an event labeller on the OBP 8-camera throw (release 975, plant 861; cameras x 30/60/120 fps;
-criterion fixed first: median |error| <= 1 frame at 60 fps and none > 3 frames, else not used); (2) if it passes, label
-release / contact on Penn Action (167 pitch + 173 swing clips; aggregates only) to score video_pose on real video;
-(3) pre-label the owner's new clips for the owner to check. Estimated $5 for (1), $30-40 for (2) with Batches; report
-the measured cost. Needs an API key: Network secrets cannot hold Anthropic keys, so only an environment variable
-(ANTHROPIC_API_KEY, readable by anyone using the environment); the owner decides and a new session picks it up.
+Claude API for evaluation (owner, 2026-12-03: "use it if evaluation needs it; up to $100/month"). The key is the
+cloud environment variable `SCOREBOOK_API_KEY` (shared with baseball-scorebook-ocr; `ANTHROPIC_API_KEY` never reaches a
+cloud session); check with `test -n "$SCOREBOOK_API_KEY"`, never print it. Rule (as in that repo): pre-register with a
+cost cap before each run, record the cost. Step (1) done (log line 2026-12-03); next candidate (owner to confirm):
+(2) Claude labels release on Penn Action pitch clips (release only: plant failed; swing contact not validated),
+then score video_pose release on real broadcast video (aggregates only).
 None scheduled; only act when the owner asks. Known problems, as candidates only:
 - `test-llb.yml` and the no-argument defaults of `skeleton_c3d.py` / `skeleton_analysis.py` read `data/raw/pitching_sample.c3d` and `data/raw/hitting_sample.c3d` (`statcast_correlation.py` also globs for `<mode>_sample*.c3d`), which were deleted in `65f542b` (2026-02-28). `test-llb.yml` last passed on 2026-02-28 06:10 UTC, before that deletion, so it would now fail at its first step; README's "Sample C3D files are included in `data/raw/`" is out of date.
 - There is no test that runs on push/PR.
