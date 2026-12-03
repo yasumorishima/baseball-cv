@@ -242,3 +242,48 @@ def test_read_frames_counts_from_start_without_seeking():
     assert list(vp.read_frames(Cap(5), 3, 9)) == [3, 4]
     assert list(vp.read_frames(Cap(2), 3, 9)) == []
     assert list(vp.read_frames(Cap(4), 0, 1)) == [0, 1]
+
+
+def _cands_two_people(T=30, miss=()):
+    """A large bystander standing still at x 100-300 and a smaller thrower at x 600-750 whose wrists and ankles move;
+    the thrower's box is missing in the frames listed in `miss`."""
+    out = []
+    for i in range(T):
+        bys_k = np.tile([200.0, 300.0], (17, 1))
+        thr_k = np.tile([675.0, 300.0], (17, 1))
+        thr_k[[9, 10, 15, 16], 0] += 40 * np.sin(i / 2)
+        boxes, kk = [[100, 0, 300, 600]], [bys_k]
+        if i not in miss:
+            boxes.append([600, 100, 750, 500]); kk.append(thr_k)
+        out.append((np.array(boxes, float), np.array(kk), np.ones((len(boxes), 17))))
+    return out
+
+
+def test_select_person_motion_picks_the_mover_not_the_largest():
+    c = _cands_two_people()
+    assert set(vp.select_person(c, track="nearest")) == {0}  # largest box = bystander
+    assert set(vp.select_person(c, track="motion")) == {1}
+
+
+def test_select_person_motion_does_not_jump_to_another_person():
+    c = _cands_two_people(miss=(10, 11))
+    near = vp.select_person(c, pick=(675, 300), track="nearest")
+    assert near[9] == 1 and near[10] == 0 and near[20] == 0  # jumped to the bystander and stayed
+    mot = vp.select_person(c, track="motion")
+    assert mot[10] is None and mot[11] is None and mot[12] == 1 and mot[29] == 1
+
+
+def test_link_tracks_gate():
+    c = [(np.array([[0, 0, 100, 100.0]]), np.zeros((1, 17, 2)), np.ones((1, 17))),
+         (np.array([[30, 0, 130, 100.0]]), np.zeros((1, 17, 2)), np.ones((1, 17))),   # 0.3 heights: same track
+         (np.array([[130, 0, 230, 100.0]]), np.zeros((1, 17, 2)), np.ones((1, 17)))]  # 1.0 height: new track
+    assert vp.link_tracks(c) == [{0: 0, 1: 0}, {2: 0}]
+
+
+def test_link_tracks_max_gap():
+    one = lambda x: (np.array([[x, 0, x + 100, 100.0]]), np.zeros((1, 17, 2)), np.ones((1, 17)))
+    none = (np.zeros((0, 4)), np.zeros((0, 17, 2)), np.zeros((0, 17)))
+    c = [one(0)] + [none] * vp.TRACK_MAX_GAP + [one(10)]          # seen again within the gap: same track
+    assert vp.link_tracks(c) == [{0: 0, vp.TRACK_MAX_GAP + 1: 0}]
+    c = [one(0)] + [none] * (vp.TRACK_MAX_GAP + 1) + [one(10)]    # one frame too late: a new track
+    assert len(vp.link_tracks(c)) == 2
