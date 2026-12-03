@@ -187,6 +187,11 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   shown, checker picks its own strip; four Claude subagents, isolation checked in all 195 tool calls). vs API label exact
   29/40, ±1 39/40, ±2 40/40, none outside ±8; vs second look ±1 40/40. `data/output/penn_release_blind_look.json`.
   Still Claude, not a person.
+- 2026-12-03 (cloud, owner: "evaluate with sample videos instead of waiting"): Pexels / Pixabay return 403 from cloud;
+  Mixkit (free licence) works. 4 clips with a ball (throws 856, 881; swings 853, 871; cinematic slow motion, legs cut,
+  moving camera; not stored, URLs only). Events labelled by one Claude subagent blind to video_pose; reps split as
+  analyze.py. Error in file frames: release −5 / −1 (arm only), contact −4 / −3; bat found 175/266, 273/511 with gaps at
+  contact. `data/output/video_pose_mixkit_check.json`, README paragraph. Smoke test only.
 
 ## What this is
 `statcast_correlation.py` downloads C3D trials from the OpenBiomechanics GitHub repo and builds `data/output/features_*.csv`; `body_efficiency_*.py` fit the efficiency models; `efficient_*_gif.py`, `llb_*.py`, `head_stability_*.py` draw the figures in `data/output/` that README embeds. `skeleton_video.py` is a MediaPipe demo on a user-supplied video (not in the repo).

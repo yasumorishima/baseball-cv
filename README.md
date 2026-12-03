@@ -439,6 +439,13 @@ release estimate −15 ms (3 frames early), foot plant −30 ms (6 frames early)
 labeller, no second check (the owner asked for it). One clip; the clip is kept privately for
 evaluation, not here.
 
+**Free stock slow-motion clips** (Mixkit, free licence; videos not kept, URLs in the
+[result](data/output/video_pose_mixkit_check.json)): 2 throws and 2 swings with a ball, cinematic (low camera, legs cut at
+the thighs, moving camera, capture rate unknown, so errors are in file frames). Event labelled by a Claude subagent blind to
+`video_pose`. Release −5 and −1 frames (the second judged from the arm only), contact −4 and −3: `video_pose` was early
+in all four. The bat was found in 175/266 and 273/511 frames, with gaps right around contact even in slow motion. Four
+clips, Claude labels, foot plant not scorable: a smoke test, not an accuracy figure.
+
 **Real broadcast-style video, many pitchers** (`penn_release_eval.py`, pre-registered in its docstring): the 167
 baseball-pitch clips of Penn Action (YouTube footage, frames ≤ 480 px, motion blur). The release frame was labelled by
 Claude (Opus 5.5) from every frame of each clip; Claude was first checked on the OBP 8-camera throw, where release was

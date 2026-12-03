@@ -1,0 +1,77 @@
+{
+ "what": "video_pose on free stock slow-motion clips (Mixkit, free licence; videos not stored, URLs only)",
+ "how": "video_pose.py (sequential frame reading), reps split at wrist-speed peaks as video-pose-eval analyze.py, the rep containing the labelled event scored. Labels: one Claude subagent by eye, blind to video_pose (overview of every 8th frame, then strips of <= 12 frames).",
+ "limits": "4 clips; cinematic slow motion of unknown capture rate, so errors are in FILE frames (not ms); low camera angles, legs cut at the thighs (foot plant not scored), moving camera; labels are Claude's, not a person's; no --view for the throws (camera angle unclear).",
+ "rows": [
+  {
+   "clip": "mixkit 856 (baseball-player-pitching-the-ball)",
+   "url": "https://assets.mixkit.co/videos/856/856-1080.mp4",
+   "file_fps": 30,
+   "event": "release",
+   "mode": "pitch",
+   "view": null,
+   "claude_label": 287,
+   "label_basis": "ball, medium",
+   "video_pose": 282,
+   "rep_window": [
+    221,
+    305
+   ],
+   "error_file_frames": -5
+  },
+  {
+   "clip": "mixkit 881 (baseball-pitcher)",
+   "url": "https://assets.mixkit.co/videos/881/881-1080.mp4",
+   "file_fps": 24,
+   "event": "release",
+   "mode": "pitch",
+   "view": null,
+   "claude_label": 87,
+   "label_basis": "arm only, low",
+   "video_pose": 86,
+   "rep_window": [
+    39,
+    106
+   ],
+   "error_file_frames": -1
+  },
+  {
+   "clip": "mixkit 853 (batter-hits-a-baseball)",
+   "url": "https://assets.mixkit.co/videos/853/853-1080.mp4",
+   "file_fps": 30,
+   "event": "contact",
+   "mode": "bat",
+   "view": "catcher",
+   "claude_label": 140,
+   "label_basis": "ball, medium",
+   "video_pose": 136,
+   "rep_window": [
+    93,
+    177
+   ],
+   "bat_found_frames_132_145": "BBBB..BBBBBB..",
+   "error_file_frames": -4
+  },
+  {
+   "clip": "mixkit 871 (baseball-batter)",
+   "url": "https://assets.mixkit.co/videos/871/871-1080.mp4",
+   "file_fps": 23.98,
+   "event": "contact",
+   "mode": "bat",
+   "view": "side",
+   "claude_label": 42,
+   "label_basis": "ball, medium",
+   "video_pose": 39,
+   "rep_window": [
+    0,
+    58
+   ],
+   "bat_found_frames_36_47": ".BBBB..B..BB",
+   "error_file_frames": -3
+  }
+ ],
+ "bat_found_whole_clip": {
+  "853": "273/511",
+  "871": "175/266"
+ }
+}
