@@ -263,6 +263,10 @@ analyze.py; the owner checks it in label.html (owner's label = truth).
 None scheduled; only act when the owner asks. Known problems, as candidates only:
 - `test-llb.yml` and the no-argument defaults of `skeleton_c3d.py` / `skeleton_analysis.py` read `data/raw/pitching_sample.c3d` and `data/raw/hitting_sample.c3d` (`statcast_correlation.py` also globs for `<mode>_sample*.c3d`), which were deleted in `65f542b` (2026-02-28). `test-llb.yml` last passed on 2026-02-28 06:10 UTC, before that deletion, so it would now fail at its first step; README's "Sample C3D files are included in `data/raw/`" is out of date.
 - (Fixed 2026-12-03: `tests.yml` runs pytest on every push / PR.)
+- `generate-gif.yml` fails at its download step (checked 2026-12-06, run on the folder-move branch): the two hitting C3Ds
+  it fetches (`baseball_hitting/data/c3d/000009/000009_000123_63_140_R_001_746.c3d`, `.../000004/000004_000103_75_236_R_003_972.c3d`)
+  return 404 from the OBP repo (also 404 from cloud). It stops before any script runs, so no image is touched. It also runs
+  on pushes to any branch (no branch filter). Candidate: find the files' new names in the OBP repo.
 
 ## How to run (cloud, not yet tried there)
 ```bash
