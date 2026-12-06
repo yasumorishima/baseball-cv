@@ -14,13 +14,13 @@ on:
           - both
   push:
     paths:
-      - "efficient_thrower_gif.py"
-      - "efficient_hitter_gif.py"
-      - "body_efficiency_analysis.py"
-      - "body_efficiency_hitting.py"
-      - "llb_knee_detail_hitting.py"
-      - "llb_wall_hitting.py"
-      - "llb_brace_analysis.py"
+      - "body_efficiency/efficient_thrower_gif.py"
+      - "body_efficiency/efficient_hitter_gif.py"
+      - "body_efficiency/body_efficiency_analysis.py"
+      - "body_efficiency/body_efficiency_hitting.py"
+      - "lead_leg_block/llb_knee_detail_hitting.py"
+      - "lead_leg_block/llb_wall_hitting.py"
+      - "lead_leg_block/llb_brace_analysis.py"
 
 concurrency:
   group: generate-gifs
@@ -92,15 +92,15 @@ jobs:
         run: |
           MODE="${{ inputs.mode || 'both' }}"
           if [ "$MODE" = "pitching" ] || [ "$MODE" = "both" ]; then
-            python efficient_thrower_gif.py
-            python body_efficiency_analysis.py
+            python body_efficiency/efficient_thrower_gif.py
+            python body_efficiency/body_efficiency_analysis.py
           fi
           if [ "$MODE" = "hitting" ] || [ "$MODE" = "both" ]; then
-            python efficient_hitter_gif.py
-            python body_efficiency_hitting.py
-            python llb_knee_detail_hitting.py
-            python llb_wall_hitting.py
-            python llb_brace_analysis.py
+            python body_efficiency/efficient_hitter_gif.py
+            python body_efficiency/body_efficiency_hitting.py
+            python lead_leg_block/llb_knee_detail_hitting.py
+            python lead_leg_block/llb_wall_hitting.py
+            python lead_leg_block/llb_brace_analysis.py
           fi
 
       - name: Commit and push outputs

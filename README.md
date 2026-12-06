@@ -18,7 +18,7 @@
 
 **自分の動画でも:** スマホで撮った投球・スイングの動画から、棒人間の線だけの動画と関節の角度を作れます（元の映像は保存しません。使い方と、どこまで信頼できるかは下の [Your own video](#your-own-video-pitcher-or-batter)）。
 
-<p align="center"><img src="data/output/video_pose_demo.gif" alt="投球動画から作った棒人間と、手首の速さのグラフ" width="420"></p>
+<p align="center"><img src="data/output/video_pose/video_pose_demo.gif" alt="投球動画から作った棒人間と、手首の速さのグラフ" width="420"></p>
 
 ```mermaid
 flowchart LR
@@ -37,14 +37,28 @@ Biomechanical skeleton analysis pipeline for baseball pitching and hitting motio
 
 | Section | Script | Description |
 |---------|--------|-------------|
-| **Getting Started** | `skeleton_c3d.py` | Load Driveline OBP C3D files with [ezc3d](https://github.com/pyomeca/ezc3d) → 3D skeleton visualization & animation |
-| | `skeleton_video.py` | MediaPipe Pose detection on video → skeleton overlay & keypoint CSV |
-| | `skeleton_analysis.py` | Joint angle & angular velocity extraction from C3D data |
-| **Your own video** | `video_pose.py` | Pitcher or batter clip (e.g. a phone) → **skeleton-lines-only** video + 2D joint angles, sides and rough events ([below](#your-own-video-pitcher-or-batter)) |
-| **Pitching Analysis** | `statcast_correlation.py --mode pitching` | Feature extraction: 100 biomechanical features across 60 pitchers |
-| | `body_efficiency_analysis.py` `efficient_thrower_gif.py` | **Efficient throwing**: 5-component model (R²=0.491→0.669), same arm speed → 10 mph gap |
-| **Hitting Analysis** | `statcast_correlation.py --mode hitting` | Feature extraction: biomechanical features across 40 hitters |
-| | `body_efficiency_hitting.py` `efficient_hitter_gif.py` | **Efficient hitting**: 4-component model (R²=0.159→0.599), same bat speed → 20 mph gap |
+| **Getting Started** | `core/skeleton_c3d.py` | Load Driveline OBP C3D files with [ezc3d](https://github.com/pyomeca/ezc3d) → 3D skeleton visualization & animation |
+| | `video_pose/skeleton_video.py` | MediaPipe Pose detection on video → skeleton overlay & keypoint CSV |
+| | `core/skeleton_analysis.py` | Joint angle & angular velocity extraction from C3D data |
+| **Your own video** | `video_pose/video_pose.py` | Pitcher or batter clip (e.g. a phone) → **skeleton-lines-only** video + 2D joint angles, sides and rough events ([below](#your-own-video-pitcher-or-batter)) |
+| **Pitching Analysis** | `core/statcast_correlation.py --mode pitching` | Feature extraction: 100 biomechanical features across 60 pitchers |
+| | `body_efficiency/body_efficiency_analysis.py` `body_efficiency/efficient_thrower_gif.py` | **Efficient throwing**: 5-component model (R²=0.491→0.669), same arm speed → 10 mph gap |
+| **Hitting Analysis** | `core/statcast_correlation.py --mode hitting` | Feature extraction: biomechanical features across 40 hitters |
+| | `body_efficiency/body_efficiency_hitting.py` `body_efficiency/efficient_hitter_gif.py` | **Efficient hitting**: 4-component model (R²=0.159→0.599), same bat speed → 20 mph gap |
+
+### Folders
+
+| Folder | What is in it |
+|--------|---------------|
+| `core/` | Shared C3D code: loading, skeleton, joint angles, features (`statcast_correlation.py`), `paths.py` |
+| `body_efficiency/` | Efficient throwing / hitting models and their GIFs, movement-quality chain |
+| `lead_leg_block/` | Lead-leg block (front-leg brace) analyses and GIFs |
+| `head_stability/` | Head stability analyses |
+| `video_pose/` | Your own video (`video_pose.py`) and every check of it (validation, Penn Action, TU Delft, Claude labels) |
+| `data/output/<folder>/` | What each folder's scripts write |
+| `data/output/` (top level) | Only the images that articles and the profile page link to by URL; they stay here so those links keep working |
+
+Run scripts from the repository root, e.g. `python body_efficiency/efficient_thrower_gif.py`.
 
 ## Articles
 
@@ -123,7 +137,7 @@ Elbow flexion spans ~106° — the arm goes from nearly straight at extension to
 
 **Angular Velocities — when does each joint move fastest?**
 
-![Angular Velocity](data/output/angular_velocity_pitching.png)
+![Angular Velocity](data/output/core/angular_velocity_pitching.png)
 
 The time-series shows each joint's rotational speed per frame. This reveals the proximal-to-distal kinematic sequence: hips and trunk rotate first, followed by the shoulder, then elbow and wrist.
 
@@ -229,13 +243,13 @@ Red = lead leg (front foot/stride leg). Orange star = foot strike landing point.
 - **関節の角度**（ひざ・ひじ・体の傾きなど、フレームごと）
 - **タイミング**: 踏み出した足が着いた瞬間と、ボールが手から離れた瞬間（打者はインパクト）
 
-<p align="center"><img src="data/output/video_pose_demo.gif" alt="棒人間と手首の速さのグラフ。手首がいちばん速い瞬間をリリースと推定する" width="460"></p>
+<p align="center"><img src="data/output/video_pose/video_pose_demo.gif" alt="棒人間と手首の速さのグラフ。手首がいちばん速い瞬間をリリースと推定する" width="460"></p>
 
 下のグラフは投げる腕の手首の速さです。**いちばん速い瞬間を「リリース」と推定**します。実際にボールが離れる瞬間より
 少し（この動画では 21 ms ＝ 約 50 分の 1 秒）早めに出ます。
 
 #### どこから撮ればいい？
-<p align="center"><img src="data/output/video_pose_camera_views.png" alt="カメラの位置ごとの向き不向き。投手も打者も真横がおすすめ" width="760"></p>
+<p align="center"><img src="data/output/video_pose/video_pose_camera_views.png" alt="カメラの位置ごとの向き不向き。投手も打者も真横がおすすめ" width="760"></p>
 
 - **三脚で固定して、全身が入るように、真横から**。スローモーション（120〜240 fps）や 60 fps だとさらに良い。
 - 後ろから（センター側・捕手側）は、投げる腕や踏み出し足、タイミングを間違えやすい。
@@ -244,14 +258,14 @@ Red = lead leg (front foot/stride leg). Orange star = foot strike landing point.
   ひじの角度は、どの 1 方向からでも正確には測れませんでした。打者はカメラの向きで測りやすい関節が違います（下の表）。
 
 #### 他の人が映っていても大丈夫？
-<p align="center"><img src="data/output/video_pose_tracking.gif" alt="左: これまでのルールは立っているだけの人を解析してしまう。右: 改良後は投げている人を追う" width="760"></p>
+<p align="center"><img src="data/output/video_pose/video_pose_tracking.gif" alt="左: これまでのルールは立っているだけの人を解析してしまう。右: 改良後は投げている人を追う" width="760"></p>
 
 以前は「いちばん大きく映った人」を解析していたため、手前に立っている人を投手と取り違えることがありました。
 2026-12-03 に「**手足がいちばん動いている人**を追い、途中で別の人に乗り換えない」方式に改良しました。
 まだ使っていなかった実際の投球動画 20 本で、取り違えは **4 本 → 0 本**（事前に決めた基準で採用）。
 
 #### 実際の動画でどれくらい合う？
-<p align="center"><img src="data/output/video_pose_real_accuracy.png" alt="実際の投球動画20本で、リリース推定の誤差。改良後は全部±42ms以内" width="620"></p>
+<p align="center"><img src="data/output/video_pose/video_pose_real_accuracy.png" alt="実際の投球動画20本で、リリース推定の誤差。改良後は全部±42ms以内" width="620"></p>
 
 - 実験室の 240 fps 動画 20 本（投手 10 人）: リリースの推定は全部 **42 ms（10 フレーム）以内**、だいたい 13〜25 ms 早め。
 - テレビ中継のような動画 167 本（30 fps 相当）: 横からなら半分以上が ±1 フレーム以内、後ろからは 3〜4 割。
@@ -266,11 +280,11 @@ release/contact frames, angles there, warnings). Outputs go to `data/private/<cl
 
 ```bash
 pip install rtmlib==0.0.16 onnxruntime==1.20.1 opencv-python numpy
-python video_pose.py --input my_pitch.mp4 --mode pitch --view side-glove     # pitcher views below
-python video_pose.py --input my_pitch.mp4 --mode pitch --view side-glove --pose-mode performance  # larger model, slower
-python video_pose.py --input my_swing.mp4 --mode bat --view side           # where the camera stands (see below)
-python video_pose.py --input game.mp4 --mode bat --view side --pick 640,360 --start 2.0 --end 4.5
-python video_pose.py --input slowmo.mov --mode pitch --view side-glove --fps 240   # slow motion saved at a lower rate
+python video_pose/video_pose.py --input my_pitch.mp4 --mode pitch --view side-glove     # pitcher views below
+python video_pose/video_pose.py --input my_pitch.mp4 --mode pitch --view side-glove --pose-mode performance  # larger model, slower
+python video_pose/video_pose.py --input my_swing.mp4 --mode bat --view side           # where the camera stands (see below)
+python video_pose/video_pose.py --input game.mp4 --mode bat --view side --pick 640,360 --start 2.0 --end 4.5
+python video_pose/video_pose.py --input slowmo.mov --mode pitch --view side-glove --fps 240   # slow motion saved at a lower rate
 ```
 <details>
 <summary><b>オプションの詳しい説明（--fps, --track, --view, バットの描画）</b></summary>
@@ -284,7 +298,7 @@ that moves its wrists and ankles most around its hips is kept; where it is not s
 switching to someone else. The old rule (`--track nearest`: largest box first, then the nearest box) followed a
 bystander or jumped to one in 6 of 19 TU Delft clips; on 20 new clips (`tudelft_tracking_eval.py`, pre-registered
 commit ab4c8da) the wrong person was followed in 4/20 by the old rule and 0/20 by the new one, with the same release
-times where both followed the pitcher ([result](data/output/tudelft_tracking_eval.json)). `--pick X,Y` still chooses
+times where both followed the pitcher ([result](data/output/video_pose/tudelft_tracking_eval.json)). `--pick X,Y` still chooses
 the person by hand.
 `--view` (batter): `side` (square to the batter, either side), `pitcher45-chest` / `catcher45-chest` (45° toward the
 pitcher / catcher on the side the batter faces), `pitcher45-back` / `catcher45-back` (the same behind the batter's
@@ -300,8 +314,8 @@ and the bat is drawn as that box's diagonal (from the corner nearest the hands).
 bat is usually not found there, and such frames show no bat. An option, `--bat-estimate` (**off by default**), fills
 frames from 0.5 s before foot plant to 0.3 s after contact with the bat **estimated from the body alone, drawn dashed**: k-nearest neighbours (k = 10) on 2D joint positions and velocities,
 built from OBP hitting swings (bat = `blast_hand` → `sweet_spot`) seen by the same virtual cameras
-(`estimate_bat_dev.py`, model `data/output/bat_direction_knn.npz`, 20,000 rows). Split by hitter: settings chosen on
-the 49 even-numbered sessions, then scored once on the other 49 (`data/output/bat_direction_validation.json`).
+(`estimate_bat_dev.py`, model `data/output/video_pose/bat_direction_knn.npz`, 20,000 rows). Split by hitter: settings chosen on
+the 49 even-numbered sessions, then scored once on the other 49 (`data/output/video_pose/bat_direction_validation.json`).
 Mid-swing (contact −250…+100 ms), bat angle error in the image, median / 90th percentile:
 
 | | perfect keypoints | keypoint noise 2 % of body height | forearm direction (simple rule) |
@@ -331,7 +345,7 @@ independent 4; 77 swings). `compare_to_pros.py` puts their 3D joint centres in f
 same direction and at the same frame rate as your clip** and runs the same `video_pose.analyse()` on both, so both
 sides get the same 2D angles at the same estimated events (with the same estimation errors). Each player counts
 once (median of their trials); the result is your value and its percentile among the pros, with the pro 10th–90th
-range ([`data/output/pro_reference_2d.json`](data/output/pro_reference_2d.json), college players for context).
+range ([`data/output/video_pose/pro_reference_2d.json`](data/output/video_pose/pro_reference_2d.json), college players for context).
 Limits: the pro side has perfect keypoints (the detector places hips differently from motion capture, a few
 degrees on the knees), the reference is small and not MLB, and the throwing elbow is poor from any single view.
 
@@ -345,7 +359,7 @@ Hand-labelling release and foot-plant frames is slow, and no public dataset has 
 high, via the API) label them from video frames? Checked first where the answer is known, then used.
 
 **1. Check on a throw with known truth** (`label_events_claude.py`, pre-registered in its docstring before any call;
-[result](data/output/claude_labeller_obp.json)). The OBP 8-camera throw (release = source frame 975, foot plant = 861,
+[result](data/output/video_pose/claude_labeller_obp.json)). The OBP 8-camera throw (release = source frame 975, foot plant = 861,
 360 fps), each camera decimated to 30 / 60 / 120 fps; one request per case with a 0.5 s window of cropped, numbered
 frames, starting at a random point 0.15–0.35 s before the event. Rule declared first: usable if, at 60 fps, the
 median |error| over the 8 cameras is ≤ 1 frame and none is off by more than 3. Error = Claude − truth, in frames:
@@ -364,7 +378,7 @@ foot-flat frame). 48 requests, $3.61. Limits: one throw, lab lighting, frames de
 
 **2. Used on real broadcast video**: release labels for the 167 Penn Action pitch clips ($18.55, 0 refusals),
 against which `video_pose` was scored for the first time on real footage: table under
-[How far to trust it](#how-far-to-trust-it) ("Real broadcast-style video"). Second look at **all 167** ([aggregates](data/output/penn_release_second_look.json)):
+[How far to trust it](#how-far-to-trust-it) ("Real broadcast-style video"). Second look at **all 167** ([aggregates](data/output/video_pose/penn_release_second_look.json)):
 11-frame strips shifted at random so the label's place was hidden, release judged by eye with the same rule by Claude
 in the coding session (40 clips) and six Claude subagents (127), none told the API label. Within ±1 frame 153/167,
 within ±2 165/167, median 0 (the second look slightly later on average, +0.4 frame); the ball was visible in 95 clips,
@@ -377,7 +391,7 @@ moves the median the wrong way there, and the `home` offset helps from the front
 API label, so a third look was made fully blind (pre-registered in video-pose-eval `penn_blind_look.py`): 40 clips (seeded,
 10 per view), every frame of each clip shown, the checker (four Claude subagents) choosing its own strip, no window from
 any label. Against the API label: exact 29/40, within ±1 39/40, ±2 40/40, none outside ±8; against the second look:
-within ±1 40/40 ([aggregates](data/output/penn_release_blind_look.json)). So the labels are stable to about one frame
+within ±1 40/40 ([aggregates](data/output/video_pose/penn_release_blind_look.json)). So the labels are stable to about one frame
 across three Claude looks; whether Claude's release frame matches a person's is still untested. All looks are Claude,
 so they are not independent; no person has checked these labels.
 
@@ -497,7 +511,7 @@ Events on that throw (with a ball) from all 8 cameras (`validate_video_pose_obp_
 keypoints, every starting frame of the decimation; nothing tuned on this throw; lead leg = opposite the throwing arm). Reference: release 975 (ball leaves the fingertips,
 seen in the video), foot plant 861 (Theia3D, foot flat). Left-handed pitcher; direction 0° = toward home plate,
 + = throwing-arm side. Error = estimate − reference, median [min, max] in ms
-([full table](data/output/video_pose_obp_pitch_validation.json)):
+([full table](data/output/video_pose/video_pose_obp_pitch_validation.json)):
 
 | camera (direction) | lead leg right, 30 fps | release, 60 fps | release, 30 fps | foot plant, 60 fps | foot plant, 30 fps | release, 30 fps, `--view` |
 |---|---|---|---|---|---|---|
@@ -516,7 +530,7 @@ side and from camera 17, and further off from cameras 20, 15 and 16 (behind); th
 Until 2026-12-02 the lead leg was the ankle with the longer image path; from behind it was wrong in 0/12 (camera 20),
 2/12 (15) and 5/12 (16) runs at 30 fps, with the foot plant +0.3 s off. The same failure (0/12 at cameras 15, 16, 20)
 happened on the study's leave-one-out 7-camera skeleton projected into each camera (`--r2`, no detector error;
-[table](data/output/video_pose_obp_pitch_validation_r2.json)): this clip starts after the leg lift, and from there
+[table](data/output/video_pose/video_pose_obp_pitch_validation_r2.json)): this clip starts after the leg lift, and from there
 to release the two ankles move about the same distance in 3D (1.86 vs 1.90 m), so the back foot's drag wins in the
 image. Now the lead leg follows the throwing arm (right in every run where the arm is right). The foot plant from
 behind is still 0.1–0.35 s off, also on the projected skeleton (camera 20 −110, 15 +40, 16 +211 ms median at 30 fps):
@@ -533,7 +547,7 @@ labeller, no second check (the owner asked for it). One clip; the clip is kept p
 evaluation, not here.
 
 **Free stock slow-motion clips** (Mixkit, free licence; videos not kept, URLs in the
-[result](data/output/video_pose_mixkit_check.json)): 2 throws and 2 swings with a ball, cinematic (low camera, legs cut at
+[result](data/output/video_pose/video_pose_mixkit_check.json)): 2 throws and 2 swings with a ball, cinematic (low camera, legs cut at
 the thighs, moving camera, capture rate unknown, so errors are in file frames). Event labelled by a Claude subagent blind to
 `video_pose`. Release −5 and −1 frames (the second judged from the arm only), contact −4 and −3: `video_pose` was early
 in all four. The bat was found in 175/266 and 273/511 frames, with gaps right around contact even in slow motion. Four
@@ -543,7 +557,7 @@ clips, Claude labels, foot plant not scorable: a smoke test, not an accuracy fig
 01d298f): TU Delft fastball dataset (DOI 10.4121/17021966, CC BY-NC 4.0; fixed camera, whole body; pp02-04 side-on,
 pp05-11 front three-quarter with other people in the room). 20 clips drawn with a seed (2 per pitcher); release labelled
 by Claude (Opus 5.5) without seeing `video_pose`; `video_pose --fps 240`, no `--view`, on 2 s around the throw
-([result](data/output/tudelft_release_eval.json), API $4.36).
+([result](data/output/video_pose/tudelft_release_eval.json), API $4.36).
 | | clips |
 |---|---|
 | drawn | 20 |
@@ -562,9 +576,9 @@ pitchers, two labs.
 **Real broadcast-style video, many pitchers** (`penn_release_eval.py`, pre-registered in its docstring): the 167
 baseball-pitch clips of Penn Action (YouTube footage, frames ≤ 480 px, motion blur). The release frame was labelled by
 Claude (Opus 5.5) from every frame of each clip; Claude was first checked on the OBP 8-camera throw, where release was
-within 1 frame at 30 and 60 fps (`label_events_claude.py`, [result](data/output/claude_labeller_obp.json); its foot-plant
+within 1 frame at 30 and 60 fps (`label_events_claude.py`, [result](data/output/video_pose/claude_labeller_obp.json); its foot-plant
 labels failed, so only release is used). 30 fps is assumed (Penn states none); error = estimate − label, in frames
-([full table](data/output/penn_release_eval.json)):
+([full table](data/output/video_pose/penn_release_eval.json)):
 
 | Penn view (clips) | detector, no `--view`: median [share within ±1 / ±2] | detector + `--view` (back→`behind`, front→`home`) | Penn's human keypoints, no `--view` | middle frame (do-nothing) |
 |---|---|---|---|---|
@@ -588,7 +602,7 @@ Action states no licence).
 clips by averaging consecutive frames (the light a slower camera collects while its shutter is open; written
 losslessly, so no compression or rolling shutter), and the detector and rules were run on them, 4 (30 fps) or 2 (60 fps)
 starting frames each. "Sharp" = single frames at the same rate. Release error (no `--view`) and foot plant, median
-[min, max] in ms ([full table](data/output/video_pose_obp_blur_validation.json)):
+[min, max] in ms ([full table](data/output/video_pose/video_pose_obp_blur_validation.json)):
 
 | camera | lead leg right (30 fps: sharp / full blur) | release, 30 fps sharp | 30 fps, 1/60 s blur | 30 fps, full 1/30 s blur | 60 fps, full 1/60 s blur | foot plant, 30 fps full blur |
 |---|---|---|---|---|---|---|
@@ -616,7 +630,7 @@ same detector, every 10th frame (1,524 + 835 frames), against those labels (not 
 | swing | 94 % | 0.06 | 1 % | 6° (15°) | 7–8° (24–28°) |
 
 A person was found in every frame. Per Penn viewpoint (front / back / left / right) the numbers are similar
-([full table](data/output/video_pose_penn_validation.json)). This is agreement with a human labeller on old,
+([full table](data/output/video_pose/video_pose_penn_validation.json)). This is agreement with a human labeller on old,
 small, compressed clips; it says the 2D keypoints are usable, while the single-view limits above (elbow) remain.
 Penn Action states no licence: only these aggregate numbers are kept; no frame or label is committed. Its joint
 pairs are listed as left, right on its page, but the first column matched the person's right side in 96–100 % of
@@ -631,8 +645,8 @@ first condition failed and **the default stays `balanced`**. On the blurred OBP 
 runs each) the release median moved from −119 / +22 / +31 ms to −69 / +14 / −11 ms at cameras 21 / 18 / 22 and the
 +335 ms outlier went away; at 60 fps (full 1/60 s) it was mixed (camera 21 −36 → −3, camera 22 −3 → −36 ms). One
 throw: worth trying for a blurred 30 fps clip, not proven
-([Penn](data/output/video_pose_penn_validation_performance.json),
-[blur](data/output/video_pose_obp_blur_validation_performance.json)).
+([Penn](data/output/video_pose/video_pose_penn_validation_performance.json),
+[blur](data/output/video_pose/video_pose_obp_blur_validation_performance.json)).
 
 **Real-clip evaluation:** [video-pose-eval](https://github.com/yasumorishima/video-pose-eval) 🔒 *(private: real phone clips, hand labels, keypoints and the evaluation; nothing from it is published except numbers and skeleton lines)*
 
@@ -662,29 +676,29 @@ For MediaPipe video demo, download a free baseball video from [Pexels](https://w
 
 ```bash
 # Getting Started: skeleton visualization
-python skeleton_c3d.py                    # Both pitching & hitting
-python skeleton_c3d.py --mode pitching    # Pitching only
+python core/skeleton_c3d.py                    # Both pitching & hitting
+python core/skeleton_c3d.py --mode pitching    # Pitching only
 
 # Getting Started: MediaPipe video skeleton detection
-python skeleton_video.py --input data/videos/batting.mp4
+python video_pose/skeleton_video.py --input data/videos/batting.mp4
 
 # Getting Started: joint angle analysis
-python skeleton_analysis.py --mode pitching
-python skeleton_analysis.py --mode hitting
+python core/skeleton_analysis.py --mode pitching
+python core/skeleton_analysis.py --mode hitting
 
 # Pitching Analysis: feature extraction (downloads C3D files, builds features_pitching.csv)
-python statcast_correlation.py --mode pitching --download 60
+python core/statcast_correlation.py --mode pitching --download 60
 
 # Pitching Analysis: body efficiency (scatter plots + R2 breakdown + skeleton animation)
-python body_efficiency_analysis.py
-python efficient_thrower_gif.py
+python body_efficiency/body_efficiency_analysis.py
+python body_efficiency/efficient_thrower_gif.py
 
 # Hitting Analysis: feature extraction
-python statcast_correlation.py --mode hitting --download 40
+python core/statcast_correlation.py --mode hitting --download 40
 
 # Hitting Analysis: body efficiency
-python body_efficiency_hitting.py
-python efficient_hitter_gif.py
+python body_efficiency/body_efficiency_hitting.py
+python body_efficiency/efficient_hitter_gif.py
 ```
 
 ## Data Sources & Credits

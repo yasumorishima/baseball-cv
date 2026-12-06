@@ -21,7 +21,7 @@ jobs:
       - name: Unit test - foot strike detection
         run: |
           python -c "
-          from skeleton_analysis import load_c3d, detect_foot_strike, compute_lead_leg_block_features
+          import sys; sys.path.insert(0, 'core'); from skeleton_analysis import load_c3d, detect_foot_strike, compute_lead_leg_block_features
           markers, rate, n = load_c3d('data/raw/pitching_sample.c3d')
           fs = detect_foot_strike(markers, 'L', rate)
           print(f'Foot strike frame: {fs} / {n} ({fs/n*100:.0f}%)' if fs else 'Foot strike: None')
@@ -38,7 +38,7 @@ jobs:
       - name: Unit test - hitting sample
         run: |
           python -c "
-          from skeleton_analysis import load_c3d, compute_lead_leg_block_features
+          import sys; sys.path.insert(0, 'core'); from skeleton_analysis import load_c3d, compute_lead_leg_block_features
           markers, rate, n = load_c3d('data/raw/hitting_sample.c3d')
           llb = compute_lead_leg_block_features(markers, rate, 'L')
           print(f'Hitting LLB features: {len(llb)} keys')
@@ -48,13 +48,13 @@ jobs:
           "
 
       - name: Full pipeline - pitching correlation (60 samples)
-        run: python statcast_correlation.py --mode pitching --download 60
+        run: python core/statcast_correlation.py --mode pitching --download 60
 
       - name: Generate LLB comparison GIF
-        run: python llb_comparison.py --download 60
+        run: python lead_leg_block/llb_comparison.py --download 60
 
       - name: Generate LLB knee detail GIF
-        run: python llb_knee_detail.py --download 60
+        run: python lead_leg_block/llb_knee_detail.py --download 60
 
       - name: Upload output artifacts
         uses: actions/upload-artifact@v4

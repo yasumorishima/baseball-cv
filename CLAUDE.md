@@ -214,9 +214,19 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   accuracy); option details and the two long English subsections are folded in `<details>`; demo GIF also in the top
   overview. Rendered locally (python-markdown + Chromium) and looked at. Needs the TU Delft candidate cache to re-make.
 - 2026-12-03 (cloud, owner: 「各レポジトリ、非エンジニアでも分かるように…」): README got a plain-Japanese 「ひと目でわかる」 section at the top (question, what was done, main results quoted from the existing Results section, own-video pointer, a Mermaid flow, the CC BY-NC-SA note); it reuses the existing `data/output/skeleton_pitching_anim.gif` and `efficient_thrower_comparison.gif` (no new image, no script or data changed, so `generate-gif.yml` is not triggered).
+- 2026-12-06 (cloud, owner via another session: "files lie flat, split by category"): scripts moved from the root into
+  `core/`, `body_efficiency/`, `lead_leg_block/`, `head_stability/`, `video_pose/`; outputs into `data/output/<folder>/`
+  (git mv, nothing deleted). The 14 images that Zenn articles and the profile embed by URL (found by fetching the 3 Zenn
+  + 3 dev.to articles and reading the profile README; dev.to embeds none) stay directly in `data/output/` (`core/paths.py`
+  `PUBLISHED`). Paths fixed in scripts (C3D scripts now repository-relative via `core/paths.py`), README, workflows, tests,
+  video-pose-eval `analyze.py`. Checked in cloud: pytest 25 passed; from /tmp, efficient_thrower_gif, body_efficiency_
+  {analysis,hitting}, llb_brace_analysis, plot_head_stability_simple, head_stability_analysis, movement_quality_chain wrote
+  to the expected places (regenerated images then reverted); video-pose-eval `analyze.py --redo 2026-12-01_swing01`
+  through `video_pose/video_pose.py`: outputs byte-identical. Not run here: the 3 hitting GIF scripts (their C3Ds return
+  403/404 from cloud; `generate-gif.yml` runs them on merge). Older log lines keep the old paths.
 
 ## What this is
-`statcast_correlation.py` downloads C3D trials from the OpenBiomechanics GitHub repo and builds `data/output/features_*.csv`; `body_efficiency_*.py` fit the efficiency models; `efficient_*_gif.py`, `llb_*.py`, `head_stability_*.py` draw the figures in `data/output/` that README embeds. `skeleton_video.py` is a MediaPipe demo on a user-supplied video (not in the repo).
+Scripts are grouped by analysis (since 2026-12-06; README "Folders"): `core/` (shared C3D code; `statcast_correlation.py` downloads C3D trials and builds `data/output/core/features_*.csv`; `paths.py` holds the data paths), `body_efficiency/` (efficiency models + GIFs, movement-quality chain), `lead_leg_block/` (`llb_*.py`), `head_stability/`, `video_pose/` (`video_pose.py`, its validation and Claude-label checks, `skeleton_video.py` MediaPipe demo). Each writes into `data/output/<its folder>/`. Run from the repository root (`python video_pose/video_pose.py ...`); tests find `video_pose/` through `tests/conftest.py`; video-pose-eval `analyze.py` looks in `video_pose/` first.
 
 ## Non-negotiable discipline
 0. **People in videos**: never commit video pixels of a person to this public repo or publish them anywhere; publish
@@ -227,6 +237,10 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
 2. Only the two C3D files in `data/raw/` are committed (needed by the GIF workflow); downloaded trials stay git-ignored. Do not commit bulk raw data.
 3. Keep the code licence MIT and the plain MIT text in `LICENSE` (GitHub's licence detection depends on it).
 4. Never suggest paid plans, upgrades or paid services (e.g. GitHub Pro), not even as a side note. If a feature is not available for free, say so and work around it for free or leave it (owner, 2026-12-01).
+5. **Where files go**: put a new script in its analysis folder and its outputs in `data/output/<that folder>/`, never
+   directly in the repository root or `data/output/` (owner, 2026-12-06). Exception: the images in `core/paths.py`
+   `PUBLISHED` stay directly in `data/output/` because Zenn articles (skeleton-biomechanics, efficient-throwing,
+   hitting-frontleg) and the profile README embed them by raw.githubusercontent.com URL; do not move or rename them.
 
 ## Next tasks
 Waiting for the owner: a pitching clip **with a ball** (owner, 2026-12-01: "next time"). When it comes, run video-pose-eval `analyze.py`
@@ -253,13 +267,13 @@ None scheduled; only act when the owner asks. Known problems, as candidates only
 ## How to run (cloud, not yet tried there)
 ```bash
 pip install -r requirements.txt     # mediapipe/opencv are only needed for skeleton_video.py
-python statcast_correlation.py --mode pitching --download 60   # downloads C3D into data/raw/
-python body_efficiency_analysis.py && python efficient_thrower_gif.py
-python statcast_correlation.py --mode hitting --download 40
-python body_efficiency_hitting.py && python efficient_hitter_gif.py
+python core/statcast_correlation.py --mode pitching --download 60   # downloads C3D into data/raw/
+python body_efficiency/body_efficiency_analysis.py && python body_efficiency/efficient_thrower_gif.py
+python core/statcast_correlation.py --mode hitting --download 40
+python body_efficiency/body_efficiency_hitting.py && python body_efficiency/efficient_hitter_gif.py
 ```
 - Downloads use `api.github.com` (directory listing) and `github.com/drivelineresearch/openbiomechanics/raw/main/...`. The script sends `GITHUB_TOKEN` if set; without it GitHub's unauthenticated API limit applies.
-- **GitHub Actions:** `generate-gif.yml` also runs on any push to `master` that changes `efficient_*_gif.py`, `body_efficiency_*.py` or `llb_{knee_detail_hitting,wall_hitting,brace_analysis}.py`, and commits regenerated images back to `master` as `github-actions[bot]`. Merging such a PR therefore produces a second commit; pull before the next change. The other two workflows are manual only (not triggerable from cloud).
+- **GitHub Actions:** `generate-gif.yml` also runs on any push to `master` that changes `body_efficiency/{efficient_*_gif,body_efficiency_*}.py` or `lead_leg_block/llb_{knee_detail_hitting,wall_hitting,brace_analysis}.py`, and commits regenerated images back to `master` as `github-actions[bot]`. Merging such a PR therefore produces a second commit; pull before the next change. The other two workflows are manual only (not triggerable from cloud).
 
 ## Credits (keep in README)
 OpenBiomechanics Project (https://www.openbiomechanics.org/, CC BY-NC-SA 4.0); ezc3d; MediaPipe; Pexels (videos, not committed); Baseball Savant (MLB Advanced Media). Full details in `DATA_SOURCES.md`.
