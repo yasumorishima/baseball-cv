@@ -57,6 +57,7 @@ Biomechanical skeleton analysis pipeline for baseball pitching and hitting motio
 | `video_pose/` | Your own video (`video_pose.py`) and every check of it (validation, Penn Action, TU Delft, Claude labels) |
 | `data/output/<folder>/` | What each folder's scripts write |
 | `data/output/` (top level) | Only the images that articles and the profile page link to by URL; they stay here so those links keep working |
+| `data/output/published/` | Images for articles and other outside pages from now on (copies; never moved or renamed) |
 
 Run scripts from the repository root, e.g. `python body_efficiency/efficient_thrower_gif.py`.
 

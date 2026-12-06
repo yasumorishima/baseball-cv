@@ -224,6 +224,7 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   to the expected places (regenerated images then reverted); video-pose-eval `analyze.py --redo 2026-12-01_swing01`
   through `video_pose/video_pose.py`: outputs byte-identical. Not run here: the 3 hitting GIF scripts (their C3Ds return
   403/404 from cloud; `generate-gif.yml` runs them on merge). Older log lines keep the old paths.
+- 2026-12-06 (cloud, owner: yes): rule 6, images for outside pages go into `data/output/published/` (folder made, empty).
 
 ## What this is
 Scripts are grouped by analysis (since 2026-12-06; README "Folders"): `core/` (shared C3D code; `statcast_correlation.py` downloads C3D trials and builds `data/output/core/features_*.csv`; `paths.py` holds the data paths), `body_efficiency/` (efficiency models + GIFs, movement-quality chain), `lead_leg_block/` (`llb_*.py`), `head_stability/`, `video_pose/` (`video_pose.py`, its validation and Claude-label checks, `skeleton_video.py` MediaPipe demo). Each writes into `data/output/<its folder>/`. Run from the repository root (`python video_pose/video_pose.py ...`); tests find `video_pose/` through `tests/conftest.py`; video-pose-eval `analyze.py` looks in `video_pose/` first.
@@ -241,6 +242,9 @@ Scripts are grouped by analysis (since 2026-12-06; README "Folders"): `core/` (s
    directly in the repository root or `data/output/` (owner, 2026-12-06). Exception: the images in `core/paths.py`
    `PUBLISHED` stay directly in `data/output/` because Zenn articles (skeleton-biomechanics, efficient-throwing,
    hitting-frontleg) and the profile README embed them by raw.githubusercontent.com URL; do not move or rename them.
+6. **Images linked from outside** (articles, profile README, Kaggle, slides): copy the image into
+   `data/output/published/` and link to that copy; never move, rename or delete anything there. So a look at that folder
+   (plus the 14 older ones in `PUBLISHED`) tells what outside pages use, without searching them (owner, 2026-12-06).
 
 ## Next tasks
 Waiting for the owner: a pitching clip **with a ball** (owner, 2026-12-01: "next time"). When it comes, run video-pose-eval `analyze.py`
