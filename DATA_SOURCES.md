@@ -41,7 +41,7 @@
 - **Source**: https://mixkit.co/free-stock-video/baseball/ (clips 853, 856, 871, 881)
 - **License**: Mixkit Free License (free use; no redistribution of the clips themselves)
 - **Usage**: `video_pose.py` run on them in a cloud session; only event frames and counts are kept
-  (`data/output/video_pose_mixkit_check.json`, which lists the download URLs). No video file is in the repository.
+  (`data/output/video_pose/video_pose_mixkit_check.json`, which lists the download URLs). No video file is in the repository.
 
 ## TU Delft fastball pitching dataset (release check, 2026-12-03)
 
@@ -49,7 +49,7 @@
   (videos of fastball pitches of 11 pitchers at 240 Hz)
 - **License**: CC BY-NC 4.0 (attribution, non-commercial)
 - **Usage**: 20 clips read in a cloud session by `tudelft_release_eval.py` (single files fetched from the zip); frames sent
-  to the Claude API for release labels; only frame numbers and errors are kept (`data/output/tudelft_release_eval.json`).
+  to the Claude API for release labels; only frame numbers and errors are kept (`data/output/video_pose/tudelft_release_eval.json`).
   No video or image is in the repository.
 
 ## Penn Action (detector and release checks, 2026-12-02/03)
