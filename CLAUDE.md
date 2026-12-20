@@ -75,3 +75,9 @@ python body_efficiency/body_efficiency_hitting.py && python body_efficiency/effi
 
 ## Credits (keep in README)
 OpenBiomechanics Project (https://www.openbiomechanics.org/, CC BY-NC-SA 4.0); ezc3d; MediaPipe; Pexels (videos, not committed); Baseball Savant (MLB Advanced Media). Full details in `DATA_SOURCES.md`.
+
+## 一時ファイルの置き方（2026-12-20）
+
+- 一時ファイル（確認用スクリプト・画面写真・ログ・PR の本文の下書き）はリポジトリに置かず、セッションの一時フォルダ（クラウドは scratchpad、ローカルは決めた作業用フォルダ）に置く。
+- 一時フォルダの直下にはファイルを置かない。`tasks/<作業名>/` を作り、その中だけに置く。何度も使う道具は `bin/`、終わった作業は `archive/` に移す。
+- 一時フォルダの `README.md` にこの決まりを書いておき、作業の前に読む。
