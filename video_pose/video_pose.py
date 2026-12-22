@@ -26,6 +26,9 @@ seen by virtual cameras (estimate_bat_dev.py). Test hitters, mid-swing: 7-9 deg 
 on the owner's real clip (frames where the detector found the bat) 17 deg median, 49 deg p90; but mid-swing on that
 30 fps clip it pointed roughly right in only 1 of 9 frames checked by eye (blurred wrists/elbows). Not reliable.
 
+Optional (--body3d): elbow and trunk angles from a 3D body model (body3d.py) that reads the image itself; --tilt gives how
+far the camera points down, which the trunk needs.
+
 Models: rtmlib (Apache-2.0) YOLOX-m + RTMPose-m, weights trained on research-only datasets -> non-commercial use.
 
 usage: python video_pose/video_pose.py --input my_clip.mp4 --mode pitch|bat [--pick X,Y] [--start S --end S]
@@ -37,6 +40,8 @@ from pathlib import Path
 import warnings
 
 import numpy as np
+
+import body3d
 
 COCO_EDGES = [(5, 7), (7, 9), (6, 8), (8, 10), (5, 6), (11, 12), (5, 11), (6, 12), (11, 13), (13, 15), (12, 14),
               (14, 16), (0, 5), (0, 6)]
@@ -511,6 +516,31 @@ def detect(video, pick, start_s, end_s, bat=False, pose_mode="balanced", track="
     return K, S, nbox, fps, W, H, first, B
 
 
+def add_body3d(video, first, boxes, fps, A, info, mode, tilt=None):
+    """Second pass over the clip with the 3D model. Adds its angles to A; returns the smoothed joints and the vertical."""
+    import cv2
+    cap = cv2.VideoCapture(str(video))
+    raw = body3d.estimate(read_frames(cap, first, first + len(boxes) - 1), boxes)
+    cap.release()
+    J = raw.copy()
+    for j in range(5, 17):
+        for d in range(3):
+            J[:, j, d] = lowpass(raw[:, j, d], fps)
+    up = body3d.up_vector(tilt or 0.0)
+    A.update(body3d.angles3d(J, up, *((info["active_arm"], info["events"]["foot_plant"]) if mode == "pitch" else ())))
+    return raw, J, up
+
+
+def body3d_warnings(mode, tilt):
+    w = ["3D angles: tested on one real throw (8 cameras) only; elbow still off by 10-20 deg typically. "
+         "Knee: use the 2D value from a side view."]
+    if tilt is None:
+        w.append("no --tilt given: the 3D trunk angles assume a level camera and are off by up to the camera's tilt.")
+    if mode == "bat":
+        w.append("3D angles of batters were never checked against a reference.")
+    return w
+
+
 def batter_contact(ev, wrist_peak_i, fps, view):
     """Contact frame for a batter clip given the camera view (see CONTACT_OFFSET_MS); None if not possible."""
     if view in CONTACT_OFFSET_MS and wrist_peak_i is not None:
@@ -620,19 +650,31 @@ def main():
                     help="real frames per second when it differs from the file's rate (a slow-motion clip saved at "
                          "30 fps but filmed at 240: --fps 240). --start/--end stay in file seconds; frame numbers "
                          "are the file's; times and every rule (filters, offsets) use this rate.")
+    ap.add_argument("--body3d", action="store_true",
+                    help="also estimate a 3D body from the image: elbow and trunk angles in 3D and skeleton_3d.mp4 "
+                         "(about 0.4 s per frame per CPU core; weights 96 MB, non-commercial; see README)")
+    ap.add_argument("--tilt", type=float, default=None,
+                    help="with --body3d: degrees the camera points DOWN from level (up = negative); a phone's level app shows it")
     a = ap.parse_args()
+    if a.tilt is not None and (not a.body3d or not -90 < a.tilt < 90):
+        ap.error("--tilt needs --body3d and an angle between -90 and 90")
     if a.fps is not None and a.fps <= 0:
         ap.error("--fps must be positive")
     if a.view is not None and a.view not in (BAT_VIEWS if a.mode == "bat" else PITCH_VIEWS):
         ap.error(f"--view {a.view} is not a {a.mode} view; choose from {BAT_VIEWS if a.mode == 'bat' else PITCH_VIEWS}")
     import cv2
     pick = tuple(float(v) for v in a.pick.split(",")) if a.pick else None
-    K, S, nbox, file_fps, W, H, first, B = detect(a.input, pick, a.start, a.end, bat=a.mode == "bat",
-                                                  pose_mode=a.pose_mode, track=a.track)
+    cands, file_fps, W, H, first, B = detect_candidates(a.input, a.start, a.end, a.mode == "bat", a.pose_mode)
+    sel = select_person(cands, pick, a.track)
+    K, S, nbox = from_selection(cands, sel)
     fps = a.fps or file_fps
     if len(K) == 0:
         raise SystemExit("no frame read")
     Kf, A, info = analyse(K, S, fps, a.mode, a.view)
+    if a.body3d:
+        raw3, J3, up = add_body3d(a.input, first, [None if j is None else c[0][j] for c, j in zip(cands, sel)], fps, A,
+                                  info, a.mode, a.tilt)
+        info["body3d"] = {"model": "InstantHMR medium fit2", "camera_tilt_deg": a.tilt}
     bat = np.array([pick_bat(B[i], (Kf[i, 9] + Kf[i, 10]) / 2) for i in range(len(K))]) if B else None
     bat_est = np.zeros(len(K), bool)
     if bat is not None:
@@ -645,6 +687,8 @@ def main():
     np.savez_compressed(out / "raw_keypoints.npz", keypoints=K.astype(np.float32), scores=S.astype(np.float32),
                         n_boxes=nbox, fps=fps, file_fps=file_fps, first=first,
                         **({"bat": bat.astype(np.float32), "bat_estimated": bat_est} if bat is not None else {}))
+    if a.body3d:
+        np.savez_compressed(out / "body3d.npz", joints=raw3.astype(np.float32), up=up)  # metres, camera axes, unsmoothed
     # CSV: time, keypoints, angles
     cols = ["frame", "time_s"] + [f"kp{j}_{c}" for j in range(17) for c in ("x", "y", "score")] + list(A) + (["bat_knob_x", "bat_knob_y", "bat_end_x", "bat_end_y", "bat_estimated"] if bat is not None else [])
     rows = []
@@ -666,6 +710,12 @@ def main():
         vw.write(draw(Kf, S, W, H, info["active_arm"] if a.mode == "pitch" else None, i,
                       f"t={(first + i) / fps:.3f}s{tag}", None if bat is None else bat[i], bool(bat_est[i])))
     vw.release()
+    if a.body3d:
+        vw = cv2.VideoWriter(str(out / "skeleton_3d.mp4"), cv2.VideoWriter_fourcc(*"mp4v"), min(file_fps, 60.0), (960, 480))
+        for i in range(len(K)):
+            vw.write(body3d.draw3d(J3, up, i, info["active_arm"] if a.mode == "pitch" else None,
+                                   f"t={(first + i) / fps:.3f}s", COCO_EDGES))
+        vw.release()
     at = at_events(ev, A, first, fps)
     summary = {"input": Path(a.input).name, "mode": a.mode, "fps": round(fps, 2), "file_fps": round(file_fps, 3), "size": [W, H],
                "frames": len(K), "frames_without_person": int((nbox == 0).sum()),
@@ -674,7 +724,8 @@ def main():
                "warnings": warnings_for(fps, S, a.mode, a.view) + (
                    ["the lead foot was still moving at the wrist-speed peak: foot plant and release / contact are "
                     "unreliable (no throw or swing in this clip, or the throwing arm was picked wrong)."]
-                   if a.mode == "pitch" and info["events"].get("plant_at_wrist_peak") else []),
+                   if a.mode == "pitch" and info["events"].get("plant_at_wrist_peak") else []) + (
+                   body3d_warnings(a.mode, a.tilt) if a.body3d else []),
                "note": "2D image angles from one camera; rough guide only. No video pixels are saved."}
     (out / "summary.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False) + "\n")
     print(json.dumps(summary, indent=1, ensure_ascii=False))
