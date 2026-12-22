@@ -37,4 +37,17 @@ fit), Freedman-Lane permutation test (10,000) for the whole block and for each v
 - Run once. Any later change is listed below with the reason, and both results are kept.
 
 ## Changes after the first run
-None.
+First run: commit 9844da1. An independent audit (own code, from OBP's files) then reproduced the planned numbers and found the
+points marked (audit). Everything below is post hoc. All planned results except Q6 are identical to the first run.
+
+- **Q6 corrected (audit):** 38 swings had impact position 0, 0, 0, OBP's "not recorded", and were read as real. Now empty. First run:
+  552 swings of 86 people, bat speed +0.92 [0.46, 1.39], R² 0.064. Corrected: 513 of 85, +0.91 [0.42, 1.41], R² 0.081. Same conclusion.
+- P1 (pitching, post hoc): the example GIF showed that a pitcher's peak lead-leg force can be the landing impact and not the
+  force kept up until release. Q2 and Q3 are repeated with the mean force of the last 80 ms before release instead of the peak.
+  First version: +0.54, Holm p 0.46. (audit) In two pitchers' sessions the force plate clock is out of step with the markers (landing
+  recorded 0.09 to 0.5 s before the foot stops, or after release); their timed force values are now empty (rule: session median
+  above 0.15 s, `plate_lag`). The current numbers are in the JSON.
+- P2 (pitching, audit): peak force from 50 ms after foot plant to release, i.e. without the landing impact.
+- P3 (audit): each movement alone on top of body size. Q3 holds all the other movements equal too, which is a stricter question.
+- P4 (audit): Q4 with age and playing level.
+- P5 (audit): is the relation between arm / bat speed and ball speed curved?

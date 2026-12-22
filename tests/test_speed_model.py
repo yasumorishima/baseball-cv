@@ -106,3 +106,20 @@ def test_feature_helpers():
     assert bf.ankle_distance(t, a, b, 0.4, 0.9) == pytest.approx(0.4)
     assert np.isnan(bf.ankle_distance(t, a, b, 0.95, 0.9)) and np.isnan(bf.ankle_distance(t, a, b, np.nan, 0.9))
     assert bf.at_least(pd.Series([0.02, 2.0]), 0.5).isna().tolist() == [True, False]
+
+
+@pytest.mark.parametrize("mode,speed", [("pitching", "arm_speed"), ("hitting", "bat_speed")])
+def test_committed_result_matches_the_committed_table(mode, speed):
+    import json
+    root = Path(__file__).resolve().parents[1] / "data" / "output" / "body_efficiency"
+    d = pd.read_csv(root / f"speed_features_{mode}.csv")
+    out = json.loads((root / "speed_model.json").read_text())[mode]
+    p = sm.people(d, [speed], "ball_speed")
+    assert sm.speed_alone(p, "ball_speed", speed)["r2"] == pytest.approx(out["Q1_speed_alone"]["r2"], abs=1e-4)
+    q = out["Q2_beyond_speed"]
+    p = sm.people(d, q["base"] + q["added"], "ball_speed")
+    assert len(p) == q["n_people"]
+    now = sm.compare(p, "ball_speed", q["base"], q["added"])
+    assert now["r2_full"] == pytest.approx(q["r2_full"], abs=1e-4)
+    for name, e in q["effects"].items():
+        assert now["effects"][name]["per_sd"] == pytest.approx(e["per_sd"], abs=1e-3)

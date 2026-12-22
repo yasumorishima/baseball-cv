@@ -11,6 +11,9 @@ data/raw/*.c3d
 data/raw/pitching_metadata.csv
 data/raw/hitting_metadata.csv
 
+# Downloaded OBP signal archives
+data/cache/
+
 # Output files (regenerable)
 data/output/*.mp4
 

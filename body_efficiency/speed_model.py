@@ -114,6 +114,14 @@ def compare(p, target, base, added):
     }
 
 
+def one_at_a_time(p, target, base, cols):
+    """Each variable alone on top of base (the other variables not held equal); Holm over all of them."""
+    each = {c: compare(p, target, base, [c])["effects"][c] for c in cols}
+    for c, h in zip(cols, holm([each[c]["p"] for c in cols])):
+        each[c]["p_holm"] = h
+    return {"n_people": len(p), "base": base, "effects": each}
+
+
 def speed_alone(p, target, speed):
     y, X = p[target].to_numpy(float), design(p, [speed])
     beta = fit(X, y)
@@ -183,6 +191,17 @@ def analyse(d, mode):
         "S2_Q2_best_trial": compare(people(d, cols, "ball_speed", "max"), "ball_speed", [speed] + SIZE, mech),
         "S3_Q3_with_age_level": compare(p_adj, "ball_speed", SIZE + extra, mech),
     }
+    # Added after the first run (post hoc), see the plan's "Changes after the first run"
+    out["P3_one_at_a_time"] = one_at_a_time(p, "ball_speed", SIZE, mech)
+    out["P4_Q4_with_age_level"] = compare(p_adj, speed, SIZE + extra, mech)
+    out["P5_curved_speed"] = compare(p.assign(speed2=(p[speed] - p[speed].mean()) ** 2), "ball_speed",
+                                     [speed], ["speed2"])
+    if mode == "pitching":
+        for name, force in (("P1", "lead_grf_late"), ("P2", "lead_grf_push")):
+            cols2 = [c if c != "lead_grf" else force for c in mech]
+            q = people(d, [speed] + SIZE + cols2, "ball_speed")
+            out[f"{name}_Q2_{force}"] = compare(q, "ball_speed", [speed] + SIZE, cols2)
+            out[f"{name}_Q3_{force}"] = compare(q, "ball_speed", SIZE, cols2)
     if mode == "hitting":
         c = d.assign(impact_x2=(d.impact_x - d.impact_x.mean()) ** 2, impact_y2=(d.impact_y - d.impact_y.mean()) ** 2)
         out["Q6_same_person_contact"] = within_person(
