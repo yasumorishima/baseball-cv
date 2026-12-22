@@ -1,0 +1,208 @@
+"""The ball after release, from one fixed camera (no trained model): video_pose.py --ball.
+
+1. Moving blobs: pixels that differ from the frame a few ms before AND from the one a few ms after (so what the ball uncovers is not
+   counted), joined into blobs, kept if as thick as a ball can be next to the person's height in the picture.
+2. The ball = the blobs, one per frame, on the path of near-constant velocity that is fast, passes the throwing hand around the
+   wrist-speed peak and goes away from it; the one that travels furthest. Without such a path nothing is reported.
+3. Release = the moment that path is RELEASE_GAP body heights from the wrist (a fitted time between frames).
+The camera must stand still. Constants were chosen on the development clips named in ball_eval.py.
+"""
+import numpy as np
+
+BALL_OF_HEIGHT = 0.041       # 74 mm / 1.8 m
+THICK = (0.35, 2.6)          # blob thickness, in ball diameters
+LONG = 14.0                  # longest blur streak, in ball diameters
+DIFF_MIN = 18                # grey levels
+LAG_S = 0.010                # frame distance of the difference (at least one frame)
+WINDOW_S = (-0.08, 0.30)     # searched, around the wrist-speed peak
+V_MIN, V_MAX = 3.0, 27.0     # slowest / fastest ball in the picture, body heights per second (27 = 48 m/s for 1.8 m)
+FIT_TOL = 0.035              # distance of a blob from the path, body heights
+HAND_NEAR = 0.22             # the path must come this close to the wrist, body heights
+HAND_S = (-0.09, 0.09)       # ... within this time of the wrist-speed peak
+MIN_FRAMES = 3
+MIN_S, MIN_WAY = 0.020, 0.35  # shortest path accepted: seconds with a blob, body heights travelled
+MIN_FPS = 100                # below this the ball is seen in 2-4 frames and other things look like it (development clips thinned to 60 / 30 fps)
+SPEED_CHANGE = 0.5           # largest change of the speed in the picture along the path (perspective, gravity), share of its mean
+AWAY = 0.35                  # the last point is at least this far from the wrist, body heights
+HOLES = 0.5                  # share of the frames of the path in which the blob is found
+RELEASE_GAP = 0.17           # wrist to ball centre when the ball is seen to leave the fingers, body heights
+
+
+def body_height_px(K):
+    """Standing height in pixels from trunk + leg lengths (0.29 + 0.49 of height), 90th percentile over the clip."""
+    n = lambda a, b: np.linalg.norm(K[:, a] - K[:, b], axis=1)
+    trunk = np.linalg.norm((K[:, 5] + K[:, 6] - K[:, 11] - K[:, 12]) / 2, axis=1)
+    leg = np.fmax(n(11, 13) + n(13, 15), n(12, 14) + n(14, 16))
+    return float(np.nanpercentile(trunk, 90) + np.nanpercentile(leg, 90)) / 0.78
+
+
+def blobs(prev, img, nxt, height_px):
+    """[(x, y, thickness, length, angle)] of ball-sized moving blobs in `img` (BGR frames)."""
+    import cv2
+    d = np.minimum(cv2.absdiff(img, prev).max(2), cv2.absdiff(img, nxt).max(2))
+    m = cv2.morphologyEx((cv2.GaussianBlur(d, (3, 3), 0) > DIFF_MIN).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+    b, out = BALL_OF_HEIGHT * height_px, []
+    n, lab, st, cen = cv2.connectedComponentsWithStats(m)
+    for i in range(1, n):
+        x, y, w, h, area = st[i]
+        if area < 0.4 * (THICK[0] * b) ** 2 or max(w, h) > LONG * b:
+            continue
+        pts = np.argwhere(lab[y:y + h, x:x + w] == i)[:, ::-1].astype(np.float32)
+        (_, (p, q), _) = cv2.minAreaRect(pts)
+        t, l = min(p, q) + 1, max(p, q) + 1
+        if THICK[0] * b <= t <= THICK[1] * b and area > 0.45 * t * l:
+            out.append((cen[i][0], cen[i][1], t, l))
+    return out
+
+
+def candidates(frames, first, height_px, fps):
+    """frames: list of consecutive BGR images, first = row of frames[0]. -> {row: (n, 4) array}"""
+    k = max(1, int(round(LAG_S * fps)))
+    return {first + i: np.array(blobs(frames[i - k], frames[i], frames[i + k], height_px), float).reshape(-1, 4)
+            for i in range(k, len(frames) - k)}
+
+
+def fit(t, P):
+    """Path coefficients (deg+1, 2): straight for few points, else with constant acceleration."""
+    return np.polyfit(t, P, 2 if len(t) >= 6 else 1)
+
+
+def at(c, t):
+    return np.stack([np.polyval(c[:, 0], t), np.polyval(c[:, 1], t)], -1)
+
+
+def one_run(m, rows, fps):
+    """The longest part of the members without a long hole."""
+    cut = np.flatnonzero(np.diff(rows[m]) > max(2, 0.03 * fps))
+    return max(np.split(m, cut + 1), key=len)
+
+
+def is_ball(rows, P, wrist, H, fps):
+    """Fast all along, steady, forward only, and far from the hand in the end."""
+    t = rows / fps
+    c = fit(t, P)
+    v = np.stack([np.polyval(np.polyder(c[:, d]), t[[0, -1]]) for d in (0, 1)], -1)
+    n, mean = np.linalg.norm(v, axis=1), np.linalg.norm(P[-1] - P[0]) / (t[-1] - t[0])
+    ahead = np.diff(P @ (P[-1] - P[0]))
+    w = wrist[min(rows[-1], len(wrist) - 1)]
+    return bool(min(*n, mean) >= V_MIN * H and mean <= V_MAX * H and np.linalg.norm(v[1] - v[0]) <= SPEED_CHANGE * mean and (ahead > 0).all()
+                and len(rows) >= max(MIN_S * fps, HOLES * (rows[-1] - rows[0] + 1))
+                and np.linalg.norm(P[-1] - P[0]) >= MIN_WAY * H and not np.linalg.norm(P[-1] - w) < AWAY * H)
+
+
+def track(cands, wrist, peak, height_px, fps):
+    """The ball's path or None. wrist: (T, 2) smoothed throwing wrist, peak: row of its speed peak."""
+    H, rows = height_px, sorted(cands)
+    pts = [(r, *p[:2]) for r in rows for p in cands[r]]
+    if not pts:
+        return None
+    A = np.array(pts)
+    t, P = A[:, 0] / fps, A[:, 1:]
+    near = np.arange(max(0, int(peak + HAND_S[0] * fps)), min(len(wrist), int(np.ceil(peak + HAND_S[1] * fps)) + 1))
+    span, best = max(2, int(round(0.03 * fps))), None
+
+    def members(c):
+        e = np.linalg.norm(at(c, t) - P, axis=1)
+        idx = [g[np.argmin(e[g])] for g in groups]
+        return np.array([i for i in idx if e[i] < FIT_TOL * H]), e
+    groups = [np.flatnonzero(A[:, 0] == r) for r in rows if len(cands[r])]
+    for i in range(len(A)):
+        for j in np.flatnonzero((A[:, 0] > A[i, 0]) & (A[:, 0] <= A[i, 0] + span)):
+            v = (P[j] - P[i]) / (t[j] - t[i])
+            if not V_MIN * H <= np.linalg.norm(v) <= V_MAX * H:
+                continue
+            gap = P[i] + v * (near / fps - t[i])[:, None] - wrist[near]
+            g = np.linalg.norm(gap, axis=1)
+            if not (np.nanmin(g) < HAND_NEAR * H if np.isfinite(g).any() else False):
+                continue
+            c = np.stack([v, P[i] - v * t[i]])
+            m, e = members(c)
+            if len(m) < MIN_FRAMES:
+                continue
+            for _ in range(2):
+                c = fit(t[m], P[m])
+                m2, e = members(c)
+                if len(m2) < MIN_FRAMES:
+                    break
+                m = m2
+            m = one_run(m, A[:, 0].astype(int), fps)
+            if len(m) < MIN_FRAMES or not is_ball(A[m, 0].astype(int), P[m], wrist, H, fps):
+                continue
+            if release_time({"rows": A[m, 0], "points": P[m]}, wrist, peak, H, fps) is None:
+                continue
+            s = float(np.linalg.norm(P[m[-1]] - P[m[0]])) * len(m) / (A[m[-1], 0] - A[m[0], 0] + 1)
+            if best is None or s > best[0]:
+                best = (s, m)
+    if best is None:
+        return None
+    m = best[1]
+    return {"rows": A[m, 0].astype(int), "points": P[m], "path": fit(t[m], P[m])}
+
+
+def release_time(tr, wrist, peak, height_px, fps, gap=RELEASE_GAP):
+    """Row (with a fraction) where the ball's path, followed back from the first frame it is seen in, is `gap` from the wrist."""
+    n = len(wrist)
+    lo, hi = max(0, peak + HAND_S[0] * fps), min(n - 1, tr["rows"][0] + 0.02 * fps)
+    x = np.arange(lo, hi, 0.05)
+    w = np.stack([np.interp(x, np.arange(n), wrist[:, d]) for d in (0, 1)], -1)
+    head = slice(0, max(MIN_FRAMES, int(0.05 * fps)))  # the first 50 ms: what matters is the path near the hand
+    c = np.polyfit(tr["rows"][head] / fps, tr["points"][head], 1)
+    d = np.linalg.norm(at(c, x / fps) - w, axis=1) / height_px
+    far = np.flatnonzero(d < gap)
+    return float(x[far[-1]]) if len(far) else None
+
+
+def find(video, first, Kf, arm, peak, fps):
+    """The ball in a clip analysed by video_pose: Kf (T, 17, 2) smoothed keypoints from file frame `first`, throwing arm, row of the
+    wrist-speed peak. -> {"rows", "points", "release"} (rows count from `first`) or None."""
+    import cv2
+
+    import video_pose as vp
+    if peak is None or fps < MIN_FPS:
+        return None
+    k = max(1, int(round(LAG_S * fps)))
+    a = max(0, int(peak + WINDOW_S[0] * fps) - k)
+    b = min(len(Kf) - 1, int(np.ceil(peak + WINDOW_S[1] * fps)) + k)
+    cap = cv2.VideoCapture(str(video))
+    frames = list(vp.read_frames(cap, first + a, first + b))
+    cap.release()
+    H, wrist = body_height_px(Kf), Kf[:, 9 if arm == "left" else 10]
+    tr = track(candidates(frames, a, H, fps), wrist, peak, H, fps)
+    if tr is None:
+        return None
+    return {"rows": tr["rows"], "points": tr["points"], "release": release_time(tr, wrist, peak, H, fps)}
+
+
+# ---------------- 3D ----------------
+SPEED_SE_MAX = 0.12          # a speed is given only if its standard error is below this share of it
+
+
+def flight(tr, start, up, release, size, fps, metres=1.0):
+    """The flight in 3D from one camera. `start`: the throwing hand at release in camera axes; its depth fixes the ball's
+    depth at release. How the ball's motion in the picture slows down or speeds up then gives the velocity along the line of sight.
+    Free fall and constant velocity otherwise (no drag). metres = real metres per unit of `start`. Returns the start (3,), the
+    velocity (3,) in m/s, camera axes, their standard error of the speed (from the scatter of the points only) and the residual (px)."""
+    import math
+
+    import body3d
+    f = body3d.FOCAL_DIAG * math.hypot(*size)
+    q = (tr["points"] - np.array(size) / 2) / f
+    t, z0, g = (tr["rows"] - release) / fps, start[2] * metres, -9.81 * np.asarray(up, float)
+    fall, depth = g * t[:, None] ** 2 / 2, np.full(len(t), z0)
+    # x - q z = 0 with x = x0 + vx t + gx t2 / 2, z = z0 + vz t + gz t2 / 2; unknown x0, y0, vx, vy, vz
+    for _ in range(10):
+        rows, rhs = [], []
+        for d in (0, 1):
+            r = np.zeros((len(t), 5))
+            r[:, d], r[:, 2 + d], r[:, 4] = 1, t, -q[:, d] * t
+            rows.append(r / depth[:, None])
+            rhs.append((q[:, d] * (z0 + fall[:, 2]) - fall[:, d]) / depth)
+        M, y = np.concatenate(rows), np.concatenate(rhs)
+        s, *_ = np.linalg.lstsq(M, y, rcond=None)
+        depth = np.maximum(z0 + s[4] * t + fall[:, 2], 0.2 * z0)
+    e = M @ s - y
+    cov = np.linalg.pinv(M.T @ M) * (e @ e) / max(1, len(e) - 5)
+    v = s[2:]
+    n = v / np.linalg.norm(v)
+    return {"start": np.array([s[0], s[1], z0]), "velocity": v, "speed": float(np.linalg.norm(v)),
+            "speed_se": float(np.sqrt(n @ cov[2:, 2:] @ n)), "residual_px": float(np.sqrt(np.mean(e ** 2)) * f)}
