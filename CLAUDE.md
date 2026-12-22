@@ -20,9 +20,16 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   every download; the deleted `*_sample.c3d` defaults now fetch their originals (same bytes). Checked in cloud: the 60
   pitching / 40 hitting trials picked and `features_*.csv` are identical to the committed ones; all commands of
   `generate-gif.yml` and `test-llb.yml` ran. No image was replaced. `.gitignore` now covers every downloaded C3D.
+- 2026-12-22 (cloud, owner: "is this not low quality?" -> redo): the efficient throwing / hitting conclusions were wrong and are
+  withdrawn (README "What was withdrawn"). Redone on all 100 pitchers / 98 hitters with OBP's measurements: plan committed first
+  (c4e11ea), run once (9844da1), then audited by an independent subagent (recomputed from OBP's files): Q6 missing-value code fixed, two sessions with
+  a wrong force plate clock found, post-hoc checks P1-P5 (plan, "Changes after the first run"). Arm speed R² 0.68, measured bat speed 0.70;
+  pitchers: torso rotation, layback (through arm speed), lead-leg force (also at equal arm speed and without the landing impact);
+  hitters: movements as a block only, not separable; stride: not shown in either.
+  Never quote the old numbers, never split groups on the outcome, compare models on the same people, report cross-validated R².
 
 ## What this is
-Scripts are grouped by analysis (since 2026-12-06; README "Folders"): `core/` (shared C3D code; `statcast_correlation.py` downloads C3D trials and builds `data/output/core/features_*.csv`; `paths.py` holds the data paths), `body_efficiency/` (efficiency models + GIFs, movement-quality chain), `lead_leg_block/` (`llb_*.py`), `head_stability/`, `video_pose/` (`video_pose.py`, its validation and Claude-label checks, `skeleton_video.py` MediaPipe demo). Each writes into `data/output/<its folder>/`. Run from the repository root (`python video_pose/video_pose.py ...`); tests find `video_pose/` through `tests/conftest.py`; video-pose-eval `analyze.py` looks in `video_pose/` first.
+Scripts are grouped by analysis (since 2026-12-06; README "Folders"): `core/` (shared C3D code; `statcast_correlation.py` downloads C3D trials and builds `data/output/core/features_*.csv`; `paths.py` holds the data paths), `body_efficiency/` (`speed_model.py` = the current ball speed analysis, its README lists the withdrawn scripts), `lead_leg_block/` (`llb_*.py`), `head_stability/`, `video_pose/` (`video_pose.py`, its validation and Claude-label checks, `skeleton_video.py` MediaPipe demo). Each writes into `data/output/<its folder>/`. Run from the repository root (`python video_pose/video_pose.py ...`); tests find `video_pose/` through `tests/conftest.py`; video-pose-eval `analyze.py` looks in `video_pose/` first.
 
 ## Non-negotiable discipline
 0. **People in videos**: never commit video pixels of a person to this public repo or publish them anywhere; publish
@@ -67,6 +74,9 @@ None scheduled; only act when the owner asks. Known problems, as candidates only
 ## How to run (cloud, run there 2026-12-22)
 ```bash
 pip install -r requirements.txt     # mediapipe/opencv are only needed for skeleton_video.py
+python body_efficiency/build_speed_features.py --cache data/cache    # current ball speed analysis (~155 MB, git-ignored)
+python body_efficiency/speed_model.py && python body_efficiency/plot_speed_model.py --cache data/cache
+# earlier exploration / withdrawn (only to re-make the articles' images):
 python core/statcast_correlation.py --mode pitching --download 60   # downloads C3D into data/raw/
 python body_efficiency/body_efficiency_analysis.py && python body_efficiency/efficient_thrower_gif.py
 python core/statcast_correlation.py --mode hitting --download 40

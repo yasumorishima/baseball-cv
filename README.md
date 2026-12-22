@@ -2,19 +2,32 @@
 
 ## ひと目でわかる（野球ファン向けの説明）
 
-**問い:** 腕の振りの速さが同じ投手でも、球速が 10 mph（約 16 km/h）も違うのはなぜか？ バットの速さが同じ打者でも、打球の速さが大きく違うのはなぜか？
+**問い:** 球の速い投手、打球の速い打者は、体の動きの何が違うのか？
 
-**やったこと:** 研究用に公開されているモーションキャプチャ（体に付けた印の動きをカメラで 3D に記録したデータ、OpenBiomechanics Project）から、投手 60 人・打者 40 人の体の動きを棒人間として再現し、関節の角度や回る速さを数えました。
+**やったこと:** 研究用に公開されているモーションキャプチャ（体に付けた印の動きをカメラで 3D に記録したデータ、OpenBiomechanics Project）の**投手 100 人・打者 98 人**（投球 411 球・スイング 677 本。測定に欠けのある打者 2 人は動きの比較から除外）を使い、どの動きが球の速さと関係するかを調べました。調べ方と判定の決まりは、結果を見る前に[文書で固定](body_efficiency/SPEED_MODEL_PLAN.md)しています。
 
 <p align="center"><img src="data/output/skeleton_pitching_anim.gif" alt="投球動作を 3D の棒人間で再現したアニメーション" width="420"></p>
 
-> **訂正（2026-12-22）:** これまでここに書いていた結論（「腕の速さが同じでも 10 mph 違うのは体の使い方の差」「バットの速さでは打球速度をほとんど説明できず、体重移動が最大の要因」）は、計算に誤りがあり取り下げます。
-> - 打者の「バットの速さ」は手首の速さでした。配布元が実測したバット速度を使うと、同じ人たち（照合できた 38 人）で打球速度の差の 63% を説明できます（手首の速さでは 10%）。
-> - 「体重移動で説明力が 0.17 → 0.55 に上がる」は、途中で対象が 40 人から 27 人に減っていたための見かけの伸びでした。同じ 27 人で比べると 0.49 → 0.55 で、別の人に当てはめる計算では 0.24 → 0.31 です。
-> - 「上位 20% と下位 20% の差」は、球の速さそのものを使って分けた組なので、差が出るのは当然で、体の使い方の証拠にはなりません。
-> - 投手の踏み出し幅は、足が着いた瞬間の検出が不正確で、配布元の値とあまり一致しません（相関 0.43）。
->
-> 投手 100 人・打者 98 人の全員と、配布元の実測値を使って分析をやり直しています。公開済みの記事にも同じ誤りがあります。
+**わかったこと:**
+
+1. **球の速さの違いの約 7 割は、腕やバットの速さの違いで説明できる。** 投手は腕の速さだけで 68%、打者はバットの速さだけで 70%。バットが 1 mph 速い打者は、打球が平均 1.2 mph 速い。腕もバットも球を直接動かすので、これは当然に近い結果です。知りたいのは、その先の体の動きです。
+
+<p align="center"><img src="data/output/body_efficiency/speed_vs_ball.png" alt="腕の速さと球速、バットの速さと打球の速さの散布図" width="820"></p>
+
+2. **投手で関係を確認できた動きは 3 つ。** 胸の回転が速い人、腕が大きくしなる人、踏み出し足が地面を押す力の強い人ほど、球が速い（ほかの動きと体格をそろえて、標準的な幅でそれぞれ 1.7・1.6・1.3 mph の差）。
+3. **踏み出し足の力は、腕の速さが同じ人どうしで比べても差が残る（約 1 mph）。** 着地の瞬間の衝撃を除いて比べ直しても残りました。胸の回転と腕のしなりは、腕の速さをそろえると差を確認できなくなるので、腕を速くすることを通じて関係していると考えられます。
+4. **踏み出し幅は、投手でも打者でも、球の速さとの関係を確認できませんでした。**
+5. **打者は、どの動きが効いているのかを絞り込めませんでした。** 胸や腰の回転が速い打者ほど打球も速いのですが、これらの動きは互いに連動していて、1 つずつの分は分けられません。バットの速さがわかっていれば、体の動きを足しても打球の速さの予測は良くなりません。
+
+<p align="center"><img src="data/output/body_efficiency/speed_effects.png" alt="体の動きごとの、球の速さとの関係の大きさと確かさ" width="900"></p>
+
+**2 人を見比べても、理由はわからない。** 下の 2 人は腕の速さも体格もほぼ同じですが、踏み出し足の力が弱い左の投手のほうが 2.5 mph 速い。100 人の傾向とは逆です。同じ条件で選べる 30 組のうち、力の強いほうが速いのは 20 組でした。
+
+<p align="center"><img src="data/output/body_efficiency/lead_leg_pair.gif" alt="腕の速さと体格がほぼ同じ 2 人の投手の動きと、踏み出し足が地面を押す力" width="640"></p>
+
+**注意:** 一つの施設で一度ずつ測ったデータです。「関係がある」であって「その動きを変えれば速くなる」という意味ではありません。「確認できなかった」も「関係がない」という証明ではありません。
+
+> **訂正（2026-12-22）:** 以前ここにあった「腕の速さが同じでも体の使い方で 10 mph 違う」「バットの速さより体重移動が大事」という結論は、計算の誤りがあったため取り下げました。[何が間違っていたか](#what-was-withdrawn-2026-12-22)。公開済みの記事にも同じ誤りがあります。
 
 **自分の動画でも:** スマホで撮った投球・スイングの動画から、棒人間の線だけの動画と関節の角度を作れます（元の映像は保存しません。使い方と、どこまで信頼できるかは下の [Your own video](#your-own-video-pitcher-or-batter)）。
 
@@ -23,8 +36,8 @@
 ```mermaid
 flowchart LR
   A[モーションキャプチャ<br>または自分の動画] --> B[棒人間<br>関節の角度・速さ]
-  B --> C[投手 60 人 / 打者 40 人の<br>特徴を表に]
-  C --> D[球速・打球速度との関係<br>グラフ・アニメ]
+  B --> C[投手 100 人 / 打者 98 人の<br>動きを表に]
+  C --> D[球の速さとの関係<br>グラフ・アニメ]
 ```
 
 データの利用条件: OpenBiomechanics のデータと、それから作ったもの（`data/` 以下すべて）は CC BY-NC-SA 4.0（出典表示・非営利・同じ条件で共有）。詳しくは下の License Disclaimer を参照してください。
@@ -41,19 +54,19 @@ Biomechanical skeleton analysis pipeline for baseball pitching and hitting motio
 | | `video_pose/skeleton_video.py` | MediaPipe Pose detection on video → skeleton overlay & keypoint CSV |
 | | `core/skeleton_analysis.py` | Joint angle & angular velocity extraction from C3D data |
 | **Your own video** | `video_pose/video_pose.py` | Pitcher or batter clip (e.g. a phone) → **skeleton-lines-only** video + 2D joint angles, sides and rough events ([below](#your-own-video-pitcher-or-batter)) |
-| **Pitching Analysis** | `core/statcast_correlation.py --mode pitching` | Feature extraction: 100 biomechanical features across 60 pitchers |
-| | `body_efficiency/body_efficiency_analysis.py` `body_efficiency/efficient_thrower_gif.py` | **Efficient throwing**: withdrawn 2026-12-22, being redone |
-| **Hitting Analysis** | `core/statcast_correlation.py --mode hitting` | Feature extraction: biomechanical features across 40 hitters |
-| | `body_efficiency/body_efficiency_hitting.py` `body_efficiency/efficient_hitter_gif.py` | **Efficient hitting**: withdrawn 2026-12-22, being redone |
+| **Ball speed analysis** | `body_efficiency/build_speed_features.py` | One row per trial for all 100 pitchers / 98 hitters, from OBP's own measurements |
+| | `body_efficiency/speed_model.py` | What goes with pitch speed / exit velocity: pre-registered, cross-validated, between people and inside the same person ([below](#what-goes-with-ball-speed)) |
+| | `body_efficiency/plot_speed_model.py` | The figures and the GIF |
+| **Earlier exploration** | `core/statcast_correlation.py`, `lead_leg_block/`, `head_stability/`, `body_efficiency/movement_quality_chain.py` | First pass on 60 pitchers / 40 hitters. Uses our own foot strike detector, which is inaccurate for pitchers ([details](#what-was-withdrawn-2026-12-22)): do not quote its numbers |
 
 ### Folders
 
 | Folder | What is in it |
 |--------|---------------|
 | `core/` | Shared C3D code: loading, skeleton, joint angles, features (`statcast_correlation.py`), `paths.py` |
-| `body_efficiency/` | Efficient throwing / hitting models and their GIFs, movement-quality chain |
-| `lead_leg_block/` | Lead-leg block (front-leg brace) analyses and GIFs |
-| `head_stability/` | Head stability analyses |
+| `body_efficiency/` | Ball speed analysis (`speed_model.py`, plan, figures); the withdrawn efficient throwing / hitting scripts |
+| `lead_leg_block/` | Lead-leg block (front-leg brace) analyses and GIFs (earlier exploration) |
+| `head_stability/` | Head stability analyses (earlier exploration) |
 | `video_pose/` | Your own video (`video_pose.py`) and every check of it (validation, Penn Action, TU Delft, Claude labels) |
 | `data/output/<folder>/` | What each folder's scripts write |
 | `data/output/` (top level) | Only the images that articles and the profile page link to by URL; they stay here so those links keep working |
@@ -62,6 +75,8 @@ Biomechanical skeleton analysis pipeline for baseball pitching and hitting motio
 Run scripts from the repository root, e.g. `python body_efficiency/efficient_thrower_gif.py`.
 
 ## Articles
+
+The pitching and hitting articles contain the conclusions withdrawn on 2026-12-22; this README is the current version.
 
 | Section | Title | Links |
 |---------|-------|-------|
@@ -134,7 +149,7 @@ Joint angles (how much each joint opens/closes) and angular velocities (how fast
 | Trunk Rotation | 0.0° | 58.0° | 57.9° |
 | Knee Flexion (R) | 99.1° | 163.8° | 64.7° |
 
-Elbow flexion spans ~106° — the arm goes from nearly straight at extension to sharply bent near max external rotation, then extends again at release. Trunk rotation (58°) appears modest by comparison, but emerges as the strongest correlate of pitch velocity in the pitching analysis.
+Elbow flexion spans ~106° — the arm goes from nearly straight at extension to sharply bent near max external rotation, then extends again at release.
 
 **Angular Velocities — when does each joint move fastest?**
 
@@ -142,102 +157,85 @@ Elbow flexion spans ~106° — the arm goes from nearly straight at extension to
 
 The time-series shows each joint's rotational speed per frame. This reveals the proximal-to-distal kinematic sequence: hips and trunk rotate first, followed by the shoulder, then elbow and wrist.
 
-**Pitch speed correlation (16 pitchers, pitching analysis preview):**
-
-| Feature | r | p-value |
-|---------|---|---------|
-| Peak Trunk Angular Velocity | 0.119 | 0.673 |
-| Peak Elbow Angular Velocity | 0.094 | 0.739 |
-| Peak Shoulder Abduction | 0.180 | 0.520 |
-| **Trunk Rotation Range** | **0.425** | **0.114** |
-
-With 16 samples the p-values don't reach significance, but trunk rotation range shows the strongest correlation (r=0.425). The full pitching analysis expands this with 60 pitchers.
-
 > 📝 [3D Skeleton Detection from Baseball Motion Capture Data](https://zenn.dev/shogaku/articles/baseball-cv-skeleton-biomechanics) (Zenn · [DEV.to](https://dev.to/yasumorishima/3d-skeleton-detection-from-baseball-motion-capture-data-with-driveline-c3d-29ja))
 
 ---
 
-### Pitching Analysis: Efficient Throwing
+### What goes with ball speed
 
-> **Withdrawn (2026-12-22):** the conclusions of this section do not hold (see the correction at the top). The analysis is being redone on all 100 pitchers / 98 hitters with the measured bat speed. The text below is kept only until then.
+All 411 pitches of 100 pitchers and 677 swings of 98 hitters. Questions, variables, statistics and decision rules were fixed in
+[`SPEED_MODEL_PLAN.md`](body_efficiency/SPEED_MODEL_PLAN.md) before the model was run; it was run once; later corrections and additions are listed there and marked "post hoc" here. One row per person (mean of their
+trials); models that are compared use the same people. "Predicted" = 10-fold cross-validated R², i.e. for people not used in the fit.
 
-60 Driveline OBP pitchers analyzed. **Finding**: Pitchers with identical arm speed (24–26 m/s) vary by 13 mph in pitch speed. Four independent body mechanics factors explain 17.8% additional variance beyond arm speed alone.
+| | Pitchers (pitch speed) | Hitters (exit velocity) |
+|---|---|---|
+| People | 100 | 97 (first three rows), 96 (rest) |
+| Arm / bat speed alone, R² [95 % CI] | **0.68** [0.56, 0.78] | **0.70** [0.59, 0.82] |
+| Predicted | 0.67 | 0.68 |
+| Spread between people with the same arm / bat speed (SD) | 2.7 mph | 3.7 mph |
+| + body size | predicted 0.65 | predicted 0.68 |
+| + body size + all movements | predicted **0.69** (block p = 0.0006) | predicted 0.67 (p = 0.28) |
+| Body size only → + all movements, without arm / bat speed | predicted 0.02 → **0.35** (p = 0.0001) | predicted 0.15 → **0.23** (p = 0.001) |
 
-**5-Component Model (R² = 0.669 vs 0.491 arm-speed-only):**
+**Pitchers: difference in pitch speed for +1 SD of each movement** (mph, 95 % CI; bold = Holm-adjusted p < 0.05)
 
-| Component | R² Added | Physical Meaning |
-|-----------|----------|-----------------|
-| Arm speed + height | 0.491 | Baseline: wrist linear speed |
-| + Stride (translational) | +0.038 | Forward momentum delivered to ball |
-| + Leg lift (elastic) | +0.036 | Elastic loading in the back leg |
-| + Arm chain pattern | +0.028 | Does body drive the elbow vs arm self-generating? |
-| + Knee smoothness | **+0.077** | Smooth lead leg = body drives arm (pelvis/arm ratio) |
+| Movement (1 SD) | Same body size and other movements | Also same arm speed |
+|---|---|---|
+| Peak lead-leg ground force (0.30 body weights) | **+1.3** [0.6, 2.2] | **+1.0** [0.5, 1.6] |
+| Torso rotation speed (85 °/s) | **+1.7** [0.9, 2.7] | +0.7 [0.0, 1.4] |
+| Layback, shoulder external rotation (9.9°) | **+1.6** [0.8, 2.3] | +0.3 [−0.3, 0.9] |
+| Centre-of-mass speed (0.24 m/s) | +0.6 [−0.6, 1.7] | +0.3 [−0.5, 1.0] |
+| Hip-shoulder separation (6.5°) | +0.2 [−0.8, 1.1] | +0.2 [−0.5, 0.8] |
+| Lead-knee extension (11°) | +0.1 [−0.8, 1.1] | 0.0 [−0.6, 0.6] |
+| Stride length (5.6 % of height) | −0.1 [−1.3, 1.2] | −0.3 [−1.0, 0.5] |
+| Pelvis rotation speed (91 °/s) | −0.2 [−1.1, 0.6] | +0.2 [−0.3, 0.8] |
 
-**Same arm speed → 10.3 mph gap (Q1=79 mph vs Q5=89 mph):**
+- **Lead-leg force** goes with pitch speed beyond arm speed. Post hoc: without the landing impact (peak from 50 ms after foot plant to
+  release) it is +1.1 [0.5, 1.7] mph at the same arm speed, Holm p = 0.002; with the mean of the last 80 ms, +0.8 [0.3, 1.4], Holm p = 0.03
+  (98 pitchers: in two sessions the force plate clock is out of step with the markers; with those two included it was not shown).
+- **Torso rotation and layback** stop showing once arm speed is held equal, consistent with working through the arm. Both go with arm speed
+  itself (Holm p = 0.02 and 0.0008); with age and playing level added, only layback does (torso rotation Holm p = 0.10, post hoc).
+- **Hitters:** the movements together go with exit velocity (p = 0.001) and with bat speed (p = 0.001), but no single one passes when the others are
+  held equal. One at a time (post hoc, same body size only): torso rotation +2.2, pelvis rotation +1.7, centre-of-mass speed +1.6,
+  lead-leg force +1.6 mph pass (Holm p < 0.05); stride +0.5 and separation +0.7 do not.
+- **Pitchers one at a time** (post hoc): torso rotation +2.0, layback +1.9, lead-leg force +1.8, hip-shoulder separation +1.3 pass; stride +1.0,
+  centre-of-mass speed +1.0, knee extension +1.1 and pelvis rotation +0.3 do not.
+- The three confirmed relations with pitch speed stay when age and playing level are added. With each hitter's best swing instead of the mean, the
+  hitters' movement block beyond bat speed reaches p = 0.03 (predicted 0.72 → 0.73); the planned result stays "not shown".
 
-![Efficient Throwing Story](data/output/efficient_throwing_story.png)
+**Inside the same person** (402 pitches of 99 pitchers, 626 swings of 95 hitters): the only variable that goes with a faster ball is arm speed (+0.2 mph per
+SD) and bat speed (+0.9 mph per SD). Everything measured explains only 14 % / 7 % of the trial-to-trial differences. Attack angle, impact
+position and incoming pitch speed were not shown to matter for hitters either (513 swings).
 
-**Q1 vs Q5 body mechanics breakdown (arm speed 24.6 vs 24.7 m/s — virtually identical):**
+![Lead-leg force and pitch speed](data/output/body_efficiency/lead_leg_force.png)
 
-![Body Efficiency Breakdown](data/output/body_efficiency_breakdown.png)
+The two orange dots are the pitchers of the GIF at the top. They were chosen by a rule that does not use pitch speed (same handedness, arm
+speed within 0.2 m/s, height within 3 cm, mass within 5 kg, largest difference in force). In 20 of the 30 pairs that match this way, the
+pitcher with more force throws faster.
 
-**Skeleton animation** — Q1 (arm=26.6 m/s, pitch=80.8 mph, stride=0.30 m) vs Q5 (arm=25.0 m/s, pitch=91.8 mph, stride=0.89 m):
+**Limits:** one lab, one session per person, mostly college players; observational, so no claim that changing a movement changes ball
+speed. "Not shown" is not "no effect": see the intervals.
+Movements that go together (stride and centre-of-mass speed; pelvis and torso rotation) are hard to separate. Arm speed is the wrist's peak
+speed just before release, with the ball still in the hand, so its link with pitch speed is close to mechanical; it also flattens at
+high arm speeds (post hoc, p = 0.007). The bat speed relation had been seen before the plan was written (stated there).
+All numbers: [`speed_model.json`](data/output/body_efficiency/speed_model.json).
 
-![Efficient Thrower Comparison](data/output/efficient_thrower_comparison.gif)
+### What was withdrawn (2026-12-22)
 
-> **Knee smoothness** (suppressor variable): 単純相関では r=+0.12（速い腕 = 膝も激しい）だが、腕速度を同じにして比較すると r=−0.45\*\*\* — 滑らかな膝の動きは「腕が自分で速度を作る」のではなく「体幹が腕を振り回している」状態を示す。骨盤/腕速度比が17%高い。
+The earlier "efficient throwing" (R² 0.49 → 0.67) and "efficient hitting" (R² 0.16 → 0.60) results, on 60 pitchers and 40 hitters:
 
-> **短いストライドの根本原因**: アンクルブレーキング（着地後の足の急減速）が低い（Q1: 0.06 vs Q5: 3.58 m/s²）→ 着地した足が安定した台座を作れない → ストライドが制限される（r=+0.55\*\*\*）。「足が地面に刺さる」感覚がないと前への勢いが腕に伝わらない。
+- **"Bat speed" was wrist speed.** It correlates only 0.37 with OBP's measured bat speed (38 matched hitters). Measured bat speed explains
+  63 % of exit velocity on those same hitters; the wrist speed, 10 %.
+- **The steps compared different people.** Adding stride dropped the hitters from 40 to 27. On the same 27, stride moves R² from 0.49 to
+  0.55, not 0.17 to 0.55 (5-fold cross-validated: 0.24 → 0.31).
+- **The groups were split on the outcome.** "Top 20 % vs bottom 20 %" was sorted by how fast the ball was for the arm / bat speed, so a gap was
+  guaranteed and says nothing about mechanics.
+- **Foot strike was detected too early** in pitchers: median 125 ms before OBP's force-plate time, within 30 ms in only 24 of 58 pitches. Stride, braking
+  and "lead leg" values depend on it (stride correlates 0.43 with OBP's).
 
-> 📝 [Why Two Pitchers with the Same Arm Speed Differ by 10 mph](https://zenn.dev/shogaku/articles/baseball-cv-efficient-throwing) (Zenn · [DEV.to](https://dev.to/yasumorishima/why-two-pitchers-with-the-same-arm-speed-differ-by-10-mph-a-motion-capture-analysis-ljk))
+The scripts and images stay in the repository because published articles link to the images.
 
 ---
-
-### Hitting Analysis: Efficient Hitting
-
-> **Withdrawn (2026-12-22):** the conclusions of this section do not hold (see the correction at the top). The analysis is being redone on all 100 pitchers / 98 hitters with the measured bat speed. The text below is kept only until then.
-
-40 Driveline OBP hitters analyzed. **Finding**: Bat speed alone barely predicts exit velocity (R²=0.097). Adding weight transfer (stride) alone jumps R² to 0.550 (+0.378) — the single largest factor. The top 20% of body efficiency hitters produce 20.9 mph more exit velocity despite having *lower* bat speed than the bottom 20%.
-
-**4-Component Model (R² = 0.159 → 0.599):**
-
-| Component | R² | Added | Physical Meaning |
-|-----------|-----|-------|-----------------|
-| Bat speed + height | 0.159 | baseline | Wrist linear speed at contact |
-| + Hip rotation | 0.173 | +0.014 | Trunk rotational velocity driving the swing |
-| **+ Weight transfer** | **0.550** | **+0.378** | **Stride length — forward momentum into the ball** |
-| + Lead leg block | 0.599 | +0.048 | Ankle braking creates a stable base to rotate around |
-
-> **Weight transfer dominates**: stride length adds 37.8% of explained variance in a single step. A longer, controlled stride channels the body's forward momentum into rotational power at contact.
-
-**Q5 hitters produce 18.6 mph more — at similar bat speed and body size:**
-
-| Group | Bat speed | Height | Weight | Exit velocity | Gap |
-|-------|-----------|--------|--------|--------------|-----|
-| Q1 (bottom 20%) | 9.42 m/s | 70.8 in | 196.0 lb | 79.8 mph | — |
-| Q5 (top 20%) | 9.04 m/s | **69.9 in** | **191.9 lb** | **98.4 mph** | **+18.6 mph** |
-
-The efficiency score controls for bat speed, height, and weight together — so Q1/Q5 groups are matched on physique. Q5 hitters are actually *shorter and lighter* yet produce 18.6 mph more exit velocity. The gap is mechanics, not size.
-
-**Story plot** (scatter colored by hip rotation speed | R² staircase | Q1–Q5 bars):
-
-![Efficient Hitting Story](data/output/efficient_hitting_story.png)
-
-**Body mechanics breakdown** (Q1 vs Q5 z-scores at virtually identical bat speed):
-
-![Body Efficiency Hitting Breakdown](data/output/body_efficiency_hitting_breakdown.png)
-
-**Skeleton animation** — Q1 (bat=7.23 m/s, exit vel=74.6 mph, stride=0.72 m) vs Q5 (bat=7.80 m/s, exit vel=97.2 mph, stride=0.99 m):
-
-![Efficient Hitter Comparison](data/output/efficient_hitter_comparison.gif)
-
-Red = lead leg (front foot/stride leg). Orange star = foot strike landing point. Both clips are aligned to foot strike.
-
-> **Body Efficiency Score**: Residual of exit velocity after controlling for bat speed, height, and weight together. A score of +9.70 mph means this hitter produces 9.7 mph *more* exit velocity than a hitter of the same size and bat speed — purely from body mechanics.
-
-> **Root cause of short stride**: low ankle braking deceleration → foot fails to create a stable braking base → stride is curtailed → less forward momentum transfers into rotation at contact.
-
-> 📝 [Why Two Hitters with the Same Bat Speed Differ by 20 mph in Exit Velocity](https://zenn.dev/shogaku/articles/baseball-cv-hitting-frontleg) (Zenn · [DEV.to](https://dev.to/yasumorishima/does-exit-velocity-come-from-the-front-foot-exploring-driveline-motion-capture-data-4d40))
 
 ## Your own video (pitcher or batter)
 
@@ -693,19 +691,14 @@ python video_pose/skeleton_video.py --input data/videos/batting.mp4
 python core/skeleton_analysis.py --mode pitching
 python core/skeleton_analysis.py --mode hitting
 
-# Pitching Analysis: feature extraction (downloads C3D files, builds features_pitching.csv)
+# Ball speed analysis (all people; the zips are ~155 MB)
+python body_efficiency/build_speed_features.py --cache data/cache
+python body_efficiency/speed_model.py                       # ~20 s
+python body_efficiency/plot_speed_model.py --cache data/cache
+
+# Earlier exploration: feature extraction (downloads C3D files)
 python core/statcast_correlation.py --mode pitching --download 60
-
-# Pitching Analysis: body efficiency (scatter plots + R2 breakdown + skeleton animation)
-python body_efficiency/body_efficiency_analysis.py
-python body_efficiency/efficient_thrower_gif.py
-
-# Hitting Analysis: feature extraction
 python core/statcast_correlation.py --mode hitting --download 40
-
-# Hitting Analysis: body efficiency
-python body_efficiency/body_efficiency_hitting.py
-python body_efficiency/efficient_hitter_gif.py
 ```
 
 ## Data Sources & Credits
