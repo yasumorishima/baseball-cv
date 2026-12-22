@@ -31,7 +31,7 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   non-commercial, cached in ~/.cache/video_pose). Validation `validate_body3d_obp.py` (rule committed first, 972ecc9): 2D → 3D mean RMSE elbow
   28-31 → 15-18°, trunk 24 → 9° (second run, after the target direction was changed to the widest 3D stride, a8bf26b; first run kept in the
   JSON); knee stays 2D; elbow at release at 30 fps is not usable. Without the option outputs are byte-identical (one swing clip).
-  video-pose-eval `analyze.py` does not pass `--body3d` yet.
+  video-pose-eval `analyze.py` passes `--body3d` for new clips since the same day (owner: yes); `--tilt` = camera tilt, ask the owner for it.
 
 ## What this is
 Scripts are grouped by analysis (since 2026-12-06; README "Folders"): `core/` (shared C3D code; `statcast_correlation.py` downloads C3D trials and builds `data/output/core/features_*.csv`; `paths.py` holds the data paths), `body_efficiency/` (`speed_model.py` = the current ball speed analysis, its README lists the withdrawn scripts), `lead_leg_block/` (`llb_*.py`), `head_stability/`, `video_pose/` (`video_pose.py`, its validation and Claude-label checks, `skeleton_video.py` MediaPipe demo). Each writes into `data/output/<its folder>/`. Run from the repository root (`python video_pose/video_pose.py ...`); tests find `video_pose/` through `tests/conftest.py`; video-pose-eval `analyze.py` looks in `video_pose/` first.
@@ -57,7 +57,7 @@ Scripts are grouped by analysis (since 2026-12-06; README "Folders"): `core/` (s
 Waiting for the owner: a pitching clip **with a ball** (owner, 2026-12-01: "next time"). When it comes, run video-pose-eval `analyze.py`
 on it at once (saves it in `videos/` with clips.csv + labels.csv rows), then `claude_label.py <clip_id>`, commit, ask the owner to label it with
 `label.html`, then evaluate the release estimate (peak wrist speed) against those labels. Recommended filming: one throw per clip, side-on, tripod,
-whole body, slow motion if possible.
+whole body, 60 fps or more (slow motion if possible), and the camera's tilt noted (phone level app; for `--tilt`).
 Profile README (owner, 2026-12-02): add no video_pose numbers yet (motion-capture numbers alone would read as phone
 accuracy); once the ball clip is labelled and evaluated, add one line with the real-clip result next to the
 video-pose-eval link, with its bad cases (30 fps long shutter, behind views).
