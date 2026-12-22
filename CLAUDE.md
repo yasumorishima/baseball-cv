@@ -27,6 +27,11 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   pitchers: torso rotation, layback (through arm speed), lead-leg force (also at equal arm speed and without the landing impact);
   hitters: movements as a block only, not separable; stride: not shown in either.
   Never quote the old numbers, never split groups on the outcome, compare models on the same people, report cross-validated R².
+- 2026-12-22 (cloud, owner: yes to the 3D model in video_pose): `--body3d [--tilt DEG]` (`video_pose/body3d.py`, InstantHMR, weights
+  non-commercial, cached in ~/.cache/video_pose). Validation `validate_body3d_obp.py` (rule committed first, 972ecc9): 2D → 3D mean RMSE elbow
+  28-31 → 15-18°, trunk 24 → 9° (second run, after the target direction was changed to the widest 3D stride, a8bf26b; first run kept in the
+  JSON); knee stays 2D; elbow at release at 30 fps is not usable. Without the option outputs are byte-identical (one swing clip).
+  video-pose-eval `analyze.py` does not pass `--body3d` yet.
 
 ## What this is
 Scripts are grouped by analysis (since 2026-12-06; README "Folders"): `core/` (shared C3D code; `statcast_correlation.py` downloads C3D trials and builds `data/output/core/features_*.csv`; `paths.py` holds the data paths), `body_efficiency/` (`speed_model.py` = the current ball speed analysis, its README lists the withdrawn scripts), `lead_leg_block/` (`llb_*.py`), `head_stability/`, `video_pose/` (`video_pose.py`, its validation and Claude-label checks, `skeleton_video.py` MediaPipe demo). Each writes into `data/output/<its folder>/`. Run from the repository root (`python video_pose/video_pose.py ...`); tests find `video_pose/` through `tests/conftest.py`; video-pose-eval `analyze.py` looks in `video_pose/` first.
