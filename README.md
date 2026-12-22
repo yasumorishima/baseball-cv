@@ -8,13 +8,13 @@
 
 <p align="center"><img src="data/output/skeleton_pitching_anim.gif" alt="投球動作を 3D の棒人間で再現したアニメーション" width="420"></p>
 
-**わかったこと（下の Results の要約）:**
-- 投手: 腕の速さ（と身長）で説明できる球速の差は約半分（R² 0.49。R² は「どれだけ説明できたか」を 0〜1 で表す数）。踏み出し幅・足の上げ方・腕への力の伝わり方・膝の動きの滑らかさを加えると 0.67 まで上がりました。腕の速さが同じくらいでも、下位 20% と上位 20% で平均球速は 79 mph と 89 mph。
-- 打者: バットの速さ（と身長）では打球速度はあまり説明できず（R² 0.16）、腰の回転と体重移動（踏み出し）を加えると 0.55、前足のブレーキを加えると 0.60 に上がりました。体の使い方の上位 20% は、下位 20% より体格が小さくても打球が約 19 mph 速い。
-
-**左が下位 20%、右が上位 20% の投手（腕の速さはほぼ同じ）:**
-
-<p align="center"><img src="data/output/efficient_thrower_comparison.gif" alt="腕の速さが同じ 2 人の投手の動きを並べたアニメーション" width="640"></p>
+> **訂正（2026-12-22）:** これまでここに書いていた結論（「腕の速さが同じでも 10 mph 違うのは体の使い方の差」「バットの速さでは打球速度をほとんど説明できず、体重移動が最大の要因」）は、計算に誤りがあり取り下げます。
+> - 打者の「バットの速さ」は手首の速さでした。配布元が実測したバット速度を使うと、同じ人たち（照合できた 38 人）で打球速度の差の 63% を説明できます（手首の速さでは 10%）。
+> - 「体重移動で説明力が 0.17 → 0.55 に上がる」は、途中で対象が 40 人から 27 人に減っていたための見かけの伸びでした。同じ 27 人で比べると 0.49 → 0.55 で、別の人に当てはめる計算では 0.24 → 0.31 です。
+> - 「上位 20% と下位 20% の差」は、球の速さそのものを使って分けた組なので、差が出るのは当然で、体の使い方の証拠にはなりません。
+> - 投手の踏み出し幅は、足が着いた瞬間の検出が不正確で、配布元の値とあまり一致しません（相関 0.43）。
+>
+> 投手 100 人・打者 98 人の全員と、配布元の実測値を使って分析をやり直しています。公開済みの記事にも同じ誤りがあります。
 
 **自分の動画でも:** スマホで撮った投球・スイングの動画から、棒人間の線だけの動画と関節の角度を作れます（元の映像は保存しません。使い方と、どこまで信頼できるかは下の [Your own video](#your-own-video-pitcher-or-batter)）。
 
@@ -42,9 +42,9 @@ Biomechanical skeleton analysis pipeline for baseball pitching and hitting motio
 | | `core/skeleton_analysis.py` | Joint angle & angular velocity extraction from C3D data |
 | **Your own video** | `video_pose/video_pose.py` | Pitcher or batter clip (e.g. a phone) → **skeleton-lines-only** video + 2D joint angles, sides and rough events ([below](#your-own-video-pitcher-or-batter)) |
 | **Pitching Analysis** | `core/statcast_correlation.py --mode pitching` | Feature extraction: 100 biomechanical features across 60 pitchers |
-| | `body_efficiency/body_efficiency_analysis.py` `body_efficiency/efficient_thrower_gif.py` | **Efficient throwing**: 5-component model (R²=0.491→0.669), same arm speed → 10 mph gap |
+| | `body_efficiency/body_efficiency_analysis.py` `body_efficiency/efficient_thrower_gif.py` | **Efficient throwing**: withdrawn 2026-12-22, being redone |
 | **Hitting Analysis** | `core/statcast_correlation.py --mode hitting` | Feature extraction: biomechanical features across 40 hitters |
-| | `body_efficiency/body_efficiency_hitting.py` `body_efficiency/efficient_hitter_gif.py` | **Efficient hitting**: 4-component model (R²=0.159→0.599), same bat speed → 20 mph gap |
+| | `body_efficiency/body_efficiency_hitting.py` `body_efficiency/efficient_hitter_gif.py` | **Efficient hitting**: withdrawn 2026-12-22, being redone |
 
 ### Folders
 
@@ -159,6 +159,8 @@ With 16 samples the p-values don't reach significance, but trunk rotation range 
 
 ### Pitching Analysis: Efficient Throwing
 
+> **Withdrawn (2026-12-22):** the conclusions of this section do not hold (see the correction at the top). The analysis is being redone on all 100 pitchers / 98 hitters with the measured bat speed. The text below is kept only until then.
+
 60 Driveline OBP pitchers analyzed. **Finding**: Pitchers with identical arm speed (24–26 m/s) vary by 13 mph in pitch speed. Four independent body mechanics factors explain 17.8% additional variance beyond arm speed alone.
 
 **5-Component Model (R² = 0.669 vs 0.491 arm-speed-only):**
@@ -192,6 +194,8 @@ With 16 samples the p-values don't reach significance, but trunk rotation range 
 ---
 
 ### Hitting Analysis: Efficient Hitting
+
+> **Withdrawn (2026-12-22):** the conclusions of this section do not hold (see the correction at the top). The analysis is being redone on all 100 pitchers / 98 hitters with the measured bat speed. The text below is kept only until then.
 
 40 Driveline OBP hitters analyzed. **Finding**: Bat speed alone barely predicts exit velocity (R²=0.097). Adding weight transfer (stride) alone jumps R² to 0.550 (+0.378) — the single largest factor. The top 20% of body efficiency hitters produce 20.9 mph more exit velocity despite having *lower* bat speed than the bottom 20%.
 
