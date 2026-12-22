@@ -111,8 +111,9 @@ def trunk_axis(J):
 
 
 def target_direction(J, up, arm, end=None):
-    """Horizontal unit vector back ankle -> front ankle where the ankles are furthest apart on the ground up to row `end`
-    (release). The foot-plant estimate was used first: from behind it comes late and the direction was wrong
+    """Horizontal unit vector back ankle -> front ankle where the ankles first come within 5 % of their largest distance on
+    the ground up to row `end` (release), i.e. around the landing. The largest distance itself can come after the back foot has left the
+    ground and swung round: 25 deg off on the OBP iPhone clip (seen 2026-12-22 because the ball showed the real direction). The foot-plant estimate was used first: from behind it comes late and the direction was wrong
     (validate_body3d_obp.py, first run); this rule was chosen on the development cameras 17 and 21. None if not seen."""
     back, front = (15, 16) if arm == "left" else (16, 15)
     d = J[:, front] - J[:, back]
@@ -120,7 +121,7 @@ def target_direction(J, up, arm, end=None):
     n = np.linalg.norm(d, axis=1)[:None if end is None else end + 1]
     if not np.isfinite(n).any() or np.nanmax(n) == 0:
         return None
-    i = int(np.nanargmax(n))
+    i = int(np.flatnonzero(n >= 0.95 * np.nanmax(n))[0])
     return d[i] / n[i]
 
 

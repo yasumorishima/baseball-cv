@@ -36,6 +36,11 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   `world3d.py`) makes an interactive 3D replay page from a `--body3d` output folder; sample GIF from the OBP iPhone throw. `body3d.npz` now has 23 joints
   (head, feet). Validated: stride within 0.15 m with `--height`; hip speed and hand height are not usable, never show them. Missing against that post: several
   people, field position from the lines, ball. Broadcast video stays out (MLB terms).
+- 2026-12-22 (cloud, owner: yes to the ball): `--ball` (`video_pose/ball.py`, fixed camera, 100+ fps) finds the ball and takes the release from it; pre-registered
+  test 4581160, run once: 18 of 20 unseen TU Delft clips, median 0 ms, largest 12.5 (wrist speed 21 ms early). Ball SPEED FAILED (21.6-34.6 against 28.0 m/s): never show
+  or quote it. The replay draws the ball as far as it was seen. The ball also exposed an error: `target_direction` took the stride after the back
+  foot had swung round (25 deg off on the iPhone clip); now taken at the landing, both 8-camera validations rerun. The replay shows trunk tilt only with
+  `--tilt` (the 47 deg first shown for the iPhone clip was wrong). This OBP pitcher strides 24 deg away from the ball's direction (Theia): stride is not the target line.
 
 ## What this is
 Scripts are grouped by analysis (since 2026-12-06; README "Folders"): `core/` (shared C3D code; `statcast_correlation.py` downloads C3D trials and builds `data/output/core/features_*.csv`; `paths.py` holds the data paths), `body_efficiency/` (`speed_model.py` = the current ball speed analysis, its README lists the withdrawn scripts), `lead_leg_block/` (`llb_*.py`), `head_stability/`, `video_pose/` (`video_pose.py`, its validation and Claude-label checks, `skeleton_video.py` MediaPipe demo). Each writes into `data/output/<its folder>/`. Run from the repository root (`python video_pose/video_pose.py ...`); tests find `video_pose/` through `tests/conftest.py`; video-pose-eval `analyze.py` looks in `video_pose/` first.

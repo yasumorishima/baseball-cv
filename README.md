@@ -275,13 +275,17 @@ The scripts and images stay in the repository because published articles link to
 - 1 人・1 球での確認です。打者では確かめていません。
 
 #### 3D リプレイ画面（`replay3d.py`、2026-12-22 追加）
-<p align="center"><img src="data/output/video_pose/replay3d.gif" alt="iPhone 1台の動画から作った投球の3Dリプレイ。足が着いた瞬間とリリースで止まり、歩幅と体の傾きを表示する" width="820"></p>
+<p align="center"><img src="data/output/video_pose/replay3d.gif" alt="iPhone 1台の動画から作った投球の3Dリプレイ。足が着いた瞬間に止まって歩幅を表示し、ボールが手から離れて飛ぶ" width="820"></p>
 
-動画 1 本から、好きな向きに回せる 3D の画面を作ります。足が着いた瞬間とリリースで自動で止まり、歩幅と体の傾きを表示します。
+動画 1 本から、好きな向きに回せる 3D の画面を作ります。足が着いた瞬間とリリースで自動で止まり、歩幅などを表示します。
 上は、公開データの iPhone 動画（OpenBiomechanics Project）1 本だけから作ったものです。人形は共通の形で、本人の姿は出ません。
 
 - 身長を入れると、**歩幅は正解との差が 15 cm 以内**でした（正解 1.03〜1.05 m、8 方向で 0.89〜1.08 m。1 人・1 球）。
-- 腰や手の速さ、手の高さは正解と合わなかったので表示しません。**ボールは追跡していません。**
+- 体の傾きは、カメラの傾き（`--tilt`）を入れたときだけ表示します。上の動画は傾きが不明なので出していません。
+- **ボール（`--ball`、スローモーション専用）:** 手を離れた後のボールを見つけ、リリースの瞬間をボールから決めます。
+  試していない動画 20 本のうち 18 本で見つかり、ラベルとの差は中央値 0 ミリ秒、最大 12.5 ミリ秒でした（手の速さから決める方法は約 21 ミリ秒早い）。
+- **球速は表示しません。** 正解 28 m/s に対し、カメラの位置によって 22〜35 m/s とばらつき、先に決めた合格の基準を外れました。
+- 腰や手の速さ、手の高さも正解と合わなかったので表示しません。
 
 #### 他の人が映っていても大丈夫？
 <p align="center"><img src="data/output/video_pose/video_pose_tracking.gif" alt="左: これまでのルールは立っているだけの人を解析してしまう。右: 改良後は投げている人を追う" width="760"></p>
@@ -402,6 +406,24 @@ and camera tilt (`validate_world3d_obp.py`, [numbers](data/output/video_pose/wor
 position off by 0.08–0.23 m on average. Peak hip speed (1.4–6.2 m/s against 1.7) and hand height at release (0.4–0.9 m against 0.7) did not hold up and
 are not shown. The foot lock was chosen on this same throw. The page assumes the back foot is on the rubber; its drag before the plant is not shown. Batters: works, not checked.
 The iPhone example uses 183 cm, the height implied by the same pitcher's Theia leg length; its camera tilt is unknown.
+
+### The ball (`--ball`, `ball.py`)
+```bash
+python video_pose/video_pose.py --input my_pitch_240fps.mp4 --mode pitch --view side-glove --body3d --ball --tilt 5
+```
+Fixed camera, 100+ real frames per second. No trained model: small moving blobs, and among them the fast, steady path that leaves the throwing hand;
+the release is where that path is 0.17 body heights from the wrist. Without such a path nothing is reported and the release stays the wrist-speed estimate.
+Rules and pass marks were committed (4581160) before the test was run once (`ball_eval.py`, [numbers](data/output/video_pose/ball_eval.json)):
+
+| test | result | pass mark | |
+|---|---|---|---|
+| ball found, 20 unseen TU Delft clips (240 Hz) | 18 | 16 | pass |
+| release against Claude's labels, those 18 | median 0 ms, largest error 12.5 ms (wrist speed: 21 ms early, largest 29) | better than wrist speed | pass |
+| direction in 3D, OBP 8-camera throw, 4 of 6 unseen cameras with a stable solution | 3–8° off | 15° | pass |
+| ball speed, same 4 cameras | 21.6–34.6 m/s against 28.0 | within 15 % | **fail, not shown** |
+
+On that throw the ball was found by 5 of the 6 cameras and the release was 9–19 ms off on four of them and 48 ms on the one behind the pitcher, so film from the side.
+At 60 and 30 fps other movements were taken for the ball (development clips), so it does not run there. A ball in front of a white wall or lamps is lost (1 of 19 development clips).
 
 ### Compare with professional players (`compare_to_pros.py`)
 MLB broadcast video cannot be used here (MLB's terms forbid automated collection and derivative works), but OBP has

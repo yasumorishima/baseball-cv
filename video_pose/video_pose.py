@@ -41,6 +41,7 @@ import warnings
 
 import numpy as np
 
+import ball
 import body3d
 
 COCO_EDGES = [(5, 7), (7, 9), (6, 8), (8, 10), (5, 6), (11, 12), (5, 11), (6, 12), (11, 13), (13, 15), (12, 14),
@@ -586,6 +587,22 @@ def analyse(K, S, fps, mode, view=None):
                    "events": ev, "view": view}
 
 
+def add_ball(video, first, Kf, fps, info):
+    """Look for the ball after the release (ball.py). Found: it sets the release; the wrist-speed estimate is kept in the summary."""
+    ev = info["events"]
+    guess = ev["release_or_contact"]
+    peak = ev.get("wrist_peak", guess)
+    b = ball.find(video, first, Kf, info["active_arm"], peak, fps)
+    if b is None:
+        info["ball"] = {"found": False, "why": f"needs at least {ball.MIN_FPS} real frames per second (slow motion)" if fps < ball.MIN_FPS
+                        else "no fast, steady path away from the hand"}
+        return None
+    ev["wrist_peak"], ev["release_or_contact"] = peak, min(int(round(b["release"])), len(Kf) - 1)
+    info["ball"] = {"found": True, "release_row": round(b["release"], 2), "release_from_wrist": guess,
+                    "seen_rows": [int(b["rows"][0]), int(b["rows"][-1])], "frames_seen": len(b["rows"])}
+    return b
+
+
 def at_events(ev, A, first, fps):
     """Frame, time and every angle at each event (frame numbers of the original clip); flags are not events."""
     at = {}
@@ -656,7 +673,12 @@ def main():
                          "(about 0.4 s per frame per CPU core; weights 96 MB, non-commercial; see README)")
     ap.add_argument("--tilt", type=float, default=None,
                     help="with --body3d: degrees the camera points DOWN from level (up = negative); a phone's level app shows it")
+    ap.add_argument("--ball", action="store_true",
+                    help="pitcher, fixed camera, 100+ real fps: find the ball after the release and take the release from it "
+                         "(TU Delft test: 18 of 20 clips, median error 0 ms, largest 12.5; wrist speed: 21 ms early)")
     a = ap.parse_args()
+    if a.ball and a.mode != "pitch":
+        ap.error("--ball is for --mode pitch")
     if a.tilt is not None and (not a.body3d or not -90 < a.tilt < 90):
         ap.error("--tilt needs --body3d and an angle between -90 and 90")
     if a.fps is not None and a.fps <= 0:
@@ -672,6 +694,7 @@ def main():
     if len(K) == 0:
         raise SystemExit("no frame read")
     Kf, A, info = analyse(K, S, fps, a.mode, a.view)
+    flown = add_ball(a.input, first, Kf, fps, info) if a.ball else None
     if a.body3d:
         raw3, J3, up = add_body3d(a.input, first, [None if j is None else c[0][j] for c, j in zip(cands, sel)], fps, A,
                                   info, a.mode, a.tilt)
@@ -690,6 +713,10 @@ def main():
                         **({"bat": bat.astype(np.float32), "bat_estimated": bat_est} if bat is not None else {}))
     if a.body3d:
         np.savez_compressed(out / "body3d.npz", joints=raw3.astype(np.float32), up=up)  # metres, camera axes, unsmoothed
+    if flown is not None:
+        np.savez_compressed(out / "ball.npz", rows=flown["rows"], points=flown["points"], release=flown["release"])
+    elif a.ball:
+        (out / "ball.npz").unlink(missing_ok=True)  # of an earlier run
     # CSV: time, keypoints, angles
     cols = ["frame", "time_s"] + [f"kp{j}_{c}" for j in range(17) for c in ("x", "y", "score")] + list(A) + (["bat_knob_x", "bat_knob_y", "bat_end_x", "bat_end_y", "bat_estimated"] if bat is not None else [])
     rows = []
@@ -726,7 +753,11 @@ def main():
                    ["the lead foot was still moving at the wrist-speed peak: foot plant and release / contact are "
                     "unreliable (no throw or swing in this clip, or the throwing arm was picked wrong)."]
                    if a.mode == "pitch" and info["events"].get("plant_at_wrist_peak") else []) + (
-                   body3d_warnings(a.mode, a.tilt) if a.body3d else []),
+                   body3d_warnings(a.mode, a.tilt) if a.body3d else []) + (
+                   [f"--ball: not found ({info['ball']['why']}); release is still the wrist-speed estimate."]
+                   if a.ball and flown is None else []) + (
+                   ["--ball: release from the ball; from in front or behind it was 10-48 ms off on the 8-camera throw."]
+                   if flown is not None and a.view in ("home", "behind", "home45-arm", "home45-glove", "behind45-arm", "behind45-glove") else []),
                "note": "2D image angles from one camera; rough guide only. No video pixels are saved."}
     (out / "summary.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False) + "\n")
     print(json.dumps(summary, indent=1, ensure_ascii=False))
