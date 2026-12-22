@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3Dリプレイ</title>
+<meta name="claude:search" content="Interactive 3D replay of one baseball throw or swing made from a single video: a mannequin on a mound that can be rotated, played in slow motion and frozen at foot plant and release to read stride and trunk tilt. Motion analysis viewer.">
+<style>
+:root{--bg:#0c1720;--panel:#10202c;--line:#24394a;--ink:#eef4f7;--dim:#8fa5b3;--arm:#ff8a3d;--go:#4fd1a5}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;display:grid;
+grid-template:minmax(0,1fr) auto/minmax(0,1fr) 340px;grid-template-areas:"v s" "c s";overflow:hidden}
+#view{grid-area:v;position:relative;overflow:hidden;touch-action:none;cursor:grab}
+#view canvas{display:block}
+#side{grid-area:s;background:var(--panel);border-left:1px solid var(--line);padding:18px;overflow:auto;display:flex;flex-direction:column;gap:16px}
+#bar{grid-area:c;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid var(--line)}
+h1{font-size:18px;margin:0;line-height:1.35}h2{font-size:13px;color:var(--dim);font-weight:600;margin:0 0 6px}
+#cam{width:100%;background:#0a131a;border-radius:6px;display:block}
+button{font:inherit;color:var(--ink);background:#1a2f3e;border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;min-height:40px}
+button:hover{background:#234054}button[aria-pressed=true]{background:var(--go);border-color:var(--go);color:#06231a}
+button:focus-visible,input:focus-visible{outline:2px solid var(--go);outline-offset:2px}
+#play{min-width:76px}#track{position:relative;flex:1 1 220px;height:40px}
+#seek{width:100%;height:40px;margin:0;accent-color:var(--go);position:relative;z-index:1;background:none}
+#now{font-variant-numeric:tabular-nums;color:var(--dim);min-width:76px;text-align:right}
+#log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+#log button{width:100%;text-align:left;display:grid;grid-template-columns:1fr auto;gap:2px 10px;border-left:3px solid var(--line)}
+#log button.done{border-left-color:var(--go)}#log button.on{background:#234054}
+#log time{color:var(--dim);font-variant-numeric:tabular-nums}#log small{grid-column:1/-1;color:var(--dim);font-size:13px}
+.tag{position:absolute;left:0;top:0;padding:4px 9px;border-radius:5px;background:#081018e6;border:1px solid #ffffff40;font-weight:650;white-space:nowrap;pointer-events:none}
+.tag small{font-weight:400;color:var(--dim);margin-left:6px}
+#views{position:absolute;left:14px;top:14px;display:flex;gap:6px;flex-wrap:wrap;z-index:2}#views button,#speed button{padding:5px 11px;min-height:36px;font-size:14px}
+#speed{display:flex;gap:4px}p{margin:0;color:var(--dim);font-size:13px}
+@media(max-width:820px){html,body{height:auto}body{display:block;overflow:auto}#view{height:58vh}#side{border-left:0;border-top:1px solid var(--line);padding:16px}#bar{padding:10px 16px}}
+</style></head><body>
+<div id="view"><div id="views"><button data-v="side">横</button><button data-v="front">正面</button><button data-v="back">後ろ</button><button data-v="top">上</button></div></div>
+<div id="bar"><button id="play">再生</button><div id="track"><input id="seek" type="range" min="0" step="any" aria-label="時刻"></div><span id="now"></span>
+<div id="speed" role="group" aria-label="速さ"><button data-s="1">等速</button><button data-s="0.25">1/4</button><button data-s="0.1">1/10</button></div></div>
+<aside id="side"><h1 id="title"></h1>
+<section><h2>出来事と計測</h2><ul id="log"></ul></section>
+<section><h2>カメラから見た骨格（映像は保存していません）</h2><canvas id="cam"></canvas></section>
+<p id="note"></p><p id="credit"></p></aside>
+<script>/*THREE*/</script>
+<script>
+"use strict";
+const D=/*DATA*/null;
+const $=s=>document.querySelector(s),T=D.joints.length,V=(x,y,z)=>new THREE.Vector3(x,y,z);
+// ---------- time: rows are interpolated so a 30 fps clip also plays smoothly ----------
+const J=Array.from({length:23},()=>V(0,0,0));let seen=false;
+function pose(r){const a=Math.floor(r),b=Math.min(a+1,T-1),f=r-a,A=D.joints[a],B=D.joints[b];
+  seen=A[15]!==null&&B[15]!==null;if(!seen)return;
+  for(let j=0;j<23;j++)J[j].set(...[0,1,2].map(k=>A[3*j+k]*(1-f)+B[3*j+k]*f));}
+const mid=(a,b,t=.5)=>J[a].clone().lerp(J[b],t);
+// ---------- scene ----------
+const box=$("#view"),scene=new THREE.Scene();scene.background=new THREE.Color(0x0c1720);const lin=c=>new THREE.Color(c).convertSRGBToLinear();scene.fog=new THREE.Fog(0x0c1720,7,24);
+const ren=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));
+ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.outputEncoding=THREE.sRGBEncoding;box.prepend(ren.domElement);
+const cam=new THREE.PerspectiveCamera(34,1,.05,80);
+scene.add(new THREE.HemisphereLight(0xdcecff,0x4a5a64,.8));
+const sun=new THREE.DirectionalLight(0xffffff,.85);sun.position.set(-2,6,4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-3,right:3,top:3,bottom:-3});sun.shadow.radius=4;scene.add(sun);
+const flat=(g,c,y,x=0,z=0)=>{const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:lin(c),roughness:1}));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.receiveShadow=true;scene.add(m);return m};
+flat(new THREE.PlaneGeometry(90,90),0x1d4550,-.012,6);
+{const p=[];for(let i=-6;i<=26;i++)p.push(i,0,-8,i,0,8);for(let k=-8;k<=8;k++)p.push(-6,0,k,26,0,k);
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(p,3));
+ const l=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:lin(0x3a6070)}));l.position.y=-.009;scene.add(l);}
+if(D.pitch){ // the back foot is taken to be on the rubber; home plate 18.44 m away
+  flat(new THREE.CircleGeometry(2.74,72),0x9a6b4c,-.006,.3);flat(new THREE.PlaneGeometry(.15,.61),0xf2f2ee,-.003,.05);
+  const s=new THREE.Shape([[0,0],[-.216,.216],[-.432,.216],[-.432,-.216],[-.216,-.216]].map(q=>new THREE.Vector2(...q)));
+  flat(new THREE.ShapeGeometry(s),0xf2f2ee,-.003,18.49);flat(new THREE.CircleGeometry(2,48),0x9a6b4c,-.007,18.3);}
+// ---------- mannequin (generic, not the person's shape) ----------
+const body=new THREE.Group();scene.add(body);
+const mat=c=>new THREE.MeshStandardMaterial({color:lin(c),roughness:.62});
+const skin=mat(0xe6ecef),armM=mat(0xff8a3d),capM=mat(0x2f7f9e),torsoM=mat(0xd3dde2);torsoM.side=THREE.DoubleSide;
+const cyl=[],ball=[];
+function limb(a,b,ra,rb,m=skin){const g=new THREE.CylinderGeometry(rb,ra,1,20);const o=new THREE.Mesh(g,m);o.castShadow=true;body.add(o);cyl.push([o,a,b])}
+function knob(a,r,m=skin){const o=new THREE.Mesh(new THREE.SphereGeometry(r,20,14),m);o.castShadow=true;body.add(o);ball.push([o,a]);return o}
+const P=j=>()=>J[j];
+for(const s of [0,1]){const L=s?"right":"left",m=D.arm===L?armM:skin;
+  limb(P(5+s),P(7+s),.052,.042,m);limb(P(7+s),P(9+s),.041,.029,m);knob(P(5+s),.062,m);knob(P(7+s),.043,m);
+  knob(()=>J[9+s].clone().add(J[9+s].clone().sub(J[7+s]).setLength(.06)),.046,m);limb(P(9+s),()=>J[9+s].clone().add(J[9+s].clone().sub(J[7+s]).setLength(.05)),.029,.036,m);
+  limb(P(11+s),P(13+s),.083,.057);limb(P(13+s),P(15+s),.056,.036);knob(P(11+s),.088);knob(P(13+s),.058);knob(P(15+s),.041);
+  const heel=()=>J[19+3*s],toe=()=>mid(17+3*s,18+3*s);limb(heel,toe,.038,.034);knob(heel,.039);knob(toe,.036);limb(P(15+s),()=>heel().clone().lerp(toe(),.3),.036,.04)}
+const headC=()=>mid(3,4).lerp(mid(1,2),.25).add(V(0,.02,0));
+limb(()=>mid(5,6),headC,.052,.048);
+const head=knob(headC,.1);head.scale.set(1,1.18,1);
+const cap=new THREE.Mesh(new THREE.SphereGeometry(.108,24,12,0,Math.PI*2,0,Math.PI*.48),capM),brim=new THREE.Mesh(new THREE.CylinderGeometry(.085,.085,.01,24),capM);
+brim.position.set(0,.03,.1);const hat=new THREE.Group();hat.add(cap,brim);cap.castShadow=brim.castShadow=true;body.add(hat);
+const R=10,S=22,tg=new THREE.BufferGeometry();tg.setAttribute("position",new THREE.BufferAttribute(new Float32Array(3*(R*S+2)),3));
+{const q=[];for(let r=0;r<R-1;r++)for(let s=0;s<S;s++){const a=r*S+s,b=r*S+(s+1)%S;q.push(a,b,a+S,b,b+S,a+S)}
+ for(let s=0;s<S;s++)q.push(R*S,(s+1)%S,s,R*S+1,(R-1)*S+s,(R-1)*S+(s+1)%S);tg.setIndex(q)}
+const torso=new THREE.Mesh(tg,torsoM);torso.castShadow=true;torso.frustumCulled=false;body.add(torso);
+const WID=[.095,.1,.09,.085,.09,.1,.11,.11,.09,.05],DEP=[.1,.11,.105,.1,.105,.115,.12,.115,.095,.06];
+function torsoShape(){const p=tg.attributes.position,h=mid(11,12),s=mid(5,6),ax=s.clone().sub(h),n=V();
+  const hl=J[11].clone().sub(J[12]),sl=J[5].clone().sub(J[6]);h.addScaledVector(ax,-.12);
+  for(let r=0;r<R;r++){const t=r/(R-1),c=h.clone().lerp(s,t*1.04),w=hl.clone().lerp(sl,t),half=w.length()*(.28+.1*Math.sin(t*Math.PI)*-.4+.1*t);
+    w.normalize();n.crossVectors(w,ax).normalize();
+    for(let k=0;k<S;k++){const a=k/S*2*Math.PI,q=c.clone().addScaledVector(w,Math.cos(a)*(half+WID[r]*.7)).addScaledVector(n,Math.sin(a)*DEP[r]);p.setXYZ(r*S+k,q.x,q.y,q.z)}
+    if(r===0)p.setXYZ(R*S,c.x,c.y,c.z);if(r===R-1)p.setXYZ(R*S+1,c.x,c.y,c.z)}
+  p.needsUpdate=true;tg.computeVertexNormals()}
+const Y=V(0,1,0);
+function drawBody(){body.visible=seen;if(!seen)return;
+  for(const[o,a,b]of cyl){const p=a(),q=b(),d=q.clone().sub(p);o.position.copy(p).addScaledVector(d,.5);o.scale.y=d.length();o.quaternion.setFromUnitVectors(Y,d.normalize())}
+  for(const[o,a]of ball)o.position.copy(a());
+  const side=J[3].clone().sub(J[4]).normalize(),fr=J[0].clone().sub(mid(3,4));fr.addScaledVector(side,-fr.dot(side)).normalize();
+  const up=fr.clone().cross(side).normalize();fr.crossVectors(side,up);const M=new THREE.Matrix4().makeBasis(side,up,fr);
+  head.quaternion.setFromRotationMatrix(M);hat.quaternion.copy(head.quaternion);hat.position.copy(headC()).addScaledVector(up,.02);torsoShape()}
+// ---------- hand path ----------
+const wr=D.pitch?(D.arm==="left"?9:10):null,tail=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:lin(0xff8a3d),transparent:true,opacity:.55}));
+if(wr)scene.add(tail);
+function drawTail(r){if(!wr)return;const p=[],n=Math.round(.35*D.fps),st=Math.max(1,Math.round(D.fps/60));
+  for(let i=Math.max(0,Math.floor(r)-n);i<=r;i+=st){const a=D.joints[i];if(a[27]!==null)p.push(V(a[3*wr],a[3*wr+1],a[3*wr+2]))}
+  tail.geometry.dispose();tail.visible=p.length>2;if(tail.visible)tail.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p),p.length*3,.008,6)}
+// ---------- measurements at the events ----------
+const marks=new THREE.Group();scene.add(marks);const tags=[];
+function seg(a,b,c,r=.008){const d=b.clone().sub(a),o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),8),new THREE.MeshBasicMaterial({color:lin(c),depthTest:false,transparent:true}));
+  o.renderOrder=5;o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(Y,d.normalize());marks.add(o)}
+function tag(p,t,s,dx,dy){const e=document.createElement("div");e.className="tag";e.textContent=t;if(s){const m=document.createElement("small");m.textContent=s;e.append(m)}box.append(e);tags.push([e,p,dx,dy])}
+let shown=null;
+function measure(e){if(shown===e)return;shown=e;marks.children.forEach(o=>o.geometry.dispose());marks.clear();tags.splice(0).forEach(t=>t[0].remove());if(!e||!seen)return;
+  const h=mid(11,12),s=mid(5,6);
+  if(e.trunk!=null){const top=h.clone().add(V(0,s.distanceTo(h)*1.15,0));seg(h,top,0xffffff,.004);seg(h,h.clone().lerp(s,1.15),0x4fd1a5);
+    tag(h.clone().lerp(s,1.15).lerp(top,.5),(D.pitch?"体の前への傾き ":"体の傾き ")+Math.round(e.trunk)+"°",D.pitch?(D.tilt===null?"目安（カメラの傾き未入力）":"±9° 目安"):"未検証",0,-1)}
+  if(e.key==="plant"){const[b,f]=D.lead==="left"?[16,15]:[15,16],p=J[b].clone().setY(.02),q=J[f].clone().setY(.02);seg(p,q,0xffd166);
+    tag(p.lerp(q,.5),"歩幅 "+(e.stride_m!=null?e.stride_m.toFixed(2)+" m":"脚の長さの "+e.stride_leg+" 倍"),e.stride_m!=null?"±0.15 m 目安":"",0,1);
+    if(e.elbow!=null&&wr)tag(J[wr-2].clone(),"ひじの曲がり "+Math.round(e.elbow)+"°","±15° 目安",-1,0)}}
+function placeTags(){const w=box.clientWidth,h=box.clientHeight,used=[];for(const[e,p,dx,dy]of tags){const q=p.clone().project(cam),a=e.offsetWidth,b=e.offsetHeight;
+  const x=Math.min(Math.max((q.x+1)/2*w-a/2+dx*(a/2+18),6),w-a-6);let y=Math.min(Math.max((1-q.y)/2*h-b/2+dy*(b/2+14),58),h-b-6);
+  for(const u of used)if(x<u[0]+u[2]&&x+a>u[0]&&y<u[1]+b+4&&y+b+4>u[1])y=u[1]-b-6>=52?u[1]-b-6:u[1]+b+6;used.push([x,y,a]);e.style.transform=`translate(${x}px,${y}px)`}}
+// ---------- orbit ----------
+const C=V(.45,.85,0),view={side:[Math.PI/2,.12],front:[0,.12],back:[Math.PI,.16],top:[Math.PI/2,1.45]};let az=1.05,el=.16,dist=5,goal=null;
+if(D.arm==="left")view.side[0]=-Math.PI/2,az=-1.05; // from the side the chest opens to
+function camera(){const fit=Math.max(1,1.25/cam.aspect);cam.position.set(Math.cos(az)*Math.cos(el),Math.sin(el),Math.sin(az)*Math.cos(el)).multiplyScalar(dist*fit).add(C);cam.lookAt(C)}
+const pts=new Map();let pinch=0;
+box.addEventListener("pointerdown",e=>{if(e.target.tagName==="BUTTON")return;pts.set(e.pointerId,[e.clientX,e.clientY]);box.setPointerCapture(e.pointerId);goal=null});
+box.addEventListener("pointermove",e=>{const p=pts.get(e.pointerId);if(!p)return;if(pts.size===1){az+=(e.clientX-p[0])*.008;el=Math.min(1.5,Math.max(.02,el+(e.clientY-p[1])*.006))}
+  pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)dist=Math.min(14,Math.max(2,dist*pinch/d));pinch=d}});
+for(const k of["pointerup","pointercancel"])box.addEventListener(k,e=>{pts.delete(e.pointerId);pinch=0});
+box.addEventListener("wheel",e=>{e.preventDefault();dist=Math.min(14,Math.max(2,dist*Math.exp(e.deltaY*.001)))},{passive:false});
+document.querySelectorAll("#views button").forEach(b=>b.onclick=()=>goal=view[b.dataset.v]);
+// ---------- 2D panel ----------
+const c2=$("#cam"),x2=c2.getContext("2d"),E2=[[5,7],[7,9],[6,8],[8,10],[5,6],[11,12],[5,11],[6,12],[11,13],[13,15],[12,14],[14,16],[0,5],[0,6]];
+c2.width=620;c2.height=Math.round(620*D.size[1]/D.size[0]);
+function draw2(r){const a=D.keypoints[Math.round(r)],k=620/D.size[0];x2.clearRect(0,0,c2.width,c2.height);x2.lineWidth=5;x2.lineCap="round";
+  for(const[p,q]of E2){if(a[2*p]===null||a[2*q]===null)continue;const red=D.arm&&((D.arm==="left"?[5,7,9]:[6,8,10]).includes(p)&&(D.arm==="left"?[7,9]:[8,10]).includes(q));
+    x2.strokeStyle=red?"#ff8a3d":"#a9c1cd";x2.beginPath();x2.moveTo(a[2*p]*k,a[2*p+1]*k);x2.lineTo(a[2*q]*k,a[2*q+1]*k);x2.stroke()}}
+// ---------- controls ----------
+let row=0,playing=false,speed=.25,hold=0,held=null,last=0;const seek=$("#seek");seek.max=T-1;
+const end=D.events.find(e=>e.key==="end").row,sec=r=>((r-end)/D.fps);const fmt=s=>(s<-.0005?"−":s>.0005?"+":"")+Math.abs(s).toFixed(2)+" 秒";
+$("#title").textContent=D.title;document.title=D.title;$("#credit").textContent=D.credit;
+$("#note").textContent="時刻は"+(D.pitch?"リリース":"インパクト")+"を0秒とした目安です。人形は関節の位置から描いた共通の形で、本人の体つきではありません。"+(D.pitch?"軸足がプレートにある前提で置いています。ボールは追跡していません。":"打者の3Dの角度は、正解と比べた検証をしていません。")
+ +(D.tilt===null?"カメラの傾きが未入力なので、体の傾きはカメラが傾いていた分だけずれます。":"")+(D.height_m?"":"身長が未入力なので、大きさは実際より約1割小さめです。");
+const rows=D.events.map(e=>{const li=document.createElement("li"),b=document.createElement("button"),t=document.createElement("time"),n=document.createElement("span");n.textContent=e.name;t.textContent=fmt(sec(e.row));b.append(n,t);
+  const m=[];if(e.stride_m!=null)m.push("歩幅 "+e.stride_m.toFixed(2)+" m");else if(e.stride_leg)m.push("歩幅 脚の長さの"+e.stride_leg+"倍");if(e.trunk!=null)m.push("体の傾き "+Math.round(e.trunk)+"°");if(e.elbow!=null)m.push("ひじ "+Math.round(e.elbow)+"°");
+  if(m.length){const s=document.createElement("small");s.textContent=m.join("　");b.append(s)}b.onclick=()=>{go(false);set(e.row)};li.append(b);$("#log").append(li);return[e,b]});
+function set(r){row=Math.min(T-1,Math.max(0,r));held=D.events.find(e=>Math.abs(e.row-row)<.51)||null}
+function go(p){playing=p;$("#play").textContent=p?"停止":"再生"}
+$("#play").onclick=()=>{if(!playing&&row>=T-1.01){set(0);held=null}go(!playing)};
+seek.oninput=()=>{go(false);set(+seek.value)};
+document.querySelectorAll("#speed button").forEach(b=>b.onclick=()=>{speed=+b.dataset.s;document.querySelectorAll("#speed button").forEach(o=>o.setAttribute("aria-pressed",o===b))});
+$('#speed [data-s="0.25"]').setAttribute("aria-pressed","true");
+addEventListener("keydown",e=>{if(e.target.tagName==="BUTTON"&&e.key===" ")return;if(e.key===" "){e.preventDefault();$("#play").click()}
+  if(e.target!==seek&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){go(false);set(Math.round(row)+(e.key==="ArrowRight"?1:-1))}});
+function step(dt){if(!playing)return;if(hold>0){hold-=dt;return}const n=row+dt*D.fps*speed,e=D.events.find(e=>e.row>row+1e-6&&e.row<=n);
+  if(e){row=e.row;held=e;hold=1.6}else{row=n;held=null}if(row>=T-1){row=T-1;go(false)}}
+function render(){pose(row);drawBody();drawTail(row);measure(held);if(goal){const w=Math.atan2(Math.sin(goal[0]-az),Math.cos(goal[0]-az));az+=w*.14;el+=(goal[1]-el)*.14;if(Math.abs(w)+Math.abs(goal[1]-el)<.003)goal=null}
+  camera();ren.render(scene,cam);placeTags();draw2(row);seek.value=row;$("#now").textContent=fmt(sec(row));
+  for(const[e,b]of rows){b.classList.toggle("done",row>=e.row-.01);b.classList.toggle("on",held===e)}}
+function size(){ren.setSize(box.clientWidth,box.clientHeight);cam.aspect=box.clientWidth/box.clientHeight;cam.updateProjectionMatrix()}
+new ResizeObserver(size).observe(box);size();
+window.replay={set:(r,a,e)=>{go(false);set(r);if(a!==undefined){az=a;el=e;goal=null}render()},events:D.events,rows:T};
+if(!location.hash.includes("still")){go(!matchMedia("(prefers-reduced-motion:reduce)").matches);set(Math.max(0,D.events[0].row-.35*D.fps));held=null;
+  requestAnimationFrame(function f(t){step(Math.min(.05,(t-last)/1000||0));last=t;render();requestAnimationFrame(f)})}
+</script></body></html>

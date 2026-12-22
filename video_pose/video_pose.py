@@ -523,7 +523,7 @@ def add_body3d(video, first, boxes, fps, A, info, mode, tilt=None):
     raw = body3d.estimate(read_frames(cap, first, first + len(boxes) - 1), boxes)
     cap.release()
     J = raw.copy()
-    for j in range(5, 17):
+    for j in range(raw.shape[1]):
         for d in range(3):
             J[:, j, d] = lowpass(raw[:, j, d], fps)
     up = body3d.up_vector(tilt or 0.0)

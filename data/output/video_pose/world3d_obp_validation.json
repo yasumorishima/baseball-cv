@@ -1,0 +1,251 @@
+{
+ "what": "Stride and position of world3d.py against Theia3D, on the one OBP throw seen by 8 cameras.",
+ "licence": "derived from OpenBiomechanics Project data, CC BY-NC-SA 4.0",
+ "height_from_theia_leg_m": 1.834,
+ "development_cameras": [
+  17,
+  21
+ ],
+ "runs": {
+  "360fps": {
+   "theia": {
+    "stride_m": 1.029,
+    "leg_m": 0.9,
+    "hip_speed_max_m_s": 1.718,
+    "wrist_height_m": 0.645
+   },
+   "15": {
+    "stride_m": 0.891,
+    "leg_m": 0.9,
+    "hip_speed_max_m_s": 3.254,
+    "wrist_height_m": 0.746,
+    "scale": 1.101,
+    "hip_position_error_mean_m": 0.181,
+    "hip_position_error_max_m": 0.301
+   },
+   "16": {
+    "stride_m": 0.938,
+    "leg_m": 0.9,
+    "hip_speed_max_m_s": 6.205,
+    "wrist_height_m": 0.74,
+    "scale": 1.093,
+    "hip_position_error_mean_m": 0.227,
+    "hip_position_error_max_m": 0.529
+   },
+   "18": {
+    "stride_m": 0.969,
+    "leg_m": 0.9,
+    "hip_speed_max_m_s": 2.719,
+    "wrist_height_m": 0.826,
+    "scale": 1.106,
+    "hip_position_error_mean_m": 0.154,
+    "hip_position_error_max_m": 0.269
+   },
+   "19": {
+    "stride_m": 1.061,
+    "leg_m": 0.9,
+    "hip_speed_max_m_s": 2.085,
+    "wrist_height_m": 0.417,
+    "scale": 1.132,
+    "hip_position_error_mean_m": 0.078,
+    "hip_position_error_max_m": 0.122
+   },
+   "20": {
+    "stride_m": 0.917,
+    "leg_m": 0.9,
+    "hip_speed_max_m_s": 2.056,
+    "wrist_height_m": 0.666,
+    "scale": 1.113,
+    "hip_position_error_mean_m": 0.187,
+    "hip_position_error_max_m": 0.301
+   },
+   "22": {
+    "stride_m": 0.937,
+    "leg_m": 0.9,
+    "hip_speed_max_m_s": 1.769,
+    "wrist_height_m": 0.816,
+    "scale": 1.11,
+    "hip_position_error_mean_m": 0.145,
+    "hip_position_error_max_m": 0.191
+   },
+   "17": {
+    "stride_m": 0.915,
+    "leg_m": 0.9,
+    "hip_speed_max_m_s": 1.632,
+    "wrist_height_m": 0.674,
+    "scale": 1.139,
+    "hip_position_error_mean_m": 0.147,
+    "hip_position_error_max_m": 0.254
+   },
+   "21": {
+    "stride_m": 1.001,
+    "leg_m": 0.9,
+    "hip_speed_max_m_s": 2.806,
+    "wrist_height_m": 0.696,
+    "scale": 1.14,
+    "hip_position_error_mean_m": 0.126,
+    "hip_position_error_max_m": 0.374
+   }
+  },
+  "60fps": {
+   "theia": {
+    "stride_m": 1.026,
+    "leg_m": 0.9,
+    "hip_speed_max_m_s": 1.715,
+    "wrist_height_m": 0.66
+   },
+   "15": {
+    "stride_m": 0.89,
+    "leg_m": 0.9,
+    "hip_speed_max_m_s": 3.176,
+    "wrist_height_m": 0.777,
+    "scale": 1.101,
+    "hip_position_error_mean_m": 0.182,
+    "hip_position_error_max_m": 0.301
+   },
+   "16": {
+    "stride_m": 0.931,
+    "leg_m": 0.9,
+    "hip_speed_max_m_s": 4.092,
+    "wrist_height_m": 0.779,
+    "scale": 1.092,
+    "hip_position_error_mean_m": 0.214,
+    "hip_position_error_max_m": 0.465
+   },
+   "18": {
+    "stride_m": 0.97,
+    "leg_m": 0.9,
+    "hip_speed_max_m_s": 2.294,
+    "wrist_height_m": 0.856,
+    "scale": 1.106,
+    "hip_position_error_mean_m": 0.154,
+    "hip_position_error_max_m": 0.27
+   },
+   "19": {
+    "stride_m": 1.057,
+    "leg_m": 0.9,
+    "hip_speed_max_m_s": 2.008,
+    "wrist_height_m": 0.387,
+    "scale": 1.132,
+    "hip_position_error_mean_m": 0.084,
+    "hip_position_error_max_m": 0.158
+   },
+   "20": {
+    "stride_m": 0.917,
+    "leg_m": 0.9,
+    "hip_speed_max_m_s": 1.592,
+    "wrist_height_m": 0.688,
+    "scale": 1.113,
+    "hip_position_error_mean_m": 0.179,
+    "hip_position_error_max_m": 0.291
+   },
+   "22": {
+    "stride_m": 0.932,
+    "leg_m": 0.9,
+    "hip_speed_max_m_s": 1.87,
+    "wrist_height_m": 0.799,
+    "scale": 1.109,
+    "hip_position_error_mean_m": 0.146,
+    "hip_position_error_max_m": 0.184
+   },
+   "17": {
+    "stride_m": 0.919,
+    "leg_m": 0.9,
+    "hip_speed_max_m_s": 1.455,
+    "wrist_height_m": 0.685,
+    "scale": 1.139,
+    "hip_position_error_mean_m": 0.143,
+    "hip_position_error_max_m": 0.252
+   },
+   "21": {
+    "stride_m": 0.996,
+    "leg_m": 0.9,
+    "hip_speed_max_m_s": 2.7,
+    "wrist_height_m": 0.709,
+    "scale": 1.14,
+    "hip_position_error_mean_m": 0.135,
+    "hip_position_error_max_m": 0.473
+   }
+  },
+  "30fps": {
+   "theia": {
+    "stride_m": 1.046,
+    "leg_m": 0.9,
+    "hip_speed_max_m_s": 1.708,
+    "wrist_height_m": 0.689
+   },
+   "15": {
+    "stride_m": 0.904,
+    "leg_m": 0.9,
+    "hip_speed_max_m_s": 2.078,
+    "wrist_height_m": 0.777,
+    "scale": 1.101,
+    "hip_position_error_mean_m": 0.19,
+    "hip_position_error_max_m": 0.304
+   },
+   "16": {
+    "stride_m": 0.936,
+    "leg_m": 0.9,
+    "hip_speed_max_m_s": 2.039,
+    "wrist_height_m": 0.777,
+    "scale": 1.095,
+    "hip_position_error_mean_m": 0.226,
+    "hip_position_error_max_m": 0.401
+   },
+   "18": {
+    "stride_m": 0.973,
+    "leg_m": 0.9,
+    "hip_speed_max_m_s": 1.459,
+    "wrist_height_m": 0.77,
+    "scale": 1.106,
+    "hip_position_error_mean_m": 0.163,
+    "hip_position_error_max_m": 0.257
+   },
+   "19": {
+    "stride_m": 1.084,
+    "leg_m": 0.9,
+    "hip_speed_max_m_s": 1.419,
+    "wrist_height_m": 0.462,
+    "scale": 1.133,
+    "hip_position_error_mean_m": 0.078,
+    "hip_position_error_max_m": 0.14
+   },
+   "20": {
+    "stride_m": 0.921,
+    "leg_m": 0.9,
+    "hip_speed_max_m_s": 1.367,
+    "wrist_height_m": 0.683,
+    "scale": 1.118,
+    "hip_position_error_mean_m": 0.193,
+    "hip_position_error_max_m": 0.289
+   },
+   "22": {
+    "stride_m": 0.951,
+    "leg_m": 0.9,
+    "hip_speed_max_m_s": 1.496,
+    "wrist_height_m": 0.8,
+    "scale": 1.106,
+    "hip_position_error_mean_m": 0.147,
+    "hip_position_error_max_m": 0.188
+   },
+   "17": {
+    "stride_m": 0.934,
+    "leg_m": 0.9,
+    "hip_speed_max_m_s": 1.424,
+    "wrist_height_m": 0.683,
+    "scale": 1.135,
+    "hip_position_error_mean_m": 0.143,
+    "hip_position_error_max_m": 0.208
+   },
+   "21": {
+    "stride_m": 1.021,
+    "leg_m": 0.9,
+    "hip_speed_max_m_s": 2.318,
+    "wrist_height_m": 0.724,
+    "scale": 1.143,
+    "hip_position_error_mean_m": 0.148,
+    "hip_position_error_max_m": 0.378
+   }
+  }
+ }
+}

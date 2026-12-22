@@ -58,7 +58,7 @@ def test_target_direction_is_taken_at_the_widest_stride_before_release():
 
 def test_estimate_keeps_frame_order_and_leaves_unseen_frames_empty():
     boxes = [None if i % 7 == 3 else [0, 0, i, 1] for i in range(50)]
-    out = b3.estimate(iter(range(50)), boxes, workers=4, model=lambda img, box: np.full((17, 3), img * 100 + box[2]))
+    out = b3.estimate(iter(range(50)), boxes, workers=4, model=lambda img, box: np.full((b3.N_JOINTS, 3), img * 100 + box[2]))
     for i in range(50):
         assert np.isnan(out[i]).all() if i % 7 == 3 else (out[i] == i * 101).all()
 

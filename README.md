@@ -274,6 +274,15 @@ The scripts and images stay in the repository because published articles link to
 - **ひざは 2D のまま**です。真横から撮れば 2D のほうが正確でした。
 - 1 人・1 球での確認です。打者では確かめていません。
 
+#### 3D リプレイ画面（`replay3d.py`、2026-12-22 追加）
+<p align="center"><img src="data/output/video_pose/replay3d.gif" alt="iPhone 1台の動画から作った投球の3Dリプレイ。足が着いた瞬間とリリースで止まり、歩幅と体の傾きを表示する" width="820"></p>
+
+動画 1 本から、好きな向きに回せる 3D の画面を作ります。足が着いた瞬間とリリースで自動で止まり、歩幅と体の傾きを表示します。
+上は、公開データの iPhone 動画（OpenBiomechanics Project）1 本だけから作ったものです。人形は共通の形で、本人の姿は出ません。
+
+- 身長を入れると、**歩幅は正解との差が 15 cm 以内**でした（正解 1.03〜1.05 m、8 方向で 0.89〜1.08 m。1 人・1 球）。
+- 腰や手の速さ、手の高さは正解と合わなかったので表示しません。**ボールは追跡していません。**
+
 #### 他の人が映っていても大丈夫？
 <p align="center"><img src="data/output/video_pose/video_pose_tracking.gif" alt="左: これまでのルールは立っているだけの人を解析してしまう。右: 改良後は投げている人を追う" width="760"></p>
 
@@ -381,6 +390,18 @@ Checked with the tool's own detection, events and smoothing on 30 / 60 fps clips
   elbow straightens so fast that a small timing error spoils it.
 - These cameras look down 20–34°, more than a phone on a tripod usually does, so without `--tilt` a level phone should lose less.
 - One throw, one left-handed pitcher, lab light; batters never checked.
+
+### 3D replay (`replay3d.py`)
+```bash
+python video_pose/video_pose.py --input my_pitch.mp4 --mode pitch --view side-glove --body3d --tilt 5
+python video_pose/replay3d.py data/private/my_pitch --height 178     # -> data/private/my_pitch/replay.html (one self-contained file)
+```
+Raw 3D joints from one camera float (planted foot 0.2–0.9 m) and are about 10 % small. `world3d.py` holds the standing foot still (back foot until
+foot plant, front foot after) and sets the size from `--height`. Against Theia3D on the one OBP throw, 8 cameras, 30–360 fps, with the true events
+and camera tilt (`validate_world3d_obp.py`, [numbers](data/output/video_pose/world3d_obp_validation.json)): stride 0.89–1.08 m (Theia 1.03–1.05), hip
+position off by 0.08–0.23 m on average. Peak hip speed (1.4–6.2 m/s against 1.7) and hand height at release (0.4–0.9 m against 0.7) did not hold up and
+are not shown. The foot lock was chosen on this same throw. The page assumes the back foot is on the rubber; its drag before the plant is not shown. Batters: works, not checked.
+The iPhone example uses 183 cm, the height implied by the same pitcher's Theia leg length; its camera tilt is unknown.
 
 ### Compare with professional players (`compare_to_pros.py`)
 MLB broadcast video cannot be used here (MLB's terms forbid automated collection and derivative works), but OBP has
