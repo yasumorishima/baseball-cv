@@ -39,7 +39,7 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
 - 2026-12-22 (cloud, owner: yes to the ball): `--ball` (`video_pose/ball.py`, fixed camera, 100+ fps) finds the ball and takes the release from it; pre-registered
   test 4581160, run once: 18 of 20 unseen TU Delft clips, median 0 ms, largest 12.5 (wrist speed 21 ms early). Ball SPEED FAILED (21.6-34.6 against 28.0 m/s): never show
   or quote it. The replay draws the ball as far as it was seen. The ball also exposed an error: `target_direction` took the stride after the back
-  foot had swung round (25 deg off on the iPhone clip); now taken at the landing, both 8-camera validations rerun. The replay shows trunk tilt only with
+  foot had swung round (25 deg off on the iPhone clip); now taken at the landing, both 8-camera validations rerun (trunk now 9.6-10.6 deg RMSE instead of 8.5-9.2, at release 3-5 instead of 6-7). The replay shows trunk tilt only with
   `--tilt` (the 47 deg first shown for the iPhone clip was wrong). This OBP pitcher strides 24 deg away from the ball's direction (Theia): stride is not the target line.
 
 ## What this is

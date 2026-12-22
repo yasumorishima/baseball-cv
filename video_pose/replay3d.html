@@ -125,7 +125,7 @@ let shown=null;
 function measure(e){if(shown===e)return;shown=e;marks.children.forEach(o=>o.geometry.dispose());marks.clear();tags.splice(0).forEach(t=>t[0].remove());if(!e||!seen)return;
   const h=mid(11,12),s=mid(5,6);
   if(e.trunk!=null){const top=h.clone().add(V(0,s.distanceTo(h)*1.15,0));seg(h,top,0xffffff,.004);seg(h,h.clone().lerp(s,1.15),0x4fd1a5);
-    tag(h.clone().lerp(s,1.15).lerp(top,.5),(D.pitch?"体の前への傾き ":"体の傾き ")+Math.round(e.trunk)+"°",D.pitch?"±9° 目安":"未検証",0,-1)}
+    tag(h.clone().lerp(s,1.15).lerp(top,.5),(D.pitch?"体の前への傾き ":"体の傾き ")+Math.round(e.trunk)+"°",D.pitch?"±11° 目安":"未検証",0,-1)}
   if(e.key==="plant"){const[b,f]=D.lead==="left"?[16,15]:[15,16],p=J[b].clone().setY(.02),q=J[f].clone().setY(.02);seg(p,q,0xffd166);
     tag(p.lerp(q,.5),"歩幅 "+(e.stride_m!=null?e.stride_m.toFixed(2)+" m":"脚の長さの "+e.stride_leg+" 倍"),e.stride_m!=null?"±0.15 m 目安":"",0,1);
     if(e.elbow!=null&&wr)tag(J[wr-2].clone(),"ひじの曲がり "+Math.round(e.elbow)+"°","±15° 目安",-1,0)}}

@@ -266,7 +266,7 @@ The scripts and images stay in the repository because published articles link to
 
 | | これまで（2D） | `--body3d` |
 |---|---|---|
-| 体の前後の傾き（`--tilt` あり） | 24° | **9°** |
+| 体の前後の傾き（`--tilt` あり） | 24° | **10〜11°** |
 | ひじの角度 | 28〜31° | **15〜18°** |
 
 - **`--tilt` にカメラの下向きの角度を入れてください**（水平なら 0。スマホの水準器アプリで測れます）。入れないと傾きの誤差は約 18° です。
@@ -382,15 +382,16 @@ Checked with the tool's own detection, events and smoothing on 30 / 60 fps clips
 
 | clip | elbow | trunk forward tilt, `--tilt` given | without `--tilt` | lead knee |
 |---|---|---|---|---|
-| 30 fps, sharp | 27.5° → **14.6°** | 24.0° → **8.7°** | 24.0° → 17.5° | 17.7° → 14.4° |
-| 30 fps, full 1/30 s blur | 30.6° → **18.4°** | 23.6° → **8.5°** | 23.6° → 18.6° | 18.1° → 13.9° |
-| 60 fps, full 1/60 s blur | 29.7° → **17.1°** | 23.7° → **9.2°** | 23.7° → 17.7° | 17.9° → 14.4° |
+| 30 fps, sharp | 27.5° → **14.6°** | 24.0° → **9.7°** | 24.0° → 17.7° | 17.7° → 14.4° |
+| 30 fps, full 1/30 s blur | 30.6° → **18.4°** | 23.6° → **9.6°** | 23.6° → 18.0° | 18.1° → 13.9° |
+| 60 fps, full 1/60 s blur | 29.7° → **17.1°** | 23.7° → **10.6°** | 23.7° → 17.8° | 17.9° → 14.4° |
 
 - Rule fixed before the first run: offered if 3D is lower on at least 5 of 6 cameras in every setting. Elbow 6 / 5 / 6 and trunk 6 / 6 / 6
   pass; the knee fails (4 / 4 / 4: from the side 2D is 4–14°, 3D 19–24°) and is not reported in 3D.
-- The trunk numbers are from a second run. In the first (5 / 5 / 5 cameras, mean 16–18°) the target direction came from the 2D foot plant,
-  which is late from behind; it now comes from the widest 3D stride, a rule chosen on the two development cameras, but on the same throw.
-- **At the estimated release** the trunk is 6–7° off (median), the elbow 24–26° at 30 fps (2D: 20°) and 13° at 60 fps: the
+- The trunk numbers are from a third run. In the first (5 / 5 / 5 cameras, mean 16–18°) the target direction came from the 2D foot plant,
+  which is late from behind; in the second (6 / 6 / 6, 8.5–9.2°) from the widest 3D stride. That can come after the back foot has swung round
+  (25° off on the OBP iPhone clip), so it is now taken at the landing: slightly worse here on average, better at release. All on the same throw.
+- **At the estimated release** the trunk is 3–5° off (median), the elbow 24–26° at 30 fps (2D: 20°) and 13° at 60 fps: the
   elbow straightens so fast that a small timing error spoils it.
 - These cameras look down 20–34°, more than a phone on a tripod usually does, so without `--tilt` a level phone should lose less.
 - One throw, one left-handed pitcher, lab light; batters never checked.
