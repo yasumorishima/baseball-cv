@@ -258,7 +258,21 @@ The scripts and images stay in the repository because published articles link to
 - 後ろから（センター側・捕手側）は、投げる腕や踏み出し足、タイミングを間違えやすい。
 - 30 fps で暗い場所（シャッターが遅く腕がブレる）だと、リリースを大きく外すことがある。
 - 投手を真横から撮ると、ひざの角度は 2〜8°、体の傾きは 3〜10° の誤差でした（モーションキャプチャでの検証）。
-  ひじの角度は、どの 1 方向からでも正確には測れませんでした。打者はカメラの向きで測りやすい関節が違います（下の表）。
+  ひじの角度は、2D ではどの 1 方向からでも正確には測れませんでした（下の `--body3d` で改善）。打者はカメラの向きで測りやすい関節が違います（下の表）。
+
+#### ひじと体の傾きは 3D で（`--body3d`、2026-12-22 追加）
+2D の画像だけでは、ひじと体の傾きが大きくずれます。2026 年 11 月公開の「画像から直接 3D の体を推定するモデル」を使うオプションを
+付けました。真横から見た 3D の棒人間の動画（`skeleton_3d.mp4`）もできます。実際の 1 球を 6 方向から撮った動画で確かめた誤差（平均）:
+
+| | これまで（2D） | `--body3d` |
+|---|---|---|
+| 体の前後の傾き（`--tilt` あり） | 24° | **9°** |
+| ひじの角度 | 28〜31° | **15〜18°** |
+
+- **`--tilt` にカメラの下向きの角度を入れてください**（水平なら 0。スマホの水準器アプリで測れます）。入れないと傾きの誤差は約 18° です。
+- **30 fps の動画では、リリースの瞬間のひじの角度は使えません**（約 25° ずれ、2D より良くなりませんでした）。
+- **ひざは 2D のまま**です。真横から撮れば 2D のほうが正確でした。
+- 1 人・1 球での確認です。打者では確かめていません。
 
 #### 他の人が映っていても大丈夫？
 <p align="center"><img src="data/output/video_pose/video_pose_tracking.gif" alt="左: これまでのルールは立っているだけの人を解析してしまう。右: 改良後は投げている人を追う" width="760"></p>
@@ -288,6 +302,7 @@ python video_pose/video_pose.py --input my_pitch.mp4 --mode pitch --view side-gl
 python video_pose/video_pose.py --input my_swing.mp4 --mode bat --view side           # where the camera stands (see below)
 python video_pose/video_pose.py --input game.mp4 --mode bat --view side --pick 640,360 --start 2.0 --end 4.5
 python video_pose/video_pose.py --input slowmo.mov --mode pitch --view side-glove --fps 240   # slow motion saved at a lower rate
+python video_pose/video_pose.py --input my_pitch.mp4 --mode pitch --view side-glove --body3d --tilt 5   # + 3D elbow and trunk; camera points 5 deg down
 ```
 <details>
 <summary><b>オプションの詳しい説明（--fps, --track, --view, バットの描画）</b></summary>
@@ -340,6 +355,32 @@ Hence off by default.
 - **Consent first.** Film and process only people who agreed (and their guardians for minors; school and tournament
   rules may also apply). Keep the clips on your own computer; share only the skeleton output.
 - Pose weights (rtmlib: YOLOX-m, RTMPose-m) are trained on research-only datasets: non-commercial use.
+
+- 3D weights (`--body3d`: InstantHMR medium, 96 MB, fetched once): SAM License, non-commercial use.
+
+### 3D elbow and trunk (`--body3d`)
+`body3d.py` runs [InstantHMR](https://github.com/Naturalpad-studio/InstantHMR) (2026-11) on every frame (about 0.4 s per frame per CPU
+core) and adds to the CSV and `summary.json`: `elbow_flexion_3d_left/right`, `trunk_lean_3d` (against the vertical, any
+direction) and, for pitchers, `trunk_forward_tilt_3d` (+ = toward the target). Without the option every output is unchanged.
+
+Checked with the tool's own detection, events and smoothing on 30 / 60 fps clips made from one OBP throw
+(`validate_body3d_obp.py`, reference Theia3D, RMSE over about 0.8 s around the throw, mean of 6 cameras, 2D → 3D;
+[all numbers](data/output/video_pose/body3d_obp_validation.json)):
+
+| clip | elbow | trunk forward tilt, `--tilt` given | without `--tilt` | lead knee |
+|---|---|---|---|---|
+| 30 fps, sharp | 27.5° → **14.6°** | 24.0° → **8.7°** | 24.0° → 17.5° | 17.7° → 14.4° |
+| 30 fps, full 1/30 s blur | 30.6° → **18.4°** | 23.6° → **8.5°** | 23.6° → 18.6° | 18.1° → 13.9° |
+| 60 fps, full 1/60 s blur | 29.7° → **17.1°** | 23.7° → **9.2°** | 23.7° → 17.7° | 17.9° → 14.4° |
+
+- Rule fixed before the first run: offered if 3D is lower on at least 5 of 6 cameras in every setting. Elbow 6 / 5 / 6 and trunk 6 / 6 / 6
+  pass; the knee fails (4 / 4 / 4: from the side 2D is 4–14°, 3D 19–24°) and is not reported in 3D.
+- The trunk numbers are from a second run. In the first (5 / 5 / 5 cameras, mean 16–18°) the target direction came from the 2D foot plant,
+  which is late from behind; it now comes from the widest 3D stride, a rule chosen on the two development cameras, but on the same throw.
+- **At the estimated release** the trunk is 6–7° off (median), the elbow 24–26° at 30 fps (2D: 20°) and 13° at 60 fps: the
+  elbow straightens so fast that a small timing error spoils it.
+- These cameras look down 20–34°, more than a phone on a tripod usually does, so without `--tilt` a level phone should lose less.
+- One throw, one left-handed pitcher, lab light; batters never checked.
 
 ### Compare with professional players (`compare_to_pros.py`)
 MLB broadcast video cannot be used here (MLB's terms forbid automated collection and derivative works), but OBP has

@@ -62,3 +62,7 @@
 - **URL**: https://baseballsavant.mlb.com/
 - **Usage**: Public leaderboard metrics (exit velocity, pitch velocity) for correlation analysis
 - **Credit**: MLB Advanced Media, Baseball Savant
+
+## 3D body model (`video_pose.py --body3d`)
+InstantHMR medium (arXiv 2611.09195), code Apache-2.0 (https://github.com/Naturalpad-studio/InstantHMR; `video_pose/body3d.py` follows its
+pre- and post-processing), weights under the SAM License, medium model non-commercial only. Weights are downloaded at run time and never committed.
