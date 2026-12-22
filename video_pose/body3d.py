@@ -17,8 +17,9 @@ import numpy as np
 HF = "https://huggingface.co/momolesang/InstantHMR/resolve/fcde80ffe1181c946ef99251484c80083e8faede/"
 FILES = {"instanthmr-medium-fit2.onnx": "47bc5b64616bb5993f579be6f92a8ed37b79ee0b0dcf4848d4922f4be43d33f3",
          "mhr-body.onnx": "eca2224d724f91b9e4f4bd7c86f6eafc74ab59ff0494bfb462e375cd04dac0fb"}
-# model joint -> COCO index used by video_pose.py (5-16)
-MODEL_TO_COCO = {5: 5, 6: 6, 7: 7, 8: 8, 62: 9, 41: 10, 9: 11, 10: 12, 11: 13, 12: 14, 13: 15, 14: 16}
+# model joint -> row of the output: COCO 0-16 as in video_pose.py, then the feet (17-19 left big toe, small toe, heel; 20-22 right)
+N_JOINTS = 23
+MODEL_TO_COCO = {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 15: 17, 16: 18, 17: 19, 18: 20, 19: 21, 20: 22, 5: 5, 6: 6, 7: 7, 8: 8, 62: 9, 41: 10, 9: 11, 10: 12, 11: 13, 12: 14, 13: 15, 14: 16}
 BOX_SCALE, CROP_EXPAND, FOCAL_DIAG = 1 / 0.866, 1.2, 1.05  # InstantHMR's constants
 
 
@@ -63,7 +64,7 @@ class Body3D:
         self.size, self.scales = int(meta.get("image_size", 288)), [float(v) for v in meta["crop_scales"].split(",")]
 
     def __call__(self, bgr, box):
-        """(17, 3) joints in metres, camera axes; NaN for the COCO joints 0-4 (face), which are not used."""
+        """(N_JOINTS, 3) joints in metres, camera axes."""
         rgb = bgr[..., ::-1].copy()
         h, w = rgb.shape[:2]
         box = np.asarray(box, float)
@@ -73,17 +74,17 @@ class Body3D:
             "image": np.stack(im), "cliff_cond": np.stack(cond), "crop_box": np.stack(sq),
             "cam": np.float32([[focal, w / 2, h / 2]])})
         x = self.body.run(["joints_3d"], {"mhr_params": p, "shape_params": s})[0][0] + t[0]
-        out = np.full((17, 3), np.nan)
+        out = np.full((N_JOINTS, 3), np.nan)
         out[list(MODEL_TO_COCO.values())] = x[list(MODEL_TO_COCO)]
         return out
 
 
 def estimate(images, boxes, workers=None, model=None):
-    """images: iterable of BGR frames; boxes: one box per frame, None where the person is not seen. -> (T, 17, 3)."""
+    """images: iterable of BGR frames; boxes: one box per frame, None where the person is not seen. -> (T, N_JOINTS, 3)."""
     from concurrent.futures import ThreadPoolExecutor
     model = model or Body3D()
     workers = workers or os.cpu_count() or 1
-    out, batch = np.full((len(boxes), 17, 3), np.nan), []
+    out, batch = np.full((len(boxes), N_JOINTS, 3), np.nan), []
     with ThreadPoolExecutor(workers) as ex:
         def flush():  # a few frames at a time, so that a long clip is never held in memory
             for i, r in ex.map(lambda b: (b[0], model(b[1], b[2])), batch):
@@ -124,7 +125,7 @@ def target_direction(J, up, arm, end=None):
 
 
 def angles3d(J, up, arm=None, end=None):
-    """J: (T, 17, 3) smoothed joints. Series in degrees: elbow flexion (0 = straight), trunk lean = trunk axis against
+    """J: (T, 17+, 3) smoothed joints. Series in degrees: elbow flexion (0 = straight), trunk lean = trunk axis against
     the vertical in any direction, and for a pitcher (arm = 'left' / 'right', end = release row) the trunk's
     forward tilt: + = toward the target (target_direction)."""
     def ang(u, v):

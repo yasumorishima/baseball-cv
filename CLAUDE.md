@@ -32,6 +32,10 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   28-31 → 15-18°, trunk 24 → 9° (second run, after the target direction was changed to the widest 3D stride, a8bf26b; first run kept in the
   JSON); knee stays 2D; elbow at release at 30 fps is not usable. Without the option outputs are byte-identical (one swing clip).
   video-pose-eval `analyze.py` passes `--body3d` for new clips since the same day (owner: yes); `--tilt` = camera tilt, ask the owner for it.
+- 2026-12-22 (cloud, owner: "want to reach this level", an X post with an NFL broadcast clip turned into a 3D replay): `video_pose/replay3d.py` (+ `replay3d.html`,
+  `world3d.py`) makes an interactive 3D replay page from a `--body3d` output folder; sample GIF from the OBP iPhone throw. `body3d.npz` now has 23 joints
+  (head, feet). Validated: stride within 0.15 m with `--height`; hip speed and hand height are not usable, never show them. Missing against that post: several
+  people, field position from the lines, ball. Broadcast video stays out (MLB terms).
 
 ## What this is
 Scripts are grouped by analysis (since 2026-12-06; README "Folders"): `core/` (shared C3D code; `statcast_correlation.py` downloads C3D trials and builds `data/output/core/features_*.csv`; `paths.py` holds the data paths), `body_efficiency/` (`speed_model.py` = the current ball speed analysis, its README lists the withdrawn scripts), `lead_leg_block/` (`llb_*.py`), `head_stability/`, `video_pose/` (`video_pose.py`, its validation and Claude-label checks, `skeleton_video.py` MediaPipe demo). Each writes into `data/output/<its folder>/`. Run from the repository root (`python video_pose/video_pose.py ...`); tests find `video_pose/` through `tests/conftest.py`; video-pose-eval `analyze.py` looks in `video_pose/` first.

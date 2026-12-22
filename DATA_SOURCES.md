@@ -66,3 +66,5 @@
 ## 3D body model (`video_pose.py --body3d`)
 InstantHMR medium (arXiv 2611.09195), code Apache-2.0 (https://github.com/Naturalpad-studio/InstantHMR; `video_pose/body3d.py` follows its
 pre- and post-processing), weights under the SAM License, medium model non-commercial only. Weights are downloaded at run time and never committed.
+
+`video_pose/replay3d.py` builds three.js r128 (MIT, https://threejs.org) into the pages it writes. `data/output/video_pose/replay3d.gif`: made from the OpenBiomechanics Project iPhone video (computer_vision media), CC BY-NC-SA 4.0.
