@@ -15,6 +15,11 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   - Penn Action (no licence stated): aggregates only here; per-clip labels stay in video-pose-eval. Re-downloadable from cis.upenn.edu (3.2 GB tar; baseball = 340 sequences, ~0.5 GB extracted).
   - TU Delft fastball videos (DOI 10.4121/17021966) are CC BY-NC 4.0. Mixkit sample clips: not stored, URLs only (Pexels / Pixabay return 403 from cloud). `make_readme_visuals.py` needs the TU Delft candidate cache to re-make.
   - Blur validation keypoint cache (`--kp-cache`): keep out of git. The blur check is pinned to `--track nearest` (its JSONs).
+- 2026-12-22 (cloud, owner: fix generate-gif too): cause of the 404: OBP moved all C3D files to its release `dataset-v1`,
+  so `statcast_correlation.py --download` was broken as well. New `core/obp_c3d.py` (range requests into the zips) used by
+  every download; the deleted `*_sample.c3d` defaults now fetch their originals (same bytes). Checked in cloud: the 60
+  pitching / 40 hitting trials picked and `features_*.csv` are identical to the committed ones; all commands of
+  `generate-gif.yml` and `test-llb.yml` ran. No image was replaced. `.gitignore` now covers every downloaded C3D.
 
 ## What this is
 Scripts are grouped by analysis (since 2026-12-06; README "Folders"): `core/` (shared C3D code; `statcast_correlation.py` downloads C3D trials and builds `data/output/core/features_*.csv`; `paths.py` holds the data paths), `body_efficiency/` (efficiency models + GIFs, movement-quality chain), `lead_leg_block/` (`llb_*.py`), `head_stability/`, `video_pose/` (`video_pose.py`, its validation and Claude-label checks, `skeleton_video.py` MediaPipe demo). Each writes into `data/output/<its folder>/`. Run from the repository root (`python video_pose/video_pose.py ...`); tests find `video_pose/` through `tests/conftest.py`; video-pose-eval `analyze.py` looks in `video_pose/` first.
@@ -55,14 +60,11 @@ cost cap before each run, record the cost. Steps (1) and (2) done (log lines 202
 $31.78 ($22.32 + TU Delft $4.36 + $5.10). Step (3) built (owner: yes): video-pose-eval `claude_label.py` pre-labels release on a new ball clip after
 analyze.py; the owner checks it in label.html (owner's label = truth).
 None scheduled; only act when the owner asks. Known problems, as candidates only:
-- `test-llb.yml` and the no-argument defaults of `skeleton_c3d.py` / `skeleton_analysis.py` read `data/raw/pitching_sample.c3d` and `data/raw/hitting_sample.c3d` (`statcast_correlation.py` also globs for `<mode>_sample*.c3d`), which were deleted in `65f542b` (2026-02-28). `test-llb.yml` last passed on 2026-02-28 06:10 UTC, before that deletion, so it would now fail at its first step; README's "Sample C3D files are included in `data/raw/`" is out of date.
 - (Fixed 2026-12-03: `tests.yml` runs pytest on every push / PR.)
-- `generate-gif.yml` fails at its download step (checked 2026-12-06, run on the folder-move branch): the two hitting C3Ds
-  it fetches (`baseball_hitting/data/c3d/000009/000009_000123_63_140_R_001_746.c3d`, `.../000004/000004_000103_75_236_R_003_972.c3d`)
-  return 404 from the OBP repo (also 404 from cloud). It stops before any script runs, so no image is touched. It also runs
-  on pushes to any branch (no branch filter). Candidate: find the files' new names in the OBP repo.
+- (Fixed 2026-12-22: `generate-gif.yml`, `test-llb.yml` and every C3D download. OBP moved its C3D files from the git tree
+  to the zips of its release `dataset-v1`; `core/obp_c3d.py` takes single files out of them.)
 
-## How to run (cloud, not yet tried there)
+## How to run (cloud, run there 2026-12-22)
 ```bash
 pip install -r requirements.txt     # mediapipe/opencv are only needed for skeleton_video.py
 python core/statcast_correlation.py --mode pitching --download 60   # downloads C3D into data/raw/
@@ -70,8 +72,8 @@ python body_efficiency/body_efficiency_analysis.py && python body_efficiency/eff
 python core/statcast_correlation.py --mode hitting --download 40
 python body_efficiency/body_efficiency_hitting.py && python body_efficiency/efficient_hitter_gif.py
 ```
-- Downloads use `api.github.com` (directory listing) and `github.com/drivelineresearch/openbiomechanics/raw/main/...`. The script sends `GITHUB_TOKEN` if set; without it GitHub's unauthenticated API limit applies.
-- **GitHub Actions:** `generate-gif.yml` also runs on any push to `master` that changes `body_efficiency/{efficient_*_gif,body_efficiency_*}.py` or `lead_leg_block/llb_{knee_detail_hitting,wall_hitting,brace_analysis}.py`, and commits regenerated images back to `master` as `github-actions[bot]`. Merging such a PR therefore produces a second commit; pull before the next change. The other two workflows are manual only (not triggerable from cloud).
+- Downloads go through `core/obp_c3d.py`: HTTP range requests into `{pitching,hitting}_c3d.zip` of the OBP release `dataset-v1` (185 / 432 MB; only the wanted files are transferred). No token needed; works from cloud.
+- **GitHub Actions:** `generate-gif.yml` also runs on any push to `master` that changes `body_efficiency/{efficient_*_gif,body_efficiency_*}.py` or `lead_leg_block/llb_{knee_detail_hitting,wall_hitting,brace_analysis}.py`, and commits regenerated images back to `master` as `github-actions[bot]`. Merging such a PR therefore produces a second commit; pull before the next change. On a pull request that touches its files, `generate-gif.yml` makes the images as a check and commits nothing; `test-llb.yml` also runs on such pull requests. `generate-features.yml` is manual only (not triggerable from cloud).
 
 ## Credits (keep in README)
 OpenBiomechanics Project (https://www.openbiomechanics.org/, CC BY-NC-SA 4.0); ezc3d; MediaPipe; Pexels (videos, not committed); Baseball Savant (MLB Advanced Media). Full details in `DATA_SOURCES.md`.

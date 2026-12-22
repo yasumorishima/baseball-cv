@@ -7,7 +7,7 @@ Computes biomechanical features from C3D motion capture data:
 
 Usage:
     python core/skeleton_analysis.py                             # Default: pitching sample
-    python core/skeleton_analysis.py --input data/raw/hitting_sample.c3d --mode hitting
+    python core/skeleton_analysis.py --input data/raw/my.c3d --mode hitting
 
 Output:
     data/output/core/joint_angles_{mode}.csv
@@ -22,7 +22,8 @@ import ezc3d
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from paths import RAW_DIR, OUTPUT_DIR, output_path
+from obp_c3d import SAMPLE, fetch
+from paths import OUTPUT_DIR, output_path
 
 
 def load_c3d(filepath):
@@ -892,7 +893,7 @@ def main():
     if args.input:
         filepath = args.input
     else:
-        filepath = str(RAW_DIR / f"{args.mode}_sample.c3d")
+        filepath = str(fetch([SAMPLE[args.mode]])[0])
 
     if not Path(filepath).exists():
         print(f"Error: File not found: {filepath}")

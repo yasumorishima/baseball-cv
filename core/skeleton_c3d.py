@@ -24,7 +24,8 @@ import ezc3d
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib import animation
-from paths import RAW_DIR, OUTPUT_DIR, output_path
+from obp_c3d import SAMPLE, fetch
+from paths import OUTPUT_DIR, output_path
 
 # Driveline OBP marker set — anatomical connections for stick figure
 # Based on Plug-in Gait marker placement
@@ -242,21 +243,13 @@ def main():
         process_file(args.input, "Custom", output_dir)
         return
 
-    raw_dir = RAW_DIR
-
     if args.mode in ("pitching", "both"):
-        pitch_file = raw_dir / "pitching_sample.c3d"
-        if pitch_file.exists():
-            process_file(str(pitch_file), "Pitching", output_dir)
-        else:
-            print(f"Pitching file not found: {pitch_file}")
+        pitch_file, = fetch([SAMPLE["pitching"]])
+        process_file(str(pitch_file), "Pitching", output_dir)
 
     if args.mode in ("hitting", "both"):
-        hit_file = raw_dir / "hitting_sample.c3d"
-        if hit_file.exists():
-            process_file(str(hit_file), "Hitting", output_dir)
-        else:
-            print(f"Hitting file not found: {hit_file}")
+        hit_file, = fetch([SAMPLE["hitting"]])
+        process_file(str(hit_file), "Hitting", output_dir)
 
     print("\nDone! Check data/output/ for results.")
 

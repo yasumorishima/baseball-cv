@@ -36,8 +36,6 @@ jobs:
           key: c3d-${{ inputs.mode }}-v1
 
       - name: Generate features CSV and plots
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ "${{ inputs.mode }}" = "pitching" ] || [ "${{ inputs.mode }}" = "both" ]; then
             python core/statcast_correlation.py --mode pitching --download 60

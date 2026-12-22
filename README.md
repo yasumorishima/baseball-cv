@@ -83,7 +83,7 @@ ezc3d loads the binary C3D format and returns arrays ready for NumPy/matplotlib:
 ```python
 import ezc3d
 
-c3d = ezc3d.c3d("pitching_sample.c3d")
+c3d = ezc3d.c3d("data/raw/000870_003252_74_195_002_FF_808.c3d")
 points = c3d["data"]["points"]  # shape: (4, n_markers, n_frames)
 labels = c3d["parameters"]["POINT"]["LABELS"]["value"]
 ```
@@ -668,7 +668,9 @@ pip install -r requirements.txt
 
 ### Data
 
-Sample C3D files are included in `data/raw/`. For the full dataset:
+Two pitching C3D files are included in `data/raw/`. The scripts download the others they need by themselves: OpenBiomechanics
+now ships its C3D files as zip files in its GitHub release `dataset-v1`, and `core/obp_c3d.py` takes single files out of
+them (`python core/obp_c3d.py <file name>`). For the full dataset:
 - [Driveline OpenBiomechanics Project](https://github.com/drivelineresearch/openbiomechanics) (CC BY-NC-SA 4.0)
 
 For MediaPipe video demo, download a free baseball video from [Pexels](https://www.pexels.com/search/videos/baseball/) and save to `data/videos/`.

@@ -5,7 +5,7 @@
 - **URL**: https://github.com/drivelineresearch/openbiomechanics
 - **Website**: https://www.openbiomechanics.org/
 - **License**: CC BY-NC-SA 4.0
-- **Data used**: C3D motion capture files from `baseball_pitching/data/c3d/` and `baseball_hitting/data/c3d/`
+- **Data used**: C3D motion capture files from `pitching_c3d.zip` and `hitting_c3d.zip` in the GitHub release `dataset-v1` (until 2026 they were in the repository under `baseball_pitching/data/c3d/` and `baseball_hitting/data/c3d/`)
 - **Content**: 3D marker positions (47 body markers + 10 bat markers) captured at 360 Hz
 - **Metadata**: Pitch speed, exit velocity, height, weight embedded in filenames
 
