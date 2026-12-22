@@ -715,7 +715,7 @@ def main():
         np.savez_compressed(out / "body3d.npz", joints=raw3.astype(np.float32), up=up)  # metres, camera axes, unsmoothed
     if flown is not None:
         np.savez_compressed(out / "ball.npz", rows=flown["rows"], points=flown["points"], release=flown["release"])
-    elif a.ball:
+    else:
         (out / "ball.npz").unlink(missing_ok=True)  # of an earlier run
     # CSV: time, keypoints, angles
     cols = ["frame", "time_s"] + [f"kp{j}_{c}" for j in range(17) for c in ("x", "y", "score")] + list(A) + (["bat_knob_x", "bat_knob_y", "bat_end_x", "bat_end_y", "bat_estimated"] if bat is not None else [])
