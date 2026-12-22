@@ -61,9 +61,11 @@ flat(new THREE.PlaneGeometry(90,90),0x1d4550,-.012,6);
  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(p,3));
  const l=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:lin(0x3a6070)}));l.position.y=-.009;scene.add(l);}
 if(D.pitch){ // the back foot is taken to be on the rubber; home plate 18.44 m away
-  flat(new THREE.CircleGeometry(2.74,72),0x9a6b4c,-.006,.3);flat(new THREE.PlaneGeometry(.15,.61),0xf2f2ee,-.003,.05);
+  // with a ball the field is turned to where it flies; without one, to the stride
+  const turn=D.ball?Math.atan2(D.ball.velocity[2],D.ball.velocity[0]):0,put=(g,c,y,x)=>{flat(g,c,y,x*Math.cos(turn),x*Math.sin(turn)).rotation.z=-turn};
+  put(new THREE.CircleGeometry(2.74,72),0x9a6b4c,-.006,.3);put(new THREE.PlaneGeometry(.15,.61),0xf2f2ee,-.003,.05);
   const s=new THREE.Shape([[0,0],[-.216,.216],[-.432,.216],[-.432,-.216],[-.216,-.216]].map(q=>new THREE.Vector2(...q)));
-  flat(new THREE.ShapeGeometry(s),0xf2f2ee,-.003,18.49);flat(new THREE.CircleGeometry(2,48),0x9a6b4c,-.007,18.3);}
+  put(new THREE.ShapeGeometry(s),0xf2f2ee,-.003,18.49);put(new THREE.CircleGeometry(2,48),0x9a6b4c,-.007,18.3);}
 // ---------- mannequin (generic, not the person's shape) ----------
 const body=new THREE.Group();scene.add(body);
 const mat=c=>new THREE.MeshStandardMaterial({color:lin(c),roughness:.62});
@@ -107,6 +109,13 @@ if(wr)scene.add(tail);
 function drawTail(r){if(!wr)return;const p=[],n=Math.round(.35*D.fps),st=Math.max(1,Math.round(D.fps/60));
   for(let i=Math.max(0,Math.floor(r)-n);i<=r;i+=st){const a=D.joints[i];if(a[27]!==null)p.push(V(a[3*wr],a[3*wr+1],a[3*wr+2]))}
   tail.geometry.dispose();tail.visible=p.length>2;if(tail.visible)tail.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p),p.length*3,.008,6)}
+// ---------- ball: in the hand until the release, then along its measured flight as far as the camera saw it ----------
+const bl=new THREE.Mesh(new THREE.SphereGeometry(.037,20,14),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.5,emissive:0x333333})),
+ bt=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.6}));bl.castShadow=true;if(D.ball)scene.add(bl,bt);
+const fly=r=>{const t=(r-D.ball.release)/D.fps,s=D.ball.start,v=D.ball.velocity;return V(s[0]+v[0]*t,s[1]+v[1]*t-4.905*t*t,s[2]+v[2]*t)};
+function drawBall(r){if(!D.ball)return;const B=D.ball,out=r>=B.release;bl.visible=seen&&r<=B.last+.5;
+  if(out)bl.position.copy(fly(Math.min(r,B.last)));else{const h=J[wr].clone().sub(J[wr-2]).setLength(.13).add(J[wr]),k=Math.max(0,1-(B.release-r)/(.02*D.fps));bl.position.copy(h.lerp(V(...B.start),k))}
+  bt.geometry.dispose();bt.visible=out&&r>B.release+.5;if(bt.visible){const p=[],e=Math.min(r,B.last);for(let i=0;i<=8;i++)p.push(fly(B.release+(e-B.release)*i/8));bt.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p),24,.012,8)}}
 // ---------- measurements at the events ----------
 const marks=new THREE.Group();scene.add(marks);const tags=[];
 function seg(a,b,c,r=.008){const d=b.clone().sub(a),o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),8),new THREE.MeshBasicMaterial({color:lin(c),depthTest:false,transparent:true}));
@@ -116,7 +125,7 @@ let shown=null;
 function measure(e){if(shown===e)return;shown=e;marks.children.forEach(o=>o.geometry.dispose());marks.clear();tags.splice(0).forEach(t=>t[0].remove());if(!e||!seen)return;
   const h=mid(11,12),s=mid(5,6);
   if(e.trunk!=null){const top=h.clone().add(V(0,s.distanceTo(h)*1.15,0));seg(h,top,0xffffff,.004);seg(h,h.clone().lerp(s,1.15),0x4fd1a5);
-    tag(h.clone().lerp(s,1.15).lerp(top,.5),(D.pitch?"体の前への傾き ":"体の傾き ")+Math.round(e.trunk)+"°",D.pitch?(D.tilt===null?"目安（カメラの傾き未入力）":"±9° 目安"):"未検証",0,-1)}
+    tag(h.clone().lerp(s,1.15).lerp(top,.5),(D.pitch?"体の前への傾き ":"体の傾き ")+Math.round(e.trunk)+"°",D.pitch?"±11° 目安":"未検証",0,-1)}
   if(e.key==="plant"){const[b,f]=D.lead==="left"?[16,15]:[15,16],p=J[b].clone().setY(.02),q=J[f].clone().setY(.02);seg(p,q,0xffd166);
     tag(p.lerp(q,.5),"歩幅 "+(e.stride_m!=null?e.stride_m.toFixed(2)+" m":"脚の長さの "+e.stride_leg+" 倍"),e.stride_m!=null?"±0.15 m 目安":"",0,1);
     if(e.elbow!=null&&wr)tag(J[wr-2].clone(),"ひじの曲がり "+Math.round(e.elbow)+"°","±15° 目安",-1,0)}}
@@ -144,8 +153,8 @@ function draw2(r){const a=D.keypoints[Math.round(r)],k=620/D.size[0];x2.clearRec
 let row=0,playing=false,speed=.25,hold=0,held=null,last=0;const seek=$("#seek");seek.max=T-1;
 const end=D.events.find(e=>e.key==="end").row,sec=r=>((r-end)/D.fps);const fmt=s=>(s<-.0005?"−":s>.0005?"+":"")+Math.abs(s).toFixed(2)+" 秒";
 $("#title").textContent=D.title;document.title=D.title;$("#credit").textContent=D.credit;
-$("#note").textContent="時刻は"+(D.pitch?"リリース":"インパクト")+"を0秒とした目安です。人形は関節の位置から描いた共通の形で、本人の体つきではありません。"+(D.pitch?"軸足がプレートにある前提で置いています。ボールは追跡していません。":"打者の3Dの角度は、正解と比べた検証をしていません。")
- +(D.tilt===null?"カメラの傾きが未入力なので、体の傾きはカメラが傾いていた分だけずれます。":"")+(D.height_m?"":"身長が未入力なので、大きさは実際より約1割小さめです。");
+$("#note").textContent="時刻は"+(D.pitch?"リリース":"インパクト")+"を0秒とした目安です。人形は関節の位置から描いた共通の形で、本人の体つきではありません。"+(D.pitch?"軸足がプレートにある前提で置いています。"+(D.ball?"ボールはカメラに写った所まで描き、その先は描いていません（向きは8度ほどずれることがあります）。球速は合わなかったので出しません。ホームベースは球の向きに置いています。":D.ball_seen?"ボールは写りましたが、飛ぶ向きを1台では決められないので描いていません。":"ボールは追跡していません。"):"打者の3Dの角度は、正解と比べた検証をしていません。")
+ +(D.tilt===null?"カメラの傾きが未入力なので、体の傾きは出していません。":"")+(D.height_m?"":"身長が未入力なので、大きさは実際より約1割小さめです。");
 const rows=D.events.map(e=>{const li=document.createElement("li"),b=document.createElement("button"),t=document.createElement("time"),n=document.createElement("span");n.textContent=e.name;t.textContent=fmt(sec(e.row));b.append(n,t);
   const m=[];if(e.stride_m!=null)m.push("歩幅 "+e.stride_m.toFixed(2)+" m");else if(e.stride_leg)m.push("歩幅 脚の長さの"+e.stride_leg+"倍");if(e.trunk!=null)m.push("体の傾き "+Math.round(e.trunk)+"°");if(e.elbow!=null)m.push("ひじ "+Math.round(e.elbow)+"°");
   if(m.length){const s=document.createElement("small");s.textContent=m.join("　");b.append(s)}b.onclick=()=>{go(false);set(e.row)};li.append(b);$("#log").append(li);return[e,b]});
@@ -159,7 +168,7 @@ addEventListener("keydown",e=>{if(e.target.tagName==="BUTTON"&&e.key===" ")retur
   if(e.target!==seek&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){go(false);set(Math.round(row)+(e.key==="ArrowRight"?1:-1))}});
 function step(dt){if(!playing)return;if(hold>0){hold-=dt;return}const n=row+dt*D.fps*speed,e=D.events.find(e=>e.row>row+1e-6&&e.row<=n);
   if(e){row=e.row;held=e;hold=1.6}else{row=n;held=null}if(row>=T-1){row=T-1;go(false)}}
-function render(){pose(row);drawBody();drawTail(row);measure(held);if(goal){const w=Math.atan2(Math.sin(goal[0]-az),Math.cos(goal[0]-az));az+=w*.14;el+=(goal[1]-el)*.14;if(Math.abs(w)+Math.abs(goal[1]-el)<.003)goal=null}
+function render(){pose(row);drawBody();drawTail(row);drawBall(row);measure(held);if(goal){const w=Math.atan2(Math.sin(goal[0]-az),Math.cos(goal[0]-az));az+=w*.14;el+=(goal[1]-el)*.14;if(Math.abs(w)+Math.abs(goal[1]-el)<.003)goal=null}
   camera();ren.render(scene,cam);placeTags();draw2(row);seek.value=row;$("#now").textContent=fmt(sec(row));
   for(const[e,b]of rows){b.classList.toggle("done",row>=e.row-.01);b.classList.toggle("on",held===e)}}
 function size(){ren.setSize(box.clientWidth,box.clientHeight);cam.aspect=box.clientWidth/box.clientHeight;cam.updateProjectionMatrix()}

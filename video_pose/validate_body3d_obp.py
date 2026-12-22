@@ -13,6 +13,8 @@ Fixed before the first run (2026-12-22):
 Second run (same day): the first run took the target direction from the 2D foot plant, which is late from behind; it now comes
 from the widest 3D ankle distance (body3d.target_direction, chosen on cameras 17 / 21). So the second run's trunk numbers are not
 blind. The first run's summary is kept in the JSON (first_run_direction_from_foot_plant).
+Third run (same day): the widest distance can come after the back foot has left the ground (25 deg off on the OBP iPhone clip); the
+direction is now taken where the distance first comes within 5 % of its largest. Second summary kept (second_run_direction_from_widest_stride).
 usage: python video_pose/validate_body3d_obp.py --study ../pitching-pose-one-camera [--cams 15,16] --part /tmp/a.json
        python video_pose/validate_body3d_obp.py --merge /tmp/a.json /tmp/b.json
 Output: data/output/video_pose/body3d_obp_validation.json (numbers only; OBP-derived -> CC BY-NC-SA 4.0).
@@ -113,10 +115,11 @@ def merge(parts):
     return out
 
 
-def _first_run():
+def _earlier_runs():
     f = Path("data/output/video_pose/body3d_obp_validation.json")
     old = json.loads(f.read_text()) if f.exists() else {}
-    return old.get("first_run_direction_from_foot_plant", old.get("summary"))
+    second = "second_run_direction_from_widest_stride"
+    return {"first_run_direction_from_foot_plant": old.get("first_run_direction_from_foot_plant"), second: old.get(second, old.get("summary"))}
 
 
 def main():
@@ -127,7 +130,7 @@ def main():
     ap.add_argument("--merge", nargs="+")
     a = ap.parse_args()
     if a.merge:
-        out = {**merge(a.merge), "first_run_direction_from_foot_plant": _first_run()}
+        out = {**merge(a.merge), **_earlier_runs()}
         Path("data/output/video_pose/body3d_obp_validation.json").write_text(json.dumps(out, indent=1) + "\n")
         print(json.dumps(out["summary"], indent=1))
         return

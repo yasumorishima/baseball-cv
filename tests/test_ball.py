@@ -1,0 +1,67 @@
+"""Known-answer tests for ball.py on made-up pictures and paths (no video, no download)."""
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "video_pose"))
+import ball  # noqa: E402
+import body3d as b3  # noqa: E402
+
+FPS, H, PEAK, REL = 240.0, 600.0, 40, 44
+
+
+def wrist():
+    w = np.full((120, 2), 300.0)
+    w[:, 0] += np.clip(np.arange(120) - 30, 0, 14) * 10.0  # moves right, stops at 440
+    return w
+
+
+def flying(v=2500.0, first=48, last=75):
+    """Ball path in pixels: leaves the wrist (440, 300) at row REL."""
+    return {r: np.array([[440 + v * (r - REL) / FPS, 300.0, 20, 30]]) for r in range(first, last)}
+
+
+def test_release_is_when_the_path_is_one_gap_from_the_wrist():
+    tr = ball.track(flying(first=52), wrist(), PEAK, H, FPS)
+    assert list(tr["rows"]) == list(range(52, 75))
+    want = REL + ball.RELEASE_GAP * H / 2500 * FPS
+    assert ball.release_time(tr, wrist(), PEAK, H, FPS) == pytest.approx(want, abs=0.1)
+
+
+def test_slow_backward_unconnected_or_too_short_paths_are_not_a_ball():
+    far = {r: p + [0, 250, 0, 0] for r, p in flying().items()}  # passes 250 px below the hand
+    for c in (flying(v=1000.0), far, flying(last=51), {}):
+        assert ball.track(c, wrist(), PEAK, H, FPS) is None
+
+
+def test_the_ball_is_chosen_among_body_blobs():
+    c = {r: np.vstack([p, [[430 + 3 * (r - 48), 380 + 4 * (r - 48), 25, 60]]]) for r, p in flying().items()}
+    assert np.allclose(ball.track(c, wrist(), PEAK, H, FPS)["points"][:, 1], 300)
+
+
+def test_blobs_find_a_moving_disc_and_ignore_a_still_one():
+    cv2 = pytest.importorskip("cv2")
+
+    def img(x):
+        im = np.full((400, 700, 3), 60, np.uint8)
+        cv2.circle(im, (100, 100), 12, (255, 255, 255), -1)
+        cv2.circle(im, (x, 250), 12, (255, 255, 255), -1)
+        return im
+    b = ball.blobs(img(260), img(320), img(380), H)
+    assert len(b) == 1 and b[0][:2] == pytest.approx((320, 250), abs=1)
+
+
+@pytest.mark.parametrize("v", [(25.0, 3.0, 0.0), (15.0, 2.0, 18.0), (-12.0, 1.0, -20.0)])
+def test_flight_recovers_speed_and_direction_from_one_camera(v):
+    up, start, t = b3.up_vector(10), np.array([0.5, 0.2, 40.0 if v[2] < 0 else 5.0]), np.arange(2, 30) / FPS
+    X = start + np.outer(t, v) - 9.81 / 2 * np.outer(t ** 2, up)
+    f = b3.FOCAL_DIAG * np.hypot(1280, 720)
+    tr = {"rows": t * FPS + 10, "points": X[:, :2] / X[:, 2:] * f + [640, 360]}
+    r = ball.flight(tr, start / 1.1, up, 10, (1280, 720), FPS, 1.1)
+    assert r["velocity"] == pytest.approx(v, abs=0.01) and r["residual_px"] < 1e-3
+
+
+def test_no_ball_is_looked_for_below_100_fps():
+    assert ball.find("missing.mp4", 0, None, "left", 10, 60.0) is None

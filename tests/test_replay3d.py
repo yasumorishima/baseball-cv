@@ -73,6 +73,32 @@ def test_page_data_shows_no_elbow_at_release_and_is_valid_json(monkeypatch):
     assert json.loads(re.search(r"const D=(.*);\n", html).group(1))["title"] == "a </script> title"
 
 
+def test_trunk_tilt_only_with_the_camera_tilt_and_ball_in_the_world():
+    up, d = b3.up_vector(), np.array([1.0, 0, 0])
+    J, s = throw(up, d), summary()
+    J[:, 9] = J[:, 5] + [0.3, 0.0, 0.0]
+    K = np.zeros((T, 17, 2))
+    assert all(e["trunk"] is None for e in rp.build(J, up, K, s)["events"])
+    s["body3d"]["camera_tilt_deg"] = 0.0
+    t = np.arange(1, 16) / 240
+    s["fps"] = 240.0
+    X = J[END, 9] + np.outer(t, [30.0, 0, 0]) - 4.905 * np.outer(t ** 2, up)
+    f = b3.FOCAL_DIAG * np.hypot(640, 360)
+    b = {"rows": END + np.arange(1, 16), "points": X[:, :2] / X[:, 2:] * f + [320, 180], "release": END}
+    D = rp.build(J, up, K, s, None, "", b)
+    assert D["events"][1]["trunk"] == 20 and D["events"][-1]["name"] == "リリース（ボールから）"
+    v = D["ball"]["velocity"]  # the stride line itself is 11-12 deg off d here (feet 0.2 m apart sideways)
+    assert np.linalg.norm(v) == pytest.approx(30, abs=0.05) and -12.5 < np.degrees(np.arctan2(v[2], v[0])) < -11
+    assert D["ball"]["last"] == END + 15
+
+
+def test_direction_is_taken_at_the_landing_not_when_the_back_leg_swings_round():
+    up = b3.up_vector()
+    J = throw(up, np.array([1.0, 0, 0]))
+    J[40:46, 15] = J[40:46, 16] - [0.3, 0, 1.0]  # back foot off the ground, further away and to the side
+    assert b3.target_direction(J, up, "left", END)[0] > 0.95
+
+
 def test_build_refuses_a_clip_without_a_foot_plant():
     s = summary()
     s["events"]["foot_plant"] = None

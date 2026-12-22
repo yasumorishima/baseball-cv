@@ -3,7 +3,8 @@
 Input is the output folder of `video_pose.py --body3d`. The page holds joint positions only (no pixel of the video) and
 draws a generic mannequin, not the person's shape. It is one self-contained file (three.js r128, MIT, is built in).
 Shown measurements are only those that held up against the 8-camera reference (README, "3D replay"): stride, trunk tilt, elbow at
-foot plant. Hip speed, hand height and hand speed did not and are left out. The ball is not tracked.
+foot plant. Hip speed, hand height, hand speed and ball speed did not and are left out. With `video_pose.py --ball` the ball is drawn
+as far as the camera saw it (direction within 8 deg on the 8-camera throw).
 
 usage: python video_pose/replay3d.py data/private/my_pitch --height 178      -> data/private/my_pitch/replay.html
 """
@@ -14,6 +15,8 @@ from pathlib import Path
 
 import numpy as np
 
+import ball
+import body3d
 import video_pose as vp
 import world3d
 
@@ -47,7 +50,21 @@ def leg_lift(W, lead, plant):
     return int(np.nanargmax(y)) if np.isfinite(y).any() else None
 
 
-def build(J, up, K, summary, height_m=None, title=""):
+def ball_path(b, J, W, scale, up, summary):
+    """The ball in the page's world: position (m) = start + velocity * t + fall, t from the release; None if one camera does not fix it."""
+    ev, arm = summary["events"], summary["active_arm"]
+    end, hand = ev["release_or_contact"], 9 if arm == "left" else 10
+    f = ball.flight(b, J[end, hand], up, float(b["release"]), summary["size"], summary["fps"], scale)
+    if not f["speed_se"] <= ball.SPEED_SE_MAX * f["speed"]:
+        return None
+    d = body3d.target_direction(J, up, arm, end)
+    A = np.stack([d, up, np.cross(d, up)])
+    start = W[end, hand] + A @ (f["start"] - J[end, hand] * scale)
+    r = lambda v: [round(float(x), 3) for x in v]
+    return {"start": r(start), "velocity": r(A @ f["velocity"]), "release": round(float(b["release"]), 2), "last": int(b["rows"][-1])}
+
+
+def build(J, up, K, summary, height_m=None, title="", flown=None):
     """Everything the page needs, as plain lists. J: (T, 23, 3) unsmoothed camera joints, K: (T, 17, 2) image keypoints."""
     fps, ev, lead, pitch = summary["fps"], summary["events"], summary["lead_leg"], summary["mode"] == "pitch"
     plant, end = ev.get("foot_plant"), ev.get("release_or_contact")
@@ -60,13 +77,13 @@ def build(J, up, K, summary, height_m=None, title=""):
     m, at = world3d.measures(W, fps, lead, plant, end), summary["at_events"]
     arm = summary["active_arm"] if pitch else None
     events = [{"key": "plant", "row": plant, "name": "前の足が着く"},
-              {"key": "end", "row": end, "name": "リリース（手の速さから推定）" if pitch else "インパクト（手の速さから推定）"}]
+              {"key": "end", "row": end, "name": ("リリース（ボールから）" if flown is not None else "リリース（手の速さから推定）") if pitch else "インパクト（手の速さから推定）"}]
     if pitch and (i := leg_lift(W, lead, plant)) is not None and i < plant:
         events.insert(0, {"key": "lift", "row": i, "name": "前の脚がいちばん高い"})
     trunk = "trunk_forward_tilt_3d" if pitch else "trunk_lean_3d"
     for e in events:
         a = at.get({"plant": "foot_plant", "end": "release_or_contact"}.get(e["key"]), {})
-        e["trunk"] = a.get(trunk)
+        e["trunk"] = a.get(trunk) if summary["body3d"]["camera_tilt_deg"] is not None else None  # without the tilt it was 30 deg off
         if e["key"] == "plant":
             e["stride_m"] = round(m["stride_m"], 3) if height_m else None
             e["stride_leg"] = round(m["stride_m"] / m["leg_m"], 2)
@@ -74,6 +91,7 @@ def build(J, up, K, summary, height_m=None, title=""):
     r = lambda X, n: [[None if not np.isfinite(v) else round(float(v), n) for v in x.ravel()] for x in X]
     return {"title": title, "pitch": pitch, "arm": arm, "lead": lead, "fps": fps, "size": summary["size"], "events": events,
             "tilt": summary["body3d"]["camera_tilt_deg"], "height_m": height_m, "scale": round(scale, 3),
+            "ball": None if flown is None else ball_path(flown, J, W, scale, np.asarray(up, float), summary), "ball_seen": flown is not None,
             "joints": r(W, 3), "keypoints": r(smooth(K, fps), 0)}
 
 
@@ -101,7 +119,8 @@ def main():
         raise SystemExit("body3d.npz has no head and feet (made by an older version): run video_pose.py --body3d again")
     K = np.where(k["scores"][..., None] >= vp.SCORE_MIN, k["keypoints"], np.nan)
     data = build(b["joints"], b["up"], K, json.loads((a.folder / "summary.json").read_text(encoding="utf-8")),
-                 None if a.height is None else a.height / 100, a.title or a.folder.name)
+                 None if a.height is None else a.height / 100, a.title or a.folder.name,
+                 np.load(a.folder / "ball.npz") if (a.folder / "ball.npz").exists() else None)
     out = a.out or a.folder / "replay.html"
     out.write_text(page(data, a.credit), encoding="utf-8")
     print("written:", out, f"({out.stat().st_size / 1e6:.1f} MB)")

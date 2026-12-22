@@ -11,115 +11,115 @@
    "theia": {
     "stride_m": 1.029,
     "leg_m": 0.9,
-    "hip_speed_max_m_s": 1.718,
+    "hip_speed_max_m_s": 1.703,
     "wrist_height_m": 0.645
    },
    "15": {
     "stride_m": 0.891,
     "leg_m": 0.9,
-    "hip_speed_max_m_s": 3.254,
+    "hip_speed_max_m_s": 3.314,
     "wrist_height_m": 0.746,
     "scale": 1.101,
-    "hip_position_error_mean_m": 0.181,
-    "hip_position_error_max_m": 0.301
+    "hip_position_error_mean_m": 0.182,
+    "hip_position_error_max_m": 0.302
    },
    "16": {
     "stride_m": 0.938,
     "leg_m": 0.9,
-    "hip_speed_max_m_s": 6.205,
+    "hip_speed_max_m_s": 6.13,
     "wrist_height_m": 0.74,
     "scale": 1.093,
-    "hip_position_error_mean_m": 0.227,
-    "hip_position_error_max_m": 0.529
+    "hip_position_error_mean_m": 0.207,
+    "hip_position_error_max_m": 0.502
    },
    "18": {
     "stride_m": 0.969,
     "leg_m": 0.9,
-    "hip_speed_max_m_s": 2.719,
+    "hip_speed_max_m_s": 2.568,
     "wrist_height_m": 0.826,
     "scale": 1.106,
-    "hip_position_error_mean_m": 0.154,
-    "hip_position_error_max_m": 0.269
+    "hip_position_error_mean_m": 0.152,
+    "hip_position_error_max_m": 0.266
    },
    "19": {
     "stride_m": 1.061,
     "leg_m": 0.9,
-    "hip_speed_max_m_s": 2.085,
+    "hip_speed_max_m_s": 2.093,
     "wrist_height_m": 0.417,
     "scale": 1.132,
-    "hip_position_error_mean_m": 0.078,
-    "hip_position_error_max_m": 0.122
+    "hip_position_error_mean_m": 0.082,
+    "hip_position_error_max_m": 0.126
    },
    "20": {
     "stride_m": 0.917,
     "leg_m": 0.9,
-    "hip_speed_max_m_s": 2.056,
+    "hip_speed_max_m_s": 1.697,
     "wrist_height_m": 0.666,
     "scale": 1.113,
-    "hip_position_error_mean_m": 0.187,
-    "hip_position_error_max_m": 0.301
+    "hip_position_error_mean_m": 0.166,
+    "hip_position_error_max_m": 0.247
    },
    "22": {
     "stride_m": 0.937,
     "leg_m": 0.9,
-    "hip_speed_max_m_s": 1.769,
+    "hip_speed_max_m_s": 1.832,
     "wrist_height_m": 0.816,
     "scale": 1.11,
     "hip_position_error_mean_m": 0.145,
-    "hip_position_error_max_m": 0.191
+    "hip_position_error_max_m": 0.177
    },
    "17": {
     "stride_m": 0.915,
     "leg_m": 0.9,
-    "hip_speed_max_m_s": 1.632,
+    "hip_speed_max_m_s": 1.654,
     "wrist_height_m": 0.674,
     "scale": 1.139,
-    "hip_position_error_mean_m": 0.147,
-    "hip_position_error_max_m": 0.254
+    "hip_position_error_mean_m": 0.151,
+    "hip_position_error_max_m": 0.231
    },
    "21": {
     "stride_m": 1.001,
     "leg_m": 0.9,
-    "hip_speed_max_m_s": 2.806,
+    "hip_speed_max_m_s": 2.805,
     "wrist_height_m": 0.696,
     "scale": 1.14,
-    "hip_position_error_mean_m": 0.126,
-    "hip_position_error_max_m": 0.374
+    "hip_position_error_mean_m": 0.138,
+    "hip_position_error_max_m": 0.405
    }
   },
   "60fps": {
    "theia": {
     "stride_m": 1.026,
     "leg_m": 0.9,
-    "hip_speed_max_m_s": 1.715,
+    "hip_speed_max_m_s": 1.702,
     "wrist_height_m": 0.66
    },
    "15": {
     "stride_m": 0.89,
     "leg_m": 0.9,
-    "hip_speed_max_m_s": 3.176,
+    "hip_speed_max_m_s": 3.221,
     "wrist_height_m": 0.777,
     "scale": 1.101,
-    "hip_position_error_mean_m": 0.182,
-    "hip_position_error_max_m": 0.301
+    "hip_position_error_mean_m": 0.183,
+    "hip_position_error_max_m": 0.302
    },
    "16": {
     "stride_m": 0.931,
     "leg_m": 0.9,
-    "hip_speed_max_m_s": 4.092,
+    "hip_speed_max_m_s": 4.072,
     "wrist_height_m": 0.779,
     "scale": 1.092,
-    "hip_position_error_mean_m": 0.214,
-    "hip_position_error_max_m": 0.465
+    "hip_position_error_mean_m": 0.206,
+    "hip_position_error_max_m": 0.452
    },
    "18": {
     "stride_m": 0.97,
     "leg_m": 0.9,
-    "hip_speed_max_m_s": 2.294,
+    "hip_speed_max_m_s": 2.145,
     "wrist_height_m": 0.856,
     "scale": 1.106,
-    "hip_position_error_mean_m": 0.154,
-    "hip_position_error_max_m": 0.27
+    "hip_position_error_mean_m": 0.147,
+    "hip_position_error_max_m": 0.259
    },
    "19": {
     "stride_m": 1.057,
@@ -127,124 +127,124 @@
     "hip_speed_max_m_s": 2.008,
     "wrist_height_m": 0.387,
     "scale": 1.132,
-    "hip_position_error_mean_m": 0.084,
-    "hip_position_error_max_m": 0.158
+    "hip_position_error_mean_m": 0.089,
+    "hip_position_error_max_m": 0.157
    },
    "20": {
     "stride_m": 0.917,
     "leg_m": 0.9,
-    "hip_speed_max_m_s": 1.592,
+    "hip_speed_max_m_s": 1.491,
     "wrist_height_m": 0.688,
     "scale": 1.113,
-    "hip_position_error_mean_m": 0.179,
-    "hip_position_error_max_m": 0.291
+    "hip_position_error_mean_m": 0.162,
+    "hip_position_error_max_m": 0.246
    },
    "22": {
     "stride_m": 0.932,
     "leg_m": 0.9,
-    "hip_speed_max_m_s": 1.87,
+    "hip_speed_max_m_s": 1.911,
     "wrist_height_m": 0.799,
     "scale": 1.109,
-    "hip_position_error_mean_m": 0.146,
-    "hip_position_error_max_m": 0.184
+    "hip_position_error_mean_m": 0.145,
+    "hip_position_error_max_m": 0.179
    },
    "17": {
     "stride_m": 0.919,
     "leg_m": 0.9,
-    "hip_speed_max_m_s": 1.455,
+    "hip_speed_max_m_s": 1.353,
     "wrist_height_m": 0.685,
     "scale": 1.139,
-    "hip_position_error_mean_m": 0.143,
-    "hip_position_error_max_m": 0.252
+    "hip_position_error_mean_m": 0.149,
+    "hip_position_error_max_m": 0.227
    },
    "21": {
     "stride_m": 0.996,
     "leg_m": 0.9,
-    "hip_speed_max_m_s": 2.7,
+    "hip_speed_max_m_s": 2.729,
     "wrist_height_m": 0.709,
     "scale": 1.14,
-    "hip_position_error_mean_m": 0.135,
-    "hip_position_error_max_m": 0.473
+    "hip_position_error_mean_m": 0.141,
+    "hip_position_error_max_m": 0.486
    }
   },
   "30fps": {
    "theia": {
     "stride_m": 1.046,
     "leg_m": 0.9,
-    "hip_speed_max_m_s": 1.708,
+    "hip_speed_max_m_s": 1.69,
     "wrist_height_m": 0.689
    },
    "15": {
     "stride_m": 0.904,
     "leg_m": 0.9,
-    "hip_speed_max_m_s": 2.078,
+    "hip_speed_max_m_s": 2.1,
     "wrist_height_m": 0.777,
     "scale": 1.101,
-    "hip_position_error_mean_m": 0.19,
-    "hip_position_error_max_m": 0.304
+    "hip_position_error_mean_m": 0.187,
+    "hip_position_error_max_m": 0.302
    },
    "16": {
     "stride_m": 0.936,
     "leg_m": 0.9,
-    "hip_speed_max_m_s": 2.039,
+    "hip_speed_max_m_s": 2.062,
     "wrist_height_m": 0.777,
     "scale": 1.095,
-    "hip_position_error_mean_m": 0.226,
-    "hip_position_error_max_m": 0.401
+    "hip_position_error_mean_m": 0.212,
+    "hip_position_error_max_m": 0.378
    },
    "18": {
     "stride_m": 0.973,
     "leg_m": 0.9,
-    "hip_speed_max_m_s": 1.459,
+    "hip_speed_max_m_s": 1.404,
     "wrist_height_m": 0.77,
     "scale": 1.106,
-    "hip_position_error_mean_m": 0.163,
-    "hip_position_error_max_m": 0.257
+    "hip_position_error_mean_m": 0.166,
+    "hip_position_error_max_m": 0.261
    },
    "19": {
     "stride_m": 1.084,
     "leg_m": 0.9,
-    "hip_speed_max_m_s": 1.419,
+    "hip_speed_max_m_s": 1.418,
     "wrist_height_m": 0.462,
     "scale": 1.133,
-    "hip_position_error_mean_m": 0.078,
-    "hip_position_error_max_m": 0.14
+    "hip_position_error_mean_m": 0.09,
+    "hip_position_error_max_m": 0.141
    },
    "20": {
     "stride_m": 0.921,
     "leg_m": 0.9,
-    "hip_speed_max_m_s": 1.367,
+    "hip_speed_max_m_s": 1.304,
     "wrist_height_m": 0.683,
     "scale": 1.118,
-    "hip_position_error_mean_m": 0.193,
-    "hip_position_error_max_m": 0.289
+    "hip_position_error_mean_m": 0.184,
+    "hip_position_error_max_m": 0.267
    },
    "22": {
     "stride_m": 0.951,
     "leg_m": 0.9,
-    "hip_speed_max_m_s": 1.496,
+    "hip_speed_max_m_s": 1.468,
     "wrist_height_m": 0.8,
     "scale": 1.106,
     "hip_position_error_mean_m": 0.147,
-    "hip_position_error_max_m": 0.188
+    "hip_position_error_max_m": 0.193
    },
    "17": {
     "stride_m": 0.934,
     "leg_m": 0.9,
-    "hip_speed_max_m_s": 1.424,
+    "hip_speed_max_m_s": 1.462,
     "wrist_height_m": 0.683,
     "scale": 1.135,
-    "hip_position_error_mean_m": 0.143,
-    "hip_position_error_max_m": 0.208
+    "hip_position_error_mean_m": 0.148,
+    "hip_position_error_max_m": 0.195
    },
    "21": {
     "stride_m": 1.021,
     "leg_m": 0.9,
-    "hip_speed_max_m_s": 2.318,
+    "hip_speed_max_m_s": 2.347,
     "wrist_height_m": 0.724,
     "scale": 1.143,
-    "hip_position_error_mean_m": 0.148,
-    "hip_position_error_max_m": 0.378
+    "hip_position_error_mean_m": 0.156,
+    "hip_position_error_max_m": 0.393
    }
   }
  }
