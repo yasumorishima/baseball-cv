@@ -36,6 +36,7 @@ from skeleton_analysis import (
     compute_trunk_rotation,
     load_c3d,
 )
+from obp_c3d import open_release, save, trial_members
 from paths import RAW_DIR, OUTPUT_DIR, output_path
 
 
@@ -153,7 +154,6 @@ def process_multiple_files(mode="pitching"):
     rows = []
 
     # Find all C3D files matching the mode
-    pattern = f"{mode}_sample*.c3d" if mode == "pitching" else f"{mode}_sample*.c3d"
     c3d_files = sorted(c3d_dir.glob("*.c3d"))
 
     # Filter to mode-relevant files
@@ -182,96 +182,27 @@ def process_multiple_files(mode="pitching"):
 
 
 def download_additional_samples(mode="pitching", n_samples=15):
-    """Download additional C3D files from Driveline OBP for correlation analysis.
+    """Download C3D files from Driveline OBP for correlation analysis.
 
-    Uses GITHUB_TOKEN env var for authenticated requests (5000 req/h)
-    if available, otherwise falls back to unauthenticated (60 req/h).
-    Supports pagination for >100 athletes.
+    Takes the first trial (by file name) of each of the first n_samples athlete
+    folders of the release zip (see obp_c3d.py).
     """
-    import json
-    import os
-    import urllib.request
-
-    token = os.environ.get("GITHUB_TOKEN", "")
-    base_url = "https://api.github.com/repos/drivelineresearch/openbiomechanics/contents"
-    data_path = f"baseball_{mode}/data/c3d"
-
-    def _headers():
-        h = {"User-Agent": "baseball-cv"}
-        if token:
-            h["Authorization"] = f"token {token}"
-        return h
-
-    # Fetch folder list with pagination
-    print(f"  Fetching folder list from Driveline OBP ({mode})...")
-    folders = []
-    page = 1
-    while True:
-        api_url = f"{base_url}/{data_path}?per_page=100&page={page}"
-        try:
-            req = urllib.request.Request(api_url, headers=_headers())
-            with urllib.request.urlopen(req, timeout=15) as resp:
-                batch = json.loads(resp.read())
-        except Exception as e:
-            print(f"  Error fetching folder list (page {page}): {e}")
-            break
-
-        if not isinstance(batch, list) or len(batch) == 0:
-            break
-        folders.extend(batch)
-        if len(batch) < 100:
-            break
-        # Stop paginating once we have enough folders
-        if len(folders) >= n_samples:
-            break
-        page += 1
-
-    print(f"  Found {len(folders)} athlete folders")
-
+    RAW_DIR.mkdir(parents=True, exist_ok=True)
     downloaded = []
-    count = 0
+    with open_release(mode) as zf:
+        first = {}  # athlete folder -> (file name, zip member)
+        for name, member in trial_members(zf, mode).items():
+            first.setdefault(member.rsplit("/", 1)[0], (name, member))
+        print(f"  Found {len(first)} athlete folders")
 
-    for folder in folders:
-        if count >= n_samples:
-            break
-        folder_name = folder["name"]
-        folder_url = f"{base_url}/{data_path}/{folder_name}"
+        for name, member in list(first.values())[:n_samples]:
+            local_path = RAW_DIR / name
+            if not local_path.exists():
+                print(f"  Downloading: {name}")
+                save(zf, member, local_path)
+            downloaded.append(local_path)
 
-        try:
-            req = urllib.request.Request(folder_url, headers=_headers())
-            with urllib.request.urlopen(req, timeout=15) as resp:
-                files = json.loads(resp.read())
-        except Exception:
-            continue
-
-        if not isinstance(files, list):
-            continue
-
-        # Pick the first non-model C3D file
-        for f in files:
-            fname = f["name"]
-            if fname.endswith(".c3d") and "model" not in fname:
-                raw_url = f"https://github.com/drivelineresearch/openbiomechanics/raw/main/{data_path}/{folder_name}/{fname}"
-                local_path = RAW_DIR / fname
-                if local_path.exists():
-                    downloaded.append(local_path)
-                    count += 1
-                    break
-
-                print(f"  Downloading: {fname}")
-                try:
-                    urllib.request.urlretrieve(raw_url, str(local_path))
-                    # Verify it's a valid C3D
-                    ezc3d.c3d(str(local_path))
-                    downloaded.append(local_path)
-                    count += 1
-                except Exception as e:
-                    print(f"    Failed: {e}")
-                    if local_path.exists():
-                        local_path.unlink()
-                break
-
-    print(f"  Downloaded {len(downloaded)} C3D files for {mode}")
+    print(f"  {len(downloaded)} C3D files ready for {mode}")
     return downloaded
 
 

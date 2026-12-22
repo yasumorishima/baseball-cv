@@ -13,6 +13,7 @@ on:
           - hitting
           - both
   push:
+    branches: [master]
     paths:
       - "body_efficiency/efficient_thrower_gif.py"
       - "body_efficiency/efficient_hitter_gif.py"
@@ -21,9 +22,16 @@ on:
       - "lead_leg_block/llb_knee_detail_hitting.py"
       - "lead_leg_block/llb_wall_hitting.py"
       - "lead_leg_block/llb_brace_analysis.py"
+  # On a pull request the images are generated as a check, never committed.
+  pull_request:
+    paths:
+      - ".github/workflows/generate-gif.yml"
+      - "core/obp_c3d.py"
+      - "body_efficiency/**"
+      - "lead_leg_block/**"
 
 concurrency:
-  group: generate-gifs
+  group: generate-gifs-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -42,51 +50,10 @@ jobs:
       - name: Install dependencies
         run: pip install ezc3d numpy pandas scipy matplotlib scikit-learn pillow
 
-      - name: Download C3D files for GIF
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          MODE: ${{ inputs.mode || 'both' }}
-        run: |
-          python - <<'EOF'
-          import os, json, urllib.request
-          from pathlib import Path
-
-          token = os.environ.get("GITHUB_TOKEN", "")
-          mode = os.environ.get("MODE", "both")
-          base = "https://github.com/drivelineresearch/openbiomechanics/raw/main"
-          raw_dir = Path("data/raw")
-          raw_dir.mkdir(parents=True, exist_ok=True)
-          headers = {"User-Agent": "baseball-cv"}
-          if token:
-              headers["Authorization"] = f"token {token}"
-
-          pitching_files = [
-              "baseball_pitching/data/c3d/003252/000870_003252_74_195_002_FF_808.c3d",
-              "baseball_pitching/data/c3d/001562/000874_001562_73_211_003_FF_918.c3d",
-          ]
-          hitting_files = [
-              "baseball_hitting/data/c3d/000009/000009_000123_63_140_R_001_746.c3d",
-              "baseball_hitting/data/c3d/000004/000004_000103_75_236_R_003_972.c3d",
-          ]
-
-          files_to_dl = []
-          if mode in ("pitching", "both"):
-              files_to_dl += pitching_files
-          if mode in ("hitting", "both"):
-              files_to_dl += hitting_files
-
-          for path in files_to_dl:
-              fname = Path(path).name
-              dest = raw_dir / fname
-              if dest.exists():
-                  print(f"  Already exists: {fname}")
-                  continue
-              url = f"{base}/{path}"
-              print(f"  Downloading: {fname}")
-              req = urllib.request.Request(url, headers=headers)
-              urllib.request.urlretrieve(url, str(dest))
-              print(f"  Done: {fname}")
-          EOF
+      # The two pitching C3D files are committed in data/raw/.
+      - name: Download hitting C3D files for GIF
+        if: ${{ inputs.mode != 'pitching' }}
+        run: python core/obp_c3d.py 000009_000123_63_140_R_001_746.c3d 000004_000103_75_236_R_003_972.c3d
 
       - name: Generate GIFs and graphs
         run: |
@@ -104,6 +71,7 @@ jobs:
           fi
 
       - name: Commit and push outputs
+        if: github.event_name != 'pull_request'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
