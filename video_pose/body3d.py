@@ -109,10 +109,24 @@ def trunk_axis(J):
     return (J[:, 5] + J[:, 6]) / 2 - (J[:, 11] + J[:, 12]) / 2
 
 
-def angles3d(J, up, arm=None, plant=None):
+def target_direction(J, up, arm, end=None):
+    """Horizontal unit vector back ankle -> front ankle where the ankles are furthest apart on the ground up to row `end`
+    (release). The foot-plant estimate was used first: from behind it comes late and the direction was wrong
+    (validate_body3d_obp.py, first run); this rule was chosen on the development cameras 17 and 21. None if not seen."""
+    back, front = (15, 16) if arm == "left" else (16, 15)
+    d = J[:, front] - J[:, back]
+    d = d - (d @ up)[:, None] * up
+    n = np.linalg.norm(d, axis=1)[:None if end is None else end + 1]
+    if not np.isfinite(n).any() or np.nanmax(n) == 0:
+        return None
+    i = int(np.nanargmax(n))
+    return d[i] / n[i]
+
+
+def angles3d(J, up, arm=None, end=None):
     """J: (T, 17, 3) smoothed joints. Series in degrees: elbow flexion (0 = straight), trunk lean = trunk axis against
-    the vertical in any direction, and for a pitcher (arm = 'left' / 'right', plant = foot-plant row) the trunk's
-    forward tilt: + = toward the target, the target direction being back ankle -> front ankle at foot plant."""
+    the vertical in any direction, and for a pitcher (arm = 'left' / 'right', end = release row) the trunk's
+    forward tilt: + = toward the target (target_direction)."""
     def ang(u, v):
         c = np.sum(u * v, -1) / (np.linalg.norm(u, axis=-1) * np.linalg.norm(v, axis=-1))
         return np.degrees(np.arccos(np.clip(c, -1, 1)))
@@ -122,12 +136,9 @@ def angles3d(J, up, arm=None, plant=None):
            "trunk_lean_3d": ang(ax, up)}
     if arm is not None:
         out["trunk_forward_tilt_3d"] = np.full(len(J), np.nan)
-        if plant is not None:
-            back, front = (15, 16) if arm == "left" else (16, 15)
-            d = J[plant, front] - J[plant, back]
-            d = d - d @ up * up
-            if np.isfinite(d).all() and np.linalg.norm(d) > 0:
-                out["trunk_forward_tilt_3d"] = np.degrees(np.arctan2(ax @ (d / np.linalg.norm(d)), ax @ up))
+        d = target_direction(J, up, arm, end)
+        if d is not None:
+            out["trunk_forward_tilt_3d"] = np.degrees(np.arctan2(ax @ d, ax @ up))
     return out
 
 

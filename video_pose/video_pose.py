@@ -527,12 +527,13 @@ def add_body3d(video, first, boxes, fps, A, info, mode, tilt=None):
         for d in range(3):
             J[:, j, d] = lowpass(raw[:, j, d], fps)
     up = body3d.up_vector(tilt or 0.0)
-    A.update(body3d.angles3d(J, up, *((info["active_arm"], info["events"]["foot_plant"]) if mode == "pitch" else ())))
+    A.update(body3d.angles3d(J, up, *((info["active_arm"], info["events"]["release_or_contact"]) if mode == "pitch" else ())))
     return raw, J, up
 
 
 def body3d_warnings(mode, tilt):
-    w = ["3D angles: tested on one real throw (8 cameras) only; elbow still off by 10-20 deg typically. "
+    w = ["3D angles: tested on one real throw (8 cameras) only; elbow still off by 10-25 deg, and at release (where it "
+         "straightens fast) a 30 fps clip gives no usable value. "
          "Knee: use the 2D value from a side view."]
     if tilt is None:
         w.append("no --tilt given: the 3D trunk angles assume a level camera and are off by up to the camera's tilt.")

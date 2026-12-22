@@ -10,6 +10,9 @@ Fixed before the first run (2026-12-22):
   error = RMSE over source frames 800-1099, and the value at the tool's own release / foot plant minus Theia's at 975 / 861.
   the 3D elbow / trunk is worth offering if its RMSE is below the 2D one on at least 5 of 6 cameras in every setting; the
   knee stays 2D unless 3D wins by the same rule. 2D trunk (unsigned) is compared with the size of Theia's forward tilt.
+Second run (same day): the first run took the target direction from the 2D foot plant, which is late from behind; it now comes
+from the widest 3D ankle distance (body3d.target_direction, chosen on cameras 17 / 21). So the second run's trunk numbers are not
+blind. The first run's summary is kept in the JSON (first_run_direction_from_foot_plant).
 usage: python video_pose/validate_body3d_obp.py --study ../pitching-pose-one-camera [--cams 15,16] --part /tmp/a.json
        python video_pose/validate_body3d_obp.py --merge /tmp/a.json /tmp/b.json
 Output: data/output/video_pose/body3d_obp_validation.json (numbers only; OBP-derived -> CC BY-NC-SA 4.0).
@@ -63,7 +66,7 @@ def one_clip(path, fps, pick, view, tilt, t, VF, T):
     _, A, info = vp.analyse(K, S, fps, "pitch", view)
     ev, arm = info["events"], info["active_arm"]
     _, J, _ = vp.add_body3d(path, 0, [None if j is None else c[0][j] for c, j in zip(cands, sel)], fps, A, info, "pitch", tilt)
-    A["trunk_forward_no_tilt"] = body3d.angles3d(J, body3d.up_vector(0), arm, ev["foot_plant"])["trunk_forward_tilt_3d"]
+    A["trunk_forward_no_tilt"] = body3d.angles3d(J, body3d.up_vector(0), arm, ev["release_or_contact"])["trunk_forward_tilt_3d"]
     A["knee_3d"] = vp.flexion(J[:, 12], J[:, 14], J[:, 16])
     row = {"arm": arm, "release_frame": None, "plant_frame": None}
     use = (t >= 800) & (t <= 1099)
@@ -110,6 +113,12 @@ def merge(parts):
     return out
 
 
+def _first_run():
+    f = Path("data/output/video_pose/body3d_obp_validation.json")
+    old = json.loads(f.read_text()) if f.exists() else {}
+    return old.get("first_run_direction_from_foot_plant", old.get("summary"))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--study", type=Path)
@@ -118,7 +127,7 @@ def main():
     ap.add_argument("--merge", nargs="+")
     a = ap.parse_args()
     if a.merge:
-        out = merge(a.merge)
+        out = {**merge(a.merge), "first_run_direction_from_foot_plant": _first_run()}
         Path("data/output/video_pose/body3d_obp_validation.json").write_text(json.dumps(out, indent=1) + "\n")
         print(json.dumps(out["summary"], indent=1))
         return

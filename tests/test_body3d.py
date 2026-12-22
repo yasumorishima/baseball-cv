@@ -39,10 +39,21 @@ def test_tilt_sign_camera_looking_down_sees_the_vertical_tip_toward_it():
     assert b3.up_vector(30)[2] == pytest.approx(-0.5) and b3.up_vector(0) == pytest.approx([0, -1, 0])
 
 
-def test_forward_tilt_needs_the_foot_plant_and_batters_get_none():
+def test_forward_tilt_needs_the_ankles_and_batters_get_none():
     J = person(10, b3.up_vector(), np.array([1.0, 0, 0]))
-    assert np.isnan(b3.angles3d(J, b3.up_vector(), "left", None)["trunk_forward_tilt_3d"]).all()
+    K = J.copy()
+    K[:, 15] = np.nan
+    assert np.isnan(b3.angles3d(K, b3.up_vector(), "left")["trunk_forward_tilt_3d"]).all()
     assert "trunk_forward_tilt_3d" not in b3.angles3d(J, b3.up_vector())
+
+
+def test_target_direction_is_taken_at_the_widest_stride_before_release():
+    up, d, side = b3.up_vector(), np.array([1.0, 0, 0]), np.array([0, 0, 1.0])
+    J = person(10, up, d, T=6)
+    J[0, 16] = J[0, 15] + 0.2 * side  # feet close together before the stride
+    J[4, 16] = J[4, 15] - 3 * d       # after release the back leg swings through
+    assert b3.target_direction(J, up, "left", 3) == pytest.approx(d)
+    assert b3.target_direction(J, up, "left") == pytest.approx(-d)
 
 
 def test_estimate_keeps_frame_order_and_leaves_unseen_frames_empty():
