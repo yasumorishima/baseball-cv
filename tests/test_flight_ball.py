@@ -60,3 +60,28 @@ def test_label_score_counts_visible_frames_only_and_misses():
     s = np.array([[100.0, 100, 50, 10]])
     r = fl.score([(1, 1, 101, 101), (2, 1, 110, 100), (3, 0, 0, 0), (4, 1, 100, 100)], {1: s, 2: s, 3: s, 4: s[:0]})
     assert r["visible"] == 3 and r["found_of_visible"] == 0.333 and r["found_of_all"] == 0.25 and r["missed_frames"] == [2, 4]
+
+
+def test_choice_from_the_side_takes_the_ball_and_nothing_without_one():
+    import flight_ball_choice as fc
+    rng, fps = np.random.default_rng(3), 360
+    v, sim = np.array([0.0, -29.0, 4.0]), (1.0, np.eye(3), np.zeros(3))
+    x0 = np.array([0.3, 16.6, 0.6])
+    ahead = np.array([-1.0, -0.4, -0.2]) / np.linalg.norm([1, .4, .2])
+    right = np.cross(ahead, [0, 0, 1]) / np.linalg.norm(np.cross(ahead, [0, 0, 1]))
+    R = np.array([right, np.cross(ahead, right), ahead])
+    P = np.array([[1000, 0, 640], [0, 1000, 360], [0, 0, 1.0]]) @ np.c_[R, -R @ np.array([4.0, 17.5, 1.8])]
+    M = fc.world(x0, v, sim)
+    assert np.allclose(M @ [0, pf.RELEASE_Y, 0.6, 1], [*x0, 1]) and np.isclose(np.linalg.det(M[:3, :3]), 1)
+    S, ref = [], {}
+    for i in range(60):
+        t = (i - 2) / fps
+        h = P @ [*(x0 + v * t + [0, 6 * t * t, -4.9 * t * t]), 1]
+        s = [[*rng.uniform([0, 0], [1280, 720]), 20, rng.uniform(8, 30)] for _ in range(25)]
+        if t > 0 and h[2] > 0 and 0 < h[0] / h[2] < 1280:
+            ref[i] = h[:2] / h[2]
+            s.append([*(ref[i] + rng.normal(0, .5, 2)), 50, 1000 * pf.BALL_M / h[2]])
+        S.append(np.array(s))
+    C = fc.choose(S, P @ M, fps, 2, 0.6)
+    assert len(C[0][1]) > 15 and np.mean([i in ref and np.linalg.norm(S[i][j, :2] - ref[i]) < 5 for i, j in C[0][1].items()]) > .9
+    assert not fc.choose([s[:25] for s in S], P @ M, fps, 2, 0.6)

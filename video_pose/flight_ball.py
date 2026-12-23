@@ -10,7 +10,7 @@ No trained model (CLAUDE.md, "Ball flight, patent limits"):
 The spot's size only decides what may be the ball; it is never used for its distance.
 
 STATUS: passed on synthetic balls drawn into real footage; its check on a real ball (spots only) failed; never tried on real pitches filmed
-from behind the plate (flight_ball_eval.py).
+from behind the plate (flight_ball_eval.py). A ball released below about 0.65 m (submarine) is left out.
 
 usage: python video_pose/flight_ball.py pitch.mp4 pitch.json      pitch.json as in pitch_flight.py without "ball", plus
        "release": the first frame in which the ball has left the hand, chosen by a person (label.html of video-pose-eval). It is needed:

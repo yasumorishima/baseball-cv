@@ -50,7 +50,10 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   first (f8376ef), each run once: drawn balls in 60 real clips PASS (given 50 %, the mark lowered from 60 % after development; median 1.4 km/h, 2.8 / 2.0 cm; one confident miss
   of 8 km/h / 19 cm); real ball in the OBP cameras, spots only, FAILED (48 / 46 %, mark 80 %; the reference path drifts and a leg hides the ball, seen afterwards). Do not call it checked on a real ball.
   Same day (owner: yes), second look with the ball marked by eye (`flight_ball_labels.py`, rules 8271952, marks e643e92, then compared): 24 / 28 frames (camera 19), 12 / 13 visible
-  (camera 16; hidden or cut off in 17 of 30). Reference value only, the planned check stays FAILED; choosing the ball among 80 spots, speed and movement are still untested on a real ball.
+  (camera 16; hidden or cut off in 17 of 30). Reference value only, the planned check stays FAILED; speed and movement are still untested on a real ball.
+  Same day (owner: yes), choosing the ball among the 80 spots (`flight_ball_choice.py`, rules f1d8457, run once): FAILED, 4 of 6 cameras (mark 5); 18 tries: right 15, nothing 3 (cameras 15, 22), wrong 0.
+  Own version of the choosing rules for side cameras, so flight_ball.py itself is untested by it. Found on the way: this pitcher releases at 0.5 m (submarine), and flight_ball.py leaves
+  out releases below ~0.65 m (prior 1.7 +-0.35). Candidate, owner decides: release height as an input of flight_ball.py / pitch_flight.py.
   Free footage searched twice (Mixkit, Internet Archive, Hugging Face, Kaggle, Zenodo, Vecteezy): none from behind the plate at 240 fps. Hugging Face dyland222 (amateur games, no licence, maybe minors): do not use.
   Needed from the owner: clip from behind the plate, tripod, 240 fps, plate and rubber visible, camera place measured with a tape, radar-gun speeds.
   **Ball flight, patent limits** (claims read 2026-12-23, not legal advice; Knowhere = SmartScout): never train a model on generated trajectories to get speed / spin (JP7526542);
