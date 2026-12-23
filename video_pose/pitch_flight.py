@@ -31,6 +31,7 @@ PLATE_FRONT = 0.432
 PLATE = np.array([[-.216, .432, 0], [.216, .432, 0], [.216, .216, 0], [-.216, .216, 0], [0, 0, 0]])
 RUBBER_Y, RUBBER_HALF = 18.44, 0.305
 CAMERA_SD = (0.08, 0.15, 0.06)     # tape measure error of the camera position, m
+CAMERA_FIT_MAX = 25.0              # sum of squared errors / sd^2 of clicks and tape; 4-12 when both are right
 CLICK_SD, BALL_SD = 1.5, 1.0       # px
 FOCAL, FOCAL_SD = 0.76, 0.5        # focal length / longer side of the picture (phone main camera), wide: zoom is allowed
 RELEASE_Y, RELEASE_Y_SD = 16.6, 0.25   # release 1.85 m in front of the rubber
@@ -117,9 +118,8 @@ def fit(frames, uv, fps, size, camera, plate, rubber, rubber_height=0.25):
     c0 = np.r_[camera, np.arctan2(aim[0], aim[1]), np.arctan2(aim[2], np.hypot(*aim[:2])), 0, np.log(FOCAL * size.max())]
     cs = least_squares(cam_res, c0, x_scale=np.r_[.1, .1, .1, .05, .05, .05, .1])
     miss = float(np.median(np.linalg.norm(project(marks, cs.x, size) - seen, axis=1)))
-    moved = np.abs(cs.x[:3] - camera)
-    if miss > 6 or (moved > 5 * np.array(CAMERA_SD)).any():
-        return {"ok": False, "why": f"home plate and rubber do not fit the measured camera position ({miss:.0f} px, {moved.max():.1f} m off)"}
+    if 2 * cs.cost > CAMERA_FIT_MAX:
+        return {"ok": False, "why": f"home plate and rubber do not fit the measured camera position ({miss:.0f} px off, misfit {2 * cs.cost:.0f})"}
 
     step = 33 / fps  # way of the ball between two frames, m
     start_y = RELEASE_Y - LATE * step
