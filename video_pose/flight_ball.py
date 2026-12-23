@@ -9,7 +9,8 @@ No trained model (CLAUDE.md, "Ball flight, patent limits"):
    the ball in most frames wins; pitch_flight.fit then fits it properly and collects the spots along its path again.
 The spot's size only decides what may be the ball; it is never used for its distance.
 
-STATUS: tested on synthetic balls drawn into real footage, not on real pitches filmed from behind the plate (flight_ball_eval.py).
+STATUS: passed on synthetic balls drawn into real footage; its check on a real ball (spots only) failed; never tried on real pitches filmed
+from behind the plate (flight_ball_eval.py).
 
 usage: python video_pose/flight_ball.py pitch.mp4 pitch.json      pitch.json as in pitch_flight.py without "ball", plus
        "release": the first frame in which the ball has left the hand, chosen by a person (label.html of video-pose-eval). It is needed:

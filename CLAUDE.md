@@ -45,7 +45,11 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
 - 2026-12-23 (cloud, owner: speed and movement like SmartScout, without touching its patents): `video_pose/pitch_flight.py`, fit of the equations of motion +
   camera to the ball's positions (behind home plate, 240 fps). Test on simulated pitches, rules committed first (4c02cd4), run once: PASS (240 fps, 300 pitches, number given for 86 %:
   median error 1.4 km/h, 2.1 / 1.8 cm; 90 % within 3.4 km/h, 5.3 / 4.8 cm; 60 fps not usable).
-  Next: find the ball over the whole flight in a video, then real pitches against a radar gun with pass marks fixed first; until then never show these numbers as measured.
+  Next: real pitches against a radar gun with pass marks fixed first; until then never show these numbers as measured.
+- 2026-12-23 (cloud, owner: yes): `video_pose/flight_ball.py` finds the ball from the release (frame chosen by a person, `"release"`) to the catcher and calls `pitch_flight.fit`. Rules committed
+  first (f8376ef), each run once: drawn balls in 60 real clips PASS (given 50 %, the mark lowered from 60 % after development; median 1.4 km/h, 2.8 / 2.0 cm; one confident miss
+  of 8 km/h / 19 cm); real ball in the OBP cameras, spots only, FAILED (48 / 46 %, mark 80 %; the reference path drifts and a leg hides the ball, seen afterwards). Do not call it checked on a real ball.
+  Needed from the owner: clip from behind the plate, tripod, 240 fps, plate and rubber visible, camera place measured with a tape, radar-gun speeds.
   **Ball flight, patent limits** (claims read 2026-12-23, not legal advice; Knowhere = SmartScout): never train a model on generated trajectories to get speed / spin (JP7526542);
   never train a ball detector on rendered images with motion trails (JP7777360); no generative-AI advice from pitch data per pitch type (JP7741595); do not take
   the ball's 3D place from the rectangle around it + field of view (JP2024-152547, pending). Simulated pitches are for testing only. Not read: Knowhere's newest applications, Rapsodo's
