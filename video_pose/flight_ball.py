@@ -85,8 +85,9 @@ def spots(video, c, size, release, fps, height=None):
     return spots_in(F, back, small, large, x0, y0), start
 
 
-def spots_in(F, back, small, large, x0=0, y0=0):
-    """Spots of `small` to `large` px in grey pictures F, against the background; x0, y0 = place of their corner in the whole picture."""
+def spots_in(F, back, small, large, x0=0, y0=0, keep=None):
+    """Spots of `small` to `large` px in grey pictures F, against the background; x0, y0 = place of their corner in the whole picture;
+    keep: number of spots per picture (80 in the recorded checks on the real throw)."""
     import cv2
     sizes = np.geomspace(max(small, 3.0), max(large, 4.0) * 1.2, 6)
     out = []
@@ -101,7 +102,7 @@ def spots_in(F, back, small, large, x0=0, y0=0):
         top = (best >= cv2.dilate(best, np.ones((5, 5), np.uint8))) & (best > SPOT_MIN)
         top[:2], top[-2:], top[:, :2], top[:, -2:] = False, False, False, False
         y, x = np.nonzero(top)
-        o = np.argsort(-best[y, x])[:SPOTS]
+        o = np.argsort(-best[y, x])[:keep or SPOTS]
         y, x = y[o], x[o]
         v = best[y, x]
 

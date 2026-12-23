@@ -39,7 +39,7 @@ def spots(study, c, frames):
                 B.append(g)
         k += 1
     ks = sorted(F)
-    return dict(zip(ks, fb.spots_in([F[k] for k in ks], np.median(np.stack(B), 0).astype(np.float32), 8, 40)))
+    return dict(zip(ks, fb.spots_in([F[k] for k in ks], np.median(np.stack(B), 0).astype(np.float32), 8, 40, keep=80)))
 
 
 def score(rows, S):

@@ -491,6 +491,18 @@ No public footage from behind the plate was found, so two checks were made (`fli
 So the 50 % of check 1 was on the lucky side: over both sets of usual releases (without the height) a number is given for 53 of 120 videos (44 %). The numbers that are given stay as
 exact as before.
 
+**More numbers, second version (now in the code).** Only the 80 strongest spots of a frame were kept, and against a restless background the ball was not among them. Now 500 are kept, 3 frames instead
+of 6 are left out at the end, and movement is refused above 7 cm standard error (8 before); chosen on 48 development videos. New drawn balls on the same 20 test clips, marks as in 1, committed
+first, run once ([numbers](data/output/video_pose/flight_ball_eval_more.json)):
+
+| | number given | right ball | speed, median / 90 % | sideways | up / down | result |
+|---|---|---|---|---|---|---|
+| usual release, 120 videos | **64 %** (44 % before) | 99 % | 1.1 / 3.5 km/h | 2.1 / 7.7 cm | 3.3 / 9.7 cm | **passed** (up / down close to the mark of 10 cm) |
+| low release, height given, 60 videos | 50 % | 97 % | 1.3 / 3.5 km/h | 4.04 / 7.6 cm | 2.1 / 6.7 cm | **failed**: sideways median, mark 4 cm |
+
+Wrong numbers still get through: in one low release something else was taken for the ball (72 instead of 145 km/h), and one usual release was 11 km/h and 40 cm off although the ball was followed.
+The stated uncertainty of the movement up / down is somewhat too small (the 90 % range holds the truth in 81 % of the cases).
+
 Refused most often: ball hard to see (white wall, busy background) or something else that moves like it. One of the 30 was wrong by more than its
 stated uncertainty allows (8 km/h, 19 cm). Speed and movement were never tested on a real ball.
 

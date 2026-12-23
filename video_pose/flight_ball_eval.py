@@ -212,7 +212,7 @@ def real(study):
             k += 1
         px = np.array([rig.project(P[c], x) for x in X])
         inside = (px > 5).all(1) & (px < [1275, 715]).all(1)
-        S = fb.spots_in(F, np.median(np.stack(B), 0).astype(np.float32), 8, 40)
+        S = fb.spots_in(F, np.median(np.stack(B), 0).astype(np.float32), 8, 40, keep=80)
         e = np.array([np.linalg.norm(s[:, :2] - p, axis=1).min() if len(s) else 99.0 for s, p in zip(S, px)])[inside]
         out[str(c)] = {"frames": int(inside.sum()), "found": round(float((e < 4).mean()), 3), "median_px": round(float(np.median(e)), 1)} if len(e) else {"frames": 0}
     return {"truth": truth, "cameras": out, "pass": all(out[c]["frames"] > 0 and out[c]["found"] >= .8 for c in ("19", "16"))}
