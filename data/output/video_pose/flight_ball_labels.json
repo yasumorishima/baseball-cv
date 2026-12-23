@@ -1,0 +1,58 @@
+{
+ "what": "Reference value, not a new pass: see flight_ball_labels.py",
+ "cameras": {
+  "19": {
+   "frames": 29,
+   "visible": 28,
+   "found_of_visible": 0.857,
+   "found_of_all": 0.828,
+   "median_px": 2.7,
+   "largest_px": 20.5,
+   "missed_frames": [
+    983,
+    993,
+    1002,
+    1003
+   ],
+   "spots_per_frame": 80.0,
+   "found_if_label_40px_off": 0.013
+  },
+  "16": {
+   "frames": 30,
+   "visible": 13,
+   "found_of_visible": 0.923,
+   "found_of_all": 0.4,
+   "median_px": 1.4,
+   "largest_px": 87.9,
+   "missed_frames": [
+    1004
+   ],
+   "spots_per_frame": 80.0,
+   "found_if_label_40px_off": 0.0
+  },
+  "18": {
+   "frames": 11,
+   "visible": 11,
+   "found_of_visible": 1.0,
+   "found_of_all": 1.0,
+   "median_px": 1.4,
+   "largest_px": 2.3,
+   "missed_frames": [],
+   "spots_per_frame": 80.0,
+   "found_if_label_40px_off": 0.0
+  },
+  "21": {
+   "frames": 7,
+   "visible": 7,
+   "found_of_visible": 1.0,
+   "found_of_all": 1.0,
+   "median_px": 2.8,
+   "largest_px": 3.8,
+   "missed_frames": [],
+   "spots_per_frame": 80.0,
+   "found_if_label_40px_off": 0.0
+  }
+ },
+ "at_least_80pct_in_19_and_16": true,
+ "licence": "derived from OpenBiomechanics Project data, CC BY-NC-SA 4.0"
+}
