@@ -470,11 +470,19 @@ No public footage from behind the plate was found, so two checks were made (`fli
    *Second look, a reference value and not a new pass* (`flight_ball_labels.py`; the results had been seen before): against the ball marked by eye
    (by Claude, rules and marks committed before comparing), a spot is within 4 px in 24 of 28 frames (camera 19) and 12 of 13 (camera 16) in which
    at least half of the ball is visible, and in all 18 frames looked at in cameras 18 and 21. In camera 16 the ball is hidden or cut off in 17 of 30
-   frames. Lost where a shoe or a white line touches the ball and at the edge of the picture. There are 80 spots per frame: choosing the right one, speed and
-   movement were not tested on a real ball ([numbers](data/output/video_pose/flight_ball_labels.json)).
+   frames. Lost where a shoe or a white line touches the ball and at the edge of the picture. There are 80 spots per frame; see 3 for choosing the right one
+   ([numbers](data/output/video_pose/flight_ball_labels.json)).
+3. **Real ball, choosing it among the 80 spots per frame (`flight_ball_choice.py`, same throw): failed, 4 of 6 cameras (mark 5).** Rules committed first, run once,
+   after development on two other cameras. The cameras stand beside the pitcher and see about 0.1 s, so the choosing rules of `flight_ball.py` were rewritten for a camera in
+   any place; `flight_ball.py` itself is not tested by this. Each camera was tried with three places of home plate, 18 tries: the right ball 15 times,
+   nothing 3 times (cameras 15 and 22), a wrong thing never; nothing was chosen in 12 stretches without a pitch
+   ([numbers](data/output/video_pose/flight_ball_choice.json)).
+
+**Known limit: low releases.** `flight_ball.py` expects the release at 1.7 ± 0.35 m and leaves out balls released below about 0.65 m. This throw (submarine, 0.5 m)
+would not be found by it; in check 3 the release height was given.
 
 Refused most often: ball hard to see (white wall, busy background) or something else that moves like it. One of the 30 was wrong by more than its
-stated uncertainty allows (8 km/h, 19 cm).
+stated uncertainty allows (8 km/h, 19 cm). Speed and movement were never tested on a real ball.
 
 ### Compare with professional players (`compare_to_pros.py`)
 MLB broadcast video cannot be used here (MLB's terms forbid automated collection and derivative works), but OBP has
