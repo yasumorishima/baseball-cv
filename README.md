@@ -478,8 +478,18 @@ No public footage from behind the plate was found, so two checks were made (`fli
    nothing 3 times (cameras 15 and 22), a wrong thing never; nothing was chosen in 12 stretches without a pitch
    ([numbers](data/output/video_pose/flight_ball_choice.json)).
 
-**Known limit: low releases.** `flight_ball.py` expects the release at 1.7 ± 0.35 m and leaves out balls released below about 0.65 m. This throw (submarine, 0.5 m)
-would not be found by it; in check 3 the release height was given.
+**Low releases (submarine, low sidearm): give `"release_height"`** (m above home plate, +-0.25 is enough; without it nothing changes). Tested on drawn balls in
+120 new videos, marks as in 1, committed first, run once ([numbers](data/output/video_pose/flight_ball_eval_height.json)):
+
+| 60 videos each | number given | right ball | speed, median / 90 % | sideways | up / down | result |
+|---|---|---|---|---|---|---|
+| low release (0.4-0.9 m), height given | 53 % | always | 1.2 / 4.1 km/h | 2.2 / 5.3 cm | 2.4 / 6.9 cm | **passed** |
+| the same without the height | 32 % | always | 0.7 / 4.6 km/h | 2.0 / 4.3 cm | 2.2 / 6.0 cm | too few numbers |
+| usual release (1.2-2.0 m), height given | 38 % | always | 1.9 / 3.8 km/h | 2.9 / 5.9 cm | 1.5 / 7.5 cm | **failed**: too few numbers (mark 50 %) |
+| the same without the height | 38 % | always | 1.8 / 3.8 km/h | 2.9 / 5.4 cm | 1.4 / 6.8 cm | too few numbers |
+
+So the 50 % of check 1 was on the lucky side: over both sets of usual releases (without the height) a number is given for 53 of 120 videos (44 %). The numbers that are given stay as
+exact as before.
 
 Refused most often: ball hard to see (white wall, busy background) or something else that moves like it. One of the 30 was wrong by more than its
 stated uncertainty allows (8 km/h, 19 cm). Speed and movement were never tested on a real ball.

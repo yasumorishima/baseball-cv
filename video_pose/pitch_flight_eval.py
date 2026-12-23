@@ -28,11 +28,11 @@ AREA_MASS = np.pi * 0.0368 ** 2 / 0.1455
 SIZE = (1080, 1920)
 
 
-def simulate(rng, fps, scene=None):
+def simulate(rng, fps, scene=None, heights=(1.2, 2.0)):
     """(true speed and movement, input of pitch_flight.fit); scene: a dict that gets what is needed to draw the pitch."""
     kmh = rng.uniform(90, 150)
     v0 = kmh / 3.6
-    x0 = np.array([rng.choice([-1, 1]) * rng.uniform(0.2, 0.9), pf.RUBBER_Y - rng.uniform(1.5, 2.1), rng.uniform(1.2, 2.0)])
+    x0 = np.array([rng.choice([-1, 1]) * rng.uniform(0.2, 0.9), pf.RUBBER_Y - rng.uniform(1.5, 2.1), rng.uniform(*heights)])
     rho, cd = rng.uniform(1.13, 1.25), rng.uniform(0.31, 0.40)
     active, clock = rng.uniform(300, 2400) * 2 * np.pi / 60, rng.uniform(0, 2 * np.pi)
     wind = np.array([rng.normal(0, 1.0), rng.normal(0, 1.5), 0])
@@ -77,7 +77,7 @@ def simulate(rng, fps, scene=None):
     height = rng.uniform(.10, .26)
     marks = picture(pf.landmarks(height)) + rng.normal(0, 1.0, (7, 2))
     if (marks < 0).any() or (marks > SIZE).any():
-        return simulate(rng, fps, scene)  # the plate or the rubber is outside the picture: filmed again
+        return simulate(rng, fps, scene, heights)  # the plate or the rubber is outside the picture: filmed again
     end = int(np.argmax(X[:, 1] < -0.6))
     t = np.arange(first, end * .0005, 1 / fps)
     at = lambda s: np.column_stack([np.interp(s, np.arange(len(X)) * .0005, X[:, k]) for k in range(3)])
@@ -89,7 +89,7 @@ def simulate(rng, fps, scene=None):
     hit = cam + w[:, None] * (B - cam)
     see = ~((np.abs(hit[:, 0]) < .35) & (hit[:, 2] < 1.1)) & (uv >= 0).all(1) & (uv < SIZE).all(1)
     if scene is not None:
-        scene.update(at=at, picture=picture, cam=cam, f=f, first=first, end=end * .0005, true_uv=uv.copy(), see=see.copy())
+        scene.update(at=at, picture=picture, cam=cam, f=f, first=first, end=end * .0005, height=x0[2], true_uv=uv.copy(), see=see.copy())
     uv = uv + rng.normal(0, rng.uniform(.5, 1.5), uv.shape)
     wrong = rng.random(len(t)) < .03
     uv[wrong] += rng.normal(0, 25, (wrong.sum(), 2))

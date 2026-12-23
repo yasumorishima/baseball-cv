@@ -8,10 +8,10 @@ from test_pitch_flight import C, CAM, SIZE, pitch
 FPS = 240
 
 
-def scene(ball=True, clutter=15, second=False, seed=0):
+def scene(ball=True, clutter=15, second=False, seed=0, **kw):
     """Spots per frame: the ball of a known pitch (released in frame 100) among spots that jump about, and one that stands still."""
     rng = np.random.default_rng(seed)
-    b, a = pitch(0.002, 0.003, n=112)
+    b, a = pitch(0.002, 0.003, n=112, **kw)
     X = pf.path(b, a["frames"] / FPS)
     S = []
     for i in range(150):
@@ -85,3 +85,12 @@ def test_choice_from_the_side_takes_the_ball_and_nothing_without_one():
     C = fc.choose(S, P @ M, fps, 2, 0.6)
     assert len(C[0][1]) > 15 and np.mean([i in ref and np.linalg.norm(S[i][j, :2] - ref[i]) < 5 for i, j in C[0][1].items()]) > .9
     assert not fc.choose([s[:25] for s in S], P @ M, fps, 2, 0.6)
+
+
+def test_low_release_is_found_when_its_height_is_given():
+    b, a, S = scene(z=0.6, vz=2.4)
+    want = pf.numbers(b)
+    for h, ok in ((None, False), (0.65, True)):
+        r = fb.find(S, 100, FPS, SIZE, a["camera"], a["plate"], a["rubber"], release=100, height=h)
+        assert r["ok"] == ok, r
+    assert abs(r["speed_kmh"] - want[0]) < 6 and abs(r["movement_up_cm"] - want[2]) < 8

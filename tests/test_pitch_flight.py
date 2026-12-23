@@ -8,8 +8,8 @@ CAM = np.array([0.3, -5.0, 1.6])
 C = np.r_[CAM, -0.02, -0.08, 0.01, np.log(1700)]
 
 
-def pitch(cx=0.0, cz=0.0, kmh=120, fps=240, n=115):
-    b = np.r_[-0.5, 16.4, 1.7, 0.7, -kmh / 3.6, -0.6, pf.DRAG, cx, cz]
+def pitch(cx=0.0, cz=0.0, kmh=120, fps=240, n=115, z=1.7, vz=-0.6):
+    b = np.r_[-0.5, 16.4, z, 0.7, -kmh / 3.6, vz, pf.DRAG, cx, cz]
     f = np.arange(n)
     marks = pf.project(pf.landmarks(0.25), C, SIZE)
     return b, dict(frames=f, uv=pf.project(pf.path(b, f / fps), C, SIZE), fps=fps, size=SIZE, camera=CAM, plate=marks[:5], rubber=marks[5:])

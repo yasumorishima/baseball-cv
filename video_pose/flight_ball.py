@@ -10,11 +10,12 @@ No trained model (CLAUDE.md, "Ball flight, patent limits"):
 The spot's size only decides what may be the ball; it is never used for its distance.
 
 STATUS: passed on synthetic balls drawn into real footage; its check on a real ball (spots only) failed; never tried on real pitches filmed
-from behind the plate (flight_ball_eval.py). A ball released below about 0.65 m (submarine) is left out.
+from behind the plate (flight_ball_eval.py). Without "release_height" the ball of a low release (below about 0.9 m) is often missed.
 
 usage: python video_pose/flight_ball.py pitch.mp4 pitch.json      pitch.json as in pitch_flight.py without "ball", plus
        "release": the first frame in which the ball has left the hand, chosen by a person (label.html of video-pose-eval). It is needed:
        a ball first seen 36 frames late gave a speed 30 km/h wrong with a stated error of 3.
+       Optional "release_height": height of the release above home plate in m, about (+-0.25); needed for submarine and low sidearm throws.
 """
 import argparse
 import json
@@ -42,25 +43,26 @@ MAX_SE = (4.5, 8.0)     # km/h, cm: one standard error above which no number is 
 RIVAL = 0.8             # refused if the second best reaches this share of the best score
 NEAR = 3.0              # px, spots that belong to the fitted path
 FILLED = 0.5            # share of the frames of the path in which the ball must be found
+FLIGHT = 0.5            # s, a low release must rise to reach the same place at the plate
 RELEASE_SD = 1.0        # frames, error of the release frame that was chosen
 AFTER_S = 0.75          # searched after the release (70 km/h needs 0.85 s to the plate, seen until about 0.75)
 SECONDS = 0.30          # shortest part of the flight that must be seen
 
 
-def region(c, size):
+def region(c, size, height=None):
     """x0, y0, x1, y1 of the picture part in which a pitch can be."""
-    box = [[x, y, z] for x in (-1.3, 1.3) for y, zs in ((17.5, (.6, 2.6)), (9.0, (.3, 2.6)), (pf.PLATE_FRONT, (0.0, 2.0))) for z in zs]
+    box = [[x, y, z] for x in (-1.3, 1.3) for y, zs in ((17.5, (.6 if height is None else min(.6, height - .4), 2.6)), (9.0, (.3, 2.6)), (pf.PLATE_FRONT, (0.0, 2.0))) for z in zs]
     p = pf.project(np.array(box), c, size)
     lo, hi = np.maximum(p.min(0) - 20, 0), np.minimum(p.max(0) + 20, size)
     return int(lo[0]), int(lo[1]), int(hi[0]), int(hi[1])
 
 
-def spots(video, c, size, release, fps):
+def spots(video, c, size, release, fps, height=None):
     """[(n, 4) array per frame from the release on: x, y, contrast, diameter in px] and the number of the first frame."""
     import cv2
     cap = cv2.VideoCapture(str(video))
     n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-    x0, y0, x1, y1 = region(c, size)
+    x0, y0, x1, y1 = region(c, size, height)
     start, stop = max(0, release - 2), min(n, release + int(AFTER_S * fps))
     lo, hi = max(0, release - int(fps)), min(n, release + int(1.5 * fps))
     F, B = [], []
@@ -151,13 +153,19 @@ def padded(S):
     return P
 
 
-def as_pitch(T, S, c, size, fps, release, P=None):
-    """Best (frames with the ball, score, {frame: spot}) if track T is part of a pitch, over all speeds; release = index of that frame."""
+def height_prior(height):
+    return (pf.RELEASE_Z, 0.35) if height is None else (height, pf.HEIGHT_SD)
+
+
+def as_pitch(T, S, c, size, fps, release, P=None, height=None):
+    """Best (frames with the ball, score, {frame: spot}) if track T is part of a pitch, over all speeds; release = index of that frame;
+    height of the release above home plate in m, if known."""
     P = padded(S) if P is None else P
     R, f, k, best = _axes(c), np.exp(c[6]), pf.DRAG, (0, 0.0, {})
     ft = np.array([a for a, _ in T])
     p0 = P[ft, [b for _, b in T]]
-    prior = np.array([[0, 1.0], [0, 1.6], [0, 4.0], [1.7, .35], [0, 2.0], [-pf.G + 2, 4.0]])
+    z, z_sd = height_prior(height)
+    prior = np.array([[0, 1.0], [0, 1.6], [0, 4.0], [z, z_sd], [(pf.RELEASE_Z - z) / FLIGHT, 2.0], [-pf.G + 2, 4.0]])
     centre = np.array(size) / 2
 
     def rows(fr, uv, y, t):
@@ -222,16 +230,17 @@ def _solve(A, b, prior):
     return np.linalg.solve(A.T @ A + W, A.T @ b + W @ prior[:, 0])
 
 
-def find(S, first, fps, size, camera, plate, rubber, rubber_height=0.25, *, release):
+def find(S, first, fps, size, camera, plate, rubber, rubber_height=0.25, *, release, height=None):
     """dict of pitch_flight.fit plus "ball" = [[frame, x, y], ...]; ok False with "why" when no pitch is found."""
     c, why, _ = pf.fit_camera(size, camera, plate, rubber, rubber_height)
     if why:
         return {"ok": False, "why": why}
     P = padded(S)
-    seen = [(*as_pitch(T, S, c, size, fps, release - first, P), i) for i, T in enumerate(tracks(S, fps))]
+    seen = [(*as_pitch(T, S, c, size, fps, release - first, P, height), i) for i, T in enumerate(tracks(S, fps))]
     seen = sorted((s for s in seen if s[0]), key=lambda s: -s[1])[:6]
     fits = []
     f = np.exp(c[6])
+    z, z_sd = height_prior(height)
     for n, _, got, _ in seen:
         if len(got) < pf.MIN_POINTS + LAST:
             continue
@@ -242,7 +251,7 @@ def find(S, first, fps, size, camera, plate, rubber, rubber_height=0.25, *, rele
         g, spot = g[:-LAST], spot[:-LAST]
         for _ in range(2):
             late = (g[0] + first - release, RELEASE_SD)
-            r = pf.fit(g, spot[:, :2], fps, size, camera, plate, rubber, rubber_height, late=late, from_release=True, ball_sd=SPOT_SD, shade_sd=SHADE_SD, max_se=MAX_SE, full=True)
+            r = pf.fit(g, spot[:, :2], fps, size, camera, plate, rubber, rubber_height, late=late, from_release=True, ball_sd=SPOT_SD, shade_sd=SHADE_SD, max_se=MAX_SE, release_height=height, full=True)
             if "q" not in r:
                 break
             q = r["q"]
@@ -264,7 +273,7 @@ def find(S, first, fps, size, camera, plate, rubber, rubber_height=0.25, *, rele
             lw = np.log(spot[:, 3] * (X[near, 1] - q[10]) / (f * pf.BALL_M))
         if "q" not in r:
             continue
-        prior = ((np.linalg.norm(q[3:6]) - 33) / 8) ** 2 + (q[7] ** 2 + q[8] ** 2) / pf.SPIN_SD ** 2 + ((q[2] - 1.7) / 0.35) ** 2 + (q[0] / 0.8) ** 2
+        prior = ((np.linalg.norm(q[3:6]) - 33) / 8) ** 2 + (q[7] ** 2 + q[8] ** 2) / pf.SPIN_SD ** 2 + ((q[2] - z) / z_sd) ** 2 + (q[0] / 0.8) ** 2
         score = np.sum(1 - (e / NEAR) ** 2 - ((lw - np.median(lw)) / 0.4) ** 2) - MISSING * (g[-1] + first - release + 1 - len(g)) - 0.5 * prior
         fits.append((float(score), r, g, spot, set(zip(g.tolist(), j[near].tolist()))))
     if not fits:
@@ -291,8 +300,8 @@ def main():
     c, why, _ = pf.fit_camera(d["size"], d["camera"], d["plate"], d["rubber"], d.get("rubber_height", 0.25))
     if why:
         raise SystemExit(why)
-    S, first = spots(a.video, c, d["size"], d["release"], d["fps"])
-    r = find(S, first, d["fps"], d["size"], d["camera"], d["plate"], d["rubber"], d.get("rubber_height", 0.25), release=d["release"])
+    S, first = spots(a.video, c, d["size"], d["release"], d["fps"], d.get("release_height"))
+    r = find(S, first, d["fps"], d["size"], d["camera"], d["plate"], d["rubber"], d.get("rubber_height", 0.25), release=d["release"], height=d.get("release_height"))
     print(json.dumps({**r, "status": "not yet checked on real pitches"}, indent=1))
 
 

@@ -13,6 +13,9 @@ Development: --set dev --seed 1. TEST: --set test (other footage), --seed 202612
 REAL BALL (--study): only step 1 (spots), on the 8 cameras of the OBP throw (360 fps, 1280 x 720), run once, never used in development. In the frames
   after the release in which the ball (path from all cameras) is in the picture, is there a spot within 4 px of it? PASS if so in at least
   80 % of them for the cameras nearest to the line of the throw, 19 (in front, 29 deg off) and 16 (behind).
+RELEASE HEIGHT (--release low / usual, 2026-12-23): the input `release_height`, given with an error of 0.12 m (sd). Development: --set dev --seed 3.
+  TEST, each run once after the commit that fixes these rules: --set test --n 60, low releases (0.4-0.9 m) --seed 20261225, usual ones (1.2-2.0 m) --seed 20261226.
+  Each of the two PASSES by the four marks of the first test above, height given. For information: the same videos without the height.
 usage: python video_pose/flight_ball_eval.py --study ../pitching-pose-one-camera --save
        python video_pose/flight_ball_eval.py --clips DIR --set dev --seed 1 [--n 12] [--save]     DIR has dev/ and test/ with the TU Delft mp4
 """
@@ -31,6 +34,8 @@ import pitch_flight as pf
 import pitch_flight_eval as pe
 
 OUT = Path("data/output/video_pose/flight_ball_eval.json")
+OUT_HEIGHT = OUT.with_name("flight_ball_eval_height.json")
+LOW = (0.4, 0.9)     # m, release height of submarine and low sidearm throws
 LABELS = {"dev": "tudelft_release_eval.json", "test": "tudelft_tracking_eval.json"}
 FPS, BEFORE, FRAMES, W, H = 240, 90, 300, *pe.SIZE
 
@@ -89,9 +94,10 @@ def draw_ball(im, uv, move, d, light):
     q[:] = np.clip(q * (1 - a[..., None]) + c[..., None], 0, 255).astype(np.uint8)
 
 
-def render(rng, files, path):
+def render(rng, files, path, heights=(1.2, 2.0)):
     scene = {}
-    truth, a = pe.simulate(rng, FPS, scene)
+    truth, a = pe.simulate(rng, FPS, scene, heights)
+    a["true_height"] = scene["height"]
     cam, f, pic = scene["cam"], scene["f"], scene["picture"]
     (pa, la), (pb, lb) = [files[i] for i in rng.choice(len(files), 2, replace=False)]
     at_mound, at_bat = pic(np.array([[0, 17.5, 1.05], [rng.choice([-1, 1]) * rng.uniform(.8, 1.1), 0.1, 0.9]]))
@@ -132,21 +138,44 @@ def render(rng, files, path):
 
 
 def one(job):
-    seed, i, files, keep = job
+    """Row for the find without a release height, and with --release also one with the height given (0.12 m sd wrong)."""
+    seed, i, files, keep, release = job
     cv2.setNumThreads(1)
     with tempfile.TemporaryDirectory() as tmp:
         p = Path(keep) / f"{seed}_{i}.mp4" if keep else Path(tmp) / "v.mp4"
-        truth, a, drawn, seen = render(np.random.default_rng([seed, i]), files, p)
+        truth, a, drawn, seen = render(np.random.default_rng([seed, i]), files, p, LOW if release == "low" else (1.2, 2.0))
         c, _, _ = pf.fit_camera(a["size"], a["camera"], a["plate"], a["rubber"], a["rubber_height"])
-        S, first = fb.spots(p, c, a["size"], a["release"], FPS)
-    r = fb.find(S, first, FPS, a["size"], a["camera"], a["plate"], a["rubber"], a["rubber_height"], release=a["release"])
+        h = round(float(a["true_height"] + np.random.default_rng([seed, i, 1]).normal(0, .12)), 2)
+        rows = [row(i, truth, a, drawn, seen, *fb.spots(p, c, a["size"], a["release"], FPS, x), x) for x in ((None, h) if release else (None,))]
+    return rows
+
+
+def row(i, truth, a, drawn, seen, S, first, height):
+    r = fb.find(S, first, FPS, a["size"], a["camera"], a["plate"], a["rubber"], a["rubber_height"], release=a["release"], height=height)
     d = [np.linalg.norm(np.array(b[1:]) - drawn[b[0]]) if b[0] in drawn else 999 for b in r.get("ball", [])]
     hit = np.mean([0 <= k - first < len(S) and len(S[k - first]) > 0 and np.linalg.norm(S[k - first][:, :2] - p, axis=1).min() < 3 for k, p in seen.items()])
-    row = {"i": i, "ok": r["ok"], "why": r.get("why", ""), "spot_on_ball": round(float(hit), 2), "off_px": round(float(np.median(d)), 1) if d else None,
+    out = {"i": i, "ok": r["ok"], "why": r.get("why", ""), "spot_on_ball": round(float(hit), 2), "off_px": round(float(np.median(d)), 1) if d else None,
            "first_seen": r["ball"][0][0] - BEFORE if d else None, "frames": len(d)}
+    if height is not None:
+        out["height"] = [round(float(a["true_height"]), 2), height]
     if r["ok"]:
-        row.update({k: round(float(r[k] - t), 2) for k, t in zip(pe.NAMES, truth)}, **{k: r[k] for k in pe.SES}, kmh=round(float(truth[0])))
-    return row
+        out.update({k: round(float(r[k] - t), 2) for k, t in zip(pe.NAMES, truth)}, **{k: r[k] for k in pe.SES}, kmh=round(float(truth[0])))
+    return out
+
+
+def summary(rows):
+    ok = [r for r in rows if r["ok"]]
+    res = {"videos": len(rows), "given": round(len(ok) / len(rows), 3), "pass": False}
+    if ok:
+        res["right_ball"] = round(float(np.mean([r["off_px"] <= 3 for r in ok])), 3)
+        for n, s in zip(pe.NAMES, pe.SES):
+            e, se = np.array([r[n] for r in ok]), np.array([r[s] for r in ok])
+            res[n] = {"median_abs": round(float(np.median(abs(e))), 2), "p90_abs": round(float(np.percentile(abs(e), 90)), 2),
+                      "max_abs": round(float(abs(e).max()), 2), "bias": round(float(e.mean()), 2), "within_90pct_interval": round(float((abs(e) <= 1.645 * se).mean()), 3)}
+        s, m = res[pe.NAMES[0]], [res[n] for n in pe.NAMES[1:]]
+        res["pass"] = bool(res["given"] >= .5 and res["right_ball"] >= .95 and s["median_abs"] <= 2.5 and s["p90_abs"] <= 6
+                           and all(x["median_abs"] <= 4 and x["p90_abs"] <= 10 for x in m))
+    return res
 
 
 def real(study):
@@ -191,6 +220,7 @@ def main():
     ap.add_argument("--set", choices=["dev", "test"])
     ap.add_argument("--seed", type=int)
     ap.add_argument("--n", type=int, default=12)
+    ap.add_argument("--release", choices=["low", "usual"], help="test of the input release_height")
     ap.add_argument("--keep", help="folder for the videos (real people: never commit them)")
     ap.add_argument("--save", action="store_true")
     a = ap.parse_args()
@@ -204,24 +234,22 @@ def main():
     lab = json.loads((OUT.parent / LABELS[a.set]).read_text())["clips"]
     files = [(str(a.clips / a.set / c["file"]), int(c["label"])) for c in lab if c.get("label") and (a.clips / a.set / c["file"]).exists()]
     with Pool(4) as p:
-        rows = p.map(one, [(a.seed, i, files, a.keep) for i in range(a.n)], chunksize=1)
-    for r in rows:
-        print(r, flush=True)
-    ok = [r for r in rows if r["ok"]]
-    res = {"what": __doc__.split("\n")[0], "set": a.set, "seed": a.seed, "videos": len(rows), "given": round(len(ok) / len(rows), 3)}
-    if ok:
-        res["right_ball"] = round(float(np.mean([r["off_px"] <= 3 for r in ok])), 3)
-        for n, s in zip(pe.NAMES, pe.SES):
-            e, se = np.array([r[n] for r in ok]), np.array([r[s] for r in ok])
-            res[n] = {"median_abs": round(float(np.median(abs(e))), 2), "p90_abs": round(float(np.percentile(abs(e), 90)), 2),
-                      "max_abs": round(float(abs(e).max()), 2), "bias": round(float(e.mean()), 2), "within_90pct_interval": round(float((abs(e) <= 1.645 * se).mean()), 3)}
-        s, m = res[pe.NAMES[0]], [res[n] for n in pe.NAMES[1:]]
-        res["pass"] = bool(res["given"] >= .5 and res["right_ball"] >= .95 and s["median_abs"] <= 2.5 and s["p90_abs"] <= 6
-                           and all(x["median_abs"] <= 4 and x["p90_abs"] <= 10 for x in m))
+        both = p.map(one, [(a.seed, i, files, a.keep, a.release) for i in range(a.n)], chunksize=1)
+    for rows in both:
+        print(*rows, sep="\n", flush=True)
+    head = {"what": __doc__.split("\n")[0], "set": a.set, "seed": a.seed}
+    if a.release:
+        res = {**head, "release": a.release, "height_given": summary([b[1] for b in both]), "height_not_given": summary([b[0] for b in both])}
+        print(json.dumps(res, indent=1))
+        if a.save:
+            d = json.loads(OUT_HEIGHT.read_text()) if OUT_HEIGHT.exists() else {"licence": "footage: TU Delft, DOI 10.4121/17021966, CC BY-NC 4.0"}
+            OUT_HEIGHT.write_text(json.dumps({**d, a.release: {**res, "rows": both}}, indent=1) + "\n")
+        return
+    res = {**head, **summary([b[0] for b in both])}
     print(json.dumps(res, indent=1))
     if a.save:
         d = json.loads(OUT.read_text()) if OUT.exists() else {}
-        OUT.write_text(json.dumps({**d, **res, "licence": "footage: TU Delft, DOI 10.4121/17021966, CC BY-NC 4.0", "rows": rows}, indent=1) + "\n")
+        OUT.write_text(json.dumps({**d, **res, "licence": "footage: TU Delft, DOI 10.4121/17021966, CC BY-NC 4.0", "rows": [b[0] for b in both]}, indent=1) + "\n")
 
 
 if __name__ == "__main__":

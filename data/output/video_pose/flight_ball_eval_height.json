@@ -1,0 +1,3686 @@
+{
+ "licence": "footage: TU Delft, DOI 10.4121/17021966, CC BY-NC 4.0",
+ "low": {
+  "what": "Test of flight_ball.py: synthetic balls (pitch_flight_eval.simulate) drawn into real footage. For testing only, nothing is trained on it.",
+  "set": "test",
+  "seed": 20261225,
+  "release": "low",
+  "height_given": {
+   "videos": 60,
+   "given": 0.533,
+   "pass": true,
+   "right_ball": 1.0,
+   "speed_kmh": {
+    "median_abs": 1.18,
+    "p90_abs": 4.1,
+    "max_abs": 7.97,
+    "bias": 0.44,
+    "within_90pct_interval": 0.875
+   },
+   "movement_side_cm": {
+    "median_abs": 2.23,
+    "p90_abs": 5.27,
+    "max_abs": 9.24,
+    "bias": -0.38,
+    "within_90pct_interval": 0.938
+   },
+   "movement_up_cm": {
+    "median_abs": 2.38,
+    "p90_abs": 6.89,
+    "max_abs": 10.97,
+    "bias": -0.3,
+    "within_90pct_interval": 0.906
+   }
+  },
+  "height_not_given": {
+   "videos": 60,
+   "given": 0.317,
+   "pass": false,
+   "right_ball": 1.0,
+   "speed_kmh": {
+    "median_abs": 0.7,
+    "p90_abs": 4.57,
+    "max_abs": 7.86,
+    "bias": 0.77,
+    "within_90pct_interval": 0.842
+   },
+   "movement_side_cm": {
+    "median_abs": 1.95,
+    "p90_abs": 4.28,
+    "max_abs": 5.13,
+    "bias": -1.46,
+    "within_90pct_interval": 1.0
+   },
+   "movement_up_cm": {
+    "median_abs": 2.24,
+    "p90_abs": 5.99,
+    "max_abs": 6.37,
+    "bias": -0.34,
+    "within_90pct_interval": 0.947
+   }
+  },
+  "rows": [
+   [
+    {
+     "i": 0,
+     "ok": false,
+     "why": "no pitch found",
+     "spot_on_ball": 0.71,
+     "off_px": null,
+     "first_seen": null,
+     "frames": 0
+    },
+    {
+     "i": 0,
+     "ok": false,
+     "why": "the ball is seen in only 59 frames over 0.56 s",
+     "spot_on_ball": 0.71,
+     "off_px": 297.9,
+     "first_seen": 1,
+     "frames": 59,
+     "height": [
+      0.45,
+      0.64
+     ]
+    }
+   ],
+   [
+    {
+     "i": 1,
+     "ok": false,
+     "why": "too uncertain (speed 9.1 km/h, movement 19 / 41 cm)",
+     "spot_on_ball": 0.88,
+     "off_px": 85.9,
+     "first_seen": -2,
+     "frames": 108
+    },
+    {
+     "i": 1,
+     "ok": false,
+     "why": "too uncertain (speed 6.1 km/h, movement 5 / 2 cm)",
+     "spot_on_ball": 0.88,
+     "off_px": 0.7,
+     "first_seen": 1,
+     "frames": 89,
+     "height": [
+      0.42,
+      0.38
+     ]
+    }
+   ],
+   [
+    {
+     "i": 2,
+     "ok": false,
+     "why": "too uncertain (speed 6.9 km/h, movement 6 / 3 cm)",
+     "spot_on_ball": 0.9,
+     "off_px": 0.4,
+     "first_seen": -3,
+     "frames": 95
+    },
+    {
+     "i": 2,
+     "ok": false,
+     "why": "too uncertain (speed 6.9 km/h, movement 6 / 3 cm)",
+     "spot_on_ball": 0.9,
+     "off_px": 0.4,
+     "first_seen": -3,
+     "frames": 95,
+     "height": [
+      0.87,
+      0.94
+     ]
+    }
+   ],
+   [
+    {
+     "i": 3,
+     "ok": false,
+     "why": "the ball is seen in only 18 frames over 0.07 s",
+     "spot_on_ball": 0.56,
+     "off_px": 32.8,
+     "first_seen": 53,
+     "frames": 18
+    },
+    {
+     "i": 3,
+     "ok": false,
+     "why": "two things in the picture move like the pitch",
+     "spot_on_ball": 0.56,
+     "off_px": 150.9,
+     "first_seen": -4,
+     "frames": 81,
+     "height": [
+      0.42,
+      0.55
+     ]
+    }
+   ],
+   [
+    {
+     "i": 4,
+     "ok": false,
+     "why": "too uncertain (speed 11.7 km/h, movement 17 / 44 cm)",
+     "spot_on_ball": 0.88,
+     "off_px": 114.7,
+     "first_seen": -1,
+     "frames": 99
+    },
+    {
+     "i": 4,
+     "ok": false,
+     "why": "two things in the picture move like the pitch",
+     "spot_on_ball": 0.88,
+     "off_px": 0.9,
+     "first_seen": 2,
+     "frames": 94,
+     "height": [
+      0.55,
+      0.59
+     ]
+    }
+   ],
+   [
+    {
+     "i": 5,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.99,
+     "off_px": 0.4,
+     "first_seen": -3,
+     "frames": 133,
+     "speed_kmh": -0.19,
+     "movement_side_cm": -4.82,
+     "movement_up_cm": 1.28,
+     "speed_se": 1.96,
+     "movement_side_se": 4.61,
+     "movement_up_se": 6.14,
+     "kmh": 103
+    },
+    {
+     "i": 5,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.99,
+     "off_px": 0.4,
+     "first_seen": -3,
+     "frames": 134,
+     "height": [
+      0.64,
+      0.5
+     ],
+     "speed_kmh": 0.16,
+     "movement_side_cm": -5.17,
+     "movement_up_cm": 1.86,
+     "speed_se": 1.98,
+     "movement_side_se": 4.62,
+     "movement_up_se": 6.15,
+     "kmh": 103
+    }
+   ],
+   [
+    {
+     "i": 6,
+     "ok": false,
+     "why": "no pitch found",
+     "spot_on_ball": 0.37,
+     "off_px": null,
+     "first_seen": null,
+     "frames": 0
+    },
+    {
+     "i": 6,
+     "ok": false,
+     "why": "no pitch found",
+     "spot_on_ball": 0.37,
+     "off_px": null,
+     "first_seen": null,
+     "frames": 0,
+     "height": [
+      0.42,
+      0.46
+     ]
+    }
+   ],
+   [
+    {
+     "i": 7,
+     "ok": false,
+     "why": "too uncertain (speed 7.6 km/h, movement 7 / 8 cm)",
+     "spot_on_ball": 0.84,
+     "off_px": 0.4,
+     "first_seen": -1,
+     "frames": 104
+    },
+    {
+     "i": 7,
+     "ok": false,
+     "why": "too uncertain (speed 7.6 km/h, movement 7 / 8 cm)",
+     "spot_on_ball": 0.84,
+     "off_px": 0.4,
+     "first_seen": -1,
+     "frames": 104,
+     "height": [
+      0.77,
+      0.62
+     ]
+    }
+   ],
+   [
+    {
+     "i": 8,
+     "ok": false,
+     "why": "no pitch found",
+     "spot_on_ball": 0.98,
+     "off_px": null,
+     "first_seen": null,
+     "frames": 0
+    },
+    {
+     "i": 8,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.98,
+     "off_px": 0.2,
+     "first_seen": -2,
+     "frames": 92,
+     "height": [
+      0.55,
+      0.37
+     ],
+     "speed_kmh": 1.36,
+     "movement_side_cm": 0.65,
+     "movement_up_cm": -0.15,
+     "speed_se": 3.34,
+     "movement_side_se": 3.01,
+     "movement_up_se": 4.86,
+     "kmh": 146
+    }
+   ],
+   [
+    {
+     "i": 9,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.98,
+     "off_px": 0.8,
+     "first_seen": 0,
+     "frames": 117,
+     "speed_kmh": 6.01,
+     "movement_side_cm": -3.15,
+     "movement_up_cm": 6.37,
+     "speed_se": 2.19,
+     "movement_side_se": 3.2,
+     "movement_up_se": 3.73,
+     "kmh": 104
+    },
+    {
+     "i": 9,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.98,
+     "off_px": 0.8,
+     "first_seen": 0,
+     "frames": 117,
+     "height": [
+      0.88,
+      0.95
+     ],
+     "speed_kmh": 6.03,
+     "movement_side_cm": -3.15,
+     "movement_up_cm": 6.37,
+     "speed_se": 2.19,
+     "movement_side_se": 3.2,
+     "movement_up_se": 3.73,
+     "kmh": 104
+    }
+   ],
+   [
+    {
+     "i": 10,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 1.0,
+     "off_px": 0.7,
+     "first_seen": 1,
+     "frames": 108,
+     "speed_kmh": -4.21,
+     "movement_side_cm": 1.39,
+     "movement_up_cm": -2.78,
+     "speed_se": 2.33,
+     "movement_side_se": 3.57,
+     "movement_up_se": 6.88,
+     "kmh": 116
+    },
+    {
+     "i": 10,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 1.0,
+     "off_px": 0.7,
+     "first_seen": 0,
+     "frames": 109,
+     "height": [
+      0.51,
+      0.68
+     ],
+     "speed_kmh": -4.14,
+     "movement_side_cm": 1.32,
+     "movement_up_cm": -2.95,
+     "speed_se": 2.31,
+     "movement_side_se": 3.56,
+     "movement_up_se": 6.79,
+     "kmh": 116
+    }
+   ],
+   [
+    {
+     "i": 11,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.61,
+     "off_px": 1.1,
+     "first_seen": -3,
+     "frames": 56,
+     "speed_kmh": 3.53,
+     "movement_side_cm": -0.77,
+     "movement_up_cm": 6.34,
+     "speed_se": 3.4,
+     "movement_side_se": 2.96,
+     "movement_up_se": 4.44,
+     "kmh": 148
+    },
+    {
+     "i": 11,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.61,
+     "off_px": 1.0,
+     "first_seen": -3,
+     "frames": 55,
+     "height": [
+      0.61,
+      0.47
+     ],
+     "speed_kmh": 3.73,
+     "movement_side_cm": -0.76,
+     "movement_up_cm": 6.26,
+     "speed_se": 3.4,
+     "movement_side_se": 2.96,
+     "movement_up_se": 4.45,
+     "kmh": 148
+    }
+   ],
+   [
+    {
+     "i": 12,
+     "ok": false,
+     "why": "too uncertain (speed 9.7 km/h, movement 17 / 35 cm)",
+     "spot_on_ball": 0.97,
+     "off_px": 141.1,
+     "first_seen": -3,
+     "frames": 107
+    },
+    {
+     "i": 12,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.97,
+     "off_px": 0.7,
+     "first_seen": 0,
+     "frames": 115,
+     "height": [
+      0.45,
+      0.27
+     ],
+     "speed_kmh": 1.46,
+     "movement_side_cm": -1.41,
+     "movement_up_cm": 2.67,
+     "speed_se": 2.4,
+     "movement_side_se": 3.38,
+     "movement_up_se": 2.28,
+     "kmh": 115
+    }
+   ],
+   [
+    {
+     "i": 13,
+     "ok": false,
+     "why": "too uncertain (speed 15.6 km/h, movement 5 / 46 cm)",
+     "spot_on_ball": 0.91,
+     "off_px": 83.5,
+     "first_seen": -2,
+     "frames": 85
+    },
+    {
+     "i": 13,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.91,
+     "off_px": 0.8,
+     "first_seen": 0,
+     "frames": 95,
+     "height": [
+      0.45,
+      0.51
+     ],
+     "speed_kmh": -4.85,
+     "movement_side_cm": -2.26,
+     "movement_up_cm": -7.54,
+     "speed_se": 2.9,
+     "movement_side_se": 3.55,
+     "movement_up_se": 3.98,
+     "kmh": 126
+    }
+   ],
+   [
+    {
+     "i": 14,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.87,
+     "off_px": 0.7,
+     "first_seen": -2,
+     "frames": 132,
+     "speed_kmh": -0.51,
+     "movement_side_cm": -4.15,
+     "movement_up_cm": -2.05,
+     "speed_se": 1.76,
+     "movement_side_se": 4.5,
+     "movement_up_se": 7.22,
+     "kmh": 95
+    },
+    {
+     "i": 14,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.87,
+     "off_px": 0.7,
+     "first_seen": -2,
+     "frames": 132,
+     "height": [
+      0.72,
+      0.68
+     ],
+     "speed_kmh": -0.4,
+     "movement_side_cm": -4.19,
+     "movement_up_cm": -1.97,
+     "speed_se": 1.75,
+     "movement_side_se": 4.49,
+     "movement_up_se": 7.17,
+     "kmh": 95
+    }
+   ],
+   [
+    {
+     "i": 15,
+     "ok": false,
+     "why": "too uncertain (speed 5.3 km/h, movement 7 / 27 cm)",
+     "spot_on_ball": 0.53,
+     "off_px": 227.0,
+     "first_seen": 17,
+     "frames": 106
+    },
+    {
+     "i": 15,
+     "ok": false,
+     "why": "two things in the picture move like the pitch",
+     "spot_on_ball": 0.53,
+     "off_px": 22.0,
+     "first_seen": -2,
+     "frames": 89,
+     "height": [
+      0.49,
+      0.76
+     ]
+    }
+   ],
+   [
+    {
+     "i": 16,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.94,
+     "off_px": 0.4,
+     "first_seen": 0,
+     "frames": 140,
+     "speed_kmh": 0.01,
+     "movement_side_cm": -0.69,
+     "movement_up_cm": -5.74,
+     "speed_se": 1.9,
+     "movement_side_se": 4.45,
+     "movement_up_se": 4.78,
+     "kmh": 93
+    },
+    {
+     "i": 16,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.94,
+     "off_px": 0.4,
+     "first_seen": 0,
+     "frames": 140,
+     "height": [
+      0.83,
+      0.84
+     ],
+     "speed_kmh": 0.05,
+     "movement_side_cm": -0.65,
+     "movement_up_cm": -5.68,
+     "speed_se": 1.9,
+     "movement_side_se": 4.45,
+     "movement_up_se": 4.78,
+     "kmh": 93
+    }
+   ],
+   [
+    {
+     "i": 17,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 1.0,
+     "off_px": 1.5,
+     "first_seen": -1,
+     "frames": 85,
+     "speed_kmh": 7.86,
+     "movement_side_cm": 3.98,
+     "movement_up_cm": 3.23,
+     "speed_se": 3.98,
+     "movement_side_se": 3.85,
+     "movement_up_se": 3.04,
+     "kmh": 146
+    },
+    {
+     "i": 17,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 1.0,
+     "off_px": 1.5,
+     "first_seen": -1,
+     "frames": 85,
+     "height": [
+      0.69,
+      0.61
+     ],
+     "speed_kmh": 7.97,
+     "movement_side_cm": 3.93,
+     "movement_up_cm": 3.18,
+     "speed_se": 3.98,
+     "movement_side_se": 3.85,
+     "movement_up_se": 3.04,
+     "kmh": 146
+    }
+   ],
+   [
+    {
+     "i": 18,
+     "ok": false,
+     "why": "the ball is seen in only 52 frames over 0.26 s",
+     "spot_on_ball": 0.87,
+     "off_px": 83.1,
+     "first_seen": 36,
+     "frames": 52
+    },
+    {
+     "i": 18,
+     "ok": false,
+     "why": "the ball is seen in only 60 frames over 0.25 s",
+     "spot_on_ball": 0.87,
+     "off_px": 42.4,
+     "first_seen": -2,
+     "frames": 60,
+     "height": [
+      0.86,
+      0.79
+     ]
+    }
+   ],
+   [
+    {
+     "i": 19,
+     "ok": false,
+     "why": "too uncertain (speed 19.3 km/h, movement 12 / 40 cm)",
+     "spot_on_ball": 0.58,
+     "off_px": 14.2,
+     "first_seen": -1,
+     "frames": 92
+    },
+    {
+     "i": 19,
+     "ok": false,
+     "why": "too uncertain (speed 19.3 km/h, movement 12 / 40 cm)",
+     "spot_on_ball": 0.58,
+     "off_px": 14.2,
+     "first_seen": -1,
+     "frames": 93,
+     "height": [
+      0.8,
+      0.82
+     ]
+    }
+   ],
+   [
+    {
+     "i": 20,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.85,
+     "off_px": 0.7,
+     "first_seen": -2,
+     "frames": 122,
+     "speed_kmh": 0.46,
+     "movement_side_cm": -2.54,
+     "movement_up_cm": -0.45,
+     "speed_se": 3.45,
+     "movement_side_se": 4.01,
+     "movement_up_se": 4.02,
+     "kmh": 100
+    },
+    {
+     "i": 20,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.85,
+     "off_px": 0.7,
+     "first_seen": -2,
+     "frames": 122,
+     "height": [
+      0.67,
+      0.43
+     ],
+     "speed_kmh": 0.51,
+     "movement_side_cm": -2.45,
+     "movement_up_cm": -0.35,
+     "speed_se": 3.46,
+     "movement_side_se": 4.01,
+     "movement_up_se": 4.02,
+     "kmh": 100
+    }
+   ],
+   [
+    {
+     "i": 21,
+     "ok": false,
+     "why": "too uncertain (speed 20.7 km/h, movement 4 / 39 cm)",
+     "spot_on_ball": 0.88,
+     "off_px": 78.1,
+     "first_seen": 7,
+     "frames": 74
+    },
+    {
+     "i": 21,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.88,
+     "off_px": 0.4,
+     "first_seen": 5,
+     "frames": 127,
+     "height": [
+      0.41,
+      0.3
+     ],
+     "speed_kmh": -2.49,
+     "movement_side_cm": -2.6,
+     "movement_up_cm": 2.88,
+     "speed_se": 2.16,
+     "movement_side_se": 4.88,
+     "movement_up_se": 6.95,
+     "kmh": 101
+    }
+   ],
+   [
+    {
+     "i": 22,
+     "ok": false,
+     "why": "too uncertain (speed 4.8 km/h, movement 5 / 19 cm)",
+     "spot_on_ball": 0.35,
+     "off_px": 84.3,
+     "first_seen": 40,
+     "frames": 93
+    },
+    {
+     "i": 22,
+     "ok": false,
+     "why": "too uncertain (speed 4.8 km/h, movement 5 / 19 cm)",
+     "spot_on_ball": 0.35,
+     "off_px": 84.3,
+     "first_seen": 40,
+     "frames": 93,
+     "height": [
+      0.86,
+      0.86
+     ]
+    }
+   ],
+   [
+    {
+     "i": 23,
+     "ok": false,
+     "why": "too uncertain (speed 5.7 km/h, movement 3 / 7 cm)",
+     "spot_on_ball": 0.93,
+     "off_px": 0.9,
+     "first_seen": -1,
+     "frames": 86
+    },
+    {
+     "i": 23,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.93,
+     "off_px": 0.9,
+     "first_seen": -1,
+     "frames": 83,
+     "height": [
+      0.61,
+      0.61
+     ],
+     "speed_kmh": -2.12,
+     "movement_side_cm": 0.17,
+     "movement_up_cm": -9.06,
+     "speed_se": 4.26,
+     "movement_side_se": 3.19,
+     "movement_up_se": 5.96,
+     "kmh": 142
+    }
+   ],
+   [
+    {
+     "i": 24,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.82,
+     "off_px": 1.5,
+     "first_seen": 2,
+     "frames": 112,
+     "speed_kmh": 1.32,
+     "movement_side_cm": 0.74,
+     "movement_up_cm": 1.46,
+     "speed_se": 2.27,
+     "movement_side_se": 3.31,
+     "movement_up_se": 4.24,
+     "kmh": 108
+    },
+    {
+     "i": 24,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.82,
+     "off_px": 1.5,
+     "first_seen": -1,
+     "frames": 115,
+     "height": [
+      0.65,
+      0.6
+     ],
+     "speed_kmh": 1.48,
+     "movement_side_cm": 0.5,
+     "movement_up_cm": 0.45,
+     "speed_se": 2.21,
+     "movement_side_se": 3.36,
+     "movement_up_se": 4.25,
+     "kmh": 108
+    }
+   ],
+   [
+    {
+     "i": 25,
+     "ok": false,
+     "why": "two things in the picture move like the pitch",
+     "spot_on_ball": 0.48,
+     "off_px": 93.2,
+     "first_seen": -1,
+     "frames": 110
+    },
+    {
+     "i": 25,
+     "ok": false,
+     "why": "too uncertain (speed 11.1 km/h, movement 26 / 61 cm)",
+     "spot_on_ball": 0.48,
+     "off_px": 88.4,
+     "first_seen": 1,
+     "frames": 74,
+     "height": [
+      0.49,
+      0.41
+     ]
+    }
+   ],
+   [
+    {
+     "i": 26,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.77,
+     "off_px": 1.0,
+     "first_seen": 0,
+     "frames": 102,
+     "speed_kmh": 0.39,
+     "movement_side_cm": -0.19,
+     "movement_up_cm": 0.86,
+     "speed_se": 2.33,
+     "movement_side_se": 4.39,
+     "movement_up_se": 5.8,
+     "kmh": 111
+    },
+    {
+     "i": 26,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.77,
+     "off_px": 1.0,
+     "first_seen": 0,
+     "frames": 102,
+     "height": [
+      0.8,
+      0.56
+     ],
+     "speed_kmh": 0.55,
+     "movement_side_cm": -0.1,
+     "movement_up_cm": 0.77,
+     "speed_se": 2.33,
+     "movement_side_se": 4.39,
+     "movement_up_se": 5.81,
+     "kmh": 111
+    }
+   ],
+   [
+    {
+     "i": 27,
+     "ok": false,
+     "why": "two things in the picture move like the pitch",
+     "spot_on_ball": 0.78,
+     "off_px": 52.6,
+     "first_seen": -1,
+     "frames": 83
+    },
+    {
+     "i": 27,
+     "ok": false,
+     "why": "too uncertain (speed 18.4 km/h, movement 6 / 46 cm)",
+     "spot_on_ball": 0.78,
+     "off_px": 52.6,
+     "first_seen": -1,
+     "frames": 83,
+     "height": [
+      0.76,
+      0.8
+     ]
+    }
+   ],
+   [
+    {
+     "i": 28,
+     "ok": false,
+     "why": "too uncertain (speed 1.8 km/h, movement 5 / 9 cm)",
+     "spot_on_ball": 0.87,
+     "off_px": 0.7,
+     "first_seen": 17,
+     "frames": 132
+    },
+    {
+     "i": 28,
+     "ok": false,
+     "why": "too uncertain (speed 1.8 km/h, movement 5 / 9 cm)",
+     "spot_on_ball": 0.87,
+     "off_px": 0.7,
+     "first_seen": 17,
+     "frames": 132,
+     "height": [
+      0.45,
+      0.31
+     ]
+    }
+   ],
+   [
+    {
+     "i": 29,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.8,
+     "off_px": 0.7,
+     "first_seen": 0,
+     "frames": 99,
+     "speed_kmh": -1.21,
+     "movement_side_cm": -1.56,
+     "movement_up_cm": -5.25,
+     "speed_se": 2.08,
+     "movement_side_se": 3.46,
+     "movement_up_se": 4.82,
+     "kmh": 110
+    },
+    {
+     "i": 29,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.8,
+     "off_px": 0.7,
+     "first_seen": 0,
+     "frames": 99,
+     "height": [
+      0.66,
+      0.41
+     ],
+     "speed_kmh": -1.1,
+     "movement_side_cm": -1.63,
+     "movement_up_cm": -5.28,
+     "speed_se": 2.08,
+     "movement_side_se": 3.47,
+     "movement_up_se": 4.82,
+     "kmh": 110
+    }
+   ],
+   [
+    {
+     "i": 30,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.91,
+     "off_px": 1.1,
+     "first_seen": -2,
+     "frames": 96,
+     "speed_kmh": -0.41,
+     "movement_side_cm": -1.2,
+     "movement_up_cm": -0.77,
+     "speed_se": 2.29,
+     "movement_side_se": 3.32,
+     "movement_up_se": 5.59,
+     "kmh": 122
+    },
+    {
+     "i": 30,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.91,
+     "off_px": 1.1,
+     "first_seen": -2,
+     "frames": 96,
+     "height": [
+      0.81,
+      0.64
+     ],
+     "speed_kmh": -0.25,
+     "movement_side_cm": -1.23,
+     "movement_up_cm": -0.9,
+     "speed_se": 2.29,
+     "movement_side_se": 3.33,
+     "movement_up_se": 5.6,
+     "kmh": 122
+    }
+   ],
+   [
+    {
+     "i": 31,
+     "ok": false,
+     "why": "the ball is seen in only 71 frames over 0.29 s",
+     "spot_on_ball": 1.0,
+     "off_px": 0.2,
+     "first_seen": 0,
+     "frames": 71
+    },
+    {
+     "i": 31,
+     "ok": false,
+     "why": "the ball is seen in only 71 frames over 0.29 s",
+     "spot_on_ball": 1.0,
+     "off_px": 0.2,
+     "first_seen": 0,
+     "frames": 71,
+     "height": [
+      0.86,
+      1.0
+     ]
+    }
+   ],
+   [
+    {
+     "i": 32,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.88,
+     "off_px": 0.5,
+     "first_seen": 5,
+     "frames": 119,
+     "speed_kmh": -1.07,
+     "movement_side_cm": -3.85,
+     "movement_up_cm": -5.9,
+     "speed_se": 2.16,
+     "movement_side_se": 5.44,
+     "movement_up_se": 4.68,
+     "kmh": 100
+    },
+    {
+     "i": 32,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.88,
+     "off_px": 0.5,
+     "first_seen": 5,
+     "frames": 119,
+     "height": [
+      0.73,
+      0.84
+     ],
+     "speed_kmh": -1.02,
+     "movement_side_cm": -3.9,
+     "movement_up_cm": -5.92,
+     "speed_se": 2.16,
+     "movement_side_se": 5.44,
+     "movement_up_se": 4.68,
+     "kmh": 100
+    }
+   ],
+   [
+    {
+     "i": 33,
+     "ok": false,
+     "why": "too uncertain (speed 29.1 km/h, movement 3 / 44 cm)",
+     "spot_on_ball": 0.88,
+     "off_px": 121.8,
+     "first_seen": 2,
+     "frames": 73
+    },
+    {
+     "i": 33,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.88,
+     "off_px": 0.4,
+     "first_seen": 1,
+     "frames": 135,
+     "height": [
+      0.47,
+      0.37
+     ],
+     "speed_kmh": 2.17,
+     "movement_side_cm": -5.28,
+     "movement_up_cm": -2.09,
+     "speed_se": 2.05,
+     "movement_side_se": 5.93,
+     "movement_up_se": 5.1,
+     "kmh": 92
+    }
+   ],
+   [
+    {
+     "i": 34,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 1.0,
+     "off_px": 0.8,
+     "first_seen": 0,
+     "frames": 120,
+     "speed_kmh": 0.7,
+     "movement_side_cm": -1.16,
+     "movement_up_cm": -2.24,
+     "speed_se": 2.65,
+     "movement_side_se": 6.57,
+     "movement_up_se": 6.93,
+     "kmh": 98
+    },
+    {
+     "i": 34,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 1.0,
+     "off_px": 0.8,
+     "first_seen": -3,
+     "frames": 123,
+     "height": [
+      0.64,
+      0.98
+     ],
+     "speed_kmh": 1.25,
+     "movement_side_cm": 0.16,
+     "movement_up_cm": -2.34,
+     "speed_se": 2.55,
+     "movement_side_se": 6.47,
+     "movement_up_se": 6.75,
+     "kmh": 98
+    }
+   ],
+   [
+    {
+     "i": 35,
+     "ok": false,
+     "why": "too uncertain (speed 11.5 km/h, movement 2 / 12 cm)",
+     "spot_on_ball": 1.0,
+     "off_px": 85.9,
+     "first_seen": -1,
+     "frames": 76
+    },
+    {
+     "i": 35,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 1.0,
+     "off_px": 0.4,
+     "first_seen": -1,
+     "frames": 128,
+     "height": [
+      0.54,
+      0.47
+     ],
+     "speed_kmh": 2.57,
+     "movement_side_cm": 2.02,
+     "movement_up_cm": -6.14,
+     "speed_se": 2.54,
+     "movement_side_se": 5.23,
+     "movement_up_se": 7.74,
+     "kmh": 94
+    }
+   ],
+   [
+    {
+     "i": 36,
+     "ok": false,
+     "why": "too uncertain (speed 25.9 km/h, movement 18 / 41 cm)",
+     "spot_on_ball": 0.91,
+     "off_px": 54.0,
+     "first_seen": 1,
+     "frames": 82
+    },
+    {
+     "i": 36,
+     "ok": false,
+     "why": "too uncertain (speed 10.4 km/h, movement 6 / 15 cm)",
+     "spot_on_ball": 0.91,
+     "off_px": 0.5,
+     "first_seen": 1,
+     "frames": 68,
+     "height": [
+      0.53,
+      0.42
+     ]
+    }
+   ],
+   [
+    {
+     "i": 37,
+     "ok": false,
+     "why": "too uncertain (speed 5.6 km/h, movement 3 / 5 cm)",
+     "spot_on_ball": 0.97,
+     "off_px": 0.3,
+     "first_seen": 0,
+     "frames": 87
+    },
+    {
+     "i": 37,
+     "ok": false,
+     "why": "too uncertain (speed 5.6 km/h, movement 3 / 6 cm)",
+     "spot_on_ball": 0.97,
+     "off_px": 0.3,
+     "first_seen": 0,
+     "frames": 87,
+     "height": [
+      0.89,
+      0.69
+     ]
+    }
+   ],
+   [
+    {
+     "i": 38,
+     "ok": false,
+     "why": "no pitch found",
+     "spot_on_ball": 0.59,
+     "off_px": null,
+     "first_seen": null,
+     "frames": 0
+    },
+    {
+     "i": 38,
+     "ok": false,
+     "why": "too uncertain (speed 21.0 km/h, movement 4 / 31 cm)",
+     "spot_on_ball": 0.59,
+     "off_px": 43.0,
+     "first_seen": 5,
+     "frames": 59,
+     "height": [
+      0.72,
+      0.94
+     ]
+    }
+   ],
+   [
+    {
+     "i": 39,
+     "ok": false,
+     "why": "two things in the picture move like the pitch",
+     "spot_on_ball": 0.24,
+     "off_px": 105.5,
+     "first_seen": 2,
+     "frames": 78
+    },
+    {
+     "i": 39,
+     "ok": false,
+     "why": "too uncertain (speed 15.2 km/h, movement 3 / 31 cm)",
+     "spot_on_ball": 0.24,
+     "off_px": 92.1,
+     "first_seen": 6,
+     "frames": 89,
+     "height": [
+      0.75,
+      0.67
+     ]
+    }
+   ],
+   [
+    {
+     "i": 40,
+     "ok": false,
+     "why": "too uncertain (speed 14.2 km/h, movement 14 / 8 cm)",
+     "spot_on_ball": 0.66,
+     "off_px": 0.6,
+     "first_seen": 1,
+     "frames": 78
+    },
+    {
+     "i": 40,
+     "ok": false,
+     "why": "too uncertain (speed 14.6 km/h, movement 13 / 10 cm)",
+     "spot_on_ball": 0.66,
+     "off_px": 0.6,
+     "first_seen": -2,
+     "frames": 79,
+     "height": [
+      0.75,
+      0.86
+     ]
+    }
+   ],
+   [
+    {
+     "i": 41,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.92,
+     "off_px": 0.6,
+     "first_seen": 1,
+     "frames": 119,
+     "speed_kmh": 0.02,
+     "movement_side_cm": -5.13,
+     "movement_up_cm": -3.74,
+     "speed_se": 3.01,
+     "movement_side_se": 5.08,
+     "movement_up_se": 4.25,
+     "kmh": 103
+    },
+    {
+     "i": 41,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.92,
+     "off_px": 0.6,
+     "first_seen": 1,
+     "frames": 119,
+     "height": [
+      0.67,
+      0.65
+     ],
+     "speed_kmh": 0.07,
+     "movement_side_cm": -5.1,
+     "movement_up_cm": -3.79,
+     "speed_se": 3.02,
+     "movement_side_se": 5.08,
+     "movement_up_se": 4.25,
+     "kmh": 103
+    }
+   ],
+   [
+    {
+     "i": 42,
+     "ok": false,
+     "why": "no pitch found",
+     "spot_on_ball": 0.94,
+     "off_px": null,
+     "first_seen": null,
+     "frames": 0
+    },
+    {
+     "i": 42,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.94,
+     "off_px": 0.7,
+     "first_seen": 1,
+     "frames": 108,
+     "height": [
+      0.51,
+      0.36
+     ],
+     "speed_kmh": -2.08,
+     "movement_side_cm": 0.87,
+     "movement_up_cm": -0.7,
+     "speed_se": 3.11,
+     "movement_side_se": 4.03,
+     "movement_up_se": 2.51,
+     "kmh": 125
+    }
+   ],
+   [
+    {
+     "i": 43,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.96,
+     "off_px": 0.3,
+     "first_seen": 0,
+     "frames": 87,
+     "speed_kmh": 0.65,
+     "movement_side_cm": -2.97,
+     "movement_up_cm": 1.9,
+     "speed_se": 3.62,
+     "movement_side_se": 3.6,
+     "movement_up_se": 7.15,
+     "kmh": 140
+    },
+    {
+     "i": 43,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.96,
+     "off_px": 0.3,
+     "first_seen": 0,
+     "frames": 87,
+     "height": [
+      0.7,
+      0.73
+     ],
+     "speed_kmh": 0.71,
+     "movement_side_cm": -2.96,
+     "movement_up_cm": 1.82,
+     "speed_se": 3.62,
+     "movement_side_se": 3.6,
+     "movement_up_se": 7.15,
+     "kmh": 140
+    }
+   ],
+   [
+    {
+     "i": 44,
+     "ok": false,
+     "why": "the ball is seen in only 69 frames over 0.28 s",
+     "spot_on_ball": 0.79,
+     "off_px": 0.4,
+     "first_seen": -2,
+     "frames": 69
+    },
+    {
+     "i": 44,
+     "ok": false,
+     "why": "two things in the picture move like the pitch",
+     "spot_on_ball": 0.79,
+     "off_px": 0.4,
+     "first_seen": -2,
+     "frames": 75,
+     "height": [
+      0.78,
+      0.7
+     ]
+    }
+   ],
+   [
+    {
+     "i": 45,
+     "ok": false,
+     "why": "too uncertain (speed 4.4 km/h, movement 4 / 26 cm)",
+     "spot_on_ball": 0.95,
+     "off_px": 164.9,
+     "first_seen": 8,
+     "frames": 131
+    },
+    {
+     "i": 45,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.95,
+     "off_px": 0.8,
+     "first_seen": 0,
+     "frames": 119,
+     "height": [
+      0.44,
+      0.6
+     ],
+     "speed_kmh": -0.98,
+     "movement_side_cm": 7.22,
+     "movement_up_cm": 0.27,
+     "speed_se": 2.18,
+     "movement_side_se": 3.73,
+     "movement_up_se": 4.67,
+     "kmh": 112
+    }
+   ],
+   [
+    {
+     "i": 46,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.99,
+     "off_px": 0.5,
+     "first_seen": -1,
+     "frames": 101,
+     "speed_kmh": -0.88,
+     "movement_side_cm": -2.12,
+     "movement_up_cm": 2.05,
+     "speed_se": 2.83,
+     "movement_side_se": 6.43,
+     "movement_up_se": 2.95,
+     "kmh": 134
+    },
+    {
+     "i": 46,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.99,
+     "off_px": 0.5,
+     "first_seen": -1,
+     "frames": 101,
+     "height": [
+      0.78,
+      0.68
+     ],
+     "speed_kmh": -0.76,
+     "movement_side_cm": -2.21,
+     "movement_up_cm": 2.02,
+     "speed_se": 2.83,
+     "movement_side_se": 6.43,
+     "movement_up_se": 2.95,
+     "kmh": 134
+    }
+   ],
+   [
+    {
+     "i": 47,
+     "ok": false,
+     "why": "too uncertain (speed 10.6 km/h, movement 17 / 40 cm)",
+     "spot_on_ball": 0.72,
+     "off_px": 94.0,
+     "first_seen": -2,
+     "frames": 104
+    },
+    {
+     "i": 47,
+     "ok": false,
+     "why": "too uncertain (speed 10.9 km/h, movement 8 / 12 cm)",
+     "spot_on_ball": 0.72,
+     "off_px": 0.9,
+     "first_seen": 8,
+     "frames": 94,
+     "height": [
+      0.42,
+      0.48
+     ]
+    }
+   ],
+   [
+    {
+     "i": 48,
+     "ok": false,
+     "why": "the ball is seen in only 51 frames over 0.29 s",
+     "spot_on_ball": 0.62,
+     "off_px": 121.4,
+     "first_seen": 31,
+     "frames": 51
+    },
+    {
+     "i": 48,
+     "ok": false,
+     "why": "too uncertain (speed 10.9 km/h, movement 3 / 8 cm)",
+     "spot_on_ball": 0.62,
+     "off_px": 90.6,
+     "first_seen": 6,
+     "frames": 58,
+     "height": [
+      0.66,
+      0.78
+     ]
+    }
+   ],
+   [
+    {
+     "i": 49,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 1.0,
+     "off_px": 0.4,
+     "first_seen": -2,
+     "frames": 102,
+     "speed_kmh": 0.32,
+     "movement_side_cm": 1.95,
+     "movement_up_cm": -2.43,
+     "speed_se": 2.76,
+     "movement_side_se": 3.71,
+     "movement_up_se": 6.7,
+     "kmh": 128
+    },
+    {
+     "i": 49,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 1.0,
+     "off_px": 0.4,
+     "first_seen": -2,
+     "frames": 102,
+     "height": [
+      0.86,
+      1.0
+     ],
+     "speed_kmh": 0.31,
+     "movement_side_cm": 1.95,
+     "movement_up_cm": -2.43,
+     "speed_se": 2.76,
+     "movement_side_se": 3.71,
+     "movement_up_se": 6.7,
+     "kmh": 128
+    }
+   ],
+   [
+    {
+     "i": 50,
+     "ok": false,
+     "why": "two things in the picture move like the pitch",
+     "spot_on_ball": 0.91,
+     "off_px": 0.8,
+     "first_seen": 2,
+     "frames": 87
+    },
+    {
+     "i": 50,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.91,
+     "off_px": 0.8,
+     "first_seen": -1,
+     "frames": 89,
+     "height": [
+      0.65,
+      0.65
+     ],
+     "speed_kmh": 0.2,
+     "movement_side_cm": 6.31,
+     "movement_up_cm": 0.59,
+     "speed_se": 3.19,
+     "movement_side_se": 4.58,
+     "movement_up_se": 5.79,
+     "kmh": 145
+    }
+   ],
+   [
+    {
+     "i": 51,
+     "ok": false,
+     "why": "the ball is seen in only 69 frames over 0.30 s",
+     "spot_on_ball": 0.62,
+     "off_px": 0.9,
+     "first_seen": 43,
+     "frames": 69
+    },
+    {
+     "i": 51,
+     "ok": false,
+     "why": "the ball is seen in only 69 frames over 0.30 s",
+     "spot_on_ball": 0.62,
+     "off_px": 0.9,
+     "first_seen": 43,
+     "frames": 69,
+     "height": [
+      0.71,
+      0.76
+     ]
+    }
+   ],
+   [
+    {
+     "i": 52,
+     "ok": false,
+     "why": "too uncertain (speed 3.9 km/h, movement 5 / 10 cm)",
+     "spot_on_ball": 0.9,
+     "off_px": 0.4,
+     "first_seen": 33,
+     "frames": 91
+    },
+    {
+     "i": 52,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.9,
+     "off_px": 0.4,
+     "first_seen": -1,
+     "frames": 115,
+     "height": [
+      0.42,
+      0.39
+     ],
+     "speed_kmh": 2.43,
+     "movement_side_cm": 9.24,
+     "movement_up_cm": 6.95,
+     "speed_se": 2.42,
+     "movement_side_se": 4.58,
+     "movement_up_se": 6.42,
+     "kmh": 101
+    }
+   ],
+   [
+    {
+     "i": 53,
+     "ok": false,
+     "why": "no pitch found",
+     "spot_on_ball": 0.53,
+     "off_px": null,
+     "first_seen": null,
+     "frames": 0
+    },
+    {
+     "i": 53,
+     "ok": false,
+     "why": "the ball is seen in only 48 frames over 0.29 s",
+     "spot_on_ball": 0.53,
+     "off_px": 1.3,
+     "first_seen": 10,
+     "frames": 48,
+     "height": [
+      0.48,
+      0.64
+     ]
+    }
+   ],
+   [
+    {
+     "i": 54,
+     "ok": false,
+     "why": "two things in the picture move like the pitch",
+     "spot_on_ball": 1.0,
+     "off_px": 111.0,
+     "first_seen": -2,
+     "frames": 88
+    },
+    {
+     "i": 54,
+     "ok": false,
+     "why": "too uncertain (speed 20.3 km/h, movement 16 / 34 cm)",
+     "spot_on_ball": 1.0,
+     "off_px": 0.3,
+     "first_seen": -2,
+     "frames": 84,
+     "height": [
+      0.5,
+      0.38
+     ]
+    }
+   ],
+   [
+    {
+     "i": 55,
+     "ok": false,
+     "why": "too uncertain (speed 5.8 km/h, movement 5 / 9 cm)",
+     "spot_on_ball": 0.8,
+     "off_px": 0.6,
+     "first_seen": 7,
+     "frames": 94
+    },
+    {
+     "i": 55,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.8,
+     "off_px": 0.6,
+     "first_seen": 7,
+     "frames": 94,
+     "height": [
+      0.51,
+      0.48
+     ],
+     "speed_kmh": -0.01,
+     "movement_side_cm": -4.23,
+     "movement_up_cm": 10.97,
+     "speed_se": 2.94,
+     "movement_side_se": 4.13,
+     "movement_up_se": 6.23,
+     "kmh": 117
+    }
+   ],
+   [
+    {
+     "i": 56,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.95,
+     "off_px": 0.6,
+     "first_seen": 2,
+     "frames": 90,
+     "speed_kmh": 1.85,
+     "movement_side_cm": -1.41,
+     "movement_up_cm": 1.45,
+     "speed_se": 3.05,
+     "movement_side_se": 3.24,
+     "movement_up_se": 5.14,
+     "kmh": 135
+    },
+    {
+     "i": 56,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.95,
+     "off_px": 0.6,
+     "first_seen": 2,
+     "frames": 90,
+     "height": [
+      0.5,
+      0.64
+     ],
+     "speed_kmh": 1.93,
+     "movement_side_cm": -1.41,
+     "movement_up_cm": 1.37,
+     "speed_se": 3.05,
+     "movement_side_se": 3.24,
+     "movement_up_se": 5.15,
+     "kmh": 135
+    }
+   ],
+   [
+    {
+     "i": 57,
+     "ok": false,
+     "why": "too uncertain (speed 15.4 km/h, movement 10 / 45 cm)",
+     "spot_on_ball": 0.45,
+     "off_px": 86.2,
+     "first_seen": -2,
+     "frames": 101
+    },
+    {
+     "i": 57,
+     "ok": false,
+     "why": "two things in the picture move like the pitch",
+     "spot_on_ball": 0.45,
+     "off_px": 86.2,
+     "first_seen": -3,
+     "frames": 103,
+     "height": [
+      0.87,
+      0.89
+     ]
+    }
+   ],
+   [
+    {
+     "i": 58,
+     "ok": false,
+     "why": "too uncertain (speed 9.4 km/h, movement 6 / 6 cm)",
+     "spot_on_ball": 0.9,
+     "off_px": 1.0,
+     "first_seen": 2,
+     "frames": 124
+    },
+    {
+     "i": 58,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.9,
+     "off_px": 1.0,
+     "first_seen": 2,
+     "frames": 126,
+     "height": [
+      0.58,
+      0.54
+     ],
+     "speed_kmh": -0.61,
+     "movement_side_cm": 4.18,
+     "movement_up_cm": -0.9,
+     "speed_se": 1.83,
+     "movement_side_se": 4.31,
+     "movement_up_se": 4.34,
+     "kmh": 100
+    }
+   ],
+   [
+    {
+     "i": 59,
+     "ok": false,
+     "why": "no pitch found",
+     "spot_on_ball": 0.8,
+     "off_px": null,
+     "first_seen": null,
+     "frames": 0
+    },
+    {
+     "i": 59,
+     "ok": false,
+     "why": "the ball is seen in only 70 frames over 0.29 s",
+     "spot_on_ball": 0.8,
+     "off_px": 0.5,
+     "first_seen": -3,
+     "frames": 70,
+     "height": [
+      0.47,
+      0.49
+     ]
+    }
+   ]
+  ]
+ },
+ "usual": {
+  "what": "Test of flight_ball.py: synthetic balls (pitch_flight_eval.simulate) drawn into real footage. For testing only, nothing is trained on it.",
+  "set": "test",
+  "seed": 20261226,
+  "release": "usual",
+  "height_given": {
+   "videos": 60,
+   "given": 0.383,
+   "pass": false,
+   "right_ball": 1.0,
+   "speed_kmh": {
+    "median_abs": 1.88,
+    "p90_abs": 3.76,
+    "max_abs": 7.24,
+    "bias": 1.22,
+    "within_90pct_interval": 0.913
+   },
+   "movement_side_cm": {
+    "median_abs": 2.94,
+    "p90_abs": 5.87,
+    "max_abs": 6.69,
+    "bias": 2.29,
+    "within_90pct_interval": 0.957
+   },
+   "movement_up_cm": {
+    "median_abs": 1.52,
+    "p90_abs": 7.5,
+    "max_abs": 13.17,
+    "bias": 0.38,
+    "within_90pct_interval": 0.87
+   }
+  },
+  "height_not_given": {
+   "videos": 60,
+   "given": 0.383,
+   "pass": false,
+   "right_ball": 1.0,
+   "speed_kmh": {
+    "median_abs": 1.78,
+    "p90_abs": 3.76,
+    "max_abs": 7.24,
+    "bias": 1.13,
+    "within_90pct_interval": 0.913
+   },
+   "movement_side_cm": {
+    "median_abs": 2.88,
+    "p90_abs": 5.39,
+    "max_abs": 6.17,
+    "bias": 1.95,
+    "within_90pct_interval": 0.957
+   },
+   "movement_up_cm": {
+    "median_abs": 1.36,
+    "p90_abs": 6.76,
+    "max_abs": 9.29,
+    "bias": -0.18,
+    "within_90pct_interval": 0.957
+   }
+  },
+  "rows": [
+   [
+    {
+     "i": 0,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.97,
+     "off_px": 0.2,
+     "first_seen": -1,
+     "frames": 115,
+     "speed_kmh": 2.14,
+     "movement_side_cm": 0.76,
+     "movement_up_cm": 1.47,
+     "speed_se": 2.32,
+     "movement_side_se": 3.76,
+     "movement_up_se": 5.02,
+     "kmh": 112
+    },
+    {
+     "i": 0,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.97,
+     "off_px": 0.2,
+     "first_seen": -1,
+     "frames": 114,
+     "height": [
+      1.47,
+      1.43
+     ],
+     "speed_kmh": 2.16,
+     "movement_side_cm": 0.79,
+     "movement_up_cm": 1.52,
+     "speed_se": 2.32,
+     "movement_side_se": 3.76,
+     "movement_up_se": 5.02,
+     "kmh": 112
+    }
+   ],
+   [
+    {
+     "i": 1,
+     "ok": false,
+     "why": "no pitch found",
+     "spot_on_ball": 0.35,
+     "off_px": null,
+     "first_seen": null,
+     "frames": 0
+    },
+    {
+     "i": 1,
+     "ok": false,
+     "why": "no pitch found",
+     "spot_on_ball": 0.35,
+     "off_px": null,
+     "first_seen": null,
+     "frames": 0,
+     "height": [
+      1.56,
+      1.56
+     ]
+    }
+   ],
+   [
+    {
+     "i": 2,
+     "ok": false,
+     "why": "two things in the picture move like the pitch",
+     "spot_on_ball": 0.61,
+     "off_px": 999.0,
+     "first_seen": 39,
+     "frames": 99
+    },
+    {
+     "i": 2,
+     "ok": false,
+     "why": "two things in the picture move like the pitch",
+     "spot_on_ball": 0.61,
+     "off_px": 301.4,
+     "first_seen": 37,
+     "frames": 74,
+     "height": [
+      1.28,
+      1.55
+     ]
+    }
+   ],
+   [
+    {
+     "i": 3,
+     "ok": false,
+     "why": "too uncertain (speed 10.3 km/h, movement 19 / 15 cm)",
+     "spot_on_ball": 0.53,
+     "off_px": 48.8,
+     "first_seen": -3,
+     "frames": 73
+    },
+    {
+     "i": 3,
+     "ok": false,
+     "why": "too uncertain (speed 10.3 km/h, movement 19 / 15 cm)",
+     "spot_on_ball": 0.53,
+     "off_px": 48.8,
+     "first_seen": -3,
+     "frames": 73,
+     "height": [
+      1.88,
+      1.85
+     ]
+    }
+   ],
+   [
+    {
+     "i": 4,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.86,
+     "off_px": 0.8,
+     "first_seen": -1,
+     "frames": 117,
+     "speed_kmh": -2.44,
+     "movement_side_cm": 2.95,
+     "movement_up_cm": -5.17,
+     "speed_se": 2.2,
+     "movement_side_se": 5.28,
+     "movement_up_se": 7.3,
+     "kmh": 104
+    },
+    {
+     "i": 4,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.86,
+     "off_px": 0.8,
+     "first_seen": -1,
+     "frames": 117,
+     "height": [
+      1.22,
+      1.37
+     ],
+     "speed_kmh": -2.44,
+     "movement_side_cm": 2.94,
+     "movement_up_cm": -5.19,
+     "speed_se": 2.2,
+     "movement_side_se": 5.28,
+     "movement_up_se": 7.29,
+     "kmh": 104
+    }
+   ],
+   [
+    {
+     "i": 5,
+     "ok": false,
+     "why": "too uncertain (speed 5.3 km/h, movement 12 / 8 cm)",
+     "spot_on_ball": 0.92,
+     "off_px": 0.6,
+     "first_seen": -2,
+     "frames": 98
+    },
+    {
+     "i": 5,
+     "ok": false,
+     "why": "too uncertain (speed 5.3 km/h, movement 12 / 8 cm)",
+     "spot_on_ball": 0.92,
+     "off_px": 0.6,
+     "first_seen": -2,
+     "frames": 98,
+     "height": [
+      1.51,
+      1.42
+     ]
+    }
+   ],
+   [
+    {
+     "i": 6,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.78,
+     "off_px": 0.7,
+     "first_seen": 0,
+     "frames": 98,
+     "speed_kmh": 1.23,
+     "movement_side_cm": 4.07,
+     "movement_up_cm": 0.83,
+     "speed_se": 2.01,
+     "movement_side_se": 3.54,
+     "movement_up_se": 5.26,
+     "kmh": 109
+    },
+    {
+     "i": 6,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.78,
+     "off_px": 0.7,
+     "first_seen": 0,
+     "frames": 98,
+     "height": [
+      1.47,
+      1.65
+     ],
+     "speed_kmh": 1.21,
+     "movement_side_cm": 4.11,
+     "movement_up_cm": 0.73,
+     "speed_se": 2.01,
+     "movement_side_se": 3.55,
+     "movement_up_se": 5.27,
+     "kmh": 109
+    }
+   ],
+   [
+    {
+     "i": 7,
+     "ok": false,
+     "why": "the ball is seen in only 46 frames over 0.19 s",
+     "spot_on_ball": 0.57,
+     "off_px": 34.7,
+     "first_seen": 1,
+     "frames": 46
+    },
+    {
+     "i": 7,
+     "ok": false,
+     "why": "too uncertain (speed 5.5 km/h, movement 8 / 11 cm)",
+     "spot_on_ball": 0.57,
+     "off_px": 1.2,
+     "first_seen": 31,
+     "frames": 60,
+     "height": [
+      1.49,
+      1.54
+     ]
+    }
+   ],
+   [
+    {
+     "i": 8,
+     "ok": false,
+     "why": "too uncertain (speed 3.9 km/h, movement 6 / 11 cm)",
+     "spot_on_ball": 0.74,
+     "off_px": 0.5,
+     "first_seen": 22,
+     "frames": 76
+    },
+    {
+     "i": 8,
+     "ok": false,
+     "why": "too uncertain (speed 3.9 km/h, movement 6 / 11 cm)",
+     "spot_on_ball": 0.74,
+     "off_px": 0.5,
+     "first_seen": 22,
+     "frames": 76,
+     "height": [
+      1.91,
+      1.95
+     ]
+    }
+   ],
+   [
+    {
+     "i": 9,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.89,
+     "off_px": 0.9,
+     "first_seen": 0,
+     "frames": 109,
+     "speed_kmh": 1.47,
+     "movement_side_cm": 3.18,
+     "movement_up_cm": 0.94,
+     "speed_se": 2.28,
+     "movement_side_se": 3.51,
+     "movement_up_se": 5.0,
+     "kmh": 110
+    },
+    {
+     "i": 9,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.89,
+     "off_px": 0.9,
+     "first_seen": 0,
+     "frames": 109,
+     "height": [
+      1.6,
+      1.49
+     ],
+     "speed_kmh": 1.5,
+     "movement_side_cm": 3.16,
+     "movement_up_cm": 0.99,
+     "speed_se": 2.28,
+     "movement_side_se": 3.51,
+     "movement_up_se": 4.99,
+     "kmh": 110
+    }
+   ],
+   [
+    {
+     "i": 10,
+     "ok": false,
+     "why": "too uncertain (speed 1.8 km/h, movement 5 / 10 cm)",
+     "spot_on_ball": 0.65,
+     "off_px": 1.3,
+     "first_seen": 2,
+     "frames": 97
+    },
+    {
+     "i": 10,
+     "ok": false,
+     "why": "too uncertain (speed 1.8 km/h, movement 5 / 10 cm)",
+     "spot_on_ball": 0.65,
+     "off_px": 1.3,
+     "first_seen": 2,
+     "frames": 97,
+     "height": [
+      1.93,
+      2.07
+     ]
+    }
+   ],
+   [
+    {
+     "i": 11,
+     "ok": false,
+     "why": "too uncertain (speed 11.5 km/h, movement 18 / 36 cm)",
+     "spot_on_ball": 0.56,
+     "off_px": 100.8,
+     "first_seen": -2,
+     "frames": 107
+    },
+    {
+     "i": 11,
+     "ok": false,
+     "why": "too uncertain (speed 11.5 km/h, movement 18 / 36 cm)",
+     "spot_on_ball": 0.56,
+     "off_px": 100.8,
+     "first_seen": -2,
+     "frames": 107,
+     "height": [
+      1.84,
+      1.97
+     ]
+    }
+   ],
+   [
+    {
+     "i": 12,
+     "ok": false,
+     "why": "too uncertain (speed 2.9 km/h, movement 5 / 8 cm)",
+     "spot_on_ball": 0.99,
+     "off_px": 0.8,
+     "first_seen": 2,
+     "frames": 103
+    },
+    {
+     "i": 12,
+     "ok": false,
+     "why": "too uncertain (speed 2.9 km/h, movement 5 / 8 cm)",
+     "spot_on_ball": 0.99,
+     "off_px": 0.8,
+     "first_seen": 2,
+     "frames": 103,
+     "height": [
+      1.54,
+      1.62
+     ]
+    }
+   ],
+   [
+    {
+     "i": 13,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 1.0,
+     "off_px": 0.8,
+     "first_seen": -3,
+     "frames": 113,
+     "speed_kmh": 2.13,
+     "movement_side_cm": 0.87,
+     "movement_up_cm": -3.65,
+     "speed_se": 2.22,
+     "movement_side_se": 3.84,
+     "movement_up_se": 5.42,
+     "kmh": 115
+    },
+    {
+     "i": 13,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 1.0,
+     "off_px": 0.8,
+     "first_seen": -3,
+     "frames": 113,
+     "height": [
+      1.32,
+      1.18
+     ],
+     "speed_kmh": 2.18,
+     "movement_side_cm": 0.85,
+     "movement_up_cm": -3.58,
+     "speed_se": 2.22,
+     "movement_side_se": 3.84,
+     "movement_up_se": 5.41,
+     "kmh": 115
+    }
+   ],
+   [
+    {
+     "i": 14,
+     "ok": false,
+     "why": "the ball is seen in only 52 frames over 0.25 s",
+     "spot_on_ball": 0.09,
+     "off_px": 76.9,
+     "first_seen": 38,
+     "frames": 52
+    },
+    {
+     "i": 14,
+     "ok": false,
+     "why": "no pitch found",
+     "spot_on_ball": 0.09,
+     "off_px": null,
+     "first_seen": null,
+     "frames": 0,
+     "height": [
+      1.97,
+      2.03
+     ]
+    }
+   ],
+   [
+    {
+     "i": 15,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.98,
+     "off_px": 0.7,
+     "first_seen": 2,
+     "frames": 111,
+     "speed_kmh": 1.25,
+     "movement_side_cm": 4.78,
+     "movement_up_cm": 2.32,
+     "speed_se": 2.37,
+     "movement_side_se": 3.52,
+     "movement_up_se": 5.93,
+     "kmh": 120
+    },
+    {
+     "i": 15,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.98,
+     "off_px": 0.7,
+     "first_seen": 2,
+     "frames": 111,
+     "height": [
+      1.26,
+      1.34
+     ],
+     "speed_kmh": 1.26,
+     "movement_side_cm": 4.78,
+     "movement_up_cm": 2.33,
+     "speed_se": 2.36,
+     "movement_side_se": 3.52,
+     "movement_up_se": 5.93,
+     "kmh": 120
+    }
+   ],
+   [
+    {
+     "i": 16,
+     "ok": false,
+     "why": "too uncertain (speed 5.5 km/h, movement 7 / 23 cm)",
+     "spot_on_ball": 0.32,
+     "off_px": 155.0,
+     "first_seen": 21,
+     "frames": 132
+    },
+    {
+     "i": 16,
+     "ok": false,
+     "why": "two things in the picture move like the pitch",
+     "spot_on_ball": 0.32,
+     "off_px": 155.0,
+     "first_seen": 21,
+     "frames": 132,
+     "height": [
+      1.32,
+      1.23
+     ]
+    }
+   ],
+   [
+    {
+     "i": 17,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.99,
+     "off_px": 0.6,
+     "first_seen": 1,
+     "frames": 126,
+     "speed_kmh": 0.35,
+     "movement_side_cm": -0.58,
+     "movement_up_cm": -1.36,
+     "speed_se": 2.06,
+     "movement_side_se": 4.0,
+     "movement_up_se": 3.72,
+     "kmh": 104
+    },
+    {
+     "i": 17,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.99,
+     "off_px": 0.6,
+     "first_seen": 1,
+     "frames": 126,
+     "height": [
+      1.59,
+      1.48
+     ],
+     "speed_kmh": 0.37,
+     "movement_side_cm": -0.57,
+     "movement_up_cm": -1.31,
+     "speed_se": 2.06,
+     "movement_side_se": 4.0,
+     "movement_up_se": 3.71,
+     "kmh": 104
+    }
+   ],
+   [
+    {
+     "i": 18,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.94,
+     "off_px": 0.6,
+     "first_seen": 0,
+     "frames": 118,
+     "speed_kmh": 2.02,
+     "movement_side_cm": 3.07,
+     "movement_up_cm": -0.12,
+     "speed_se": 2.05,
+     "movement_side_se": 4.64,
+     "movement_up_se": 6.97,
+     "kmh": 98
+    },
+    {
+     "i": 18,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.94,
+     "off_px": 0.6,
+     "first_seen": 0,
+     "frames": 118,
+     "height": [
+      1.63,
+      1.63
+     ],
+     "speed_kmh": 2.02,
+     "movement_side_cm": 3.08,
+     "movement_up_cm": -0.05,
+     "speed_se": 2.05,
+     "movement_side_se": 4.64,
+     "movement_up_se": 6.95,
+     "kmh": 98
+    }
+   ],
+   [
+    {
+     "i": 19,
+     "ok": false,
+     "why": "too uncertain (speed 9.1 km/h, movement 5 / 9 cm)",
+     "spot_on_ball": 0.8,
+     "off_px": 0.3,
+     "first_seen": -1,
+     "frames": 84
+    },
+    {
+     "i": 19,
+     "ok": false,
+     "why": "too uncertain (speed 9.1 km/h, movement 5 / 9 cm)",
+     "spot_on_ball": 0.8,
+     "off_px": 0.3,
+     "first_seen": -1,
+     "frames": 84,
+     "height": [
+      1.33,
+      1.47
+     ]
+    }
+   ],
+   [
+    {
+     "i": 20,
+     "ok": false,
+     "why": "too uncertain (speed 4.6 km/h, movement 7 / 4 cm)",
+     "spot_on_ball": 0.83,
+     "off_px": 0.3,
+     "first_seen": -1,
+     "frames": 84
+    },
+    {
+     "i": 20,
+     "ok": false,
+     "why": "too uncertain (speed 4.6 km/h, movement 7 / 4 cm)",
+     "spot_on_ball": 0.83,
+     "off_px": 0.3,
+     "first_seen": -1,
+     "frames": 84,
+     "height": [
+      1.4,
+      1.62
+     ]
+    }
+   ],
+   [
+    {
+     "i": 21,
+     "ok": false,
+     "why": "two things in the picture move like the pitch",
+     "spot_on_ball": 0.47,
+     "off_px": 55.3,
+     "first_seen": -2,
+     "frames": 73
+    },
+    {
+     "i": 21,
+     "ok": false,
+     "why": "two things in the picture move like the pitch",
+     "spot_on_ball": 0.47,
+     "off_px": 82.2,
+     "first_seen": 1,
+     "frames": 91,
+     "height": [
+      1.6,
+      1.59
+     ]
+    }
+   ],
+   [
+    {
+     "i": 22,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.91,
+     "off_px": 0.6,
+     "first_seen": -1,
+     "frames": 112,
+     "speed_kmh": -0.87,
+     "movement_side_cm": -5.52,
+     "movement_up_cm": -6.51,
+     "speed_se": 2.3,
+     "movement_side_se": 4.18,
+     "movement_up_se": 5.58,
+     "kmh": 103
+    },
+    {
+     "i": 22,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.91,
+     "off_px": 0.6,
+     "first_seen": -1,
+     "frames": 112,
+     "height": [
+      1.95,
+      2.02
+     ],
+     "speed_kmh": -0.87,
+     "movement_side_cm": -5.53,
+     "movement_up_cm": -6.6,
+     "speed_se": 2.3,
+     "movement_side_se": 4.18,
+     "movement_up_se": 5.58,
+     "kmh": 103
+    }
+   ],
+   [
+    {
+     "i": 23,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.88,
+     "off_px": 0.9,
+     "first_seen": -2,
+     "frames": 92,
+     "speed_kmh": 3.78,
+     "movement_side_cm": 6.17,
+     "movement_up_cm": 6.82,
+     "speed_se": 2.5,
+     "movement_side_se": 3.59,
+     "movement_up_se": 4.67,
+     "kmh": 125
+    },
+    {
+     "i": 23,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.88,
+     "off_px": 0.9,
+     "first_seen": -2,
+     "frames": 92,
+     "height": [
+      1.76,
+      1.66
+     ],
+     "speed_kmh": 3.79,
+     "movement_side_cm": 6.17,
+     "movement_up_cm": 6.85,
+     "speed_se": 2.5,
+     "movement_side_se": 3.59,
+     "movement_up_se": 4.66,
+     "kmh": 125
+    }
+   ],
+   [
+    {
+     "i": 24,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.99,
+     "off_px": 0.5,
+     "first_seen": -2,
+     "frames": 131,
+     "speed_kmh": 0.19,
+     "movement_side_cm": 3.29,
+     "movement_up_cm": 3.14,
+     "speed_se": 1.9,
+     "movement_side_se": 4.64,
+     "movement_up_se": 7.16,
+     "kmh": 97
+    },
+    {
+     "i": 24,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.99,
+     "off_px": 0.5,
+     "first_seen": -2,
+     "frames": 131,
+     "height": [
+      1.25,
+      1.32
+     ],
+     "speed_kmh": 0.19,
+     "movement_side_cm": 3.29,
+     "movement_up_cm": 3.15,
+     "speed_se": 1.9,
+     "movement_side_se": 4.64,
+     "movement_up_se": 7.15,
+     "kmh": 97
+    }
+   ],
+   [
+    {
+     "i": 25,
+     "ok": false,
+     "why": "the ball is seen in only 47 frames over 0.25 s",
+     "spot_on_ball": 0.52,
+     "off_px": 1.1,
+     "first_seen": 35,
+     "frames": 47
+    },
+    {
+     "i": 25,
+     "ok": false,
+     "why": "the ball is seen in only 47 frames over 0.25 s",
+     "spot_on_ball": 0.52,
+     "off_px": 1.1,
+     "first_seen": 35,
+     "frames": 47,
+     "height": [
+      1.92,
+      1.84
+     ]
+    }
+   ],
+   [
+    {
+     "i": 26,
+     "ok": false,
+     "why": "too uncertain (speed 20.3 km/h, movement 7 / 44 cm)",
+     "spot_on_ball": 0.36,
+     "off_px": 115.7,
+     "first_seen": 1,
+     "frames": 69
+    },
+    {
+     "i": 26,
+     "ok": false,
+     "why": "no pitch found",
+     "spot_on_ball": 0.36,
+     "off_px": null,
+     "first_seen": null,
+     "frames": 0,
+     "height": [
+      1.98,
+      2.2
+     ]
+    }
+   ],
+   [
+    {
+     "i": 27,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.94,
+     "off_px": 0.7,
+     "first_seen": -2,
+     "frames": 147,
+     "speed_kmh": -1.78,
+     "movement_side_cm": 2.88,
+     "movement_up_cm": 0.95,
+     "speed_se": 1.64,
+     "movement_side_se": 4.11,
+     "movement_up_se": 4.27,
+     "kmh": 95
+    },
+    {
+     "i": 27,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.94,
+     "off_px": 0.7,
+     "first_seen": -2,
+     "frames": 147,
+     "height": [
+      1.82,
+      2.03
+     ],
+     "speed_kmh": -1.8,
+     "movement_side_cm": 2.73,
+     "movement_up_cm": 0.71,
+     "speed_se": 1.64,
+     "movement_side_se": 4.12,
+     "movement_up_se": 4.28,
+     "kmh": 95
+    }
+   ],
+   [
+    {
+     "i": 28,
+     "ok": false,
+     "why": "too uncertain (speed 2.7 km/h, movement 4 / 10 cm)",
+     "spot_on_ball": 0.9,
+     "off_px": 0.5,
+     "first_seen": 3,
+     "frames": 99
+    },
+    {
+     "i": 28,
+     "ok": false,
+     "why": "too uncertain (speed 2.7 km/h, movement 4 / 10 cm)",
+     "spot_on_ball": 0.9,
+     "off_px": 0.5,
+     "first_seen": 3,
+     "frames": 99,
+     "height": [
+      1.45,
+      1.14
+     ]
+    }
+   ],
+   [
+    {
+     "i": 29,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.94,
+     "off_px": 0.4,
+     "first_seen": 0,
+     "frames": 125,
+     "speed_kmh": 0.45,
+     "movement_side_cm": 4.87,
+     "movement_up_cm": 0.15,
+     "speed_se": 1.98,
+     "movement_side_se": 4.16,
+     "movement_up_se": 4.29,
+     "kmh": 98
+    },
+    {
+     "i": 29,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.94,
+     "off_px": 0.4,
+     "first_seen": 0,
+     "frames": 125,
+     "height": [
+      1.6,
+      1.72
+     ],
+     "speed_kmh": 0.44,
+     "movement_side_cm": 4.85,
+     "movement_up_cm": 0.08,
+     "speed_se": 1.98,
+     "movement_side_se": 4.16,
+     "movement_up_se": 4.29,
+     "kmh": 98
+    }
+   ],
+   [
+    {
+     "i": 30,
+     "ok": false,
+     "why": "too uncertain (speed 4.9 km/h, movement 7 / 29 cm)",
+     "spot_on_ball": 0.67,
+     "off_px": 75.3,
+     "first_seen": 20,
+     "frames": 121
+    },
+    {
+     "i": 30,
+     "ok": false,
+     "why": "two things in the picture move like the pitch",
+     "spot_on_ball": 0.67,
+     "off_px": 75.3,
+     "first_seen": 20,
+     "frames": 121,
+     "height": [
+      1.74,
+      1.82
+     ]
+    }
+   ],
+   [
+    {
+     "i": 31,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.93,
+     "off_px": 0.7,
+     "first_seen": 3,
+     "frames": 106,
+     "speed_kmh": 1.45,
+     "movement_side_cm": 1.52,
+     "movement_up_cm": 0.08,
+     "speed_se": 2.12,
+     "movement_side_se": 4.18,
+     "movement_up_se": 3.41,
+     "kmh": 115
+    },
+    {
+     "i": 31,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.93,
+     "off_px": 0.7,
+     "first_seen": 0,
+     "frames": 109,
+     "height": [
+      1.61,
+      1.79
+     ],
+     "speed_kmh": 1.56,
+     "movement_side_cm": 1.88,
+     "movement_up_cm": 0.55,
+     "speed_se": 2.08,
+     "movement_side_se": 4.1,
+     "movement_up_se": 3.28,
+     "kmh": 115
+    }
+   ],
+   [
+    {
+     "i": 32,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.92,
+     "off_px": 0.4,
+     "first_seen": -2,
+     "frames": 111,
+     "speed_kmh": -3.66,
+     "movement_side_cm": -1.45,
+     "movement_up_cm": 0.58,
+     "speed_se": 2.16,
+     "movement_side_se": 3.62,
+     "movement_up_se": 4.7,
+     "kmh": 115
+    },
+    {
+     "i": 32,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.92,
+     "off_px": 0.4,
+     "first_seen": -2,
+     "frames": 111,
+     "height": [
+      1.35,
+      1.22
+     ],
+     "speed_kmh": -3.63,
+     "movement_side_cm": -1.53,
+     "movement_up_cm": 0.68,
+     "speed_se": 2.16,
+     "movement_side_se": 3.62,
+     "movement_up_se": 4.69,
+     "kmh": 115
+    }
+   ],
+   [
+    {
+     "i": 33,
+     "ok": false,
+     "why": "too uncertain (speed 4.4 km/h, movement 10 / 9 cm)",
+     "spot_on_ball": 0.84,
+     "off_px": 0.4,
+     "first_seen": 11,
+     "frames": 82
+    },
+    {
+     "i": 33,
+     "ok": false,
+     "why": "too uncertain (speed 4.4 km/h, movement 10 / 9 cm)",
+     "spot_on_ball": 0.84,
+     "off_px": 0.4,
+     "first_seen": 11,
+     "frames": 82,
+     "height": [
+      1.38,
+      1.4
+     ]
+    }
+   ],
+   [
+    {
+     "i": 34,
+     "ok": false,
+     "why": "no pitch found",
+     "spot_on_ball": 0.23,
+     "off_px": null,
+     "first_seen": null,
+     "frames": 0
+    },
+    {
+     "i": 34,
+     "ok": false,
+     "why": "no pitch found",
+     "spot_on_ball": 0.23,
+     "off_px": null,
+     "first_seen": null,
+     "frames": 0,
+     "height": [
+      1.36,
+      1.54
+     ]
+    }
+   ],
+   [
+    {
+     "i": 35,
+     "ok": false,
+     "why": "too uncertain (speed 5.0 km/h, movement 5 / 4 cm)",
+     "spot_on_ball": 0.94,
+     "off_px": 0.7,
+     "first_seen": -2,
+     "frames": 93
+    },
+    {
+     "i": 35,
+     "ok": false,
+     "why": "too uncertain (speed 5.0 km/h, movement 5 / 4 cm)",
+     "spot_on_ball": 0.94,
+     "off_px": 0.7,
+     "first_seen": -2,
+     "frames": 93,
+     "height": [
+      1.44,
+      1.46
+     ]
+    }
+   ],
+   [
+    {
+     "i": 36,
+     "ok": false,
+     "why": "too uncertain (speed 10.1 km/h, movement 10 / 35 cm)",
+     "spot_on_ball": 0.14,
+     "off_px": 63.4,
+     "first_seen": 9,
+     "frames": 127
+    },
+    {
+     "i": 36,
+     "ok": false,
+     "why": "too uncertain (speed 10.1 km/h, movement 10 / 35 cm)",
+     "spot_on_ball": 0.14,
+     "off_px": 63.4,
+     "first_seen": 9,
+     "frames": 127,
+     "height": [
+      1.75,
+      1.72
+     ]
+    }
+   ],
+   [
+    {
+     "i": 37,
+     "ok": false,
+     "why": "no pitch found",
+     "spot_on_ball": 0.51,
+     "off_px": null,
+     "first_seen": null,
+     "frames": 0
+    },
+    {
+     "i": 37,
+     "ok": false,
+     "why": "no pitch found",
+     "spot_on_ball": 0.51,
+     "off_px": null,
+     "first_seen": null,
+     "frames": 0,
+     "height": [
+      1.5,
+      1.41
+     ]
+    }
+   ],
+   [
+    {
+     "i": 38,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.92,
+     "off_px": 0.4,
+     "first_seen": 1,
+     "frames": 88,
+     "speed_kmh": 7.24,
+     "movement_side_cm": 5.98,
+     "movement_up_cm": 7.63,
+     "speed_se": 3.65,
+     "movement_side_se": 4.65,
+     "movement_up_se": 4.64,
+     "kmh": 123
+    },
+    {
+     "i": 38,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.92,
+     "off_px": 0.4,
+     "first_seen": 1,
+     "frames": 88,
+     "height": [
+      1.39,
+      1.17
+     ],
+     "speed_kmh": 7.24,
+     "movement_side_cm": 5.96,
+     "movement_up_cm": 7.66,
+     "speed_se": 3.65,
+     "movement_side_se": 4.64,
+     "movement_up_se": 4.63,
+     "kmh": 123
+    }
+   ],
+   [
+    {
+     "i": 39,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.8,
+     "off_px": 0.8,
+     "first_seen": 0,
+     "frames": 94,
+     "speed_kmh": -0.59,
+     "movement_side_cm": -0.52,
+     "movement_up_cm": 0.16,
+     "speed_se": 2.59,
+     "movement_side_se": 5.05,
+     "movement_up_se": 6.13,
+     "kmh": 106
+    },
+    {
+     "i": 39,
+     "ok": false,
+     "why": "two things in the picture move like the pitch",
+     "spot_on_ball": 0.8,
+     "off_px": 0.8,
+     "first_seen": 0,
+     "frames": 94,
+     "height": [
+      1.48,
+      1.38
+     ]
+    }
+   ],
+   [
+    {
+     "i": 40,
+     "ok": false,
+     "why": "too uncertain (speed 2.5 km/h, movement 7 / 9 cm)",
+     "spot_on_ball": 0.97,
+     "off_px": 0.5,
+     "first_seen": 0,
+     "frames": 119
+    },
+    {
+     "i": 40,
+     "ok": false,
+     "why": "too uncertain (speed 2.5 km/h, movement 7 / 9 cm)",
+     "spot_on_ball": 0.97,
+     "off_px": 0.5,
+     "first_seen": 0,
+     "frames": 119,
+     "height": [
+      1.37,
+      1.35
+     ]
+    }
+   ],
+   [
+    {
+     "i": 41,
+     "ok": false,
+     "why": "too uncertain (speed 5.7 km/h, movement 6 / 11 cm)",
+     "spot_on_ball": 0.77,
+     "off_px": 0.4,
+     "first_seen": -3,
+     "frames": 88
+    },
+    {
+     "i": 41,
+     "ok": false,
+     "why": "too uncertain (speed 5.7 km/h, movement 6 / 11 cm)",
+     "spot_on_ball": 0.77,
+     "off_px": 0.4,
+     "first_seen": -3,
+     "frames": 88,
+     "height": [
+      1.28,
+      1.26
+     ]
+    }
+   ],
+   [
+    {
+     "i": 42,
+     "ok": false,
+     "why": "two things in the picture move like the pitch",
+     "spot_on_ball": 0.55,
+     "off_px": 134.2,
+     "first_seen": -1,
+     "frames": 87
+    },
+    {
+     "i": 42,
+     "ok": false,
+     "why": "two things in the picture move like the pitch",
+     "spot_on_ball": 0.55,
+     "off_px": 134.2,
+     "first_seen": -1,
+     "frames": 87,
+     "height": [
+      1.75,
+      1.72
+     ]
+    }
+   ],
+   [
+    {
+     "i": 43,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.8,
+     "off_px": 1.5,
+     "first_seen": 1,
+     "frames": 115,
+     "speed_kmh": -0.5,
+     "movement_side_cm": 2.51,
+     "movement_up_cm": -9.29,
+     "speed_se": 2.0,
+     "movement_side_se": 4.76,
+     "movement_up_se": 4.85,
+     "kmh": 106
+    },
+    {
+     "i": 43,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.8,
+     "off_px": 1.5,
+     "first_seen": 1,
+     "frames": 116,
+     "height": [
+      1.58,
+      1.78
+     ],
+     "speed_kmh": -0.52,
+     "movement_side_cm": 2.51,
+     "movement_up_cm": -9.45,
+     "speed_se": 2.0,
+     "movement_side_se": 4.76,
+     "movement_up_se": 4.85,
+     "kmh": 106
+    }
+   ],
+   [
+    {
+     "i": 44,
+     "ok": false,
+     "why": "too uncertain (speed 14.2 km/h, movement 10 / 36 cm)",
+     "spot_on_ball": 0.32,
+     "off_px": 45.9,
+     "first_seen": -1,
+     "frames": 96
+    },
+    {
+     "i": 44,
+     "ok": false,
+     "why": "too uncertain (speed 14.3 km/h, movement 10 / 35 cm)",
+     "spot_on_ball": 0.32,
+     "off_px": 45.9,
+     "first_seen": -1,
+     "frames": 96,
+     "height": [
+      1.5,
+      1.64
+     ]
+    }
+   ],
+   [
+    {
+     "i": 45,
+     "ok": false,
+     "why": "the ball is seen in only 69 frames over 0.30 s",
+     "spot_on_ball": 0.4,
+     "off_px": 142.5,
+     "first_seen": -2,
+     "frames": 69
+    },
+    {
+     "i": 45,
+     "ok": false,
+     "why": "too uncertain (speed 4.8 km/h, movement 8 / 27 cm)",
+     "spot_on_ball": 0.4,
+     "off_px": 267.3,
+     "first_seen": -2,
+     "frames": 140,
+     "height": [
+      1.9,
+      1.87
+     ]
+    }
+   ],
+   [
+    {
+     "i": 46,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.87,
+     "off_px": 0.5,
+     "first_seen": 10,
+     "frames": 77,
+     "speed_kmh": 3.51,
+     "movement_side_cm": 2.67,
+     "movement_up_cm": -6.25,
+     "speed_se": 4.02,
+     "movement_side_se": 5.87,
+     "movement_up_se": 7.9,
+     "kmh": 137
+    },
+    {
+     "i": 46,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.87,
+     "off_px": 0.5,
+     "first_seen": 10,
+     "frames": 77,
+     "height": [
+      1.97,
+      2.32
+     ],
+     "speed_kmh": 3.51,
+     "movement_side_cm": 2.81,
+     "movement_up_cm": -6.15,
+     "speed_se": 4.01,
+     "movement_side_se": 5.89,
+     "movement_up_se": 7.94,
+     "kmh": 137
+    }
+   ],
+   [
+    {
+     "i": 47,
+     "ok": false,
+     "why": "the ball is seen in only 59 frames over 0.25 s",
+     "spot_on_ball": 0.64,
+     "off_px": 64.7,
+     "first_seen": 1,
+     "frames": 59
+    },
+    {
+     "i": 47,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.64,
+     "off_px": 0.9,
+     "first_seen": 1,
+     "frames": 97,
+     "height": [
+      1.28,
+      1.24
+     ],
+     "speed_kmh": 1.88,
+     "movement_side_cm": 6.69,
+     "movement_up_cm": 13.17,
+     "speed_se": 1.96,
+     "movement_side_se": 4.79,
+     "movement_up_se": 6.34,
+     "kmh": 91
+    }
+   ],
+   [
+    {
+     "i": 48,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 1.0,
+     "off_px": 0.4,
+     "first_seen": -1,
+     "frames": 146,
+     "speed_kmh": -0.97,
+     "movement_side_cm": 4.42,
+     "movement_up_cm": -0.12,
+     "speed_se": 1.77,
+     "movement_side_se": 4.36,
+     "movement_up_se": 3.34,
+     "kmh": 95
+    },
+    {
+     "i": 48,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 1.0,
+     "off_px": 0.4,
+     "first_seen": -1,
+     "frames": 146,
+     "height": [
+      1.42,
+      1.48
+     ],
+     "speed_kmh": -0.98,
+     "movement_side_cm": 4.41,
+     "movement_up_cm": -0.14,
+     "speed_se": 1.76,
+     "movement_side_se": 4.36,
+     "movement_up_se": 3.34,
+     "kmh": 95
+    }
+   ],
+   [
+    {
+     "i": 49,
+     "ok": false,
+     "why": "the ball is seen in only 31 frames over 0.20 s",
+     "spot_on_ball": 0.46,
+     "off_px": 101.6,
+     "first_seen": 2,
+     "frames": 31
+    },
+    {
+     "i": 49,
+     "ok": false,
+     "why": "too uncertain (speed 5.8 km/h, movement 9 / 31 cm)",
+     "spot_on_ball": 0.46,
+     "off_px": 116.9,
+     "first_seen": -2,
+     "frames": 78,
+     "height": [
+      1.92,
+      1.84
+     ]
+    }
+   ],
+   [
+    {
+     "i": 50,
+     "ok": false,
+     "why": "two things in the picture move like the pitch",
+     "spot_on_ball": 0.82,
+     "off_px": 71.6,
+     "first_seen": -1,
+     "frames": 76
+    },
+    {
+     "i": 50,
+     "ok": false,
+     "why": "two things in the picture move like the pitch",
+     "spot_on_ball": 0.82,
+     "off_px": 71.6,
+     "first_seen": -1,
+     "frames": 76,
+     "height": [
+      1.62,
+      1.63
+     ]
+    }
+   ],
+   [
+    {
+     "i": 51,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.91,
+     "off_px": 0.3,
+     "first_seen": 0,
+     "frames": 85,
+     "speed_kmh": 2.91,
+     "movement_side_cm": -2.2,
+     "movement_up_cm": 0.25,
+     "speed_se": 3.74,
+     "movement_side_se": 4.04,
+     "movement_up_se": 5.28,
+     "kmh": 144
+    },
+    {
+     "i": 51,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.91,
+     "off_px": 0.3,
+     "first_seen": 0,
+     "frames": 85,
+     "height": [
+      1.32,
+      1.2
+     ],
+     "speed_kmh": 2.94,
+     "movement_side_cm": -2.19,
+     "movement_up_cm": 0.25,
+     "speed_se": 3.74,
+     "movement_side_se": 4.04,
+     "movement_up_se": 5.27,
+     "kmh": 144
+    }
+   ],
+   [
+    {
+     "i": 52,
+     "ok": false,
+     "why": "too uncertain (speed 29.1 km/h, movement 15 / 29 cm)",
+     "spot_on_ball": 0.57,
+     "off_px": 93.1,
+     "first_seen": -3,
+     "frames": 80
+    },
+    {
+     "i": 52,
+     "ok": false,
+     "why": "too uncertain (speed 29.1 km/h, movement 15 / 28 cm)",
+     "spot_on_ball": 0.57,
+     "off_px": 93.1,
+     "first_seen": -3,
+     "frames": 80,
+     "height": [
+      1.49,
+      1.48
+     ]
+    }
+   ],
+   [
+    {
+     "i": 53,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 1.0,
+     "off_px": 0.5,
+     "first_seen": -1,
+     "frames": 102,
+     "speed_kmh": 2.11,
+     "movement_side_cm": 0.67,
+     "movement_up_cm": -0.44,
+     "speed_se": 2.8,
+     "movement_side_se": 3.56,
+     "movement_up_se": 5.79,
+     "kmh": 128
+    },
+    {
+     "i": 53,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 1.0,
+     "off_px": 0.5,
+     "first_seen": -1,
+     "frames": 102,
+     "height": [
+      1.4,
+      1.41
+     ],
+     "speed_kmh": 2.13,
+     "movement_side_cm": 0.69,
+     "movement_up_cm": -0.43,
+     "speed_se": 2.8,
+     "movement_side_se": 3.56,
+     "movement_up_se": 5.78,
+     "kmh": 128
+    }
+   ],
+   [
+    {
+     "i": 54,
+     "ok": false,
+     "why": "the ball is seen in only 65 frames over 0.27 s",
+     "spot_on_ball": 0.53,
+     "off_px": 0.5,
+     "first_seen": 59,
+     "frames": 65
+    },
+    {
+     "i": 54,
+     "ok": false,
+     "why": "the ball is seen in only 65 frames over 0.27 s",
+     "spot_on_ball": 0.53,
+     "off_px": 0.5,
+     "first_seen": 59,
+     "frames": 65,
+     "height": [
+      1.78,
+      1.54
+     ]
+    }
+   ],
+   [
+    {
+     "i": 55,
+     "ok": false,
+     "why": "too uncertain (speed 7.4 km/h, movement 5 / 13 cm)",
+     "spot_on_ball": 0.83,
+     "off_px": 0.3,
+     "first_seen": -1,
+     "frames": 89
+    },
+    {
+     "i": 55,
+     "ok": false,
+     "why": "too uncertain (speed 7.3 km/h, movement 5 / 13 cm)",
+     "spot_on_ball": 0.83,
+     "off_px": 0.3,
+     "first_seen": -1,
+     "frames": 89,
+     "height": [
+      1.56,
+      1.76
+     ]
+    }
+   ],
+   [
+    {
+     "i": 56,
+     "ok": false,
+     "why": "too uncertain (speed 4.7 km/h, movement 4 / 26 cm)",
+     "spot_on_ball": 0.47,
+     "off_px": 263.6,
+     "first_seen": 8,
+     "frames": 132
+    },
+    {
+     "i": 56,
+     "ok": false,
+     "why": "too uncertain (speed 7.8 km/h, movement 9 / 36 cm)",
+     "spot_on_ball": 0.47,
+     "off_px": 227.0,
+     "first_seen": -2,
+     "frames": 135,
+     "height": [
+      1.97,
+      1.97
+     ]
+    }
+   ],
+   [
+    {
+     "i": 57,
+     "ok": false,
+     "why": "two things in the picture move like the pitch",
+     "spot_on_ball": 0.65,
+     "off_px": 0.9,
+     "first_seen": 2,
+     "frames": 72
+    },
+    {
+     "i": 57,
+     "ok": false,
+     "why": "two things in the picture move like the pitch",
+     "spot_on_ball": 0.65,
+     "off_px": 0.9,
+     "first_seen": 2,
+     "frames": 72,
+     "height": [
+      1.89,
+      1.77
+     ]
+    }
+   ],
+   [
+    {
+     "i": 58,
+     "ok": false,
+     "why": "the ball is seen in only 52 frames over 0.24 s",
+     "spot_on_ball": 0.55,
+     "off_px": 38.7,
+     "first_seen": 38,
+     "frames": 52
+    },
+    {
+     "i": 58,
+     "ok": false,
+     "why": "too uncertain (speed 27.8 km/h, movement 9 / 38 cm)",
+     "spot_on_ball": 0.55,
+     "off_px": 78.0,
+     "first_seen": -3,
+     "frames": 77,
+     "height": [
+      1.3,
+      1.12
+     ]
+    }
+   ],
+   [
+    {
+     "i": 59,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.82,
+     "off_px": 0.4,
+     "first_seen": 0,
+     "frames": 88,
+     "speed_kmh": 4.66,
+     "movement_side_cm": 0.36,
+     "movement_up_cm": 3.48,
+     "speed_se": 4.2,
+     "movement_side_se": 3.25,
+     "movement_up_se": 4.23,
+     "kmh": 127
+    },
+    {
+     "i": 59,
+     "ok": true,
+     "why": "",
+     "spot_on_ball": 0.82,
+     "off_px": 0.4,
+     "first_seen": 0,
+     "frames": 89,
+     "height": [
+      1.75,
+      1.68
+     ],
+     "speed_kmh": 3.92,
+     "movement_side_cm": 0.79,
+     "movement_up_cm": 3.02,
+     "speed_se": 4.02,
+     "movement_side_se": 3.23,
+     "movement_up_se": 4.22,
+     "kmh": 127
+    }
+   ]
+  ]
+ }
+}

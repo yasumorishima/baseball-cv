@@ -18,6 +18,7 @@ usage: python video_pose/pitch_flight.py pitch.json
    "plate": [[u, v] x 5],                         home plate: front left, front right, right, left (as the catcher sees it), back tip
    "rubber": [[u, v] x 2], "rubber_height": 0.25, front edge of the pitcher's plate: left end, right end; height above home plate
    "ball": [[frame, u, v], ...]}                  ball centres from just after the release on; gaps are allowed
+  optional "release_height": 0.6                 height of the release above home plate, about; needed for submarine and low sidearm throws
 """
 import argparse
 import json
@@ -36,6 +37,7 @@ CAMERA_FIT_MAX = 25.0              # sum of squared errors / sd^2 of clicks and 
 CLICK_SD, BALL_SD = 1.5, 1.0       # px
 FOCAL, FOCAL_SD = 0.76, 0.5        # focal length / longer side of the picture (phone main camera), wide: zoom is allowed
 RELEASE_Y, RELEASE_Y_SD = 16.6, 0.25   # release 1.85 m in front of the rubber
+RELEASE_Z, RELEASE_Z_SD, HEIGHT_SD = 1.7, 0.6, 0.25   # release height above home plate, m: usual; error of a height that was given
 LATE, LATE_SD = 1.5, 1.2           # frames between the release and the first position given
 WIND_SD = 1.0                      # m/s across; it moves the ball like spin does and cannot be told apart
 DRAG, DRAG_SD = 0.0062, 0.0008     # 1/m, 0.5 * air density * Cd (0.35) * area / mass
@@ -136,12 +138,12 @@ def fit_camera(size, camera, plate, rubber, rubber_height=0.25):
 
 
 def fit(frames, uv, fps, size, camera, plate, rubber, rubber_height=0.25, late=(LATE, LATE_SD), from_release=False, ball_sd=BALL_SD, shade_sd=0.0,
-        max_se=(MAX_SPEED_SE, MAX_MOVE_SE), full=False):
+        max_se=(MAX_SPEED_SE, MAX_MOVE_SE), release_height=None, full=False):
     """dict: ok, why (if not ok), speed_kmh, movement_side_cm, movement_up_cm, each with *_se (one standard error).
     late = frames between the release and the first position, and its standard deviation;
     from_release: speed and movement from the release on, late[0] frames before the first position;
     ball_sd: px error of one position, larger if neighbouring positions err together; shade_sd: the position found may sit above or
-    below the centre by this share of the ball's diameter (sun, shadow), fitted; full: also the fitted parameters, as "q"."""
+    below the centre by this share of the ball's diameter (sun, shadow), fitted; release_height: m above home plate, about (+-0.25), needed for low releases; full: also the fitted parameters, as "q"."""
     frames, uv, size = np.asarray(frames, float), np.asarray(uv, float), np.asarray(size, float)
     order = np.argsort(frames)
     t, uv = (frames[order] - frames.min()) / fps, uv[order]
@@ -153,8 +155,9 @@ def fit(frames, uv, fps, size, camera, plate, rubber, rubber_height=0.25, late=(
 
     step = 33 / fps  # way of the ball between two frames, m
     start_y = RELEASE_Y - late[0] * step
-    prior = np.r_[0, start_y, 1.7, 0, -33, 0, DRAG, 0, 0]
-    psd = np.r_[1.5, np.hypot(RELEASE_Y_SD, late[1] * step), 0.6, 5, 15, 5, DRAG_SD, SPIN_SD, SPIN_SD]
+    z, z_sd = (RELEASE_Z, RELEASE_Z_SD) if release_height is None else (release_height, HEIGHT_SD)
+    prior = np.r_[0, start_y, z, 0, -33, 0, DRAG, 0, 0]
+    psd = np.r_[1.5, np.hypot(RELEASE_Y_SD, late[1] * step), z_sd, 5, 15, 5, DRAG_SD, SPIN_SD, SPIN_SD]
     # start: the first and the last position on straight lines of sight, at the usual depths
     b0 = prior.copy()
 
@@ -220,7 +223,7 @@ def main():
     ap.add_argument("pitch")
     d = json.loads(Path(ap.parse_args().pitch).read_text())
     b = np.array(d["ball"], float)
-    r = fit(b[:, 0], b[:, 1:], d["fps"], d["size"], d["camera"], d["plate"], d["rubber"], d.get("rubber_height", 0.25))
+    r = fit(b[:, 0], b[:, 1:], d["fps"], d["size"], d["camera"], d["plate"], d["rubber"], d.get("rubber_height", 0.25), release_height=d.get("release_height"))
     print(json.dumps({**r, "status": "method checked on simulated pitches only, not on real ones"}, indent=1))
 
 
