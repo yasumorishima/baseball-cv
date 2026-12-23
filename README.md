@@ -426,6 +426,29 @@ Rules and pass marks were committed (4581160) before the test was run once (`bal
 On that throw the ball was found by 5 of the 6 cameras and the release was 9–19 ms off on four of them and 48 ms on the one behind the pitcher, so film from the side.
 At 60 and 30 fps other movements were taken for the ball (development clips), so it does not run there. A ball in front of a white wall or lamps is lost (1 of 19 development clips).
 
+### Ball speed and movement (`pitch_flight.py`): checked on simulated pitches only
+From the ball's picture positions over the whole flight, one fixed camera **behind home plate** (4-6 m, 240 fps; not the side view used for
+the body). The equations of motion and the camera (home plate and pitcher's rubber clicked in the picture, position measured with a tape) are
+fitted together for every pitch; nothing is trained. It gives speed and sideways / vertical movement with their uncertainty, or says why not.
+Input is a JSON file with the positions (see the script); finding the ball over the flight in a video is **not built yet**.
+
+Test on 300 unseen simulated pitches of 90-150 km/h (`pitch_flight_eval.py`; pass marks committed first, run once, passed;
+[all numbers](data/output/video_pose/pitch_flight_eval.json)):
+
+| 240 fps, a number given for 86 % | median error | 90 % within | largest | true value inside the stated 90 % interval |
+|---|---|---|---|---|
+| speed | 1.4 km/h | 3.4 km/h | 7.6 km/h | 94 % |
+| movement, sideways | 2.1 cm | 5.3 cm | 12.0 cm | 92 % |
+| movement, up / down | 1.8 cm | 4.8 cm | 14.6 cm | 95 % |
+
+At 60 fps it gives a number for only 5 % of the pitches: too uncertain.
+
+- **These are not real pitches.** The simulator has wind, noise, wrong points, lens and tape errors that the fit does not know, but real videos will
+  have others. No number is shown to anyone as measured until real pitches have been compared with a radar gun.
+- Side wind moves the ball like spin does; the two cannot be told apart (about 2 cm for 1 m/s, included in the uncertainty).
+- Measure the camera's distance: 1 m wrong is not always noticed and costs about 4 km/h and 4 cm. A wrong frame rate (4 %) costs 5 km/h and 11 cm.
+- Total spin, spin efficiency and gyro angle do not follow from the path; they need the seams in the picture and are not given.
+
 ### Compare with professional players (`compare_to_pros.py`)
 MLB broadcast video cannot be used here (MLB's terms forbid automated collection and derivative works), but OBP has
 motion capture of professional players: 18 pitchers (MiLB 6, independent 12; 65 pitches) and 12 hitters (MiLB 8,

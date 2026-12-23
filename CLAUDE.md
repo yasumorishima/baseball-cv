@@ -42,6 +42,14 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   foot had swung round (25 deg off on the iPhone clip); now taken at the landing, both 8-camera validations rerun (trunk now 9.6-10.6 deg RMSE instead of 8.5-9.2, at release 3-5 instead of 6-7). The replay shows trunk tilt only with
   `--tilt` (the 47 deg first shown for the iPhone clip was wrong). This OBP pitcher strides 24 deg away from the ball's direction (Theia): stride is not the target line.
   Same day (owner: yes): video-pose-eval `analyze.py` passes `--ball` for new pitch clips at 100+ fps and makes `replay.html` (`--height CM`).
+- 2026-12-23 (cloud, owner: speed and movement like SmartScout, without touching its patents): `video_pose/pitch_flight.py`, fit of the equations of motion +
+  camera to the ball's positions (behind home plate, 240 fps). Test on simulated pitches, rules committed first (4c02cd4), run once: PASS (240 fps, 300 pitches, number given for 86 %:
+  median error 1.4 km/h, 2.1 / 1.8 cm; 90 % within 3.4 km/h, 5.3 / 4.8 cm; 60 fps not usable).
+  Next: find the ball over the whole flight in a video, then real pitches against a radar gun with pass marks fixed first; until then never show these numbers as measured.
+  **Ball flight, patent limits** (claims read 2026-12-23, not legal advice; Knowhere = SmartScout): never train a model on generated trajectories to get speed / spin (JP7526542);
+  never train a ball detector on rendered images with motion trails (JP7777360); no generative-AI advice from pitch data per pitch type (JP7741595); do not take
+  the ball's 3D place from the rectangle around it + field of view (JP2024-152547, pending). Simulated pitches are for testing only. Not read: Knowhere's newest applications, Rapsodo's
+  patents. Before any commercial use or release as an app: a patent attorney.
 
 ## What this is
 Scripts are grouped by analysis (since 2026-12-06; README "Folders"): `core/` (shared C3D code; `statcast_correlation.py` downloads C3D trials and builds `data/output/core/features_*.csv`; `paths.py` holds the data paths), `body_efficiency/` (`speed_model.py` = the current ball speed analysis, its README lists the withdrawn scripts), `lead_leg_block/` (`llb_*.py`), `head_stability/`, `video_pose/` (`video_pose.py`, its validation and Claude-label checks, `skeleton_video.py` MediaPipe demo). Each writes into `data/output/<its folder>/`. Run from the repository root (`python video_pose/video_pose.py ...`); tests find `video_pose/` through `tests/conftest.py`; video-pose-eval `analyze.py` looks in `video_pose/` first.

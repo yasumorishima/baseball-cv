@@ -1,0 +1,83 @@
+{
+ "what": "Test of pitch_flight.py on simulated pitches (a check of the fit only: nothing is learned from them).",
+ "seed": 20261223,
+ "240fps": {
+  "pitches": 300,
+  "given": 0.863,
+  "refused": [
+   "too uncertain (speed 1.6 km/h, movement 4 / 6",
+   "too uncertain (speed 1.7 km/h, movement 4 / 6",
+   "too uncertain (speed 1.7 km/h, movement 4 / 7",
+   "too uncertain (speed 1.7 km/h, movement 5 / 7",
+   "too uncertain (speed 1.8 km/h, movement 4 / 6",
+   "too uncertain (speed 1.8 km/h, movement 4 / 7"
+  ],
+  "speed_kmh": {
+   "median_abs": 1.35,
+   "p90_abs": 3.38,
+   "max_abs": 7.55,
+   "bias": 0.5,
+   "median_se": 2.23,
+   "within_90pct_interval": 0.942,
+   "simple_rule_median_abs": 6.14
+  },
+  "movement_side_cm": {
+   "median_abs": 2.12,
+   "p90_abs": 5.32,
+   "max_abs": 12.02,
+   "bias": 0.05,
+   "median_se": 3.31,
+   "within_90pct_interval": 0.923,
+   "simple_rule_median_abs": 29.43
+  },
+  "movement_up_cm": {
+   "median_abs": 1.83,
+   "p90_abs": 4.81,
+   "max_abs": 14.57,
+   "bias": 0.09,
+   "median_se": 3.79,
+   "within_90pct_interval": 0.954,
+   "simple_rule_median_abs": 22.96
+  },
+  "pass": true
+ },
+ "60fps": {
+  "pitches": 300,
+  "given": 0.05,
+  "refused": [
+   "too uncertain (speed 10.5 km/h, movement 10 /",
+   "too uncertain (speed 10.7 km/h, movement 11 /",
+   "too uncertain (speed 13.7 km/h, movement 4 / ",
+   "too uncertain (speed 14.0 km/h, movement 10 /",
+   "too uncertain (speed 19.0 km/h, movement 10 /",
+   "too uncertain (speed 3.2 km/h, movement 4 / 1"
+  ],
+  "speed_kmh": {
+   "median_abs": 2.1,
+   "p90_abs": 4.83,
+   "max_abs": 5.64,
+   "bias": -0.89,
+   "median_se": 3.88,
+   "within_90pct_interval": 1.0,
+   "simple_rule_median_abs": 4.03
+  },
+  "movement_side_cm": {
+   "median_abs": 3.45,
+   "p90_abs": 9.99,
+   "max_abs": 14.89,
+   "bias": -0.68,
+   "median_se": 4.28,
+   "within_90pct_interval": 0.867,
+   "simple_rule_median_abs": 27.53
+  },
+  "movement_up_cm": {
+   "median_abs": 3.86,
+   "p90_abs": 8.21,
+   "max_abs": 13.03,
+   "bias": -0.45,
+   "median_se": 5.19,
+   "within_90pct_interval": 0.933,
+   "simple_rule_median_abs": 40.45
+  }
+ }
+}
