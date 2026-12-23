@@ -426,11 +426,11 @@ Rules and pass marks were committed (4581160) before the test was run once (`bal
 On that throw the ball was found by 5 of the 6 cameras and the release was 9–19 ms off on four of them and 48 ms on the one behind the pitcher, so film from the side.
 At 60 and 30 fps other movements were taken for the ball (development clips), so it does not run there. A ball in front of a white wall or lamps is lost (1 of 19 development clips).
 
-### Ball speed and movement (`pitch_flight.py`): checked on simulated pitches only
+### Ball speed and movement (`pitch_flight.py`, `flight_ball.py`): not checked on real pitches yet
 From the ball's picture positions over the whole flight, one fixed camera **behind home plate** (4-6 m, 240 fps; not the side view used for
 the body). The equations of motion and the camera (home plate and pitcher's rubber clicked in the picture, position measured with a tape) are
 fitted together for every pitch; nothing is trained. It gives speed and sideways / vertical movement with their uncertainty, or says why not.
-Input is a JSON file with the positions (see the script); finding the ball over the flight in a video is **not built yet**.
+Input is a JSON file with the positions (see the script), or a video through `flight_ball.py` (below).
 
 Test on 300 unseen simulated pitches of 90-150 km/h (`pitch_flight_eval.py`; pass marks committed first, run once, passed;
 [all numbers](data/output/video_pose/pitch_flight_eval.json)):
@@ -448,6 +448,28 @@ At 60 fps it gives a number for only 5 % of the pitches: too uncertain.
 - Side wind moves the ball like spin does; the two cannot be told apart (about 2 cm for 1 m/s, included in the uncertainty).
 - Measure the camera's distance: 1 m wrong is not always noticed and costs about 4 km/h and 4 cm. A wrong frame rate (4 %) costs 5 km/h and 11 cm.
 - Total spin, spin efficiency and gyro angle do not follow from the path; they need the seams in the picture and are not given.
+
+**Finding the ball in the video (`flight_ball.py`).** `python video_pose/flight_ball.py pitch.mp4 pitch.json` looks for small round spots that
+differ from the background, joins them to tracks and keeps the one that flies like a pitch from the mound to the plate; nothing is trained. A person
+gives the first frame after the release (`"release"`): without it, a ball first seen late gave a speed 30 km/h wrong.
+No public footage from behind the plate was found, so two checks were made (`flight_ball_eval.py`, marks committed first, each run once;
+[all numbers](data/output/video_pose/flight_ball_eval.json)):
+
+1. **Drawn balls in real footage, 60 unseen videos: passed.** A number was given for 50 % (the mark, lowered from 60 % after the development
+   videos; 60 % would have failed), always on the right ball:
+
+| 240 fps, 30 of 60 videos | median error | 90 % within | largest |
+|---|---|---|---|
+| speed | 1.4 km/h | 4.3 km/h | 8.1 km/h |
+| movement, sideways | 2.8 cm | 5.8 cm | 7.1 cm |
+| movement, up / down | 2.0 cm | 7.4 cm | 18.9 cm |
+
+2. **Real ball, step 1 (spots) only, on the OBP 8-camera throw: failed.** A spot within 4 px of the ball was needed in 80 % of the frames of
+   the two cameras nearest to the line of the throw; it was 48 % (camera 19) and 46 % (camera 16). Looked at afterwards: in camera 19 the spot is on the
+   ball and the reference path drifts off it; in camera 16 the pitcher's leg hides the ball first. This is an explanation, not a pass.
+
+Refused most often: ball hard to see (white wall, busy background) or something else that moves like it. One of the 30 was wrong by more than its
+stated uncertainty allows (8 km/h, 19 cm).
 
 ### Compare with professional players (`compare_to_pros.py`)
 MLB broadcast video cannot be used here (MLB's terms forbid automated collection and derivative works), but OBP has
