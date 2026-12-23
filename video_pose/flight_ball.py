@@ -27,7 +27,7 @@ import pitch_flight as pf
 
 MIN_FPS = 200
 SPOT_MIN = 5.0          # grey levels, contrast of a spot
-SPOTS = 80              # kept per frame, strongest first
+SPOTS = 500             # kept per frame, strongest first; with 80 the ball was lost against a restless background
 JOIN = 2.5              # px, distance from the predicted place when spots are joined to a track
 STEP_MAX = 25.0         # px per frame at 240 fps
 TRACK_MIN = 10          # frames
@@ -38,8 +38,9 @@ AT_PLATE = (1.1, -0.3, 2.0)  # m, |x| and lowest / highest z of a pitch at the p
 MISSING = 0.3           # points lost for each frame without the ball
 SPOT_SD = 1.3           # px; measured on 24 drawn videos: 0.6 for one spot, 1.25 when neighbouring frames that err together are allowed for
 SHADE_SD = 0.05         # share of the ball's diameter
-LAST = 6                # frames left out at the end, where the catcher begins to hide the ball
-MAX_SE = (4.5, 8.0)     # km/h, cm: one standard error above which no number is given
+ROUNDS = 2              # fits of the whole path, each on the spots near the last one
+LAST = 3                # frames left out at the end, where the catcher begins to hide the ball
+MAX_SE = (4.5, 7.0)     # km/h, cm: one standard error above which no number is given
 RIVAL = 0.8             # refused if the second best reaches this share of the best score
 NEAR = 3.0              # px, spots that belong to the fitted path
 FILLED = 0.5            # share of the frames of the path in which the ball must be found
@@ -249,7 +250,7 @@ def find(S, first, fps, size, camera, plate, rubber, rubber_height=0.25, *, rele
         if any(np.mean([(int(a), got[a]) in o[4] for a in g]) > 0.5 for o in fits):
             continue   # the same ball again, from another piece of its track
         g, spot = g[:-LAST], spot[:-LAST]
-        for _ in range(2):
+        for _ in range(ROUNDS):
             late = (g[0] + first - release, RELEASE_SD)
             r = pf.fit(g, spot[:, :2], fps, size, camera, plate, rubber, rubber_height, late=late, from_release=True, ball_sd=SPOT_SD, shade_sd=SHADE_SD, max_se=MAX_SE, release_height=height, full=True)
             if "q" not in r:
