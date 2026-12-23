@@ -467,6 +467,11 @@ No public footage from behind the plate was found, so two checks were made (`fli
 2. **Real ball, step 1 (spots) only, on the OBP 8-camera throw: failed.** A spot within 4 px of the ball was needed in 80 % of the frames of
    the two cameras nearest to the line of the throw; it was 48 % (camera 19) and 46 % (camera 16). Looked at afterwards: in camera 19 the spot is on the
    ball and the reference path drifts off it; in camera 16 the pitcher's leg hides the ball first. This is an explanation, not a pass.
+   *Second look, a reference value and not a new pass* (`flight_ball_labels.py`; the results had been seen before): against the ball marked by eye
+   (by Claude, rules and marks committed before comparing), a spot is within 4 px in 24 of 28 frames (camera 19) and 12 of 13 (camera 16) in which
+   at least half of the ball is visible, and in all 18 frames looked at in cameras 18 and 21. In camera 16 the ball is hidden or cut off in 17 of 30
+   frames. Lost where a shoe or a white line touches the ball and at the edge of the picture. There are 80 spots per frame: choosing the right one, speed and
+   movement were not tested on a real ball ([numbers](data/output/video_pose/flight_ball_labels.json)).
 
 Refused most often: ball hard to see (white wall, busy background) or something else that moves like it. One of the 30 was wrong by more than its
 stated uncertainty allows (8 km/h, 19 cm).

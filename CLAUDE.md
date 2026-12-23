@@ -49,6 +49,9 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
 - 2026-12-23 (cloud, owner: yes): `video_pose/flight_ball.py` finds the ball from the release (frame chosen by a person, `"release"`) to the catcher and calls `pitch_flight.fit`. Rules committed
   first (f8376ef), each run once: drawn balls in 60 real clips PASS (given 50 %, the mark lowered from 60 % after development; median 1.4 km/h, 2.8 / 2.0 cm; one confident miss
   of 8 km/h / 19 cm); real ball in the OBP cameras, spots only, FAILED (48 / 46 %, mark 80 %; the reference path drifts and a leg hides the ball, seen afterwards). Do not call it checked on a real ball.
+  Same day (owner: yes), second look with the ball marked by eye (`flight_ball_labels.py`, rules 8271952, marks e643e92, then compared): 24 / 28 frames (camera 19), 12 / 13 visible
+  (camera 16; hidden or cut off in 17 of 30). Reference value only, the planned check stays FAILED; choosing the ball among 80 spots, speed and movement are still untested on a real ball.
+  Free footage searched twice (Mixkit, Internet Archive, Hugging Face, Kaggle, Zenodo, Vecteezy): none from behind the plate at 240 fps. Hugging Face dyland222 (amateur games, no licence, maybe minors): do not use.
   Needed from the owner: clip from behind the plate, tripod, 240 fps, plate and rubber visible, camera place measured with a tape, radar-gun speeds.
   **Ball flight, patent limits** (claims read 2026-12-23, not legal advice; Knowhere = SmartScout): never train a model on generated trajectories to get speed / spin (JP7526542);
   never train a ball detector on rendered images with motion trails (JP7777360); no generative-AI advice from pitch data per pitch type (JP7741595); do not take

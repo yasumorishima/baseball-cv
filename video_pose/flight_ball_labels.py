@@ -55,7 +55,11 @@ def main():
     study, L = Path(sys.argv[1]), {}
     for r in csv.DictReader(open(OUT / "flight_ball_labels.csv")):
         L.setdefault(int(r["camera"]), []).append((int(r["frame"]), int(r["seen"]), float(r["x"] or 0), float(r["y"] or 0)))
-    out = {str(c): score(rows, spots(study, c, {f for f, *_ in rows})) for c, rows in L.items()}
+    out = {}
+    for c, rows in L.items():
+        S = spots(study, c, {f for f, *_ in rows})
+        shifted = [score([(f, seen, x + 40 * np.cos(a), y + 40 * np.sin(a)) for f, seen, x, y in rows], S)["found_of_visible"] for a in np.arange(8) * np.pi / 4]
+        out[str(c)] = {**score(rows, S), "found_if_label_40px_off": round(float(np.mean(shifted)), 3)}   # by chance; added after the first run
     res = {"what": "Reference value, not a new pass: see flight_ball_labels.py", "cameras": out,
            "at_least_80pct_in_19_and_16": all(out[c]["found_of_visible"] >= .8 for c in ("19", "16")),
            "licence": "derived from OpenBiomechanics Project data, CC BY-NC-SA 4.0"}
