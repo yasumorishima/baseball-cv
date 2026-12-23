@@ -52,3 +52,11 @@ def test_spots_in_finds_a_drawn_ball_to_half_a_pixel():
     im = cv2.resize(im, (300, 200), interpolation=cv2.INTER_AREA)
     s = fb.spots_in([im], back.astype(np.float32), 5, 25, 1000, 2000)[0]
     assert np.linalg.norm(s[0, :2] - [1120.3, 2080.6]) < 0.5 and 6 < s[0, 3] < 16
+
+
+def test_label_score_counts_visible_frames_only_and_misses():
+    pytest.importorskip("cv2")
+    import flight_ball_labels as fl
+    s = np.array([[100.0, 100, 50, 10]])
+    r = fl.score([(1, 1, 101, 101), (2, 1, 110, 100), (3, 0, 0, 0), (4, 1, 100, 100)], {1: s, 2: s, 3: s, 4: s[:0]})
+    assert r["visible"] == 3 and r["found_of_visible"] == 0.333 and r["found_of_all"] == 0.25 and r["missed_frames"] == [2, 4]
