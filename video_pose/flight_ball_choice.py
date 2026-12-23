@@ -160,7 +160,7 @@ def one(job):
     back = np.median(np.stack(B), 0).astype(np.float32)
     res = {"camera": c, "right": True, "clear": True, "plate": {}}
     for r in want:
-        S = fb.spots_in([F[i] for i in want[r]], back, 8, 40)
+        S = fb.spots_in([F[i] for i in want[r]], back, 8, 40, keep=80)
         for side in ((0.0, -.5, .5) if r == RELEASE else (0.0,)):
             C = choose(S, P19 @ world(x0, v, sim, side), FPS, 2, float((sim[0] * sim[1] @ x0 + sim[2])[2]))
             if r != RELEASE:

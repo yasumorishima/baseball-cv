@@ -16,6 +16,11 @@ REAL BALL (--study): only step 1 (spots), on the 8 cameras of the OBP throw (360
 RELEASE HEIGHT (--release low / usual, 2026-12-23): the input `release_height`, given with an error of 0.12 m (sd). Development: --set dev --seed 3.
   TEST, each run once after the commit that fixes these rules: --set test --n 60, low releases (0.4-0.9 m) --seed 20261225, usual ones (1.2-2.0 m) --seed 20261226.
   Each of the two PASSES by the four marks of the first test above, height given. For information: the same videos without the height.
+MORE NUMBERS (2026-12-23): usual releases gave a number in only 53 of 120 test videos. Changed on 48 new development videos (seed 4): 500 spots kept per frame
+  instead of 80, 3 frames left out at the end instead of 6, movement refused above 7 cm standard error instead of 8; there 33 of 48 give a number.
+  TEST, each run once after the commit that fixes these rules, --set test (the same 20 clips as before, new balls and scenes):
+  usual releases, no height given: --n 120 --seed 20261227 --out flight_ball_eval_more.json. Low releases, height given: --n 60 --seed 20261228 --release low, same --out.
+  Each PASSES by the four marks of the first test.
 usage: python video_pose/flight_ball_eval.py --study ../pitching-pose-one-camera --save
        python video_pose/flight_ball_eval.py --clips DIR --set dev --seed 1 [--n 12] [--save]     DIR has dev/ and test/ with the TU Delft mp4
 """
@@ -207,7 +212,7 @@ def real(study):
             k += 1
         px = np.array([rig.project(P[c], x) for x in X])
         inside = (px > 5).all(1) & (px < [1275, 715]).all(1)
-        S = fb.spots_in(F, np.median(np.stack(B), 0).astype(np.float32), 8, 40)
+        S = fb.spots_in(F, np.median(np.stack(B), 0).astype(np.float32), 8, 40, keep=80)
         e = np.array([np.linalg.norm(s[:, :2] - p, axis=1).min() if len(s) else 99.0 for s, p in zip(S, px)])[inside]
         out[str(c)] = {"frames": int(inside.sum()), "found": round(float((e < 4).mean()), 3), "median_px": round(float(np.median(e)), 1)} if len(e) else {"frames": 0}
     return {"truth": truth, "cameras": out, "pass": all(out[c]["frames"] > 0 and out[c]["found"] >= .8 for c in ("19", "16"))}
@@ -223,7 +228,9 @@ def main():
     ap.add_argument("--release", choices=["low", "usual"], help="test of the input release_height")
     ap.add_argument("--keep", help="folder for the videos (real people: never commit them)")
     ap.add_argument("--save", action="store_true")
+    ap.add_argument("--out", help="other file name for the results, in the same folder")
     a = ap.parse_args()
+    out, out_height = (OUT.with_name(a.out),) * 2 if a.out else (OUT, OUT_HEIGHT)
     if a.study:
         res = real(a.study)
         print(json.dumps(res, indent=1))
@@ -242,14 +249,14 @@ def main():
         res = {**head, "release": a.release, "height_given": summary([b[1] for b in both]), "height_not_given": summary([b[0] for b in both])}
         print(json.dumps(res, indent=1))
         if a.save:
-            d = json.loads(OUT_HEIGHT.read_text()) if OUT_HEIGHT.exists() else {"licence": "footage: TU Delft, DOI 10.4121/17021966, CC BY-NC 4.0"}
-            OUT_HEIGHT.write_text(json.dumps({**d, a.release: {**res, "rows": both}}, indent=1) + "\n")
+            d = json.loads(out_height.read_text()) if out_height.exists() else {"licence": "footage: TU Delft, DOI 10.4121/17021966, CC BY-NC 4.0"}
+            out_height.write_text(json.dumps({**d, a.release: {**res, "rows": both}}, indent=1) + "\n")
         return
     res = {**head, **summary([b[0] for b in both])}
     print(json.dumps(res, indent=1))
     if a.save:
-        d = json.loads(OUT.read_text()) if OUT.exists() else {}
-        OUT.write_text(json.dumps({**d, **res, "licence": "footage: TU Delft, DOI 10.4121/17021966, CC BY-NC 4.0", "rows": [b[0] for b in both]}, indent=1) + "\n")
+        d = json.loads(out.read_text()) if out.exists() else {}
+        out.write_text(json.dumps({**d, **res, "licence": "footage: TU Delft, DOI 10.4121/17021966, CC BY-NC 4.0", "rows": [b[0] for b in both]}, indent=1) + "\n")
 
 
 if __name__ == "__main__":

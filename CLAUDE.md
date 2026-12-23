@@ -55,7 +55,11 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   Own version of the choosing rules for side cameras, so flight_ball.py itself is untested by it. Found on the way: this pitcher releases at 0.5 m (submarine), which flight_ball.py often misses.
   Same day (owner: yes): input `release_height` (m, about) in flight_ball.py / pitch_flight.py; without it results are as before. Rules 3f9cc23, 120 new drawn videos, run once: low releases PASS
   (number for 53 %, 32 % without the height); usual releases FAILED (38 %, mark 50 %, same without the height; errors fine). Over both usual sets: 53 of 120 = 44 %, so do not quote the first
-  test's 50 % alone. Candidate: more numbers for usual releases (main refusal: too uncertain).
+  test's 50 % alone.
+  Same day (owner: yes), more numbers: `SPOTS` 500 (was 80: the ball was not among them), `LAST` 3 (6), movement refused above 7 cm (8). Rules 90c079a, run once: usual releases PASS (120 videos, number
+  for 64 %, median 1.1 km/h, 2.1 / 3.3 cm; up / down 90 % within 9.7, mark 10); low releases, height given, FAILED (60 videos, sideways median 4.04 cm, mark 4; one wrong ball: 72 instead of 145 km/h).
+  Grossly wrong numbers given: 2 of 107 (the other: 40 cm up / down). Tried without gain: weighting spots by strength, moving background, more rounds of the fit.
+  Candidate: refuse such cases (wrong ball, 40 cm).
   Free footage searched twice (Mixkit, Internet Archive, Hugging Face, Kaggle, Zenodo, Vecteezy): none from behind the plate at 240 fps. Hugging Face dyland222 (amateur games, no licence, maybe minors): do not use.
   Needed from the owner: clip from behind the plate, tripod, 240 fps, plate and rubber visible, camera place measured with a tape, radar-gun speeds.
   **Ball flight, patent limits** (claims read 2026-12-23, not legal advice; Knowhere = SmartScout): never train a model on generated trajectories to get speed / spin (JP7526542);
