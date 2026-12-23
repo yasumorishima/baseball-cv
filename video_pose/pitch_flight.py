@@ -28,6 +28,7 @@ from scipy.optimize import least_squares
 
 G = 9.80665
 PLATE_FRONT = 0.432
+BALL_M = 0.0735
 PLATE = np.array([[-.216, .432, 0], [.216, .432, 0], [.216, .216, 0], [-.216, .216, 0], [0, 0, 0]])
 RUBBER_Y, RUBBER_HALF = 18.44, 0.305
 CAMERA_SD = (0.08, 0.15, 0.06)     # tape measure error of the camera position, m
@@ -45,18 +46,21 @@ MAX_RESIDUAL = 4.0                 # px, median distance of the ball positions f
 STEPS = 32
 
 
+def acceleration(b, v, spin=True):
+    k, cx, cz = b[6], *(b[7:9] if spin else (0.0, 0.0))
+    s = np.sqrt(v @ v)
+    h = np.hypot(v[0], v[1])
+    side = np.array([-v[1], v[0], 0.0]) / h
+    up = np.array([v[1] * side[2] - v[2] * side[1], v[2] * side[0] - v[0] * side[2], v[0] * side[1] - v[1] * side[0]]) / s
+    a = -k * s * v + s * s * (cx * side + cz * up)
+    a[2] -= G
+    return a
+
+
 def path(b, t, spin=True):
     """Positions at times t (first = 0) for b = position, velocity, drag, spin force (sideways, up). Runge-Kutta + cubic between steps."""
-    k, cx, cz = b[6], *(b[7:9] if spin else (0.0, 0.0))
-
     def acc(v):
-        s = np.sqrt(v @ v)
-        h = np.hypot(v[0], v[1])
-        side = np.array([-v[1], v[0], 0.0]) / h
-        up = np.array([v[1] * side[2] - v[2] * side[1], v[2] * side[0] - v[0] * side[2], v[0] * side[1] - v[1] * side[0]]) / s
-        a = -k * s * v + s * s * (cx * side + cz * up)
-        a[2] -= G
-        return a
+        return acceleration(b, v, spin)
     h = max(t[-1], 1e-3) / STEPS
     X, V = np.empty((STEPS + 1, 3)), np.empty((STEPS + 1, 3))
     X[0], V[0] = b[:3], b[3:6]
@@ -96,20 +100,28 @@ def at_plate(b, spin=True):
     return X[i - 1] + w * (X[i] - X[i - 1])
 
 
+def earlier(b, dt):
+    """b as it was dt seconds before (steps of the same equations backwards)."""
+    if dt <= 0:
+        return b
+    b, n = b.copy(), 20
+    h = dt / n
+    for _ in range(n):
+        a = acceleration(b, b[3:6])
+        a = acceleration(b, b[3:6] - h / 2 * a)
+        b[:3], b[3:6] = b[:3] - h * b[3:6] + h * h * a / 2, b[3:6] - h * a
+    return b
+
+
 def numbers(b):
     m = (at_plate(b) - at_plate(b, False)) * 100
     return np.array([np.linalg.norm(b[3:6]) * 3.6, m[0], m[2]])
 
 
-def fit(frames, uv, fps, size, camera, plate, rubber, rubber_height=0.25):
-    """dict: ok, why (if not ok), speed_kmh, movement_side_cm, movement_up_cm, each with *_se (one standard error)."""
-    frames, uv, size = np.asarray(frames, float), np.asarray(uv, float), np.asarray(size, float)
-    order = np.argsort(frames)
-    t, uv = (frames[order] - frames.min()) / fps, uv[order]
-    if len(t) < MIN_POINTS or t[-1] < MIN_SECONDS:
-        return {"ok": False, "why": f"the ball is seen in {len(t)} frames over {t[-1] if len(t) else 0:.2f} s; needed: {MIN_POINTS} and {MIN_SECONDS}"}
+def fit_camera(size, camera, plate, rubber, rubber_height=0.25):
+    """(camera vector for project(), error text or "", residual function) from the clicked marks and the tape measure."""
+    size, camera = np.asarray(size, float), np.asarray(camera, float)
     marks, seen = landmarks(rubber_height), np.vstack([plate, rubber]).astype(float)
-    camera = np.asarray(camera, float)
 
     def cam_res(c):
         return np.r_[((project(marks, c, size) - seen) / CLICK_SD).ravel(), (c[:3] - camera) / CAMERA_SD,
@@ -118,18 +130,36 @@ def fit(frames, uv, fps, size, camera, plate, rubber, rubber_height=0.25):
     c0 = np.r_[camera, np.arctan2(aim[0], aim[1]), np.arctan2(aim[2], np.hypot(*aim[:2])), 0, np.log(FOCAL * size.max())]
     cs = least_squares(cam_res, c0, x_scale=np.r_[.1, .1, .1, .05, .05, .05, .1])
     miss = float(np.median(np.linalg.norm(project(marks, cs.x, size) - seen, axis=1)))
-    if 2 * cs.cost > CAMERA_FIT_MAX:
-        return {"ok": False, "why": f"home plate and rubber do not fit the measured camera position ({miss:.0f} px off, misfit {2 * cs.cost:.0f})"}
+    why = "" if 2 * cs.cost <= CAMERA_FIT_MAX else \
+        f"home plate and rubber do not fit the measured camera position ({miss:.0f} px off, misfit {2 * cs.cost:.0f})"
+    return cs.x, why, cam_res
+
+
+def fit(frames, uv, fps, size, camera, plate, rubber, rubber_height=0.25, late=(LATE, LATE_SD), from_release=False, ball_sd=BALL_SD, shade_sd=0.0,
+        max_se=(MAX_SPEED_SE, MAX_MOVE_SE), full=False):
+    """dict: ok, why (if not ok), speed_kmh, movement_side_cm, movement_up_cm, each with *_se (one standard error).
+    late = frames between the release and the first position, and its standard deviation;
+    from_release: speed and movement from the release on, late[0] frames before the first position;
+    ball_sd: px error of one position, larger if neighbouring positions err together; shade_sd: the position found may sit above or
+    below the centre by this share of the ball's diameter (sun, shadow), fitted; full: also the fitted parameters, as "q"."""
+    frames, uv, size = np.asarray(frames, float), np.asarray(uv, float), np.asarray(size, float)
+    order = np.argsort(frames)
+    t, uv = (frames[order] - frames.min()) / fps, uv[order]
+    if len(t) < MIN_POINTS or t[-1] < MIN_SECONDS:
+        return {"ok": False, "why": f"the ball is seen in {len(t)} frames over {t[-1] if len(t) else 0:.2f} s; needed: {MIN_POINTS} and {MIN_SECONDS}"}
+    cam, why, cam_res = fit_camera(size, camera, plate, rubber, rubber_height)
+    if why:
+        return {"ok": False, "why": why}
 
     step = 33 / fps  # way of the ball between two frames, m
-    start_y = RELEASE_Y - LATE * step
+    start_y = RELEASE_Y - late[0] * step
     prior = np.r_[0, start_y, 1.7, 0, -33, 0, DRAG, 0, 0]
-    psd = np.r_[1.5, np.hypot(RELEASE_Y_SD, LATE_SD * step), 0.6, 5, 15, 5, DRAG_SD, SPIN_SD, SPIN_SD]
+    psd = np.r_[1.5, np.hypot(RELEASE_Y_SD, late[1] * step), 0.6, 5, 15, 5, DRAG_SD, SPIN_SD, SPIN_SD]
     # start: the first and the last position on straight lines of sight, at the usual depths
     b0 = prior.copy()
 
     def ray(p, y):
-        c = cs.x
+        c = cam
         g = least_squares(lambda q: (project(np.array([[q[0], y, q[1]]]), c, size)[0] - p) / 100, [0, 1.2]).x
         return np.array([g[0], y, g[1]])
     b0[4] = -15.5 / max(t[-1], 0.35)
@@ -139,12 +169,16 @@ def fit(frames, uv, fps, size, camera, plate, rubber, rubber_height=0.25):
     b0[:3], b0[3:6] = A, (B - A) / t[j] + [0, 0, G * t[j] / 2]
 
     def ball_px(q):
-        return project(path(q[:9], t), q[9:], size) - uv
+        X = path(q[:9], t)
+        p = project(X, q[9:16], size)
+        if shade_sd:
+            p[:, 1] += q[16] * np.exp(q[15]) * BALL_M / (X[:, 1] - q[10])
+        return p - uv
 
     def res(q, w=1.0):
-        return np.r_[(w * ball_px(q) / BALL_SD).ravel(), (q[:9] - prior) / psd, cam_res(q[9:])]
-    q = np.r_[b0, cs.x]
-    scale = np.r_[.1, .3, .1, .5, 1, .5, .001, .002, .002, .1, .1, .1, .01, .01, .01, .05]
+        return np.r_[(w * ball_px(q) / ball_sd).ravel(), (q[:9] - prior) / psd, cam_res(q[9:16]), q[16:] / (shade_sd or 1)]
+    q = np.r_[b0, cam, [0.0] * bool(shade_sd)]
+    scale = np.r_[.1, .3, .1, .5, 1, .5, .001, .002, .002, .1, .1, .1, .01, .01, .01, .05, [.05] * bool(shade_sd)]
     w = np.ones((len(t), 1))
     for i in range(6):  # Cauchy weights: single wrong positions lose their say
         s = least_squares(lambda x: res(x, np.sqrt(w)), q, x_scale=scale, max_nfev=40)
@@ -157,23 +191,28 @@ def fit(frames, uv, fps, size, camera, plate, rubber, rubber_height=0.25):
         w = new
     off = float(np.median(r))
     J = s.jac.copy()
-    J[:2 * len(t)] /= max(1.0, off / (1.18 * BALL_SD))
+    J[:2 * len(t)] /= max(1.0, off / (1.18 * ball_sd))
     C = np.linalg.inv(J.T @ J)
-    val = numbers(q[:9])
-    D = np.zeros((3, 16))
+    back = max(0.0, late[0]) / fps if from_release else 0.0
+
+    def result(b):
+        return numbers(earlier(b, back))
+    val = result(q[:9])
+    D = np.zeros((3, len(q)))
     for i in range(9):
         e = np.zeros(9)
         e[i] = scale[i] * 0.01
-        D[:, i] = (numbers(q[:9] + e) - numbers(q[:9] - e)) / (2 * e[i])
+        D[:, i] = (result(q[:9] + e) - result(q[:9] - e)) / (2 * e[i])
     se = np.sqrt(np.diag(D @ C @ D.T))
-    flown = (q[1] - PLATE_FRONT) / -q[4]
+    flown = (q[1] - PLATE_FRONT) / -q[4] + back
     se[1] = np.hypot(se[1], q[6] * np.linalg.norm(q[3:6]) * WIND_SD * flown ** 2 / 2 * 100)
     out = {"ok": True, "speed_kmh": val[0], "speed_se": se[0], "movement_side_cm": val[1], "movement_side_se": se[1],
            "movement_up_cm": val[2], "movement_up_se": se[2], "residual_px": off, "frames": len(t), "seconds": float(t[-1])}
     out = {k: v if isinstance(v, (bool, int)) else round(float(v), 2) for k, v in out.items()}
     why = ("the path does not fit a thrown ball (%.1f px off)" % off if not off <= MAX_RESIDUAL else
-           "too uncertain (speed %.1f km/h, movement %.0f / %.0f cm)" % tuple(se) if not (se[0] <= MAX_SPEED_SE and se[1:].max() <= MAX_MOVE_SE) else "")
-    return {"ok": False, "why": why} if why else out
+           "too uncertain (speed %.1f km/h, movement %.0f / %.0f cm)" % tuple(se) if not (se[0] <= max_se[0] and se[1:].max() <= max_se[1]) else "")
+    out = {"ok": False, "why": why} if why else out
+    return {**out, "q": q} if full else out
 
 
 def main():

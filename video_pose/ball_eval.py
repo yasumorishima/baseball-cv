@@ -123,7 +123,7 @@ def true_path(cands, P, rig):
         r = np.linalg.norm(np.stack([np.polyval(co[:, d], t) for d in range(3)], -1) - Q, axis=1)
         k = r < 0.05
     mean = np.polyfit(t[k], Q[k], 1)[0]
-    return co[2], co[1], {"frames": len(set(f[k])), "residual_cm": round(float(np.median(r[k])) * 100, 2),
+    return co[2], co[1], {"frames": len(set(f[k])), "last_frame": int(f[k].max()), "square_term": co[0].round(3).tolist(), "residual_cm": round(float(np.median(r[k])) * 100, 2),
                           "speed_at_release_m_s": round(float(np.linalg.norm(co[1])), 1), "mean_speed_m_s": round(float(np.linalg.norm(mean)), 1)}
 
 

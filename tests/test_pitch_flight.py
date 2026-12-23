@@ -56,3 +56,13 @@ def test_no_number_when_it_cannot_be_known():
     _, a = pitch()
     a["uv"] = a["uv"] + np.random.default_rng(0).normal(0, 40, a["uv"].shape)
     assert not pf.fit(**a)["ok"]
+
+
+def test_first_seen_late_gives_the_numbers_from_the_release():
+    b, a = pitch(-0.003, 0.003)
+    X = pf.earlier(np.r_[pf.path(b, np.array([0, .1]))[1], (pf.path(b, np.array([0, .1, .1001]))[2] - pf.path(b, np.array([0, .1, .1001]))[1]) / 1e-4, b[6:]], .1)
+    assert np.allclose(X[:3], b[:3], atol=0.01) and np.allclose(X[3:6], b[3:6], atol=0.05)
+    a["frames"], a["uv"] = a["frames"][30:], a["uv"][30:]
+    r, want = pf.fit(**a, late=(30, 1), from_release=True), pf.numbers(b)
+    assert r["ok"], r
+    assert abs(r["speed_kmh"] - want[0]) < 2.5 and abs(r["movement_side_cm"] - want[1]) < 3 and abs(r["movement_up_cm"] - want[2]) < 3
