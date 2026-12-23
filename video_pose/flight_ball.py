@@ -40,6 +40,7 @@ SPOT_SD = 1.3           # px; measured on 24 drawn videos: 0.6 for one spot, 1.2
 SHADE_SD = 0.05         # share of the ball's diameter
 ROUNDS = 2              # fits of the whole path, each on the spots near the last one
 LAST = 3                # frames left out at the end, where the catcher begins to hide the ball
+STEADY = (6.0, 15.0)    # km/h, cm: no number if the answer changes more than this when a sixth of the path is left out (jackknife standard error)
 MAX_SE = (4.5, 7.0)     # km/h, cm: one standard error above which no number is given
 RIVAL = 0.8             # refused if the second best reaches this share of the best score
 NEAR = 3.0              # px, spots that belong to the fitted path
@@ -153,6 +154,21 @@ def padded(S):
     for f, s in enumerate(S):
         P[f, :len(s)] = s
     return P
+
+
+def steadiness(g, xy, first, release, *camera, height=None):
+    """Standard error of speed (km/h) and of movement (cm, the larger of the two) from fits that each leave out one sixth of the path. Unlike the
+    errors of the fit it also sees positions that are wrong together. inf when fewer than four of the six can be fitted."""
+    val = []
+    for out in np.array_split(np.arange(len(g)), 6):
+        k = np.delete(np.arange(len(g)), out)
+        r = pf.fit(g[k], xy[k], *camera, late=(g[k[0]] + first - release, RELEASE_SD), from_release=True, ball_sd=SPOT_SD, shade_sd=SHADE_SD, max_se=(np.inf, np.inf), release_height=height)
+        if r["ok"]:
+            val.append([r["speed_kmh"], r["movement_side_cm"], r["movement_up_cm"]])
+    if len(val) < 4:
+        return np.inf, np.inf
+    se = np.std(val, 0) * np.sqrt(len(val) - 1)
+    return float(se[0]), float(se[1:].max())
 
 
 def height_prior(height):
@@ -288,6 +304,10 @@ def find(S, first, fps, size, camera, plate, rubber, rubber_height=0.25, *, rele
         r = {"ok": False, "why": f"the ball is seen in only {len(g)} frames over {(g[-1] - g[0]) / fps:.2f} s"}
     elif len(fits) > 1 and fits[1][0] > RIVAL * score:
         r = {"ok": False, "why": "two things in the picture move like the pitch"}
+    elif r["ok"]:
+        s = steadiness(g, spot[:, :2], first, release, fps, size, camera, plate, rubber, rubber_height, height=height)
+        if not (s[0] < STEADY[0] and s[1] < STEADY[1]):
+            r = {"ok": False, "why": "the answer changes too much when a part of the path is left out (speed %.0f km/h, movement %.0f cm)" % s, "held_back": r}
     return {**r, "ball": ball}
 
 

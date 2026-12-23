@@ -94,3 +94,14 @@ def test_low_release_is_found_when_its_height_is_given():
         r = fb.find(S, 100, FPS, SIZE, a["camera"], a["plate"], a["rubber"], release=100, height=h)
         assert r["ok"] == ok, r
     assert abs(r["speed_kmh"] - want[0]) < 6 and abs(r["movement_up_cm"] - want[2]) < 8
+
+
+def test_positions_that_are_wrong_together_make_the_answer_unsteady():
+    _, a, _ = scene()
+    g, uv = np.arange(len(a["uv"])), a["uv"] + np.random.default_rng(0).normal(0, .3, a["uv"].shape)
+    cam = (FPS, SIZE, a["camera"], a["plate"], a["rubber"], 0.25)
+    s = fb.steadiness(g, uv, 100, 100, *cam)
+    assert s[0] < fb.STEADY[0] and s[1] < fb.STEADY[1]
+    uv[70:90] += [5, -5]
+    s = fb.steadiness(g, uv, 100, 100, *cam)
+    assert s[0] > fb.STEADY[0] or s[1] > fb.STEADY[1]
