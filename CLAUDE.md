@@ -59,7 +59,9 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   Same day (owner: yes), more numbers: `SPOTS` 500 (was 80: the ball was not among them), `LAST` 3 (6), movement refused above 7 cm (8). Rules 90c079a, run once: usual releases PASS (120 videos, number
   for 64 %, median 1.1 km/h, 2.1 / 3.3 cm; up / down 90 % within 9.7, mark 10); low releases, height given, FAILED (60 videos, sideways median 4.04 cm, mark 4; one wrong ball: 72 instead of 145 km/h).
   Grossly wrong numbers given: 2 of 107 (the other: 40 cm up / down). Tried without gain: weighting spots by strength, moving background, more rounds of the fit.
-  Candidate: refuse such cases (wrong ball, 40 cm).
+  Same day (owner: yes), refusing gross errors: `STEADY`, no number if leaving out a sixth of the path changes the answer by more than 6 km/h / 15 cm. Rules f13aacb, run once: usual releases FAILED
+  (240 videos, number for 52 %, grossly wrong 3 of 124 = 2.4 %, mark 2 %; without the check 7 of 153); low releases, height given, PASS (100 videos, 53 %, mark lowered to 40 before; 0 gross).
+  Do not use the ball's size against its expected size for refusing: ratio on drawn balls -0.24 (log), on the real OBP ball -0.13 to -0.36 by camera. Next useful step: a real clip, not more drawn ones.
   Free footage searched twice (Mixkit, Internet Archive, Hugging Face, Kaggle, Zenodo, Vecteezy): none from behind the plate at 240 fps. Hugging Face dyland222 (amateur games, no licence, maybe minors): do not use.
   Needed from the owner: clip from behind the plate, tripod, 240 fps, plate and rubber visible, camera place measured with a tape, radar-gun speeds.
   **Ball flight, patent limits** (claims read 2026-12-23, not legal advice; Knowhere = SmartScout): never train a model on generated trajectories to get speed / spin (JP7526542);

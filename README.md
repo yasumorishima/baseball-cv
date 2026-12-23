@@ -503,6 +503,19 @@ first, run once ([numbers](data/output/video_pose/flight_ball_eval_more.json)):
 Wrong numbers still get through: in one low release something else was taken for the ball (72 instead of 145 km/h), and one usual release was 11 km/h and 40 cm off although the ball was followed.
 The stated uncertainty of the movement up / down is somewhat too small (the 90 % range holds the truth in 81 % of the cases).
 
+**Refusing grossly wrong numbers (now in the code).** One sixth of the path is left out in turn; if the answer changes by more than 6 km/h or 15 cm (jackknife standard error), no number is given.
+Marks committed first, run once on new drawn balls, same 20 test clips ([numbers](data/output/video_pose/flight_ball_eval_steady.json)). Grossly wrong = more than 10 km/h or 20 cm off, mark: at most 2 %:
+
+| | number given | grossly wrong | speed, median / 90 % | sideways | up / down | result |
+|---|---|---|---|---|---|---|
+| usual release, 240 videos | 52 % | **3 of 124 (2.4 %)** | 1.2 / 3.9 km/h | 2.3 / 5.5 cm | 2.7 / 9.3 cm | **failed**: 2.4 % is above the mark |
+| the same without the check | 64 % | 7 of 153 (4.6 %) | 1.3 / 4.6 km/h | 2.3 / 5.9 cm | 3.1 / 11.6 cm | |
+| low release, height given, 100 videos | 53 % (mark 40 %, lowered from 50 before the test) | 0 of 53 | 1.5 / 3.8 km/h | 3.0 / 7.0 cm | 2.6 / 7.3 cm | **passed** |
+| the same without the check | 66 % | 0 of 66 | 1.5 / 3.9 km/h | 3.0 / 6.9 cm | 3.2 / 8.3 cm | |
+
+The check removes about half of the gross errors, not all, and also holds back right numbers (25 of the 29 held back at usual releases were not grossly wrong). The three left are 10.5 km/h, 20.3 cm and 20.4 cm off;
+the largest without the check were 23 km/h and 28 cm. A check of the ball's size in the picture caught more on drawn balls but would have refused the real ball of the OBP throw, so it is not used.
+
 Refused most often: ball hard to see (white wall, busy background) or something else that moves like it. One of the 30 was wrong by more than its
 stated uncertainty allows (8 km/h, 19 cm). Speed and movement were never tested on a real ball.
 
