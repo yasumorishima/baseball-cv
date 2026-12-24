@@ -92,8 +92,9 @@ python bat_path/bat_path.py --cache data/cache --check           # the calculati
 
 - This checks the calculation, not the measuring system: both come from the same recordings ([numbers](data/output/bat_path/bat_check.json)). Bat tilt has no official value to compare.
 - OBP's "at contact" values fit the frame 2 frames (0.006 s) before its contact time, so the page says インパクト直前 (just before contact). The angle rises about 3° per frame there.
-- In every 4th or 5th frame all markers move only about 2/3 of a normal step (cause unknown), so speeds come from a quadratic over 14 frames and the drawn points are smoothed.
-- Home plate is placed from the force plates and OBP's photo, within about 10 cm. In OBP's hitting tables `lhjc` / `rhjc` are the hands; the hips are `left_hip` / `right_hip`.
+- The angle keeps rising until the hit: from the 8 frames before it only, about +10° for the swing shown (9 to 12° with other settings; +2.6° in the table's definition), and 11° as the median of 675 swings. An estimate, with nothing official to compare.
+- The published frames are not evenly 1/360 s apart: their times are whole milliseconds (3, 3, 3, 2 ms ...), so in every 4th or 5th frame all markers move only 2/3 of a step. The script finds the pattern from the bat and draws at even times; unevenness of the drawn steps, median of 675 swings: 22 % raw, 1.8 % smoothed only, 0.7 % with the times. In 19 of the swings no pattern was found and 1/360 s is used.
+- Home plate is placed from the force plates and OBP's photo. The ball tracker's contact points (515 swings) put it at the same place sideways and 5 to 9 cm further back. In OBP's hitting tables `lhjc` / `rhjc` are the hands; the hips are `left_hip` / `right_hip`.
 
 ## Articles
 

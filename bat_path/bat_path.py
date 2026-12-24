@@ -2,8 +2,8 @@
 
 Bat: OBP's bat markers (Marker1 = knob end, middle of Marker2 and Marker3 = barrel end). Body: OBP's joint centres, drawn as a plain
 figure. Numbers: speed and direction of the sweet spot, as OBP defines it, from a quadratic fitted to 14 frames of its position.
-Differences between neighbouring frames are not usable: in every 4th or 5th frame all markers move only about 2/3 of a normal step (cause
-unknown, seen in the raw files). The drawn points are smoothed for the same reason. The fit was
+Differences between neighbouring frames are not usable as they are: the frames' times are whole milliseconds, so a step is 3 or 2 ms, not 1/360 s
+(`frame_times`). The drawn points are moved to even times and smoothed. The fit was
 chosen on the hitters with an even number and tested once on the others (--check, data/output/bat_path/bat_check.json).
 
 Usage:
@@ -44,12 +44,38 @@ KNOB, TIP = 18, 21           # rows of the page's points
 TEMPLATE = Path(__file__).with_suffix(".html")
 
 
+def frame_times(P, hit):
+    """Seconds from the hit of each frame. The published frames are not 1/360 s apart: their times are whole milliseconds (3, 3, 3, 2 ..., 2.78 on
+    average). Which steps are 2 and which 3 ms is found from the bat: the choice that changes the sweet spot's speed least from step to
+    step (dynamic programming), over the 60 frames before the hit and, separately, the frames after it. Earlier frames: 1/360 s."""
+    d = np.full(len(P) - 1, 1 / FPS)
+    options = np.array([0.002, 0.003])
+    for lo, hi in ((max(0, hit - 60), hit), (hit + 1, min(len(P) - 1, hit + 31))):
+        step = np.linalg.norm(np.diff(P[lo:hi + 1], axis=0), axis=1)
+        if len(step) < 5 or not (step > 0).all():  # (step > 0) is False for missing values too
+            continue
+        v = np.log(step[:, None] / options)
+        cost, back = np.zeros(2), []
+        for i in range(1, len(step)):
+            c = cost[:, None] + np.abs(v[i] - v[i - 1][:, None])
+            back.append(c.argmin(0))
+            cost = c.min(0)
+        q = [int(cost.argmin())]
+        for b in back[::-1]:
+            q.append(int(b[q[-1]]))
+        ms = options[q[::-1]]
+        if abs(ms.mean() - 1 / FPS) < 0.0001:  # a missing or doubled frame breaks the pattern: then 1/360 s
+            d[lo:hi] = ms
+    t = np.concatenate([[0], np.cumsum(d)])
+    return t - t[hit]
+
+
 def velocity(P, row):
     """m/s at a row: slope there of a quadratic through the WINDOW frames that end AHEAD frames after it."""
-    x = np.arange(AHEAD - WINDOW + 1, AHEAD + 1) / FPS
     lo = row + AHEAD - WINDOW + 1
     if lo < 0 or row + AHEAD >= len(P):
         return np.full(3, np.nan)
+    x = np.arange(AHEAD - WINDOW + 1, AHEAD + 1) / FPS
     return np.linalg.pinv(np.vander(x, 3, increasing=True))[1] @ P[lo:lo + WINDOW]
 
 
@@ -58,14 +84,20 @@ def rise(v):
     return float(np.degrees(np.arctan2(v[2], np.hypot(v[0], v[1]))))
 
 
-def steady(P, hit):
-    """Positions for drawing (T, points, 3): each frame from a quadratic through the SMOOTH frames around it, none of them across the hit."""
+def at_hit(P, hit, t):
+    """m/s at the last frame before the hit, from the 8 frames up to it (no frame after the hit, true frame times)."""
+    x = t[hit - 7:hit + 1]
+    return np.linalg.pinv(np.vander(x - t[hit], 3, increasing=True))[1] @ P[hit - 7:hit + 1]
+
+
+def steady(P, hit, t):
+    """Positions for drawing (T, points, 3), 1/360 s apart: each from a quadratic through the SMOOTH frames around it, none of them across the hit."""
     out = np.array(P, float)
     for lo, hi in ((0, hit + 1), (hit + 1, len(P))):
         for i in range(lo, hi):
             a = min(max(lo, i - SMOOTH // 2), hi - SMOOTH)
             if a >= lo:
-                w = np.linalg.pinv(np.vander(np.arange(a, a + SMOOTH) - i, 3, increasing=True))[0]
+                w = np.linalg.pinv(np.vander(t[a:a + SMOOTH] - (i - hit) / FPS, 3, increasing=True))[0]
                 out[i] = np.tensordot(w, P[a:a + SMOOTH], 1)
     return out
 
@@ -132,7 +164,9 @@ def build(g, M, title):
     knob, tip = M["Marker1"], (M["Marker2"] + M["Marker3"]) / 2
     points = [g[xyz(j)].values for j in BODY] + [M[n] for n in FEET] + [sum(M[n] for n in HEAD) / 4, (M["LFHD"] + M["RFHD"]) / 2]
     points += [knob, g[xyz("blast_hand")].values, S, tip] + [g[xyz(j)].values for j in HANDS]
-    X = steady(np.stack(points, 1), end - CONTACT)
+    hit = end - CONTACT
+    t = frame_times(S, hit)
+    X = steady(np.stack(points, 1), hit, t)
     knob, axis = X[:, KNOB], X[:, TIP] - X[:, KNOB]
     axis = axis / np.linalg.norm(axis, axis=1, keepdims=True)
     for h in (TIP + 1, TIP + 2):  # the hand centres are 4-6 cm from the bat's axis: drawn at most 3 cm away, so the figure holds the bat
@@ -146,7 +180,7 @@ def build(g, M, title):
     n = end - a + 1
     return {"title": title, "fps": FPS, "start": start - a, "contact": end - a, "points": np.round(X, 4).reshape(len(X), -1).tolist(),
             "kmh": np.round(speed[a:end + 1] * KMH, 1).tolist()[:n], "attack": [round(rise(v), 1) for v in V[a:end + 1]],
-            "tilt": tilt,
+            "tilt": tilt, "hit": round(rise(at_hit(S, hit, t)), 1),
             "dir": np.round((V[end] / speed[end])[[0, 2, 1]] * [1, 1, -1], 4).tolist()}
 
 

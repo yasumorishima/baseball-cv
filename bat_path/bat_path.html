@@ -129,8 +129,8 @@ const EV=[{row:A0,name:"振り始め"},{row:C0,name:"インパクト直前"}];
 let row=0,playing=false,speed=.1,hold=0,held=null,last=0;const seek=$("#seek");seek.max=T-1;
 const fmt=r=>{const s=(r-C0)/D.fps;return(s<-.0005?"−":s>.0005?"+":"")+Math.abs(s).toFixed(3)+" 秒"};
 $("#title").textContent=D.title;document.title=D.title;$("#credit").textContent=D.credit;$("#top").textContent=vmax+" km/h";
-$("#note").textContent="専用のカメラで測ったバットと体の印の位置から描いています（動画からの推定ではありません）。人形は共通の形で、本人の体つきではありません。速度と角度は「直前」の値で止まります。軌道の角度は＋が上向き、バットの傾きは−が先端の下がった状態です。";
-$("#more").textContent="速度と軌道の角度は、バットの芯の位置の動きです。振り始めは、芯の速さがインパクト直前の20%を超えた瞬間としています（目安）。インパクト直前の値は、データ提供元の決め方に合わせて、記録上の接触の約0.006秒前のものです。軌道の角度はこの付近で1コマ（約0.003秒）に約3°変わります。速度と角度は、同じ記録から提供元が出した値と照合し、310スイングのそれぞれ約9割で差が 3 km/h・0.5° 以内でした。計算の確かめであり、測定そのものの正確さではありません。ベースの位置は計測台と写真から決めたもので、10 cmほどずれているかもしれません。";
+$("#note").textContent="専用のカメラで測ったバットと体の印の位置から描いています（動画からの推定ではありません）。人形は共通の形で、本人の体つきではありません。速度と角度は「直前」の値で止まります。軌道の角度は＋が上向き、バットの傾きは−が先端の下がった状態です。角度は当たるまで上がり続け、当たる瞬間は約"+(D.hit<0?"−":"+")+Math.abs(Math.round(D.hit))+"°と推定しています（設定により±2°ほど）。";
+$("#more").textContent="速度と軌道の角度は、バットの芯の位置の動きです。振り始めは、芯の速さがインパクト直前の20%を超えた瞬間としています（目安）。インパクト直前の値は、データ提供元の決め方に合わせて、記録上の接触の約0.006秒前のものです。当たる瞬間の角度は、当たる直前の8コマだけから別に計算した推定です。速度と角度は、同じ記録から提供元が出した値と照合し、310スイングのそれぞれ約9割で差が 3 km/h・0.5° 以内でした。計算の確かめであり、測定そのものの正確さではありません。ベースの位置は計測台と写真から決めたもので、10 cm近くずれているかもしれません。";
 const rows=EV.map(e=>{const li=document.createElement("li"),b=document.createElement("button"),t=document.createElement("time"),n=document.createElement("span");n.textContent=e.name;t.textContent=fmt(e.row);b.append(n,t);
   if(e.row===C0){const s=document.createElement("small");s.textContent=D.kmh[C0].toFixed(0)+" km/h　軌道 "+sign(D.attack[C0])+"°　傾き "+sign(D.tilt[C0])+"°";b.append(s)}b.onclick=()=>{go(false);set(e.row)};li.append(b);$("#log").append(li);return[e,b]});
 function set(r){row=Math.min(T-1,Math.max(0,r));held=EV.find(e=>Math.abs(e.row-row)<.01)||null}
