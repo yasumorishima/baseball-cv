@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>3Dリプレイ</title>
-<meta name="claude:search" content="Interactive 3D replay of one baseball throw or swing made from a single video: a mannequin on a mound that can be rotated, played in slow motion and frozen at foot plant and release to read stride and trunk tilt. Motion analysis viewer.">
+<meta name="claude:search" content="Interactive 3D replay of one baseball throw or swing made from a single video: a wire-mesh body on a mound that can be rotated, played in slow motion and frozen at foot plant and release to read stride, elbow angle and timing. Motion analysis viewer.">
 <style>
 :root{--bg:#0c1720;--panel:#10202c;--line:#24394a;--ink:#eef4f7;--dim:#8fa5b3;--arm:#ff8a3d;--go:#4fd1a5}
 *{box-sizing:border-box}html,body{margin:0;height:100%}
@@ -24,12 +24,18 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--go);outline-off
 #log button.done{border-left-color:var(--go)}#log button.on{background:#234054}
 #log time{color:var(--dim);font-variant-numeric:tabular-nums}#log small{grid-column:1/-1;color:var(--dim);font-size:13px}
 .tag{position:absolute;left:0;top:0;padding:4px 9px;border-radius:5px;background:#081018e6;border:1px solid #ffffff40;font-weight:650;white-space:nowrap;pointer-events:none}
+#lead{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#lead line{stroke:#ff8a3d;stroke-width:1.5}#lead circle{fill:#ff8a3d}
+.tag.live{border-color:#ff8a3d;font-variant-numeric:tabular-nums}
+#hud{position:absolute;right:18px;top:16px;text-align:right;pointer-events:none;display:flex;flex-direction:column;gap:12px}
+#hud div{padding:7px 11px;border-radius:6px;background:#081018b3;opacity:0;transition:opacity .2s}#hud div.on{opacity:1}#hud b{display:block;font-size:42px;line-height:1.05;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#hud b i{font-style:normal;font-size:20px;margin-left:4px;letter-spacing:0}#hud span{font-size:13px;color:var(--go)}#hud small{display:block;font-size:12px;color:var(--dim)}
 .tag small{font-weight:400;color:var(--dim);margin-left:6px}
 #views{position:absolute;left:14px;top:14px;display:flex;gap:6px;flex-wrap:wrap;z-index:2}#views button,#speed button{padding:5px 11px;min-height:36px;font-size:14px}
 #speed{display:flex;gap:4px}p{margin:0;color:var(--dim);font-size:13px}
-@media(max-width:820px){html,body{height:auto}body{display:block;overflow:auto}#view{height:58vh}#side{border-left:0;border-top:1px solid var(--line);padding:16px}#bar{padding:10px 16px}}
+@media(max-width:820px){html,body{height:auto}body{display:block;overflow:auto}#view{height:58vh}#hud{top:62px;right:12px;gap:6px}#hud b{font-size:28px}#hud b i{font-size:15px}.tag.live small{display:none}#side{border-left:0;border-top:1px solid var(--line);padding:16px}#bar{padding:10px 16px}}
 </style></head><body>
-<div id="view"><div id="views"><button data-v="side">横</button><button data-v="front">正面</button><button data-v="back">後ろ</button><button data-v="top">上</button></div></div>
+<div id="view"><div id="views"><button data-v="side">横</button><button data-v="front">正面</button><button data-v="back">後ろ</button><button data-v="top">上</button></div><svg id="lead" aria-hidden="true"></svg>
+<div id="hud"><div id="hTime"><b></b><span></span><small></small></div><div id="hStride"><b></b><span></span><small></small></div></div></div>
 <div id="bar"><button id="play">再生</button><div id="track"><input id="seek" type="range" min="0" step="any" aria-label="時刻"></div><span id="now"></span>
 <div id="speed" role="group" aria-label="速さ"><button data-s="1">等速</button><button data-s="0.25">1/4</button><button data-s="0.1">1/10</button></div></div>
 <aside id="side"><h1 id="title"></h1>
@@ -66,7 +72,7 @@ if(D.pitch){ // the back foot is taken to be on the rubber; home plate 18.44 m a
   put(new THREE.CircleGeometry(2.74,72),0x9a6b4c,-.006,.3);put(new THREE.PlaneGeometry(.15,.61),0xf2f2ee,-.003,.05);
   const s=new THREE.Shape([[0,0],[-.216,.216],[-.432,.216],[-.432,-.216],[-.216,-.216]].map(q=>new THREE.Vector2(...q)));
   put(new THREE.ShapeGeometry(s),0xf2f2ee,-.003,18.49);put(new THREE.CircleGeometry(2,48),0x9a6b4c,-.007,18.3);}
-// ---------- mannequin (generic, not the person's shape) ----------
+// ---------- mannequin from the joints (only when the page has no body surface) ----------
 const body=new THREE.Group();scene.add(body);
 const mat=c=>new THREE.MeshStandardMaterial({color:lin(c),roughness:.62});
 const skin=mat(0xe6ecef),armM=mat(0xff8a3d),capM=mat(0x2f7f9e),torsoM=mat(0xd3dde2);torsoM.side=THREE.DoubleSide;
@@ -97,12 +103,25 @@ function torsoShape(){const p=tg.attributes.position,h=mid(11,12),s=mid(5,6),ax=
     if(r===0)p.setXYZ(R*S,c.x,c.y,c.z);if(r===R-1)p.setXYZ(R*S+1,c.x,c.y,c.z)}
   p.needsUpdate=true;tg.computeVertexNormals()}
 const Y=V(0,1,0);
-function drawBody(){body.visible=seen;if(!seen)return;
+function drawBody(){body.visible=seen&&!D.mesh;if(!body.visible)return;
   for(const[o,a,b]of cyl){const p=a(),q=b(),d=q.clone().sub(p);o.position.copy(p).addScaledVector(d,.5);o.scale.y=d.length();o.quaternion.setFromUnitVectors(Y,d.normalize())}
   for(const[o,a]of ball)o.position.copy(a());
   const side=J[3].clone().sub(J[4]).normalize(),fr=J[0].clone().sub(mid(3,4));fr.addScaledVector(side,-fr.dot(side)).normalize();
   const up=fr.clone().cross(side).normalize();fr.crossVectors(side,up);const M=new THREE.Matrix4().makeBasis(side,up,fr);
   head.quaternion.setFromRotationMatrix(M);hat.quaternion.copy(head.quaternion);hat.position.copy(headC()).addScaledVector(up,.02);torsoShape()}
+// ---------- wire-mesh body: an average body in the person's pose; positions are interpolated between the stored rows ----------
+let drawMesh=()=>{};
+if(D.mesh){const M=D.mesh,raw=Uint8Array.from(atob(M.xyz),c=>c.charCodeAt(0)),Q=new Int16Array(raw.buffer),N=Q.length/3/M.keys.length,g=new THREE.BufferGeometry(),pos=new Float32Array(3*N),col=new Float32Array(3*N),fill=new Float32Array(3*N);
+  const arm=new Set(M.arm),cs=[lin(0x8fd8f0),lin(0xffa25e)],fs=[lin(0x12303f),lin(0x4a2a17)];for(let i=0;i<N;i++){const k=+arm.has(i);cs[k].toArray(col,3*i);fs[k].toArray(fill,3*i)}
+  const P=new THREE.BufferAttribute(pos,3);g.setAttribute("position",P);g.setAttribute("color",new THREE.BufferAttribute(fill,3));g.setIndex(M.faces);
+  const solid=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1.5,polygonOffsetUnits:2}));
+  solid.castShadow=true;const E=new Map();for(let i=0;i<M.faces.length;i+=3)for(let k=0;k<3;k++){const a=M.faces[i+k],b=M.faces[i+(k+1)%3];E.set(Math.min(a,b)*N+Math.max(a,b),[a,b])}
+  const w=new THREE.BufferGeometry();w.setAttribute("position",P);w.setAttribute("color",new THREE.BufferAttribute(col,3));w.setIndex([...E.values()].flat());
+  const wire=new THREE.LineSegments(w,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.62}));
+  for(const o of[solid,wire]){o.frustumCulled=false;scene.add(o)}
+  drawMesh=r=>{const K=M.keys;solid.visible=wire.visible=seen&&r>=K[0]&&r<=K[K.length-1];if(!solid.visible)return;
+    let lo=0,hi=K.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(K[m]<=r)lo=m;else hi=m}
+    const f=Math.min(1,Math.max(0,(r-K[lo])/(K[hi]-K[lo]||1))),a=lo*3*N,b=hi*3*N;for(let i=0;i<3*N;i++)pos[i]=(Q[a+i]*(1-f)+Q[b+i]*f)/1000;P.needsUpdate=true;g.computeVertexNormals()}}
 // ---------- hand path ----------
 const wr=D.pitch?(D.arm==="left"?9:10):null,tail=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:lin(0xff8a3d),transparent:true,opacity:.55}));
 if(wr)scene.add(tail);
@@ -127,10 +146,26 @@ function measure(e){if(shown===e)return;shown=e;marks.children.forEach(o=>o.geom
   if(e.trunk!=null){const top=h.clone().add(V(0,s.distanceTo(h)*1.15,0));seg(h,top,0xffffff,.004);seg(h,h.clone().lerp(s,1.15),0x4fd1a5);
     tag(h.clone().lerp(s,1.15).lerp(top,.5),(D.pitch?"体の前への傾き ":"体の傾き ")+Math.round(e.trunk)+"°",D.pitch?"±11° 目安":"未検証",0,-1)}
   if(e.key==="plant"){const[b,f]=D.lead==="left"?[16,15]:[15,16],p=J[b].clone().setY(.02),q=J[f].clone().setY(.02);seg(p,q,0xffd166);
-    tag(p.lerp(q,.5),"歩幅 "+(e.stride_m!=null?e.stride_m.toFixed(2)+" m":"脚の長さの "+e.stride_leg+" 倍"),e.stride_m!=null?"±0.15 m 目安":"",0,1);
-    if(e.elbow!=null&&wr)tag(J[wr-2].clone(),"ひじの曲がり "+Math.round(e.elbow)+"°","±15° 目安",-1,0)}}
-function placeTags(){const w=box.clientWidth,h=box.clientHeight,used=[];for(const[e,p,dx,dy]of tags){const q=p.clone().project(cam),a=e.offsetWidth,b=e.offsetHeight;
-  const x=Math.min(Math.max((q.x+1)/2*w-a/2+dx*(a/2+18),6),w-a-6);let y=Math.min(Math.max((1-q.y)/2*h-b/2+dy*(b/2+14),58),h-b-6);
+    tag(p.lerp(q,.5),"歩幅 "+(e.stride_m!=null?e.stride_m.toFixed(2)+" m":"脚の長さの "+e.stride_leg+" 倍"),e.stride_m!=null?D.pitch?"±0.15 m 目安":"未検証":"",0,1);
+    }}
+// ---------- elbow angle beside the arm while it moves, with a line to the joint; big numbers for the time since the landing and the stride ----------
+const live=document.createElement("div"),svg=$("#lead"),NS="http://www.w3.org/2000/svg",ln=document.createElementNS(NS,"line"),dot=document.createElementNS(NS,"circle");
+live.className="tag live";live.hidden=true;box.append(live);svg.append(ln,dot);dot.setAttribute("r",4);
+const hudEl=$("#hud"),room=(w,y,b)=>hudEl.querySelector(".on")&&y<hudEl.offsetTop+hudEl.offsetHeight+6?hudEl.offsetLeft-8:w-6; // right end free for a tag at height y
+let liveSide=0,liveAt=null,jump=true; // the tag changes sides only when the elbow is clearly past the hips, and glides there
+const at=(q,r)=>{const v=q?q.deg[Math.round(r)]:null;return v==null?null:v};
+function liveTag(r,used){const v=at(D.angles&&D.angles.elbow,r),on=v!==null&&seen;live.hidden=!on;svg.style.display=on?"":"none";if(!on){jump=true;return}
+  if(live.dataset.v!==String(v)){live.dataset.v=v;live.textContent="ひじ "+v+"°";const s=document.createElement("small");s.textContent="±"+D.angles.elbow.err+"° 目安";live.append(s)}
+  const w=box.clientWidth,h=box.clientHeight,p=J[wr-2].clone().project(cam),c=mid(11,12).project(cam),x=(p.x+1)/2*w,y=(1-p.y)/2*h,mx=(c.x+1)/2*w,s=Math.abs(x-mx)>40||!liveSide?(liveSide=x<mx?-1:1):liveSide,a=live.offsetWidth,b=live.offsetHeight,g=Math.min(70,w*.08);
+  const Y=Math.min(Math.max(y-34-b/2,58),h-b-6),X=Math.max(6,Math.min(x+(s<0?-g-a:g),room(w,Y)-a));if(!liveAt||jump)liveAt=[X,Y];else{liveAt[0]+=(X-liveAt[0])*.18;liveAt[1]+=(Y-liveAt[1])*.3}jump=false;const[lx,ly]=liveAt;
+  live.style.transform=`translate(${lx}px,${ly}px)`;used.push([lx,ly,a]);
+  ln.setAttribute("x1",x);ln.setAttribute("y1",y);ln.setAttribute("x2",Math.min(Math.max(x,lx),lx+a));ln.setAttribute("y2",Math.min(Math.max(y,ly),ly+b));dot.setAttribute("cx",x);dot.setAttribute("cy",y)}
+function big(id,on,n,u,t,s){const e=$(id);e.classList.toggle("on",on);if(!on)return;const b=e.children[0],k=n+u+t+s;if(e.dataset.k===k)return;e.dataset.k=k;b.textContent=n;const i=document.createElement("i");i.textContent=u;b.append(i);e.children[1].textContent=t;e.children[2].textContent=s}
+const pl=D.events.find(e=>e.key==="plant");
+function hud(r){const L=D.landing,on=r>=pl.row-.01,done=r>=end-.01;if(L)big("#hTime",on,(done?L.s:Math.max(0,(r-pl.row)/D.fps)).toFixed(2),"秒",done?"着地からリリースまで":"着地から","±"+L.err.toFixed(2)+" 秒 目安");
+  if(pl.stride_m!=null)big("#hStride",on,pl.stride_m.toFixed(2),"m","歩幅",D.pitch?"±0.15 m 目安":"未検証");else big("#hStride",on,pl.stride_leg.toFixed(2),"倍","歩幅（脚の長さの）","")}
+function placeTags(r){const w=box.clientWidth,h=box.clientHeight,used=[];liveTag(r,used);for(const[e,p,dx,dy]of tags){const q=p.clone().project(cam),a=e.offsetWidth,b=e.offsetHeight;
+  let y=Math.min(Math.max((1-q.y)/2*h-b/2+dy*(b/2+14),58),h-b-6);const x=Math.max(6,Math.min((q.x+1)/2*w-a/2+dx*(a/2+18),room(w,y)-a));
   for(const u of used)if(x<u[0]+u[2]&&x+a>u[0]&&y<u[1]+b+4&&y+b+4>u[1])y=u[1]-b-6>=52?u[1]-b-6:u[1]+b+6;used.push([x,y,a]);e.style.transform=`translate(${x}px,${y}px)`}}
 // ---------- orbit ----------
 const C=V(.45,.85,0),view={side:[Math.PI/2,.12],front:[0,.12],back:[Math.PI,.16],top:[Math.PI/2,1.45]};let az=1.05,el=.16,dist=5,goal=null;
@@ -145,15 +180,21 @@ box.addEventListener("wheel",e=>{e.preventDefault();dist=Math.min(14,Math.max(2,
 document.querySelectorAll("#views button").forEach(b=>b.onclick=()=>goal=view[b.dataset.v]);
 // ---------- 2D panel ----------
 const c2=$("#cam"),x2=c2.getContext("2d"),E2=[[5,7],[7,9],[6,8],[8,10],[5,6],[11,12],[5,11],[6,12],[11,13],[13,15],[12,14],[14,16],[0,5],[0,6]];
-c2.width=620;c2.height=Math.round(620*D.size[1]/D.size[0]);
-function draw2(r){const a=D.keypoints[Math.round(r)],k=620/D.size[0];x2.clearRect(0,0,c2.width,c2.height);x2.lineWidth=5;x2.lineCap="round";
+// the panel shows the part of the picture where the person moves
+const bx=[Infinity,Infinity,-Infinity,-Infinity];for(const a of D.keypoints)for(let j=0;j<17;j++)if(a[2*j]!==null){bx[0]=Math.min(bx[0],a[2*j]);bx[1]=Math.min(bx[1],a[2*j+1]);bx[2]=Math.max(bx[2],a[2*j]);bx[3]=Math.max(bx[3],a[2*j+1])}
+const bw=Math.max(bx[2]-bx[0],1),bh=Math.max(bx[3]-bx[1],1),k2=Math.min(500/bw,400/bh),o2=[310-(bx[0]+bw/2)*k2,30-bx[1]*k2];c2.width=620;c2.height=Math.round(bh*k2+60);
+function draw2(r){const a=D.keypoints[Math.round(r)].map((v,i)=>v===null?null:v*k2+o2[i%2]);x2.clearRect(0,0,c2.width,c2.height);x2.lineWidth=5;x2.lineCap="round";
   for(const[p,q]of E2){if(a[2*p]===null||a[2*q]===null)continue;const red=D.arm&&((D.arm==="left"?[5,7,9]:[6,8,10]).includes(p)&&(D.arm==="left"?[7,9]:[8,10]).includes(q));
-    x2.strokeStyle=red?"#ff8a3d":"#a9c1cd";x2.beginPath();x2.moveTo(a[2*p]*k,a[2*p+1]*k);x2.lineTo(a[2*q]*k,a[2*q+1]*k);x2.stroke()}}
+    x2.strokeStyle=red?"#ff8a3d":"#a9c1cd";x2.beginPath();x2.moveTo(a[2*p],a[2*p+1]);x2.lineTo(a[2*q],a[2*q+1]);x2.stroke()}
+  const v=at(D.angles&&D.angles.knee,r),j=D.lead==="left"?13:14;if(v===null||a[2*j]===null)return;const t="前のひざ "+v+"°",x=a[2*j],y=a[2*j+1],s=a[22]!==null&&a[24]!==null&&x>(a[22]+a[24])/2?1:-1;x2.font="600 26px system-ui,sans-serif";
+  const w=x2.measureText(t).width+20,X=Math.max(4,Math.min(c2.width-w-4,s>0?x+40:x-40-w)),Y=Math.max(24,Math.min(c2.height-24,y-50));x2.strokeStyle=x2.fillStyle="#4fd1a5";x2.lineWidth=2;x2.beginPath();x2.moveTo(x,y);x2.lineTo(X>x?X:X+w,Y);x2.stroke();
+  x2.beginPath();x2.arc(x,y,6,0,7);x2.fill();x2.fillStyle="#081018e6";x2.fillRect(X,Y-20,w,40);x2.strokeRect(X,Y-20,w,40);x2.fillStyle="#eef4f7";x2.textBaseline="middle";x2.fillText(t,X+10,Y+1)}
 // ---------- controls ----------
 let row=0,playing=false,speed=.25,hold=0,held=null,last=0;const seek=$("#seek");seek.max=T-1;
 const end=D.events.find(e=>e.key==="end").row,sec=r=>((r-end)/D.fps);const fmt=s=>(s<-.0005?"−":s>.0005?"+":"")+Math.abs(s).toFixed(2)+" 秒";
 $("#title").textContent=D.title;document.title=D.title;$("#credit").textContent=D.credit;
-$("#note").textContent="時刻は"+(D.pitch?"リリース":"インパクト")+"を0秒とした目安です。人形は関節の位置から描いた共通の形で、本人の体つきではありません。"+(D.pitch?"軸足がプレートにある前提で置いています。"+(D.ball?"ボールはカメラに写った所まで描き、その先は描いていません（向きは8度ほどずれることがあります）。球速は合わなかったので出しません。ホームベースは球の向きに置いています。":D.ball_seen?"ボールは写りましたが、飛ぶ向きを1台では決められないので描いていません。":"ボールは追跡していません。"):"打者の3Dの角度は、正解と比べた検証をしていません。")
+$("#note").textContent="時刻は"+(D.pitch?"リリース":"インパクト")+"を0秒とした目安です。"+(D.mesh?"体の表面は平均的な体形で、本人の肉づきや顔ではありません（骨の長さは動画からの推定）。":"人形は関節の位置から描いた共通の形で、本人の体つきではありません。")+(D.angles&&D.angles.knee?"前のひざの角度は、横から撮った2Dの骨格から出しています（±"+D.angles.knee.err+"° 目安）。":"")+"3Dの体のひざは20度以上ずれることがあります。"
+ +(D.angles?"ひじの角度は±"+D.angles.elbow.err+"°が目安で、特にずれやすいリリース前後の0.05秒は出していません。":"")+(D.landing?"着地は早めに出やすいので、着地からリリースまでの時間は長めに出ることがあります。":"")+(D.pitch?"軸足がプレートにある前提で置いています。"+(D.ball?"ボールはカメラに写った所まで描き、その先は描いていません（向きは8度ほどずれることがあります）。球速は合わなかったので出しません。ホームベースは球の向きに置いています。":D.ball_seen?"ボールは写りましたが、飛ぶ向きを1台では決められないので描いていません。":"ボールは追跡していません。"):"打者の3Dの角度は、正解と比べた検証をしていません。")
  +(D.tilt===null?"カメラの傾きが未入力なので、体の傾きは出していません。":"")+(D.height_m?"":"身長が未入力なので、大きさは実際より約1割小さめです。");
 const rows=D.events.map(e=>{const li=document.createElement("li"),b=document.createElement("button"),t=document.createElement("time"),n=document.createElement("span");n.textContent=e.name;t.textContent=fmt(sec(e.row));b.append(n,t);
   const m=[];if(e.stride_m!=null)m.push("歩幅 "+e.stride_m.toFixed(2)+" m");else if(e.stride_leg)m.push("歩幅 脚の長さの"+e.stride_leg+"倍");if(e.trunk!=null)m.push("体の傾き "+Math.round(e.trunk)+"°");if(e.elbow!=null)m.push("ひじ "+Math.round(e.elbow)+"°");
@@ -168,12 +209,12 @@ addEventListener("keydown",e=>{if(e.target.tagName==="BUTTON"&&e.key===" ")retur
   if(e.target!==seek&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){go(false);set(Math.round(row)+(e.key==="ArrowRight"?1:-1))}});
 function step(dt){if(!playing)return;if(hold>0){hold-=dt;return}const n=row+dt*D.fps*speed,e=D.events.find(e=>e.row>row+1e-6&&e.row<=n);
   if(e){row=e.row;held=e;hold=1.6}else{row=n;held=null}if(row>=T-1){row=T-1;go(false)}}
-function render(){pose(row);drawBody();drawTail(row);drawBall(row);measure(held);if(goal){const w=Math.atan2(Math.sin(goal[0]-az),Math.cos(goal[0]-az));az+=w*.14;el+=(goal[1]-el)*.14;if(Math.abs(w)+Math.abs(goal[1]-el)<.003)goal=null}
-  camera();ren.render(scene,cam);placeTags();draw2(row);seek.value=row;$("#now").textContent=fmt(sec(row));
+function render(){pose(row);drawBody();drawMesh(row);hud(row);drawTail(row);drawBall(row);measure(held);if(goal){const w=Math.atan2(Math.sin(goal[0]-az),Math.cos(goal[0]-az));az+=w*.14;el+=(goal[1]-el)*.14;if(Math.abs(w)+Math.abs(goal[1]-el)<.003)goal=null}
+  camera();ren.render(scene,cam);placeTags(row);draw2(row);seek.value=row;$("#now").textContent=fmt(sec(row));
   for(const[e,b]of rows){b.classList.toggle("done",row>=e.row-.01);b.classList.toggle("on",held===e)}}
 function size(){ren.setSize(box.clientWidth,box.clientHeight);cam.aspect=box.clientWidth/box.clientHeight;cam.updateProjectionMatrix()}
 new ResizeObserver(size).observe(box);size();
-window.replay={set:(r,a,e)=>{go(false);set(r);if(a!==undefined){az=a;el=e;goal=null}render()},events:D.events,rows:T};
+window.replay={set:(r,a,e)=>{go(false);set(r);jump=true;liveSide=0;if(a!==undefined){az=a;el=e;goal=null}render()},events:D.events,rows:T};
 if(!location.hash.includes("still")){go(!matchMedia("(prefers-reduced-motion:reduce)").matches);set(Math.max(0,D.events[0].row-.35*D.fps));held=null;
   requestAnimationFrame(function f(t){step(Math.min(.05,(t-last)/1000||0));last=t;render();requestAnimationFrame(f)})}
 </script></body></html>

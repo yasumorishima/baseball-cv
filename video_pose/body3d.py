@@ -65,6 +65,10 @@ class Body3D:
 
     def __call__(self, bgr, box):
         """(N_JOINTS, 3) joints in metres, camera axes."""
+        return self.solve(bgr, box)[0]
+
+    def solve(self, bgr, box):
+        """Joints as above, and the pose that mesh3d.py needs to draw a body surface: 204 body-model parameters + place (m)."""
         rgb = bgr[..., ::-1].copy()
         h, w = rgb.shape[:2]
         box = np.asarray(box, float)
@@ -76,19 +80,23 @@ class Body3D:
         x = self.body.run(["joints_3d"], {"mhr_params": p, "shape_params": s})[0][0] + t[0]
         out = np.full((N_JOINTS, 3), np.nan)
         out[list(MODEL_TO_COCO.values())] = x[list(MODEL_TO_COCO)]
-        return out
+        return out, np.r_[p[0], t[0]]
 
 
-def estimate(images, boxes, workers=None, model=None):
-    """images: iterable of BGR frames; boxes: one box per frame, None where the person is not seen. -> (T, N_JOINTS, 3)."""
+def estimate(images, boxes, workers=None, model=None, pose=None):
+    """images: iterable of BGR frames; boxes: one box per frame, None where the person is not seen. -> (T, N_JOINTS, 3).
+    pose: an array (T, 207) to be filled with Body3D.solve's second value."""
     from concurrent.futures import ThreadPoolExecutor
     model = model or Body3D()
     workers = workers or os.cpu_count() or 1
     out, batch = np.full((len(boxes), N_JOINTS, 3), np.nan), []
     with ThreadPoolExecutor(workers) as ex:
         def flush():  # a few frames at a time, so that a long clip is never held in memory
-            for i, r in ex.map(lambda b: (b[0], model(b[1], b[2])), batch):
-                out[i] = r
+            for i, r in ex.map(lambda b: (b[0], model(b[1], b[2]) if pose is None else model.solve(b[1], b[2])), batch):
+                if pose is None:
+                    out[i] = r
+                else:
+                    out[i], pose[i] = r
             batch.clear()
         for i, (img, box) in enumerate(zip(images, boxes)):
             if box is not None:

@@ -1,9 +1,10 @@
-"""One clip -> an interactive 3D replay page (replay.html): a mannequin on the ground, an event log, freeze-and-measure.
+"""One clip -> an interactive 3D replay page (replay.html): a wire-mesh body on the ground, an event log, freeze-and-measure.
 
-Input is the output folder of `video_pose.py --body3d`. The page holds joint positions only (no pixel of the video) and
-draws a generic mannequin, not the person's shape. It is one self-contained file (three.js r128, MIT, is built in).
-Shown measurements are only those that held up against the 8-camera reference (README, "3D replay"): stride, trunk tilt, elbow at
-foot plant. Hip speed, hand height, hand speed and ball speed did not and are left out. With `video_pose.py --ball` the ball is drawn
+Input is the output folder of `video_pose.py --body3d`. The page holds joint and body-surface positions only (no pixel of the
+video); the surface is an average body in the person's pose, not the person's shape (mesh3d.py). A body3d.npz made before 2026-12-24 has no
+pose: then a mannequin is drawn from the joints. It is one self-contained file (three.js r128, MIT, is built in).
+Shown measurements are only those that held up against the 8-camera reference (README, "3D replay"): stride, trunk tilt, elbow (not around
+the release), from the glove side the front knee (2D), from both sides the time from foot plant to release. Hip speed, hand height, hand speed and ball speed did not and are left out. With `video_pose.py --ball` the ball is drawn
 as far as the camera saw it (direction within 8 deg on the 8-camera throw).
 
 usage: python video_pose/replay3d.py data/private/my_pitch --height 178      -> data/private/my_pitch/replay.html
@@ -17,11 +18,19 @@ import numpy as np
 
 import ball
 import body3d
+import mesh3d
 import video_pose as vp
 import world3d
 
 THREE_URL = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
 THREE_SHA256 = "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2"
+ELBOW_ERR = 25                  # deg, largest RMSE of the 3D elbow over cameras and settings (10-25, body3d_obp_validation.json)
+ELBOW_SPAN = (-0.49, 0.34)      # s around the release: the part of the throw that was checked
+ELBOW_BLIND = 0.05              # s around the release left out: single values were up to 44 deg off there
+KNEE_ERR = 14                   # deg, largest RMSE of the 2D front knee from the glove side (4-14)
+LANDING_ERR = {"side-arm": 0.12, "side-glove": 0.08}  # s, 90 % of 211 motion-capture pitches within 0.12 / 0.07 (foot plant, mostly early)
+WRIST_ERR = 0.04                # s more when the release is taken from the wrist and not from the ball
+MESH_FPS = 100                  # surface positions kept per second; the page interpolates
 TEMPLATE = Path(__file__).with_name("replay3d.html")
 
 
@@ -36,8 +45,14 @@ def three_js(cache=Path.home() / ".cache" / "video_pose"):
     return f.read_text(encoding="utf-8")
 
 
-def smooth(X, fps):
+def smooth(X, fps, whole=False):
+    """Low-pass every coordinate. whole: a body surface, seen or not seen as a whole; the filter is linear, so it is applied as one matrix."""
     Y = np.array(X, float)
+    if whole and (seen := np.isfinite(Y).all((1, 2))).any():
+        unit = np.eye(len(Y))
+        unit[~seen] = np.nan
+        M = np.stack([vp.lowpass(c, fps) for c in unit[:, seen].T], 1)
+        return np.einsum("ij,jkl->ikl", M, Y[seen], optimize=True)
     for j in range(Y.shape[1]):
         for d in range(Y.shape[2]):
             Y[:, j, d] = vp.lowpass(Y[:, j, d], fps)
@@ -48,6 +63,38 @@ def leg_lift(W, lead, plant):
     """Row where the front knee is highest before the foot plant."""
     y = W[:plant + 1, 13 if lead == "left" else 14, 1]
     return int(np.nanargmax(y)) if np.isfinite(y).any() else None
+
+
+def shown_angles(J, K, fps, arm, lead, end, view):
+    """Angles written beside the body while it moves, degrees per row, None where the checks do not cover them.
+    elbow: throwing arm, 3D. knee: front leg, 2D, only from the glove side (4-14 deg off, 3D 18-24); from
+    the throwing-arm side the 2D knee was 20 deg off and the 3D one 8, on one development camera, so neither is shown."""
+    t = (np.arange(len(J)) - end) / fps
+    e = body3d.angles3d(J, np.array([0.0, -1, 0]))[f"elbow_flexion_3d_{arm}"].copy()
+    e[(t < ELBOW_SPAN[0]) | (t > ELBOW_SPAN[1]) | (np.abs(t) <= ELBOW_BLIND)] = np.nan
+    whole = lambda x: [None if not np.isfinite(v) else round(float(v)) for v in x]
+    out = {"elbow": {"deg": whole(e), "err": ELBOW_ERR}, "knee": None}
+    if view == "side-glove":
+        k = vp.angles(K)[f"knee_flexion_{lead}"].copy()
+        k[(t < ELBOW_SPAN[0]) | (t > ELBOW_SPAN[1])] = np.nan
+        out["knee"] = {"deg": whole(k), "err": KNEE_ERR}
+    return out
+
+
+def settle(W, V, lead, plant, fps):
+    """For the picture only: vertical moves that keep the feet on the ground. to_world changes the standing foot at the plant with both
+    feet at one height; with an unknown camera tilt the body then jumps (11 cm on the iPhone clip), so that step is spread over
+    the 0.25 s before. After that a row whose lowest point is under the ground is lifted, smoothly."""
+    n, ramp = len(W), max(2, round(0.25 * fps))
+    step = W[plant, 16 if lead == "left" else 15, 1] - world3d.ANKLE_HEIGHT
+    s = np.clip((np.arange(n) - plant + ramp) / ramp, 0, 1)
+    dy = np.where(np.arange(n) < plant, step * s * s * (3 - 2 * s), 0.0)
+    low = (V if V.shape[1] else W[:, 15:] - [0, 0.04, 0])[..., 1].min(1) + dy
+    need, h = np.where(np.isfinite(low), np.maximum(0, -low), 0), max(1, round(0.06 * fps))
+    top = np.array([need[max(0, i - h):i + h + 1].max() for i in range(n)])  # widest need nearby, then its running mean: never below the need
+    pad = np.pad(top, h, "edge")
+    dy = dy + np.array([pad[i:i + 2 * h + 1].mean() for i in range(n)])
+    return W + np.stack([0 * dy, dy, 0 * dy], 1)[:, None], V + np.stack([0 * dy, dy, 0 * dy], 1)[:, None]
 
 
 def ball_path(b, J, W, scale, up, summary):
@@ -64,17 +111,21 @@ def ball_path(b, J, W, scale, up, summary):
     return {"start": r(start), "velocity": r(A @ f["velocity"]), "release": round(float(b["release"]), 2), "last": int(b["rows"][-1])}
 
 
-def build(J, up, K, summary, height_m=None, title="", flown=None):
-    """Everything the page needs, as plain lists. J: (T, 23, 3) unsmoothed camera joints, K: (T, 17, 2) image keypoints."""
+def build(J, up, K, summary, height_m=None, title="", flown=None, surface=None, pose=None):
+    """Everything the page needs, as plain lists. J: (T, 23, 3) unsmoothed camera joints, K: (T, 17, 2) image keypoints.
+    surface: mesh3d.Surface, pose: (T, 207) for the wire-mesh body."""
     fps, ev, lead, pitch = summary["fps"], summary["events"], summary["lead_leg"], summary["mode"] == "pitch"
     plant, end = ev.get("foot_plant"), ev.get("release_or_contact")
     if plant is None or end is None or plant >= end:
         raise SystemExit("needs a foot plant followed by a release / contact in summary.json")
-    J = smooth(J, fps)
-    W, scale = world3d.to_world(J, np.asarray(up, float), lead, plant, end, height_m)
+    J, n = smooth(J, fps), J.shape[1]
+    V = J if surface is None else np.concatenate([J, smooth(surface(pose), fps, whole=True)], 1)  # the surface gets the joints' own treatment
+    W, scale = world3d.to_world(V, np.asarray(up, float), lead, plant, end, height_m)
     if W is None or not np.isfinite(W[[plant, end]]).all():
         raise SystemExit("the feet were not seen; no direction toward the target")
+    W, V = W[:, :n], W[:, n:]
     m, at = world3d.measures(W, fps, lead, plant, end), summary["at_events"]
+    W, V = settle(W, V, lead, plant, fps)
     arm = summary["active_arm"] if pitch else None
     events = [{"key": "plant", "row": plant, "name": "前の足が着く"},
               {"key": "end", "row": end, "name": ("リリース（ボールから）" if flown is not None else "リリース（手の速さから推定）") if pitch else "インパクト（手の速さから推定）"}]
@@ -88,11 +139,18 @@ def build(J, up, K, summary, height_m=None, title="", flown=None):
             e["stride_m"] = round(m["stride_m"], 3) if height_m else None
             e["stride_leg"] = round(m["stride_m"] / m["leg_m"], 2)
             e["elbow"] = a.get(f"elbow_flexion_3d_{arm}") if arm else None
+    K = smooth(K, fps)
+    angles = shown_angles(J, K, fps, arm, lead, end, summary.get("view")) if pitch else None
+    landing = {"s": round((end - plant) / fps, 2), "err": round(LANDING_ERR[summary["view"]] + (0 if flown is not None else WRIST_ERR), 2)} \
+        if pitch and summary.get("view") in LANDING_ERR else None
+    mesh = None if surface is None else mesh3d.pack(V, [e["row"] for e in events], max(1, round(fps / MESH_FPS)))
+    if mesh:
+        mesh |= {"faces": surface.faces.ravel().tolist(), "arm": np.flatnonzero(surface.arm).tolist()}
     r = lambda X, n: [[None if not np.isfinite(v) else round(float(v), n) for v in x.ravel()] for x in X]
     return {"title": title, "pitch": pitch, "arm": arm, "lead": lead, "fps": fps, "size": summary["size"], "events": events,
             "tilt": summary["body3d"]["camera_tilt_deg"], "height_m": height_m, "scale": round(scale, 3),
             "ball": None if flown is None else ball_path(flown, J, W, scale, np.asarray(up, float), summary), "ball_seen": flown is not None,
-            "joints": r(W, 3), "keypoints": r(smooth(K, fps), 0)}
+            "joints": r(W, 3), "keypoints": r(K, 0), "angles": angles, "landing": landing, "mesh": mesh}
 
 
 def page(data, credit=""):
@@ -118,9 +176,14 @@ def main():
     if b["joints"].shape[1] != 23:
         raise SystemExit("body3d.npz has no head and feet (made by an older version): run video_pose.py --body3d again")
     K = np.where(k["scores"][..., None] >= vp.SCORE_MIN, k["keypoints"], np.nan)
-    data = build(b["joints"], b["up"], K, json.loads((a.folder / "summary.json").read_text(encoding="utf-8")),
+    summary = json.loads((a.folder / "summary.json").read_text(encoding="utf-8"))
+    pose = b["pose"] if "pose" in b.files else None
+    data = build(b["joints"], b["up"], K, summary,
                  None if a.height is None else a.height / 100, a.title or a.folder.name,
-                 np.load(a.folder / "ball.npz") if (a.folder / "ball.npz").exists() else None)
+                 np.load(a.folder / "ball.npz") if (a.folder / "ball.npz").exists() else None,
+                 None if pose is None else mesh3d.Surface(summary["active_arm"] if summary["mode"] == "pitch" else None), pose)
+    if pose is None:
+        print("body3d.npz has no pose (made before 2026-12-24): a mannequin is drawn; run video_pose.py --body3d again for the wire mesh")
     out = a.out or a.folder / "replay.html"
     out.write_text(page(data, a.credit), encoding="utf-8")
     print("written:", out, f"({out.stat().st_size / 1e6:.1f} MB)")

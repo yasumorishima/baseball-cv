@@ -1,4 +1,5 @@
 """Known-answer tests for world3d.py and replay3d.py (no model, no video, no download)."""
+import base64
 import json
 import re
 import sys
@@ -9,6 +10,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "video_pose"))
 import body3d as b3  # noqa: E402
+import mesh3d as m3  # noqa: E402
 import replay3d as rp  # noqa: E402
 import world3d as w3  # noqa: E402
 
@@ -104,3 +106,98 @@ def test_build_refuses_a_clip_without_a_foot_plant():
     s["events"]["foot_plant"] = None
     with pytest.raises(SystemExit):
         rp.build(throw(b3.up_vector(), np.array([1.0, 0, 0])), b3.up_vector(), np.zeros((T, 17, 2)), s)
+
+
+# ---------------- wire-mesh body, live angles, landing-to-release time (2026-12-24) ----------------
+def ball_mesh(n=24):
+    """Closed triangle mesh of a unit sphere."""
+    a, b = np.meshgrid(np.linspace(0, np.pi, n)[1:-1], np.arange(n) * 2 * np.pi / n, indexing="ij")
+    v = np.vstack([np.stack([np.sin(a) * np.cos(b), np.cos(a), np.sin(a) * np.sin(b)], -1).reshape(-1, 3), [[0, 1, 0], [0, -1, 0]]])
+    f, r = [], n - 2
+    for i in range(r - 1):
+        for k in range(n):
+            p, q = i * n + k, i * n + (k + 1) % n
+            f += [[p, q, p + n], [q, q + n, p + n]]
+    for k in range(n):
+        f += [[r * n, (k + 1) % n, k], [r * n + 1, (r - 1) * n + k, (r - 1) * n + (k + 1) % n]]
+    return v, np.array(f)
+
+
+def test_coarse_net_is_even_and_closed():
+    v, f = ball_mesh(40)
+    rows, t = m3.coarse(v, f, None, 150)
+    assert len(rows) == 150 == len(set(rows)) and set(t.ravel()) == set(range(150))
+    e = np.sort(np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]), 1)
+    u, n = np.unique(e, axis=0, return_counts=True)
+    assert (n == 2).all() and 150 - len(u) + len(t) == 2  # closed, sphere-like
+    length = np.linalg.norm(v[rows][u[:, 0]] - v[rows][u[:, 1]], axis=1)
+    assert length.max() < 3.5 * length.min()
+
+
+def test_part_of_picks_the_arm():
+    J = np.array([[0.0, 0, 0], [1, 0, 0], [0, 1, 0]])
+    assert m3.part_of(np.array([[0.9, 0.1, 0], [0.1, 0.8, 0]]), J, [(0, 1), (0, 2)], [(0, 1)]).tolist() == [True, False]
+
+
+def test_surface_gets_the_same_filter_as_the_joints_also_with_a_gap():
+    X = np.random.default_rng(1).normal(size=(40, 30, 3)).cumsum(0)
+    X[:3], X[20:22] = np.nan, np.nan
+    each = np.stack([rp.smooth(X[:, j:j + 1], 120.0)[:, 0] for j in range(30)], 1)
+    assert np.allclose(rp.smooth(X, 120.0, whole=True), each, atol=1e-9, equal_nan=True) and np.isnan(each[21]).all()
+
+
+class FakeSurface:
+    faces, arm = np.array([[0, 1, 2]]), np.array([False, True, False])
+
+    def __call__(self, pose):
+        return pose
+
+
+def test_page_mesh_is_on_the_body_and_keeps_the_event_rows():
+    up = b3.up_vector()
+    J, s = throw(up, np.array([1.0, 0, 0]), drift=0.2), summary()
+    s["fps"] = 400.0
+    J[:2] = np.nan
+    D = rp.build(J, up, np.zeros((T, 17, 2)), s, 1.8, "", None, FakeSurface(), J[:, [9, 16, 0]])
+    M = D["mesh"]
+    assert {PLANT, END, 2, T - 1} <= set(M["keys"]) and M["keys"][:3] == [2, 6, 10] and M["arm"] == [1]
+    xyz = np.frombuffer(base64.b64decode(M["xyz"]), "<i2").reshape(len(M["keys"]), 3, 3) / 1000
+    W = np.array([D["joints"][k] for k in M["keys"]]).reshape(-1, 23, 3)
+    assert np.abs(xyz - W[:, [9, 16, 0]]).max() < 0.0011
+
+
+def test_one_unseen_joint_does_not_blank_the_others():
+    K = np.random.default_rng(2).normal(size=(30, 17, 2))
+    K[10:13, 0] = np.nan
+    assert np.isfinite(rp.smooth(K, 30.0)[:, 1:]).all()
+
+
+def test_body_does_not_jump_at_the_plant_or_sink():
+    up = b3.up_vector(12)  # tilt not told to the page: the feet end up at different heights
+    J, s = throw(up, np.cross(up, [1.0, 0, 0])), summary()
+    s["fps"] = 60.0
+    W, _ = w3.to_world(rp.smooth(J, 60.0), b3.up_vector(), "right", PLANT, END)
+    S, _ = rp.settle(W, W[:, :0], "right", PLANT, 60.0)
+    hip = lambda X: np.abs(np.diff(X[:, 11, 1])).max()
+    assert hip(W) > 0.1 and hip(S) < 0.045 and (S[:, 15:, 1] >= 0.04 - 1e-9).all()
+    assert np.allclose(S[..., [0, 2]], W[..., [0, 2]])
+
+
+@pytest.mark.parametrize("fps", [30.0, 60.0])
+def test_angles_are_shown_only_where_they_were_checked(fps):
+    J, K = throw(b3.up_vector(), np.array([1.0, 0, 0])), np.random.default_rng(0).normal(size=(T, 17, 2))
+    J[:, 9] = J[:, 7] + [0, 0.3, 0]
+    J[:, 7] = J[:, 5] + [0.3, 0, 0]
+    a = rp.shown_angles(J, K, fps, "left", "right", END, "side-glove")
+    e = a["elbow"]["deg"]
+    assert e[END] is None and e[END - 5] is not None
+    assert e[END - int(0.5 * fps) - 1] is None and a["knee"]["deg"][END] is not None
+    for view in ("side-arm", "behind", "home45-arm", None):
+        assert rp.shown_angles(J, K, fps, "left", "right", END, view)["knee"] is None
+
+
+def test_landing_to_release_time_only_from_the_side():
+    J, K, s = throw(b3.up_vector(), np.array([1.0, 0, 0])), np.zeros((T, 17, 2)), summary()
+    assert rp.build(J, b3.up_vector(), K, s)["landing"] is None
+    s["view"] = "side-glove"
+    assert rp.build(J, b3.up_vector(), K, s)["landing"] == {"s": 0.5, "err": 0.12}

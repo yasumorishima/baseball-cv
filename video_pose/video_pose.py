@@ -518,10 +518,11 @@ def detect(video, pick, start_s, end_s, bat=False, pose_mode="balanced", track="
 
 
 def add_body3d(video, first, boxes, fps, A, info, mode, tilt=None):
-    """Second pass over the clip with the 3D model. Adds its angles to A; returns the smoothed joints and the vertical."""
+    """Second pass over the clip with the 3D model. Adds its angles to A; returns the raw and smoothed joints, the vertical and the raw pose."""
     import cv2
     cap = cv2.VideoCapture(str(video))
-    raw = body3d.estimate(read_frames(cap, first, first + len(boxes) - 1), boxes)
+    pose = np.full((len(boxes), 207), np.nan, np.float32)
+    raw = body3d.estimate(read_frames(cap, first, first + len(boxes) - 1), boxes, pose=pose)
     cap.release()
     J = raw.copy()
     for j in range(raw.shape[1]):
@@ -529,13 +530,13 @@ def add_body3d(video, first, boxes, fps, A, info, mode, tilt=None):
             J[:, j, d] = lowpass(raw[:, j, d], fps)
     up = body3d.up_vector(tilt or 0.0)
     A.update(body3d.angles3d(J, up, *((info["active_arm"], info["events"]["release_or_contact"]) if mode == "pitch" else ())))
-    return raw, J, up
+    return raw, J, up, pose
 
 
 def body3d_warnings(mode, tilt):
     w = ["3D angles: tested on one real throw (8 cameras) only; elbow still off by 10-25 deg, and at release (where it "
          "straightens fast) a 30 fps clip gives no usable value. "
-         "Knee: use the 2D value from a side view."]
+         "Knee: use the 2D value from the glove side; from the throwing-arm side it was 20 deg off."]
     if tilt is None:
         w.append("no --tilt given: the 3D trunk angles assume a level camera and are off by up to the camera's tilt.")
     if mode == "bat":
@@ -696,8 +697,8 @@ def main():
     Kf, A, info = analyse(K, S, fps, a.mode, a.view)
     flown = add_ball(a.input, first, Kf, fps, info) if a.ball else None
     if a.body3d:
-        raw3, J3, up = add_body3d(a.input, first, [None if j is None else c[0][j] for c, j in zip(cands, sel)], fps, A,
-                                  info, a.mode, a.tilt)
+        raw3, J3, up, pose3 = add_body3d(a.input, first, [None if j is None else c[0][j] for c, j in zip(cands, sel)], fps, A,
+                                         info, a.mode, a.tilt)
         info["body3d"] = {"model": "InstantHMR medium fit2", "camera_tilt_deg": a.tilt}
     bat = np.array([pick_bat(B[i], (Kf[i, 9] + Kf[i, 10]) / 2) for i in range(len(K))]) if B else None
     bat_est = np.zeros(len(K), bool)
@@ -712,7 +713,7 @@ def main():
                         n_boxes=nbox, fps=fps, file_fps=file_fps, first=first,
                         **({"bat": bat.astype(np.float32), "bat_estimated": bat_est} if bat is not None else {}))
     if a.body3d:
-        np.savez_compressed(out / "body3d.npz", joints=raw3.astype(np.float32), up=up)  # metres, camera axes, unsmoothed
+        np.savez_compressed(out / "body3d.npz", joints=raw3.astype(np.float32), up=up, pose=pose3)  # metres, camera axes, unsmoothed
     if flown is not None:
         np.savez_compressed(out / "ball.npz", rows=flown["rows"], points=flown["points"], release=flown["release"])
     else:
