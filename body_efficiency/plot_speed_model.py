@@ -6,8 +6,9 @@
   lead_leg_pair.gif    two pitchers with the same arm speed and size but different lead-leg force
                        (chosen by the rule in example_pair(), which never looks at pitch speed)
 
-Usage: python body_efficiency/plot_speed_model.py --cache <folder used by build_speed_features.py>
-Output: data/output/body_efficiency/
+Usage: python body_efficiency/plot_speed_model.py --cache <folder used by build_speed_features.py> [--lang en]
+Output: data/output/body_efficiency/; --lang en: English versions of three of them (not lead_leg_force) as
+data/output/published/*_en.*, linked from the DEV.to articles
 Data: The OpenBiomechanics Project (Driveline Baseball), CC BY-NC-SA 4.0.
 """
 
@@ -36,13 +37,30 @@ plt.rcParams.update({"font.size": 12, "axes.spines.top": False, "axes.spines.rig
                      "axes.facecolor": "#fcfcfb", "savefig.facecolor": "#fcfcfb", "axes.unicode_minus": False})
 if JP:
     plt.rcParams["font.family"] = JP
+EN = False
+
+
+def tr(ja, en):
+    return en if EN else ja
+
+
+def out(name):
+    stem, end = name.split(".")
+    return output_path("published", f"{stem}_en.{end}") if EN else output_path("body_efficiency", name)
+
+
 BLUE, ORANGE, MUTED, GRID = "#2a78d6", "#eb6834", "#898781", "#e1e0d9"
-CREDIT = "データ: OpenBiomechanics Project / Driveline Baseball（CC BY-NC-SA 4.0）"
 NAMES = {
-    "lead_grf": "踏み出し足が地面を押す力", "torso_velo": "胸の回転の速さ", "layback": "腕のしなり（肩の外旋）",
-    "cog_speed": "体が前へ進む速さ", "stride": "踏み出し幅", "pelvis_velo": "腰の回転の速さ",
-    "separation": "腰と胸のねじれ", "knee_extension": "踏み出し足のひざの伸び",
+    "lead_grf": ("踏み出し足が地面を押す力", "Lead-leg force"), "torso_velo": ("胸の回転の速さ", "Torso rotation speed"),
+    "layback": ("腕のしなり（肩の外旋）", "Layback"), "cog_speed": ("体が前へ進む速さ", "Forward speed of the body"),
+    "stride": ("踏み出し幅", "Stride length"), "pelvis_velo": ("腰の回転の速さ", "Pelvis rotation speed"),
+    "separation": ("腰と胸のねじれ", "Hip-shoulder separation"), "knee_extension": ("踏み出し足のひざの伸び", "Lead-knee extension"),
 }
+
+
+def credit():
+    return tr("データ: OpenBiomechanics Project / Driveline Baseball（CC BY-NC-SA 4.0）",
+              "Data: OpenBiomechanics Project / Driveline Baseball (CC BY-NC-SA 4.0)")
 
 
 def features(mode):
@@ -52,8 +70,10 @@ def features(mode):
 def scatter(result):
     fig, axes = plt.subplots(1, 2, figsize=(12, 5.6))
     for ax, mode, speed, title, xl, yl in (
-            (axes[0], "pitching", "arm_speed", "投手 100 人", "腕の速さ（手首の最高速度、m/s）", "球速（mph）"),
-            (axes[1], "hitting", "bat_speed", "打者 97 人", "バットの速さ（実測、mph）", "打球の速さ（mph）")):
+            (axes[0], "pitching", "arm_speed", tr("投手 100 人", "100 pitchers"),
+             tr("腕の速さ（手首の最高速度、m/s）", "Arm speed (peak wrist speed, m/s)"), tr("球速（mph）", "Pitch speed (mph)")),
+            (axes[1], "hitting", "bat_speed", tr("打者 97 人", "97 hitters"),
+             tr("バットの速さ（実測、mph）", "Bat speed (measured, mph)"), tr("打球の速さ（mph）", "Exit velocity (mph)"))):
         p = features(mode).dropna(subset=["ball_speed", speed]).groupby("user")[[speed, "ball_speed"]].mean()
         q = result[mode]["Q1_speed_alone"]
         b, a = np.polyfit(p[speed], p.ball_speed, 1)
@@ -61,23 +81,24 @@ def scatter(result):
         ax.fill_between(x, a + b * x - q["residual_sd"], a + b * x + q["residual_sd"], color=BLUE, alpha=0.10, lw=0)
         ax.plot(x, a + b * x, color=BLUE, lw=2)
         ax.scatter(p[speed], p.ball_speed, s=46, color=BLUE, alpha=0.75, edgecolor="#fcfcfb", lw=1)
-        ax.set_title(f"{title}：球の速さの違いの {100 * q['r2']:.0f}% を説明", loc="left", fontsize=15)
+        ax.set_title(title + tr(f"：球の速さの違いの {100 * q['r2']:.0f}% を説明", f": {speed.replace('_', ' ')} explains {100 * q['r2']:.0f} % of the spread"), loc="left", fontsize=15)
         ax.set(xlabel=xl, ylabel=yl)
         ax.grid(color=GRID, lw=0.8)
         ax.set_axisbelow(True)
-        ax.text(0.97, 0.05, f"帯は ±{q['residual_sd']:.1f} mph\n（約 3 分の 2 の人が入る幅）", transform=ax.transAxes,
+        ax.text(0.97, 0.05, tr(f"帯は ±{q['residual_sd']:.1f} mph\n（約 3 分の 2 の人が入る幅）",
+                                     f"Band: ±{q['residual_sd']:.1f} mph\n(about two thirds of people)"), transform=ax.transAxes,
                 ha="right", color="#52514e", fontsize=11)
-    fig.text(0.01, 0.01, f"点 1 つ = 1 人の平均。{CREDIT}", color=MUTED, fontsize=9.5)
+    fig.text(0.01, 0.01, tr("点 1 つ = 1 人の平均。", "One dot = one person's average. ") + credit(), color=MUTED, fontsize=9.5)
     fig.tight_layout(rect=(0, 0.035, 1, 1))
-    fig.savefig(output_path("body_efficiency", "speed_vs_ball.png"), dpi=130)
+    fig.savefig(out("speed_vs_ball.png"), dpi=130)
     plt.close(fig)
 
 
 def effects(result):
     fig, axes = plt.subplots(1, 2, figsize=(13, 6.2), sharex=True)
     kinds = (("Q3_without_speed", BLUE, -0.16), ("Q2_beyond_speed", ORANGE, 0.16))
-    for ax, mode, title, held in ((axes[0], "pitching", "投手：球速との関係", "腕の速さ"),
-                                  (axes[1], "hitting", "打者：打球の速さとの関係", "バットの速さ")):
+    for ax, mode, title, held in ((axes[0], "pitching", tr("投手：球速との関係", "Pitchers: pitch speed"), "腕の速さ"),
+                                  (axes[1], "hitting", tr("打者：打球の速さとの関係", "Hitters: exit velocity"), "バットの速さ")):
         names = [k for k in NAMES if k in result[mode]["Q3_without_speed"]["effects"]]
         for q, colour, dy in kinds:
             for i, k in enumerate(names):
@@ -87,24 +108,24 @@ def effects(result):
                 ax.scatter(e["per_sd"], i + dy, s=80, zorder=3, color=colour if sure else "#fcfcfb",
                            edgecolor=colour, lw=2, alpha=1 if sure else 0.7)
         ax.axvline(0, color="#898781", lw=1)
-        ax.set_yticks(range(len(names)), [NAMES[k] for k in names], fontsize=12.5, color="#0b0b0b")
+        ax.set_yticks(range(len(names)), [tr(*NAMES[k]) for k in names], fontsize=12.5, color="#0b0b0b")
         ax.set_ylim(len(names) - 0.4, -0.6)
         ax.tick_params(axis="y", length=0)
         ax.spines["left"].set_visible(False)
         ax.grid(axis="x", color=GRID, lw=0.8)
         ax.set_axisbelow(True)
         ax.set_title(title, loc="left", fontsize=15)
-        ax.set_xlabel("その項目が 1 SD 大きい人の球の速さの差（mph）", fontsize=11)
+        ax.set_xlabel(tr("その項目が 1 SD 大きい人の球の速さの差（mph）", "Ball speed difference for +1 SD (mph)"), fontsize=11)
     from matplotlib.lines import Line2D
     dot = dict(marker="o", ls="", ms=9, mew=2)
-    fig.legend(handles=[Line2D([], [], color=BLUE, lw=2, label="体格とほかの動きが同じ人どうし"),
-                        Line2D([], [], color=ORANGE, lw=2, label="さらに腕・バットの速さも同じ人どうし"),
-                        Line2D([], [], color="#52514e", label="関係を確認できた", **dot),
-                        Line2D([], [], color="#52514e", mfc="#fcfcfb", label="確認できなかった", **dot)],
+    fig.legend(handles=[Line2D([], [], color=BLUE, lw=2, label=tr("体格とほかの動きが同じ人どうし", "Same body size and other movements")),
+                        Line2D([], [], color=ORANGE, lw=2, label=tr("さらに腕・バットの速さも同じ人どうし", "Also same arm / bat speed")),
+                        Line2D([], [], color="#52514e", label=tr("関係を確認できた", "Relation confirmed"), **dot),
+                        Line2D([], [], color="#52514e", mfc="#fcfcfb", label=tr("確認できなかった", "Not confirmed"), **dot)],
                loc="upper center", ncol=4, frameon=False, fontsize=11.5)
-    fig.text(0.01, 0.01, f"線は 95% 信頼区間。判定は多重比較を補正（Holm）。{CREDIT}", color=MUTED, fontsize=9.5)
+    fig.text(0.01, 0.01, tr("線は 95% 信頼区間。判定は多重比較を補正（Holm）。", "Lines: 95 % confidence intervals. Confirmed = p < 0.05 after Holm correction. ") + credit(), color=MUTED, fontsize=9.5)
     fig.tight_layout(rect=(0, 0.035, 1, 0.93))
-    fig.savefig(output_path("body_efficiency", "speed_effects.png"), dpi=130)
+    fig.savefig(out("speed_effects.png"), dpi=130)
     plt.close(fig)
 
 
@@ -132,7 +153,7 @@ def lead_force(result):
     ax.set(xlabel="踏み出し足の力（同じ条件の人との差、体重比）", ylabel="球速（同じ条件の人との差、mph）")
     ax.grid(color=GRID, lw=0.8)
     ax.set_axisbelow(True)
-    fig.text(0.01, 0.01, f"条件 = 腕の速さ・体格・ほかの動き。{CREDIT}", color=MUTED, fontsize=9)
+    fig.text(0.01, 0.01, f"条件 = 腕の速さ・体格・ほかの動き。{credit()}", color=MUTED, fontsize=9)
     fig.tight_layout(rect=(0, 0.035, 1, 1))
     fig.savefig(output_path("body_efficiency", "lead_leg_force.png"), dpi=130)
     plt.close(fig)
@@ -179,7 +200,8 @@ def pair_gif(cache):
                             left=0.08, right=0.98, top=0.85, bottom=0.13)
     axes = [fig.add_subplot(grid[0, i]) for i in (0, 1)]
     low = fig.add_subplot(grid[1, :])
-    fig.text(0.02, 0.955, "腕の速さも体格もほぼ同じ 2 人でも、力が強いほうが速いとは限らない", fontsize=15)
+    fig.text(0.02, 0.955, tr("腕の速さも体格もほぼ同じ 2 人でも、力が強いほうが速いとは限らない",
+                               "Nearly the same arm speed and size: more force is not always a faster pitch"), fontsize=15)
     colours = (ORANGE, BLUE)
     curves = []
     for (pos, force), colour, r in zip(clips, colours, shown):
@@ -187,11 +209,12 @@ def pair_gif(cache):
         curves.append(low.plot([], [], color=colour, lw=2.5)[0])
     cursor = low.axvline(t[0] * 1000, color=MUTED, lw=1)
     low.axvline(0, color="#52514e", lw=1, ls=(0, (4, 3)))
-    low.text(6, 0.05, "リリース", color="#52514e", fontsize=11, transform=low.get_xaxis_transform())
-    low.set(xlim=(t[0] * 1000, t[-1] * 1000), ylim=(0, None), xlabel="リリースまでの時間（ミリ秒）")
-    low.set_ylabel("踏み出し足の力（体重比）", fontsize=11)
+    low.text(6, 0.05, tr("リリース", "release"), color="#52514e", fontsize=11, transform=low.get_xaxis_transform())
+    low.set(xlim=(t[0] * 1000, t[-1] * 1000), ylim=(0, None), xlabel=tr("リリースまでの時間（ミリ秒）", "Time from release (ms)"))
+    low.set_ylabel(tr("踏み出し足の力（体重比）", "Lead-leg force (body weights)"), fontsize=11)
     low.grid(color=GRID, lw=0.8)
-    fig.text(0.02, 0.02, f"1 組の例（球速を見ずに選択）。全体の傾向とは逆の組。{CREDIT}", color=MUTED, fontsize=9.5)
+    fig.text(0.02, 0.02, tr("1 組の例（球速を見ずに選択）。全体の傾向とは逆の組。",
+                                "One pair, chosen without looking at pitch speed; it goes against the overall trend.\n") + credit(), color=MUTED, fontsize=9.5)
 
     def update(i):
         for ax, (pos, force), colour, r, m in zip(axes, clips, colours, shown, means.itertuples()):
@@ -210,7 +233,8 @@ def pair_gif(cache):
                 ax.annotate("", (foot[0], 0.02 + 0.32 * force[i]), (foot[0], 0.02),
                             arrowprops=dict(arrowstyle="-|>", color=colour, lw=3, alpha=0.75))
             ax.set(xlim=(x0 - 0.7, x0 + 2.4), ylim=(-0.08, 1.95), aspect="equal")
-            ax.set_title(f"力 {m.grf:.1f} 倍 ・ 腕 {m.arm:.1f} m/s ・ {m.height * 100:.0f} cm {m.mass:.0f} kg\n球速 {m.ball:.0f} mph",
+            ax.set_title(tr(f"力 {m.grf:.1f} 倍 ・ 腕 {m.arm:.1f} m/s ・ {m.height * 100:.0f} cm {m.mass:.0f} kg\n球速 {m.ball:.0f} mph",
+                            f"Force {m.grf:.1f} BW, arm {m.arm:.1f} m/s, {m.height * 100:.0f} cm {m.mass:.0f} kg\nPitch speed {m.ball:.0f} mph"),
                          fontsize=12, color="#0b0b0b")
         for line, (_, force) in zip(curves, clips):
             line.set_data(t[:i + 1] * 1000, force[:i + 1])
@@ -218,7 +242,7 @@ def pair_gif(cache):
 
     frames = list(range(len(t))) + [len(t) - 1] * 12
     animation.FuncAnimation(fig, update, frames=frames).save(
-        output_path("body_efficiency", "lead_leg_pair.gif"), writer="pillow", fps=15, dpi=75)
+        out("lead_leg_pair.gif"), writer="pillow", fps=15, dpi=75)
     plt.close(fig)
     print("pair:", [(int(r.user), r.trial) for r in shown])
     print(d[d.user.isin(means.index)].groupby("user")[["ball_speed", "arm_speed", "lead_grf"]].mean())
@@ -227,9 +251,14 @@ def pair_gif(cache):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--cache", type=Path, required=True)
-    cache = parser.parse_args().cache
+    parser.add_argument("--lang", choices=["ja", "en"], default="ja")
+    args = parser.parse_args()
+    cache, EN = args.cache, args.lang == "en"
+    if EN:
+        plt.rcParams["font.family"] = "DejaVu Sans"
     result = json.loads(output_path("body_efficiency", "speed_model.json").read_text())
     scatter(result)
     effects(result)
-    lead_force(result)
+    if not EN:
+        lead_force(result)
     pair_gif(cache)

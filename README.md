@@ -27,7 +27,7 @@
 
 **注意:** 一つの施設で一度ずつ測ったデータです。「関係がある」であって「その動きを変えれば速くなる」という意味ではありません。「確認できなかった」も「関係がない」という証明ではありません。
 
-> **訂正（2026-12-22）:** 以前ここにあった「腕の速さが同じでも体の使い方で 10 mph 違う」「バットの速さより体重移動が大事」という結論は、計算の誤りがあったため取り下げました。[何が間違っていたか](#what-was-withdrawn-2026-12-22)。公開済みの記事にも同じ誤りがあります。
+> **訂正（2026-12-22）:** 以前ここにあった「腕の速さが同じでも体の使い方で 10 mph 違う」「バットの速さより体重移動が大事」という結論は、計算の誤りがあったため取り下げました。[何が間違っていたか](#what-was-withdrawn-2026-12-22)。Zenn の記事 2 本は 2026-12-24 に書き直しました。英語版（DEV.to）の 2 本には、まだ同じ誤りがあります。
 
 **自分の動画でも:** スマホで撮った投球・スイングの動画から、棒人間の線だけの動画と関節の角度を作れます（元の映像は保存しません。使い方と、どこまで信頼できるかは下の [Your own video](#your-own-video-pitcher-or-batter)）。
 
@@ -76,13 +76,13 @@ Run scripts from the repository root, e.g. `python body_efficiency/efficient_thr
 
 ## Articles
 
-The pitching and hitting articles contain the conclusions withdrawn on 2026-12-22; this README is the current version.
+The Zenn pitching and hitting articles were rewritten on 2026-12-24 with the redone analysis. Their DEV.to versions still contain the conclusions withdrawn on 2026-12-22.
 
 | Section | Title | Links |
 |---------|-------|-------|
 | Getting Started | 3D Skeleton Detection from Baseball Motion Capture Data | [Zenn](https://zenn.dev/shogaku/articles/baseball-cv-skeleton-biomechanics) · [DEV.to](https://dev.to/yasumorishima/3d-skeleton-detection-from-baseball-motion-capture-data-with-driveline-c3d-29ja) |
-| Pitching Analysis | Why Two Pitchers with the Same Arm Speed Differ by 10 mph | [Zenn](https://zenn.dev/shogaku/articles/baseball-cv-efficient-throwing) · [DEV.to](https://dev.to/yasumorishima/why-two-pitchers-with-the-same-arm-speed-differ-by-10-mph-a-motion-capture-analysis-ljk) |
-| Hitting Analysis | Why Two Hitters with the Same Bat Speed Differ by 20 mph in Exit Velocity | [Zenn](https://zenn.dev/shogaku/articles/baseball-cv-hitting-frontleg) · [DEV.to](https://dev.to/yasumorishima/does-exit-velocity-come-from-the-front-foot-exploring-driveline-motion-capture-data-4d40) |
+| Pitching Analysis | What Do Hard-Throwing Pitchers Do Differently? | [Zenn](https://zenn.dev/shogaku/articles/baseball-cv-efficient-throwing) · [DEV.to](https://dev.to/yasumorishima/why-two-pitchers-with-the-same-arm-speed-differ-by-10-mph-a-motion-capture-analysis-ljk) |
+| Hitting Analysis | What Do Hitters with High Exit Velocity Do Differently? | [Zenn](https://zenn.dev/shogaku/articles/baseball-cv-hitting-frontleg) · [DEV.to](https://dev.to/yasumorishima/does-exit-velocity-come-from-the-front-foot-exploring-driveline-motion-capture-data-4d40) |
 
 ## Results
 
@@ -182,7 +182,7 @@ trials); models that are compared use the same people. "Predicted" = 10-fold cro
 | Movement (1 SD) | Same body size and other movements | Also same arm speed |
 |---|---|---|
 | Peak lead-leg ground force (0.30 body weights) | **+1.3** [0.6, 2.2] | **+1.0** [0.5, 1.6] |
-| Torso rotation speed (85 °/s) | **+1.7** [0.9, 2.7] | +0.7 [0.0, 1.4] |
+| Torso rotation speed (85 °/s) | **+1.7** [0.8, 2.6] | +0.7 [0.0, 1.3] |
 | Layback, shoulder external rotation (9.9°) | **+1.6** [0.8, 2.3] | +0.3 [−0.3, 0.9] |
 | Centre-of-mass speed (0.24 m/s) | +0.6 [−0.6, 1.7] | +0.3 [−0.5, 1.0] |
 | Hip-shoulder separation (6.5°) | +0.2 [−0.8, 1.1] | +0.2 [−0.5, 0.8] |
