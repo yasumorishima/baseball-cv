@@ -71,6 +71,9 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
 - 2026-12-24 (cloud, owner: yes): the two Zenn articles with the withdrawn conclusions (efficient-throwing, hitting-frontleg) were rewritten with the current
   results (zenn-content PR #3; numbers checked against `speed_model.json`; their three images are copies inside zenn-content). README notes updated. Still open, owner not asked to
   decide yet: the DEV.to versions keep the old conclusions; README's torso rotation intervals ([0.9, 2.7], [0.0, 1.4]) differ from the JSON ([0.8, 2.6], [0.0, 1.3]).
+  Later the same day (owner: "all of it is yours"): README intervals fixed (they had been rounded twice, 0.847 -> 0.85 -> 0.9). `plot_speed_model.py --lang en` writes English figures to
+  `published/`. English rewrites of both DEV.to articles wait on quarto-blog branch `ccr-b1eae716-6mi8i9`; a push to its `main` publishes them, only with the owner's OK. After that, change the
+  two README sentences that say DEV.to still has the errors.
 
 ## What this is
 Scripts are grouped by analysis (since 2026-12-06; README "Folders"): `core/` (shared C3D code; `statcast_correlation.py` downloads C3D trials and builds `data/output/core/features_*.csv`; `paths.py` holds the data paths), `body_efficiency/` (`speed_model.py` = the current ball speed analysis, its README lists the withdrawn scripts), `lead_leg_block/` (`llb_*.py`), `head_stability/`, `video_pose/` (`video_pose.py`, its validation and Claude-label checks, `skeleton_video.py` MediaPipe demo). Each writes into `data/output/<its folder>/`. Run from the repository root (`python video_pose/video_pose.py ...`); tests find `video_pose/` through `tests/conftest.py`; video-pose-eval `analyze.py` looks in `video_pose/` first.
