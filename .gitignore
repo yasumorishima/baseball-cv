@@ -16,6 +16,7 @@ data/cache/
 
 # Output files (regenerable)
 data/output/*.mp4
+data/output/bat_path/*.html
 
 # Python
 __pycache__/

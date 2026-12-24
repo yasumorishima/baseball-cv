@@ -153,8 +153,8 @@ def build(J, up, K, summary, height_m=None, title="", flown=None, surface=None, 
             "joints": r(W, 3), "keypoints": r(K, 0), "angles": angles, "landing": landing, "mesh": mesh}
 
 
-def page(data, credit=""):
-    html = TEMPLATE.read_text(encoding="utf-8")
+def page(data, credit="", template=TEMPLATE):
+    html = template.read_text(encoding="utf-8")
     text = json.dumps({**data, "credit": credit}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     return html.replace("/*DATA*/null", text).replace("/*THREE*/", three_js().replace("</script", "<\\/script"))
 

@@ -67,12 +67,33 @@ Biomechanical skeleton analysis pipeline for baseball pitching and hitting motio
 | `body_efficiency/` | Ball speed analysis (`speed_model.py`, plan, figures); the withdrawn efficient throwing / hitting scripts |
 | `lead_leg_block/` | Lead-leg block (front-leg brace) analyses and GIFs (earlier exploration) |
 | `head_stability/` | Head stability analyses (earlier exploration) |
+| `bat_path/` | 3D bat path of a motion-capture swing (`bat_path.py`, web page) |
 | `video_pose/` | Your own video (`video_pose.py`) and every check of it (validation, Penn Action, TU Delft, Claude labels) |
 | `data/output/<folder>/` | What each folder's scripts write |
 | `data/output/` (top level) | Only the images that articles and the profile page link to by URL; they stay here so those links keep working |
 | `data/output/published/` | Images for articles and other outside pages from now on (copies; never moved or renamed) |
 
 Run scripts from the repository root, e.g. `python body_efficiency/efficient_thrower_gif.py`.
+
+## バットの軌道 3D / 3D bat path (`bat_path/`, 2026-12-24)
+<p align="center"><img src="data/output/bat_path/bat_path.gif" alt="プロの打者1人のスイング。バットの通り道が速さで色分けされた面になり、スイング速度、軌道の角度、バットの傾きが表示される" width="820"></p>
+
+公開データのモーションキャプチャ（動画からの推定ではありません）から、バットの通り道を回せる 3D の画面で描きます。
+
+```bash
+python bat_path/bat_path.py --cache data/cache --swing 478_1     # -> data/output/bat_path/bat_478_1.html (one self-contained file, git-ignored)
+python bat_path/bat_path.py --cache data/cache --check           # the calculation against OBP's own values
+```
+
+| 310 swings of 46 hitters not used to set up the calculation | median difference | 90 % within | largest |
+|---|---|---|---|
+| bat speed | +0.4 mph | 1.7 mph (2.8 km/h) | 2.3 mph |
+| attack angle | +0.15° | 0.44° | 0.95° |
+
+- This checks the calculation, not the measuring system: both come from the same recordings ([numbers](data/output/bat_path/bat_check.json)). Bat tilt has no official value to compare.
+- OBP's "at contact" values fit the frame 2 frames (0.006 s) before its contact time, so the page says インパクト直前 (just before contact). The angle rises about 3° per frame there.
+- In every 4th or 5th frame all markers move only about 2/3 of a normal step (cause unknown), so speeds come from a quadratic over 14 frames and the drawn points are smoothed.
+- Home plate is placed from the force plates and OBP's photo, within about 10 cm. In OBP's hitting tables `lhjc` / `rhjc` are the hands; the hips are `left_hip` / `right_hip`.
 
 ## Articles
 

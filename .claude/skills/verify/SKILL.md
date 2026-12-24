@@ -1,0 +1,9 @@
+---
+name: verify
+description: Check the 3D replay pages (video_pose/replay3d.html, bat_path/bat_path.html) by running them in a browser after a change.
+---
+1. Build a page: `python bat_path/bat_path.py --cache data/cache --swing 478_1` (right-handed) and `--swing 358_7` (left-handed); for `replay3d.py` a `--body3d` folder of video_pose.py is needed.
+2. Open the file with Playwright (chromium args `--use-gl=swiftshader --enable-webgl --ignore-gpu-blocklist`). `#still` in the URL stops autoplay; `window.replay.set(row, azimuth, elevation)` sets the picture.
+3. Look at 1100x640 and 390x844: start, contact / release, last row; the four view buttons; then press 再生 and see that it stops at the event and goes on.
+4. Pass: no page error; no label over another or over the numbers; feet on the ground; hands on the bat; batter in the box; no jump between neighbouring rows.
+5. Screenshots stay in the session's temporary folder. Never commit video pixels of a person.
