@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>バットの軌道 3D</title>
+<meta name="claude:search" content="Interactive 3D bat path of one motion-capture baseball swing: the bat's sweep coloured by speed, with swing speed, attack angle and bat tilt, slow motion and a stop at contact.">
+<style>
+:root{--bg:#0c1720;--panel:#10202c;--line:#24394a;--ink:#eef4f7;--dim:#8fa5b3;--arm:#ff8a3d;--go:#4fd1a5}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;display:grid;
+grid-template:minmax(0,1fr) auto/minmax(0,1fr) 340px;grid-template-areas:"v s" "c s";overflow:hidden}
+#view{grid-area:v;position:relative;overflow:hidden;touch-action:none;cursor:grab}
+#view canvas{display:block}
+#side{grid-area:s;background:var(--panel);border-left:1px solid var(--line);padding:18px;overflow:auto;display:flex;flex-direction:column;gap:16px}
+#bar{grid-area:c;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid var(--line)}
+h1{font-size:18px;margin:0;line-height:1.35}h2{font-size:13px;color:var(--dim);font-weight:600;margin:0 0 6px}
+button{font:inherit;color:var(--ink);background:#1a2f3e;border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;min-height:40px}
+button:hover{background:#234054}button[aria-pressed=true]{background:var(--go);border-color:var(--go);color:#06231a}
+button:focus-visible,input:focus-visible{outline:2px solid var(--go);outline-offset:2px}
+#play{min-width:76px}#track{position:relative;flex:1 1 220px;height:40px}
+#seek{width:100%;height:40px;margin:0;accent-color:var(--go);position:relative;z-index:1;background:none}
+#now{font-variant-numeric:tabular-nums;color:var(--dim);min-width:76px;text-align:right}
+#log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+#log button{width:100%;text-align:left;display:grid;grid-template-columns:1fr auto;gap:2px 10px;border-left:3px solid var(--line)}
+#log button.done{border-left-color:var(--go)}#log button.on{background:#234054}
+#log time{color:var(--dim);font-variant-numeric:tabular-nums}#log small{grid-column:1/-1;color:var(--dim);font-size:13px}
+.tag{position:absolute;left:0;top:0;padding:4px 9px;border-radius:5px;background:#081018e6;border:1px solid #ffffff40;font-weight:650;white-space:nowrap;pointer-events:none}
+#hud{position:absolute;right:18px;top:16px;text-align:right;pointer-events:none;display:flex;flex-direction:column;gap:12px}
+#hud div{padding:7px 11px;border-radius:6px;background:#081018b3;opacity:0;transition:opacity .2s}#hud div.on{opacity:1}#hud b{display:block;font-size:42px;line-height:1.05;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#hud b i{font-style:normal;font-size:20px;margin-left:4px;letter-spacing:0}#hud span{font-size:13px;color:var(--go)}#hud small{display:block;font-size:12px;color:var(--dim)}
+.tag small{font-weight:400;color:var(--dim);margin-left:6px}
+#key{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:13px;color:var(--dim)}#key i{height:10px;border-radius:5px;background:linear-gradient(90deg,#1d4e68,#3f9fc4,#d9f4ff)}
+#hud .off{color:var(--dim)}#views{position:absolute;left:14px;top:14px;display:flex;gap:6px;flex-wrap:wrap;z-index:2}#views button,#speed button{padding:5px 11px;min-height:36px;font-size:14px}
+#speed{display:flex;gap:4px}details{color:var(--dim);font-size:13px}summary{cursor:pointer;color:var(--ink);padding:6px 0}p{margin:0;color:var(--dim);font-size:13px}
+@media(max-width:820px){html,body{height:auto}body{display:block;overflow:auto}#view{height:max(58vh,420px)}#hud{top:58px;left:12px;right:12px;flex-direction:row;gap:6px}#hud div{flex:1;padding:5px 8px;text-align:left}#hud b{font-size:26px}#hud b i{font-size:13px}#hud span{font-size:12px}#side{border-left:0;border-top:1px solid var(--line);padding:16px}#bar{padding:10px 16px}}
+</style></head><body>
+<div id="view"><div id="views"><button data-v="side">横</button><button data-v="front">投手側</button><button data-v="back">捕手側</button><button data-v="top">上</button></div>
+<div id="hud"><div id="hSpeed" class="on"><b></b><span>スイング速度</span></div><div id="hAttack" class="on"><b></b><span>軌道の角度</span></div><div id="hTilt" class="on"><b></b><span>バットの傾き</span></div></div></div>
+<div id="bar"><button id="play">再生</button><div id="track"><input id="seek" type="range" min="0" step="any" aria-label="時刻"></div><span id="now"></span>
+<div id="speed" role="group" aria-label="速さ"><button data-s="0.25">1/4</button><button data-s="0.1">1/10</button><button data-s="0.03">1/30</button></div></div>
+<aside id="side"><h1 id="title"></h1>
+<section><h2>出来事</h2><ul id="log"></ul></section>
+<section><h2>バットの通り道の色</h2><div id="key"><span>0</span><i></i><span id="top"></span></div></section>
+<p id="note"></p><details><summary>数字の決め方と注意</summary><p id="more"></p></details><p id="credit"></p></aside>
+<script>/*THREE*/</script>
+<script>
+"use strict";
+const D=/*DATA*/null;
+const $=s=>document.querySelector(s),T=D.points.length,V=(x,y,z)=>new THREE.Vector3(x,y,z),C0=D.contact;
+const N={KNOB:18,HAND:19,SWEET:20,TIP:21},J=Array.from({length:24},()=>V(0,0,0)),raw=(i,j)=>V(...D.points[i].slice(3*j,3*j+3));
+function pose(r){const a=Math.min(T-1,Math.floor(r)),b=Math.min(a+1,T-1),f=r-a,A=D.points[a],B=D.points[b];for(let j=0;j<24;j++)J[j].set(...[0,1,2].map(k=>A[3*j+k]*(1-f)+B[3*j+k]*f))}
+const mid=(a,b,t=.5)=>J[a].clone().lerp(J[b],t),lin=c=>new THREE.Color(c).convertSRGBToLinear();
+// ---------- scene: 0 = back tip of home plate (its place comes from the force plates, see bat_path.py) ----------
+const box=$("#view"),scene=new THREE.Scene();scene.background=new THREE.Color(0x0c1720);scene.fog=new THREE.Fog(0x0c1720,7,22);
+const ren=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));
+ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.outputEncoding=THREE.sRGBEncoding;box.prepend(ren.domElement);
+const cam=new THREE.PerspectiveCamera(34,1,.05,80);scene.add(new THREE.HemisphereLight(0xdcecff,0x4a5a64,.8));
+const sun=new THREE.DirectionalLight(0xffffff,.8);sun.position.set(-1,6,3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-3,right:3,top:3,bottom:-3});sun.shadow.radius=4;scene.add(sun);
+const flat=(g,c,y)=>{const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:lin(c),roughness:1}));m.rotation.x=-Math.PI/2;m.position.y=y;m.receiveShadow=true;scene.add(m);return m};
+flat(new THREE.PlaneGeometry(90,90),0x1d4550,-.012);
+{const s=new THREE.Shape([[0,0],[.216,.216],[.432,.216],[.432,-.216],[.216,-.216]].map(q=>new THREE.Vector2(...q)));flat(new THREE.ShapeGeometry(s),0xf2f2ee,.002);
+ const p=[];for(const s of[-1,1]){const a=s*.368,b=s*1.587,c=.216-.914,d=.216+.914;for(const[u,v]of[[[c,a],[d,a]],[[d,a],[d,b]],[[d,b],[c,b]],[[c,b],[c,a]]])p.push(u[0],.002,u[1],v[0],.002,v[1])}
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(p,3));scene.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:lin(0x9fb8c4)})))}
+// ---------- batter: a plain see-through figure from the joints ----------
+const body=new THREE.Group();scene.add(body);const Y=V(0,1,0),cyl=[],ball=[];
+const skin=new THREE.MeshStandardMaterial({color:lin(0xb9c9d2),roughness:.7});
+function limb(a,b,ra,rb,m=skin){const o=new THREE.Mesh(new THREE.CylinderGeometry(rb,ra,1,20),m);o.castShadow=true;body.add(o);cyl.push([o,a,b])}
+function knob(a,r,m=skin){const o=new THREE.Mesh(new THREE.SphereGeometry(r,20,14),m);o.castShadow=true;body.add(o);ball.push([o,a]);return o}
+const P=j=>()=>J[j];
+for(const s of[0,1]){const hand=P(22+s);
+  limb(P(s),P(2+s),.052,.042);limb(P(2+s),P(4+s),.041,.029);limb(P(4+s),hand,.029,.034);knob(P(s),.062);knob(P(2+s),.043);knob(P(4+s),.031);knob(hand,.042);
+  limb(P(6+s),P(8+s),.083,.057);limb(P(8+s),P(10+s),.056,.038);knob(P(6+s),.088);knob(P(8+s),.058);knob(P(10+s),.042);
+  const toe=P(12+2*s),heel=P(13+2*s);limb(heel,toe,.036,.034);knob(heel,.037);knob(toe,.036);limb(P(10+s),heel,.036,.036)}
+limb(()=>mid(0,1),P(16),.052,.05);const head=knob(P(16),.1);head.scale.set(1,1.2,1);
+const R=10,S=24,tg=new THREE.BufferGeometry();tg.setAttribute("position",new THREE.BufferAttribute(new Float32Array(3*(R*S+2)),3));
+{const q=[];for(let r=0;r<R-1;r++)for(let s=0;s<S;s++){const a=r*S+s,b=r*S+(s+1)%S;q.push(a,b,a+S,b,b+S,a+S)}for(let s=0;s<S;s++)q.push(R*S,(s+1)%S,s,R*S+1,(R-1)*S+s,(R-1)*S+(s+1)%S);tg.setIndex(q)}
+const tm=skin.clone();tm.side=THREE.DoubleSide;const torso=new THREE.Mesh(tg,tm);torso.castShadow=true;torso.frustumCulled=false;body.add(torso);
+const DEP=[.1,.115,.11,.105,.105,.115,.12,.115,.095,.06];
+function torsoShape(){const p=tg.attributes.position,h=mid(6,7),s=mid(0,1),ax=s.clone().sub(h),n=V(),hl=J[6].clone().sub(J[7]),sl=J[0].clone().sub(J[1]);h.addScaledVector(ax,-.12);
+  for(let r=0;r<R;r++){const t=r/(R-1),c=h.clone().lerp(s,t*1.04),w=hl.clone().lerp(sl,t),half=w.length()*(.45-.06*Math.sin(t*Math.PI))+.045*(1-t);w.normalize();n.crossVectors(w,ax).normalize();
+    for(let k=0;k<S;k++){const a=k/S*2*Math.PI,q=c.clone().addScaledVector(w,Math.cos(a)*half).addScaledVector(n,Math.sin(a)*DEP[r]);p.setXYZ(r*S+k,q.x,q.y,q.z)}
+    if(r===0)p.setXYZ(R*S,c.x,c.y,c.z);if(r===R-1)p.setXYZ(R*S+1,c.x,c.y,c.z)}p.needsUpdate=true;tg.computeVertexNormals()}
+// ---------- bat ----------
+const wood=new THREE.MeshStandardMaterial({color:lin(0xe0a45c),roughness:.45}),LEN=raw(C0,N.KNOB).distanceTo(raw(C0,N.TIP));
+const prof=[[0,0],[.024,0],[.024,.02],[.0125,.03],[.0125,.33],[.017,.45],[.028,.62],[.0325,.72],[.0325,.96],[.026,.99],[0,1]].map(q=>new THREE.Vector2(q[0],q[1]*LEN));
+const bat=new THREE.Mesh(new THREE.LatheGeometry(prof,28),wood);bat.castShadow=true;scene.add(bat);
+function drawBody(){for(const[o,a,b]of cyl){const p=a(),q=b(),d=q.clone().sub(p);o.position.copy(p).addScaledVector(d,.5);o.scale.y=d.length();o.quaternion.setFromUnitVectors(Y,d.normalize())}
+  for(const[o,a]of ball)o.position.copy(a());head.quaternion.setFromUnitVectors(Y,J[16].clone().sub(mid(0,1)).normalize());torsoShape();
+  bat.position.copy(J[N.KNOB]);bat.quaternion.setFromUnitVectors(Y,J[N.TIP].clone().sub(J[N.KNOB]).normalize())}
+// ---------- the bat's path: a band from the hands to the barrel end, coloured by the sweet spot's speed up to contact, grey after it ----------
+const vmax=Math.ceil(Math.max(...D.kmh)/10)*10,ramp=[0x1d4e68,0x3f9fc4,0xd9f4ff].map(c=>new THREE.Color(c)),shade=v=>{const t=Math.min(1,v/vmax)*2,c=t<1?ramp[0].clone().lerp(ramp[1],t):ramp[1].clone().lerp(ramp[2],t-1);return c.convertSRGBToLinear()};
+const A0=D.start,NR=T-A0,bp=new Float32Array(6*(NR+1)),bc=new Float32Array(6*(NR+1)),band=new THREE.BufferGeometry(),ix=[],grey=lin(0x5c707c);
+for(let i=0;i<NR;i++)ix.push(2*i,2*i+1,2*i+2,2*i+1,2*i+3,2*i+2);
+band.setAttribute("position",new THREE.BufferAttribute(bp,3));band.setAttribute("color",new THREE.BufferAttribute(bc,3));band.setIndex(ix);
+const sheet=new THREE.Mesh(band,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,transparent:true,opacity:.42,depthWrite:false}));sheet.frustumCulled=false;scene.add(sheet);
+const rib=new THREE.BufferGeometry();rib.setAttribute("position",band.attributes.position);rib.setAttribute("color",band.attributes.color);{const q=[];for(let i=0;i<=NR;i++)q.push(2*i,2*i+1);rib.setIndex(q)}
+const ribs=new THREE.LineSegments(rib,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.8}));ribs.frustumCulled=false;scene.add(ribs);
+const curve=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:0xffffff}));scene.add(curve);
+function drawPath(r){const n=Math.floor(r)-A0,on=r>A0;sheet.visible=ribs.visible=on;curve.visible=false;if(!on)return;const line=[];
+  for(let i=0;i<=n+1;i++){const f=Math.min(A0+i,r),a=i<=n?raw(A0+i,N.HAND):J[N.HAND],b=i<=n?raw(A0+i,N.TIP):J[N.TIP],c=f<=C0?shade(D.kmh[Math.round(f)]):grey;
+    a.toArray(bp,6*i);b.toArray(bp,6*i+3);c.toArray(bc,6*i);c.toArray(bc,6*i+3);if(i<=n||r-Math.floor(r)>.05)line.push(i<=n?raw(A0+i,N.SWEET):J[N.SWEET].clone())}
+  band.attributes.position.needsUpdate=band.attributes.color.needsUpdate=true;band.setDrawRange(0,6*(n+1));rib.setDrawRange(0,2*(n+1));
+  curve.geometry.dispose();if(line.length>2){curve.visible=true;curve.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(line),line.length*3,.007,6)}}
+// ---------- at contact: direction of the sweet spot against the horizontal ----------
+const marks=new THREE.Group();scene.add(marks);const tags=[];
+{const p=raw(C0,N.SWEET),d=V(...D.dir),h=V(d.x,0,d.z).normalize(),L=.75;
+ const seg=(a,b,c,r)=>{const e=b.clone().sub(a),o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,e.length(),8),new THREE.MeshBasicMaterial({color:lin(c),depthTest:false,transparent:true}));o.renderOrder=5;o.position.copy(a).addScaledVector(e,.5);o.quaternion.setFromUnitVectors(Y,e.normalize());marks.add(o)};
+ const q=p.clone().addScaledVector(d,L);seg(p,p.clone().addScaledVector(h,L),0xffffff,.0035);seg(p,q,0xff8a3d,.009);
+ const c=new THREE.Mesh(new THREE.ConeGeometry(.028,.08,16),new THREE.MeshBasicMaterial({color:lin(0xff8a3d),depthTest:false,transparent:true}));c.renderOrder=5;c.position.copy(q);c.quaternion.setFromUnitVectors(Y,d);marks.add(c);
+ const e=document.createElement("div");e.className="tag";const a=D.attack[C0];e.textContent=Math.abs(a)<.5?"ほぼ水平":(a>0?"上向き ":"下向き ")+Math.abs(a).toFixed(0)+"°";box.append(e);tags.push([e,q])}
+function placeTags(){const w=box.clientWidth,h=box.clientHeight,hud=$("#hud");for(const[e,p]of tags){e.hidden=!marks.visible;if(e.hidden)continue;const q=p.clone().project(cam),a=e.offsetWidth,b=e.offsetHeight,y=Math.min(Math.max((1-q.y)/2*h-b-16,58),h-b-6);
+  const low=y<hud.offsetTop+hud.offsetHeight+6,right=low&&hud.offsetLeft>w/2?hud.offsetLeft-8:w-6;e.style.transform=`translate(${Math.max(6,Math.min((q.x+1)/2*w-a/2,right-a))}px,${y}px)`}}
+// ---------- numbers ----------
+const sign=v=>(v<-.5?"−":v>=.5?"+":"")+Math.abs(v).toFixed(0);
+function num(id,n,u){const b=$(id).children[0],k=n+u;if(b.dataset.k===k)return;b.dataset.k=k;b.textContent=n;const i=document.createElement("i");i.textContent=u;b.append(i)}
+function hud(r){const i=Math.min(C0,Math.round(r)),go=i>=A0;num("#hSpeed",go?D.kmh[i].toFixed(0):"–","km/h");num("#hAttack",go?sign(D.attack[i]):"–","°");num("#hTilt",sign(D.tilt[Math.round(r)]),"°");
+  const s=$("#hSpeed").children[1],x=$("#hAttack").children[1],k=r>C0+.01;s.textContent=k?"速度（直前）":"スイング速度";x.textContent=k?"軌道（直前）":"軌道の角度"}
+// ---------- orbit ----------
+const F=mid0(),view={side:[F.side,.1],front:[0,.12],back:[Math.PI,.16],top:[F.side,1.5]};let az=F.side*.62,el=.2,dist=5.2,goal=null;
+function mid0(){const a=raw(C0,6).lerp(raw(C0,7),.5),b=raw(C0,N.SWEET);return{c:V((a.x+b.x)/2,.95,(a.z+b.z)/2),side:b.z>a.z?Math.PI/2:-Math.PI/2}}
+const C=F.c;function camera(){const fit=Math.max(1,1.25/cam.aspect);cam.position.set(Math.cos(az)*Math.cos(el),Math.sin(el),Math.sin(az)*Math.cos(el)).multiplyScalar(dist*fit).add(C);cam.lookAt(C)}
+const pts=new Map();let pinch=0;
+box.addEventListener("pointerdown",e=>{if(e.target.tagName==="BUTTON")return;pts.set(e.pointerId,[e.clientX,e.clientY]);box.setPointerCapture(e.pointerId);goal=null});
+box.addEventListener("pointermove",e=>{const p=pts.get(e.pointerId);if(!p)return;if(pts.size===1){az+=(e.clientX-p[0])*.008;el=Math.min(1.5,Math.max(.02,el+(e.clientY-p[1])*.006))}
+  pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)dist=Math.min(12,Math.max(2,dist*pinch/d));pinch=d}});
+for(const k of["pointerup","pointercancel"])box.addEventListener(k,e=>{pts.delete(e.pointerId);pinch=0});
+box.addEventListener("wheel",e=>{e.preventDefault();dist=Math.min(12,Math.max(2,dist*Math.exp(e.deltaY*.001)))},{passive:false});
+document.querySelectorAll("#views button").forEach(b=>b.onclick=()=>goal=view[b.dataset.v]);
+// ---------- controls ----------
+const EV=[{row:A0,name:"振り始め"},{row:C0,name:"インパクト直前"}];
+let row=0,playing=false,speed=.1,hold=0,held=null,last=0;const seek=$("#seek");seek.max=T-1;
+const fmt=r=>{const s=(r-C0)/D.fps;return(s<-.0005?"−":s>.0005?"+":"")+Math.abs(s).toFixed(3)+" 秒"};
+$("#title").textContent=D.title;document.title=D.title;$("#credit").textContent=D.credit;$("#top").textContent=vmax+" km/h";
+$("#note").textContent="専用のカメラで測ったバットと体の印の位置から描いています（動画からの推定ではありません）。人形は共通の形で、本人の体つきではありません。速度と角度は「直前」の値で止まります。軌道の角度は＋が上向き、バットの傾きは−が先端の下がった状態です。";
+$("#more").textContent="速度と軌道の角度は、バットの芯の位置の動きです。振り始めは、芯の速さがインパクト直前の20%を超えた瞬間としています（目安）。インパクト直前の値は、データ提供元の決め方に合わせて、記録上の接触の約0.006秒前のものです。軌道の角度はこの付近で1コマ（約0.003秒）に約3°変わります。速度と角度は、同じ記録から提供元が出した値と照合し、310スイングのそれぞれ約9割で差が 3 km/h・0.5° 以内でした。計算の確かめであり、測定そのものの正確さではありません。ベースの位置は計測台と写真から決めたもので、10 cmほどずれているかもしれません。";
+const rows=EV.map(e=>{const li=document.createElement("li"),b=document.createElement("button"),t=document.createElement("time"),n=document.createElement("span");n.textContent=e.name;t.textContent=fmt(e.row);b.append(n,t);
+  if(e.row===C0){const s=document.createElement("small");s.textContent=D.kmh[C0].toFixed(0)+" km/h　軌道 "+sign(D.attack[C0])+"°　傾き "+sign(D.tilt[C0])+"°";b.append(s)}b.onclick=()=>{go(false);set(e.row)};li.append(b);$("#log").append(li);return[e,b]});
+function set(r){row=Math.min(T-1,Math.max(0,r));held=EV.find(e=>Math.abs(e.row-row)<.01)||null}
+function go(p){playing=p;$("#play").textContent=p?"停止":"再生"}
+$("#play").onclick=()=>{if(!playing&&row>=T-1.01){set(0);held=null}go(!playing)};
+seek.oninput=()=>{go(false);set(+seek.value)};
+document.querySelectorAll("#speed button").forEach(b=>{b.setAttribute("aria-pressed",+b.dataset.s===speed);b.onclick=()=>{speed=+b.dataset.s;document.querySelectorAll("#speed button").forEach(o=>o.setAttribute("aria-pressed",o===b))}});
+addEventListener("keydown",e=>{if(e.target.tagName==="BUTTON"&&e.key===" ")return;if(e.key===" "){e.preventDefault();$("#play").click()}
+  if(e.target!==seek&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){go(false);set(Math.round(row)+(e.key==="ArrowRight"?1:-1))}});
+function step(dt){if(!playing)return;if(hold>0){hold-=dt;return}const n=row+dt*D.fps*speed;if(row<C0-1e-6&&n>=C0){row=C0;held=EV[1];hold=2.2;return}row=n;held=null;if(row>=T-1){row=T-1;go(false)}}
+function render(){pose(row);drawBody();drawPath(row);hud(row);marks.visible=Math.abs(row-C0)<.01;if(goal){const w=Math.atan2(Math.sin(goal[0]-az),Math.cos(goal[0]-az));az+=w*.14;el+=(goal[1]-el)*.14;if(Math.abs(w)+Math.abs(goal[1]-el)<.003)goal=null}
+  camera();ren.render(scene,cam);placeTags();seek.value=row;$("#now").textContent=fmt(row);for(const[e,b]of rows){b.classList.toggle("done",row>=e.row-.01);b.classList.toggle("on",held===e)}}
+function size(){ren.setSize(box.clientWidth,box.clientHeight);cam.aspect=box.clientWidth/box.clientHeight;cam.updateProjectionMatrix()}
+new ResizeObserver(size).observe(box);size();
+window.replay={set:(r,a,e)=>{go(false);set(r);if(a!==undefined){az=a;el=e;goal=null}render()},start:A0,contact:C0,rows:T,side:F.side};
+if(!location.hash.includes("still")){go(!matchMedia("(prefers-reduced-motion:reduce)").matches);requestAnimationFrame(function f(t){step(Math.min(.05,(t-last)/1000||0));last=t;render();requestAnimationFrame(f)})}
+</script></body></html>
