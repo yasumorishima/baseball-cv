@@ -74,6 +74,10 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   Later the same day (owner: "all of it is yours"): README intervals fixed (they had been rounded twice, 0.847 -> 0.85 -> 0.9). `plot_speed_model.py --lang en` writes English figures to
   `published/`. Both DEV.to articles rewritten in English and published with the owner's OK (quarto-blog PR #4; same URLs, new titles; a push to its
   `main` publishes). They link images in `published/`.
+- 2026-12-24 (cloud, owner: yes, after X posts with mesh bodies): 3D replay got a wire-mesh body (`video_pose/mesh3d.py`, average shape, never the person's 45 shape numbers; needs
+  `pose` in body3d.npz, saved since today; older files show the mannequin), live elbow angle, seconds from landing and stride on the view. Reviewed by an independent subagent; fixed from
+  it: 2D front knee is good only from the GLOVE side (4-14 deg); from the arm side (camera 21) 2D is 20-21 off and 3D 7-9, so no knee number there; elbow ±25, hidden within 0.05 s of release;
+  the body jumped 11 cm at the plant (now `settle`, picture only). Batters with the mesh: not tried on a real clip.
 
 ## What this is
 Scripts are grouped by analysis (since 2026-12-06; README "Folders"): `core/` (shared C3D code; `statcast_correlation.py` downloads C3D trials and builds `data/output/core/features_*.csv`; `paths.py` holds the data paths), `body_efficiency/` (`speed_model.py` = the current ball speed analysis, its README lists the withdrawn scripts), `lead_leg_block/` (`llb_*.py`), `head_stability/`, `video_pose/` (`video_pose.py`, its validation and Claude-label checks, `skeleton_video.py` MediaPipe demo). Each writes into `data/output/<its folder>/`. Run from the repository root (`python video_pose/video_pose.py ...`); tests find `video_pose/` through `tests/conftest.py`; video-pose-eval `analyze.py` looks in `video_pose/` first.
@@ -98,7 +102,7 @@ Scripts are grouped by analysis (since 2026-12-06; README "Folders"): `core/` (s
 ## Next tasks
 Waiting for the owner: a pitching clip **with a ball** (owner, 2026-12-01: "next time"). When it comes, run video-pose-eval `analyze.py`
 on it at once (saves it in `videos/` with clips.csv + labels.csv rows), then `claude_label.py <clip_id>`, commit, ask the owner to label it with
-`label.html`, then evaluate the release estimate (peak wrist speed) against those labels. Recommended filming: one throw per clip, side-on, tripod,
+`label.html`, then evaluate the release estimate (peak wrist speed) against those labels. Recommended filming: one throw per clip, side-on from the glove side, tripod,
 whole body, slow motion (100+ fps, best 240; below that the ball is not looked for), and the camera's tilt noted (phone level app; for `--tilt`) and the pitcher's height (`--height`).
 Profile README (owner, 2026-12-02): add no video_pose numbers yet (motion-capture numbers alone would read as phone
 accuracy); once the ball clip is labelled and evaluated, add one line with the real-clip result next to the

@@ -67,7 +67,7 @@ def one_clip(path, fps, pick, view, tilt, t, VF, T):
     K, S, _ = vp.from_selection(cands, sel)
     _, A, info = vp.analyse(K, S, fps, "pitch", view)
     ev, arm = info["events"], info["active_arm"]
-    _, J, _ = vp.add_body3d(path, 0, [None if j is None else c[0][j] for c, j in zip(cands, sel)], fps, A, info, "pitch", tilt)
+    _, J, _, _ = vp.add_body3d(path, 0, [None if j is None else c[0][j] for c, j in zip(cands, sel)], fps, A, info, "pitch", tilt)
     A["trunk_forward_no_tilt"] = body3d.angles3d(J, body3d.up_vector(0), arm, ev["release_or_contact"])["trunk_forward_tilt_3d"]
     A["knee_3d"] = vp.flexion(J[:, 12], J[:, 14], J[:, 16])
     row = {"arm": arm, "release_frame": None, "plant_frame": None}

@@ -271,16 +271,20 @@ The scripts and images stay in the repository because published articles link to
 
 - **`--tilt` にカメラの下向きの角度を入れてください**（水平なら 0。スマホの水準器アプリで測れます）。入れないと傾きの誤差は約 18° です。
 - **30 fps の動画では、リリースの瞬間のひじの角度は使えません**（約 25° ずれ、2D より良くなりませんでした）。
-- **ひざは 2D のまま**です。真横から撮れば 2D のほうが正確でした。
+- **ひざは 2D のまま**です。グラブ側の真横から撮れば 2D のほうが正確でした（4〜14°）。投げる腕の側からでは 2D が約 20° ずれたので、ひざを見るならグラブ側から撮ってください。
 - 1 人・1 球での確認です。打者では確かめていません。
 
 #### 3D リプレイ画面（`replay3d.py`、2026-12-22 追加）
-<p align="center"><img src="data/output/video_pose/replay3d.gif" alt="iPhone 1台の動画から作った投球の3Dリプレイ。足が着いた瞬間に止まって歩幅を表示し、ボールが手から離れて飛ぶ" width="820"></p>
+<p align="center"><img src="data/output/video_pose/replay3d.gif" alt="iPhone 1台の動画から作った投球の3Dリプレイ。網目の体が動き、ひじの角度、着地からの秒数、歩幅が画面に出て、ボールが手から離れて飛ぶ" width="820"></p>
 
-動画 1 本から、好きな向きに回せる 3D の画面を作ります。足が着いた瞬間とリリースで自動で止まり、歩幅などを表示します。
-上は、公開データの iPhone 動画（OpenBiomechanics Project）1 本だけから作ったものです。人形は共通の形で、本人の姿は出ません。
+動画 1 本から、好きな向きに回せる 3D の画面を作ります。足が着いた瞬間とリリースで自動で止まり、ひじの角度、着地からの秒数、歩幅を体の横に表示します。
+上は、公開データの iPhone 動画（OpenBiomechanics Project）1 本だけから作ったものです。体の表面は平均的な体形で、本人の姿は出ません（骨の長さは動画からの推定）。
 
 - 身長を入れると、**歩幅は正解との差が 15 cm 以内**でした（正解 1.03〜1.05 m、8 方向で 0.89〜1.08 m。1 人・1 球）。
+- **ひじの角度**は ±25° が目安です。特にずれやすいリリース前後 0.05 秒は表示しません。
+- **着地からリリースまでの秒数**は横から撮った投球だけに出します。目安は投げる腕の側から ±0.12 秒、グラブ側から ±0.08 秒で
+  （モーションキャプチャ 211 球で着地の誤差の 9 割が入る幅）、着地が早めに出やすいため長めに出ることがあります。
+- **前のひざ**の角度はグラブ側から撮ったときだけ、2D の骨格の横に出します。3D の体のひざは 20° 以上ずれることがあります。
 - 体の傾きは、カメラの傾き（`--tilt`）を入れたときだけ表示します。上の動画は傾きが不明なので出していません。
 - **ボール（`--ball`、スローモーション専用）:** 手を離れた後のボールを見つけ、リリースの瞬間をボールから決めます。
   試していない動画 20 本のうち 18 本で見つかり、ラベルとの差は中央値 0 ミリ秒、最大 12.5 ミリ秒でした（手の速さから決める方法は約 21 ミリ秒早い）。
@@ -387,7 +391,8 @@ Checked with the tool's own detection, events and smoothing on 30 / 60 fps clips
 | 60 fps, full 1/60 s blur | 29.7° → **17.1°** | 23.7° → **10.6°** | 23.7° → 17.8° | 17.9° → 14.4° |
 
 - Rule fixed before the first run: offered if 3D is lower on at least 5 of 6 cameras in every setting. Elbow 6 / 5 / 6 and trunk 6 / 6 / 6
-  pass; the knee fails (4 / 4 / 4: from the side 2D is 4–14°, 3D 19–24°) and is not reported in 3D.
+  pass; the knee fails (4 / 4 / 4: from the glove side 2D is 4–14°, 3D 18–24°) and is not reported in 3D. On the throwing-arm side (camera 21, a development camera
+  looking down 34°) it was the other way round: 2D 20–21°, 3D 7–9°.
 - The trunk numbers are from a third run. In the first (5 / 5 / 5 cameras, mean 16–18°) the target direction came from the 2D foot plant,
   which is late from behind; in the second (6 / 6 / 6, 8.5–9.2°) from the widest 3D stride. That can come after the back foot has swung round
   (25° off on the OBP iPhone clip), so it is now taken at the landing: slightly worse here on average, better at release. All on the same throw.
@@ -407,6 +412,11 @@ and camera tilt (`validate_world3d_obp.py`, [numbers](data/output/video_pose/wor
 position off by 0.08–0.23 m on average. Peak hip speed (1.4–6.2 m/s against 1.7) and hand height at release (0.4–0.9 m against 0.7) did not hold up and
 are not shown. The foot lock was chosen on this same throw. The page assumes the back foot is on the rubber; its drag before the plant is not shown. Batters: works, not checked.
 The iPhone example uses 183 cm, the height implied by the same pitcher's Theia leg length; its camera tilt is unknown.
+
+The body is a wire mesh (`mesh3d.py`: 2,600 evenly spaced points of the body model's surface, average shape, the person's pose and bone lengths). For the picture only,
+the height is adjusted so that the feet stay on the ground (with an unknown tilt the body jumped 11 cm at the plant). Numbers beside the body: elbow (3D, ±25° = the
+largest RMSE of any camera; hidden within 0.05 s of the release, where single values were up to 44° off); front knee (2D, ±14°, glove side only); foot plant to release
+(side views only; ±0.12 s arm side, ±0.08 s glove side: 90 % of the foot plants of 211 motion-capture pitches; mostly early, so the time tends to read long; +0.04 s without the ball).
 
 ### The ball (`--ball`, `ball.py`)
 ```bash
