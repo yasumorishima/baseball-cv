@@ -27,7 +27,7 @@
 
 **注意:** 一つの施設で一度ずつ測ったデータです。「関係がある」であって「その動きを変えれば速くなる」という意味ではありません。「確認できなかった」も「関係がない」という証明ではありません。
 
-> **訂正（2026-12-22）:** 以前ここにあった「腕の速さが同じでも体の使い方で 10 mph 違う」「バットの速さより体重移動が大事」という結論は、計算の誤りがあったため取り下げました。[何が間違っていたか](#what-was-withdrawn-2026-12-22)。公開済みの記事にも同じ誤りがあります。
+> **訂正（2026-12-22）:** 以前ここにあった「腕の速さが同じでも体の使い方で 10 mph 違う」「バットの速さより体重移動が大事」という結論は、計算の誤りがあったため取り下げました。[何が間違っていたか](#what-was-withdrawn-2026-12-22)。Zenn の投球・打撃の記事は 2026-12-24 に今の結果へ書き換えました。DEV.to の英語版には、まだ同じ誤りがあります。
 
 **自分の動画でも:** スマホで撮った投球・スイングの動画から、棒人間の線だけの動画と関節の角度を作れます（元の映像は保存しません。使い方と、どこまで信頼できるかは下の [Your own video](#your-own-video-pitcher-or-batter)）。
 
@@ -76,7 +76,7 @@ Run scripts from the repository root, e.g. `python body_efficiency/efficient_thr
 
 ## Articles
 
-The pitching and hitting articles contain the conclusions withdrawn on 2026-12-22; this README is the current version.
+The Zenn (Japanese) pitching and hitting articles were rewritten on 2026-12-24 with the current results. Their DEV.to (English) versions, whose titles are in the table, still contain the conclusions withdrawn on 2026-12-22; this README is the current version.
 
 | Section | Title | Links |
 |---------|-------|-------|
