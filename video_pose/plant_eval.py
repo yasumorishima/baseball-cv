@@ -17,6 +17,12 @@ Pre-registered (2026-12-25, committed before either test was scored):
   The rule replaces the old one only if both pass. Everything is reported whatever comes out; nothing is changed on the results.
 Limits: labels by Claude, not a person; lab video; the same three pitchers (other throws) in development and test for the side-on clips. pp05-11 are new people.
 
+RESULT (2026-12-25, each test run once with the code of commit d3b6c14): NOT ADOPTED. Test 1 passed. Test 2 failed on (b): 19 of 24 clips (79.2 %) within 50 ms,
+  mark 80 %; (a) held (median absolute error 95.8 -> 18.8 ms; the new rule was nearer to the label in all 24). One clip was left out: the window cut for it ended
+  before the foot was flat. video_pose.py therefore keeps the old rule; the new one is only reachable with events(..., mode="pitch").
+  Seen afterwards: four of the five misses are 58-104 ms early, three of them with the heel down first and the forefoot lowering slowly while the ankle is
+  already still, which an ankle keypoint cannot show.
+
 usage: python video_pose/plant_eval.py mocap --cache data/cache
        python video_pose/plant_eval.py real --out-dirs <folder of video_pose outputs> --labels <csv: file,plant_frame,note>
 Output: data/output/video_pose/plant_eval.json (OBP-derived CC BY-NC-SA 4.0; TU Delft CC BY-NC 4.0). No picture is stored.
@@ -78,8 +84,8 @@ def one_pitch(item):
             S = np.where(np.isfinite(k[..., 0]), 1.0, 0.0)
             Kf, _, info = vp.analyse(np.nan_to_num(k), S, fps, "pitch", v.TOOL_VIEW[az])
             ev = info["events"]
-            old = vp.events(Kf, fps, info["lead_leg"], ev["wrist_peak"])["foot_plant"]
-            rows.append((fps, az, *[np.nan if i is None else (tt[i] - truth) * 1000 for i in (old, ev["foot_plant"])]))
+            old, new = (vp.events(Kf, fps, info["lead_leg"], ev["wrist_peak"], m)["foot_plant"] for m in ("bat", "pitch"))
+            rows.append((fps, az, *[np.nan if i is None else (tt[i] - truth) * 1000 for i in (old, new)]))
     return rows
 
 
@@ -114,9 +120,9 @@ def real(a):
         Kf, _, now = vp.analyse(raw["keypoints"], raw["scores"], info["fps"], "pitch", info["view"])
         first = int(raw["first"])
         ev = now["events"]
-        old = vp.events(Kf, info["fps"], now["lead_leg"], ev["wrist_peak"])["foot_plant"]
+        old, new = (vp.events(Kf, info["fps"], now["lead_leg"], ev["wrist_peak"], m)["foot_plant"] for m in ("bat", "pitch"))
         truth = int(lab["plant_frame"])
-        rows.append({"file": lab["file"], "label": truth, **{f"{n}_ms": round((first + i - truth) / info["fps"] * 1000, 1) for n, i in (("old", old), ("new", ev["foot_plant"]))}})
+        rows.append({"file": lab["file"], "label": truth, **{f"{n}_ms": round((first + i - truth) / info["fps"] * 1000, 1) for n, i in (("old", old), ("new", new))}})
     old, new = (summary([r[f"{n}_ms"] for r in rows]) for n in ("old", "new"))
     side = [r for r in rows if r["file"][:4] in ("pp02", "pp03", "pp04")]
     out = {"clips": len(rows), "left_out": left_out, "old": old, "new": new, "side_on_new": summary([r["new_ms"] for r in side]), "rows": rows}

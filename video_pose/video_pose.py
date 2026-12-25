@@ -362,7 +362,7 @@ def pitch_plant(K, fps, lead, rc, far):
 def events(K, fps, lead, rc, mode="bat"):
     """Rough 2D events (frame indices or None). release_or_contact = rc (wrist peak). foot_plant: the lead ankle's
     planted position is where it is at rc; after its furthest point from there, the first frame where it is within
-    PLANT_FRACTION of that furthest distance (batters), or where it has come to rest (pitchers, pitch_plant)."""
+    PLANT_FRACTION of that furthest distance (batters), or, only with mode="pitch", where it has come to rest (pitch_plant; tested, not adopted)."""
     a = 15 if lead == "left" else 16
     end = len(K) - 1 if rc is None else rc
     P = K[end, a]
@@ -604,7 +604,7 @@ def analyse(K, S, fps, mode, view=None):
         lead = "right" if active == "left" else "left"
     A = angles(Kf)
     A["stride_over_leg_length"] = stride(Kf, lead)
-    ev = events(Kf, fps, lead, rc, mode)
+    ev = events(Kf, fps, lead, rc)  # pitch_plant is NOT used: it failed its test on real clips (plant_eval.py)
     if mode == "bat":
         ev["wrist_peak"] = rc
         c = batter_contact(ev, rc, fps, view)
