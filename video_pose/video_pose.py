@@ -10,7 +10,7 @@ What it measures (all in the IMAGE plane, from one camera, so they depend on whe
   active arm = the faster wrist (pitcher: throwing arm); release / contact = peak speed of the active (pitcher) or
   both (batter) wrists; lead leg = the ankle with the longer (smoothed) path up to that moment;
   pitcher --view shifts release by the typical lag of the wrist peak from that direction (RELEASE_OFFSET_MS); foot plant = the
-  lead ankle gets within 5 % of its largest distance from its planted position. All rough 2D estimates.
+  lead ankle comes to rest (pitcher; plant_eval.py) or gets within 5 % of its largest distance from its planted position (batter). All rough 2D estimates.
 Single-camera accuracy for one throw at 360 fps: github.com/yasumorishima/pitching-pose-one-camera
 (knee 4-28 deg RMSE depending on the angle, elbow 14-41 deg from any one camera). Phone clips (30-240 fps,
 rolling shutter, motion blur) are not measured there; treat every number as a rough guide.
@@ -332,11 +332,49 @@ def wrist_peak(K, fps, active, mode):
 
 PLANT_FRACTION = 0.05  # chosen on the development half of the OBP hitting swings (validate_video_pose_hitting.py)
 
+PLANT_SPEED = 0.7      # pitchers: leg lengths per second; the planted ankle stays slower. Chosen on 50 motion-capture pitchers (plant_eval.py)
+PLANT_SETTLE_S = 0.05  # the last moment before the wrist peak is not searched: the planted ankle can be pulled by the follow-through
 
-def events(K, fps, lead, rc):
+PLANT_JITTER = 0.011   # of the leg length: with a shakier ankle the resting foot looks as if it moved, so the old rule is used (plant_eval.py, "Shaky keypoints")
+
+
+def ankle_jitter(K, Kf, lead):
+    """Frame-to-frame shake of the unfiltered lead ankle (robust sd of its third differences) as a share of the leg length."""
+    a = 15 if lead == "left" else 16
+    leg = np.linalg.norm(Kf[:, a - 4] - Kf[:, a - 2], axis=1) + np.linalg.norm(Kf[:, a - 2] - Kf[:, a], axis=1)
+    d = np.diff(K[:, a], n=3, axis=0) / np.sqrt(20)  # sd of white noise after three differences
+    if not np.isfinite(leg).any() or not np.isfinite(d).any():
+        return 0.0
+    return float(1.4826 * np.nanmedian(np.abs(d - np.nanmedian(d, axis=0))) / np.nanpercentile(leg, 90))
+
+
+def pitch_plant(K, fps, lead, rc, far):
+    """Foot plant of a pitcher: where the last fast movement ends, between the lead ankle's furthest point and the wrist peak (the ankle's
+    speed falls below PLANT_SPEED). The old rule (within PLANT_FRACTION of the way) fired while the foot was still coming down."""
+    a = 15 if lead == "left" else 16
+    leg = np.linalg.norm(K[:, a - 4] - K[:, a - 2], axis=1) + np.linalg.norm(K[:, a - 2] - K[:, a], axis=1)
+    if not np.isfinite(leg).any() or rc - far < 1:
+        return None
+    speed = np.linalg.norm(np.gradient(K[:, a], axis=0), axis=1) * fps / np.nanpercentile(leg, 90)
+    fast = speed > PLANT_SPEED
+    last = max(far, rc - int(round(PLANT_SETTLE_S * fps)))
+    if fast[last]:  # still moving there: go on toward the wrist peak
+        while last < rc and fast[last]:
+            last += 1
+        return last
+    moving = np.flatnonzero(fast[far:last])
+    if not len(moving):
+        return None
+    i = far + int(moving[-1])
+    if not np.isfinite(speed[i + 1]):  # the ankle is not seen in the next frame
+        return i + 1
+    return i + int(round((speed[i] - PLANT_SPEED) / (speed[i] - speed[i + 1])))  # i or i + 1, whichever is nearer to the crossing
+
+
+def events(K, fps, lead, rc, mode="bat"):
     """Rough 2D events (frame indices or None). release_or_contact = rc (wrist peak). foot_plant: the lead ankle's
     planted position is where it is at rc; after its furthest point from there, the first frame where it is within
-    PLANT_FRACTION of that furthest distance."""
+    PLANT_FRACTION of that furthest distance (batters), or where it has come to rest (pitchers, pitch_plant)."""
     a = 15 if lead == "left" else 16
     end = len(K) - 1 if rc is None else rc
     P = K[end, a]
@@ -348,6 +386,8 @@ def events(K, fps, lead, rc):
     far = int(np.nanargmax(d))
     near = np.flatnonzero(d[far:] <= PLANT_FRACTION * d[far])
     fp = far + int(near[0]) if len(near) else None
+    if mode == "pitch" and rc is not None:
+        fp = pitch_plant(K, fps, lead, rc, far) or fp
     ev = {"foot_plant": fp, "release_or_contact": rc}
     if rc is not None and (fp is None or fp >= end - 1):
         # the lead foot was still moving at the wrist peak: owner's shadow rep 3 (a stride without an arm throw) had
@@ -576,7 +616,8 @@ def analyse(K, S, fps, mode, view=None):
         lead = "right" if active == "left" else "left"
     A = angles(Kf)
     A["stride_over_leg_length"] = stride(Kf, lead)
-    ev = events(Kf, fps, lead, rc)
+    shaky = mode == "pitch" and ankle_jitter(K, Kf, lead) > PLANT_JITTER
+    ev = events(Kf, fps, lead, rc, "bat" if shaky else mode)
     if mode == "bat":
         ev["wrist_peak"] = rc
         c = batter_contact(ev, rc, fps, view)
@@ -585,7 +626,7 @@ def analyse(K, S, fps, mode, view=None):
         ev["wrist_peak"] = rc
         ev["release_or_contact"] = pitch_release(rc, fps, view)
     return Kf, A, {"lead_leg": lead, "ankle_path_px": path, "active_arm": active, "wrist_speed_p95_px_s": speed,
-                   "events": ev, "view": view}
+                   "events": ev, "view": view, **({"plant_rule": "95 % of the way" if shaky else "ankle at rest"} if mode == "pitch" else {})}
 
 
 def add_ball(video, first, Kf, fps, info):
@@ -627,8 +668,8 @@ def warnings_for(fps, S, mode="pitch", view=None):
     if mode == "pitch" and view in ("home", "behind"):
         w.append("front/behind view: the hand moves toward the camera, so release is rough; film from the side.")
     if mode == "pitch" and view in ("behind", "behind45-arm", "behind45-glove"):
-        w.append("from behind, the stride goes away from the camera: foot plant was 0.1-0.35 s off on a real throw "
-                 "even with perfect keypoints. Film from the side for the foot plant.")
+        w.append("from behind, the stride goes away from the camera: foot plant was up to 0.3 s off on a real throw. "
+                 "Film from the side for the foot plant.")
     if mode == "pitch":
         w.append("lead leg = the leg opposite the throwing arm (fastest wrist); if the throwing arm is wrong, so is it.")
     if fps < 120:
@@ -754,6 +795,8 @@ def main():
                    ["the lead foot was still moving at the wrist-speed peak: foot plant and release / contact are "
                     "unreliable (no throw or swing in this clip, or the throwing arm was picked wrong)."]
                    if a.mode == "pitch" and info["events"].get("plant_at_wrist_peak") else []) + (
+                   ["the front ankle shakes too much from frame to frame: foot plant from the older rule, usually 0.03-0.15 s early."]
+                   if info.get("plant_rule") == "95 % of the way" else []) + (
                    body3d_warnings(a.mode, a.tilt) if a.body3d else []) + (
                    [f"--ball: not found ({info['ball']['why']}); release is still the wrist-speed estimate."]
                    if a.ball and flown is None else []) + (

@@ -271,7 +271,8 @@ The scripts and images stay in the repository because published articles link to
 <p align="center"><img src="data/output/video_pose/video_pose_demo.gif" alt="棒人間と手首の速さのグラフ。手首がいちばん速い瞬間をリリースと推定する" width="460"></p>
 
 下のグラフは投げる腕の手首の速さです。**いちばん速い瞬間を「リリース」と推定**します。実際にボールが離れる瞬間より
-少し（この動画では 21 ms ＝ 約 50 分の 1 秒）早めに出ます。
+少し（この動画では 21 ms ＝ 約 50 分の 1 秒）早めに出ます。黄色の「足が着く」も、この動画では約 0.12 秒早く出ています
+（外れる例です。詳しくは下の「足が着いた瞬間はどれくらい合う？」）。
 
 #### どこから撮ればいい？
 <p align="center"><img src="data/output/video_pose/video_pose_camera_views.png" alt="カメラの位置ごとの向き不向き。投手も打者も真横がおすすめ" width="760"></p>
@@ -304,14 +305,29 @@ The scripts and images stay in the repository because published articles link to
 
 - 身長を入れると、**歩幅は正解との差が 15 cm 以内**でした（正解 1.03〜1.05 m、8 方向で 0.89〜1.08 m。1 人・1 球）。
 - **ひじの角度**は ±25° が目安です。特にずれやすいリリース前後 0.05 秒は表示しません。
-- **着地からリリースまでの秒数**は横から撮った投球だけに出します。目安は投げる腕の側から ±0.12 秒、グラブ側から ±0.08 秒で
-  （モーションキャプチャ 211 球で着地の誤差の 9 割が入る幅）、着地が早めに出やすいため長めに出ることがあります。
+- **着地からリリースまでの秒数**は横から撮った投球だけに出します。目安は ±0.10 秒（投げる腕の側から撮った実際の動画 17 本で、
+  着地の誤差の 9 割が入る幅。グラブ側の実際の動画では未確認）。着地が早めに出やすいため、長めに出ることがあります。
 - **前のひざ**の角度はグラブ側から撮ったときだけ、2D の骨格の横に出します。3D の体のひざは 20° 以上ずれることがあります。
 - 体の傾きは、カメラの傾き（`--tilt`）を入れたときだけ表示します。上の動画は傾きが不明なので出していません。
 - **ボール（`--ball`、スローモーション専用）:** 手を離れた後のボールを見つけ、リリースの瞬間をボールから決めます。
   試していない動画 20 本のうち 18 本で見つかり、ラベルとの差は中央値 0 ミリ秒、最大 12.5 ミリ秒でした（手の速さから決める方法は約 21 ミリ秒早い）。
 - **球速は表示しません。** 正解 28 m/s に対し、カメラの位置によって 22〜35 m/s とばらつき、先に決めた合格の基準を外れました。
 - 腰や手の速さ、手の高さも正解と合わなかったので表示しません。
+
+#### 足が着いた瞬間はどれくらい合う？（投手、2026-12-25 変更）
+以前は「前足が前へ進むのをやめた時」を着地としていて、まだ足が下りている途中でした。「足首が止まった時」に変えました。
+
+| | 以前 | 今 | |
+|---|---|---|---|
+| 実際の動画 24 本（240 fps）: ずれの中央値 | 96 ミリ秒 | **19 ミリ秒** | |
+| 同じ 24 本: ずれが 50 ミリ秒以内 | 1 本 | **19 本（79.2 %）** | 先に決めた合格の基準 80 % に**届かず不合格** |
+| モーションキャプチャ 192 球: ずれの 9 割が入る幅（30〜120 fps） | 75〜84 ミリ秒 | **33〜44 ミリ秒** | 合格 |
+
+- **テストは不合格でした。** それでも 24 本すべてで以前より正解に近かったため、不合格と書いたうえで採用しました。
+- かかとから着いてつま先がゆっくり下りる投げ方では、最大 0.1 秒ほど早く出ます（足首だけを見ているため）。
+- 境目にある動画では、切り出す範囲を変えるだけで着地が動きます（範囲を 7 通り試し、32 本中 2 本で 3 コマより大きく変化。上の例の動画も、範囲の違いで約 20 コマ変わりました）。
+- 関節の位置が毎コマ大きく揺れる粗い動画では以前の方法のほうが良いので、自動で以前の方法に戻します（`summary.json` に注意が出ます）。
+- 動画の正解は、推定値を見せていない Claude が目で付けました（人の確認はありません）。スマホの動画では 1 本だけ（約 10 ミリ秒のずれ）。打者の判定は変えていません。
 
 #### 他の人が映っていても大丈夫？
 <p align="center"><img src="data/output/video_pose/video_pose_tracking.gif" alt="左: これまでのルールは立っているだけの人を解析してしまう。右: 改良後は投げている人を追う" width="760"></p>
@@ -438,7 +454,8 @@ The iPhone example uses 183 cm, the height implied by the same pitcher's Theia l
 The body is a wire mesh (`mesh3d.py`: 2,600 evenly spaced points of the body model's surface, average shape, the person's pose and bone lengths). For the picture only,
 the height is adjusted so that the feet stay on the ground (with an unknown tilt the body jumped 11 cm at the plant). Numbers beside the body: elbow (3D, ±25° = the
 largest RMSE of any camera; hidden within 0.05 s of the release, where single values were up to 44° off); front knee (2D, ±14°, glove side only); foot plant to release
-(side views only; ±0.12 s arm side, ±0.08 s glove side: 90 % of the foot plants of 211 motion-capture pitches; mostly early, so the time tends to read long; +0.04 s without the ball).
+(side views only; ±0.10 s: 90 % of the foot plants of 17 real clips from the arm side within 0.093 s, mostly early, so the time tends to read long; no real clip from the glove side was tested;
++0.04 s without the ball).
 
 ### The ball (`--ball`, `ball.py`)
 ```bash
@@ -673,16 +690,16 @@ were split by pitch (every pitcher in both halves; 200 test pitches, files witho
 most one frame. Perfect keypoints: the image detector is **not** tested. Error = estimate −
 truth, median (90th percentile of the absolute error) in ms ([full tables](data/output/)):
 
-| camera (0° = toward home, + = throwing-arm side) | `--view` | throwing arm found (30 fps) | release, no view, 30 fps | release, 30 fps | release, 60 fps | foot plant, 30 fps |
+| camera (0° = toward home, + = throwing-arm side) | `--view` | throwing arm found (30 fps) | release, no view, 30 fps | release, 30 fps | release, 60 fps | foot plant, 30 fps (other 192 pitches) |
 |---|---|---|---|---|---|---|
-| 0° (from home plate) | `home` | 207/211 | +64 (81) | −3 (20) | −8 (17) | −14 (39) |
-| +45° | `home45-arm` | 205/211 | +33 (50) | +0 (19) | +3 (11) | −28 (61) |
-| +90° (arm side) | `side-arm` | 211/211 | −6 (20) | −6 (20) | +8 (17) | −56 (111) |
-| +135° | `behind45-arm` | 211/211 | −33 (75) | +0 (106) | +6 (14) | −86 (278) |
-| 180° (from centre field) | `behind` | 193/211 | +61 (89) | −6 (25) | +3 (11) | −17 (53) |
-| −135° | `behind45-glove` | 191/211 | +42 (70) | +8 (36) | −11 (19) | −28 (58) |
-| −90° (glove side) | `side-glove` | 211/211 | +11 (25) | +11 (25) | +3 (11) | −33 (64) |
-| −45° | `home45-glove` | 211/211 | −14 (33) | −14 (33) | +0 (8) | −30 (56) |
+| 0° (from home plate) | `home` | 207/211 | +64 (81) | −3 (20) | −8 (17) | +8 (42) |
+| +45° | `home45-arm` | 205/211 | +33 (50) | +0 (19) | +3 (11) | +14 (41) |
+| +90° (arm side) | `side-arm` | 211/211 | −6 (20) | −6 (20) | +8 (17) | +3 (61) |
+| +135° | `behind45-arm` | 211/211 | −33 (75) | +0 (106) | +6 (14) | −19 (141) |
+| 180° (from centre field) | `behind` | 193/211 | +61 (89) | −6 (25) | +3 (11) | −8 (66) |
+| −135° | `behind45-glove` | 191/211 | +42 (70) | +8 (36) | −11 (19) | +1 (39) |
+| −90° (glove side) | `side-glove` | 211/211 | +11 (25) | +11 (25) | +3 (11) | +14 (41) |
+| −45° | `home45-glove` | 211/211 | −14 (33) | −14 (33) | +0 (8) | +8 (42) |
 
 Pitchers' lead leg is the leg opposite the throwing arm, so it is right exactly when the arm is (the column above;
 the old ankle-path rule had 200/200 here). Without `--view` the wrist peak is about 35–70 ms late from
@@ -691,9 +708,23 @@ from every direction (at 30 fps an offset under half a frame changes nothing; at
 one frame, the old −8.3 ms to none, hence −8 then and +8 now). 2 % keypoint jitter gives similar numbers
 (`..._noise2_byperson.json`); 120 fps was checked on the old split only. Camera height 0.5 / 1.2 / 3 m at 7 m, and 4 / 15 m away (15 m also 5 m high), 30 fps: from the
 sides the release stays within −8…+17 ms (median) and the lead knee at plant within 2–5°; from the front, behind and
-the arm-side diagonal a high camera makes the knees worse (up to 30°) (`..._30fps_d*_h*.json`, old split). The foot plant comes early everywhere (the "5 % of the stride left" rule fires
-before the force plate's full weight; against the 10 % weight moment it is −33…+6 ms at 30 fps except at +135°, −70 ms there; medians, test half); it is not
-corrected. Here the lead leg is scored against handedness; on the real throw below, the ankle-path rule then in use
+the arm-side diagonal a high camera makes the knees worse (up to 30°) (`..._30fps_d*_h*.json`, old split). **Foot plant (changed 2026-12-25)**: the old rule (95 % of the
+way to the planted position) fired while the foot was still coming down; a pitcher's plant is now where the lead ankle comes to rest (`pitch_plant`). Its column above is from the *other* 50 pitchers
+(192 pitches, keypoint jitter 0.4 % of body height), because the threshold was chosen on the 211 test pitches of this table ([numbers](data/output/video_pose/plant_eval.json)); there the old rule
+had 58 / 69 / 106 / 258 / 69 / 69 / 70 / 70 ms (90th percentile, rows in order). Tests with marks committed first (`plant_eval.py`, d3b6c14), each run once:
+
+| test | old rule | new rule | mark | |
+|---|---|---|---|---|
+| motion capture, side and front cameras, 90 % within, 30 / 60 / 120 fps | 75 / 83 / 84 ms | 44 / 33 / 33 ms | smaller at every rate, no camera over 5 ms worse, median within 20 ms | pass |
+| 24 unused TU Delft clips, 240 fps, median absolute error | 96 ms | 19 ms | smaller, at most 25 ms | pass |
+| same clips, within 50 ms | 1 (4 %) | 19 (79.2 %) | 80 % | **fail** |
+
+Both tests had to pass, so **the rule failed its test**; it was adopted all the same because it was nearer than the old one on all 24 clips. Four of the five misses are 58–104 ms early, three of them with
+the heel down first and the forefoot lowering while the ankle is already still. Labels: a Claude subagent that saw no estimate; no person checked them. One clip was left out (window cut before the landing).
+**Depends a little on the cut**: the ankle speed is divided by the 90th percentile of the leg length, which changes with the frames included. Trimming the clips in 7 ways moved the landing by more than 3 frames
+in 2 of 32; the demo clip, near the threshold, gave 1054 in the test window and 1034 in the longer one of the GIF (label 1063).
+**Shaky keypoints**: with a jitter of 0.8 % of body height or more the new rule is worse than the old one at 60 fps and above, so there `video_pose.py` goes back to the old rule and says so in the
+summary (jitter 0.4 %, 60 fps: 90 % within 83 ms old, 33 new, 33 as used; jitter 0.8 %, 60 fps: 90 % within 83 ms old, 94 new, 83 as used; jitter 2.0 %, 60 fps: 90 % within 86 ms old, 167 new, 86 as used). Real clips here had 0.1–0.5 %. The older result files (without `_byperson`, and those of 2026-12-03) still hold the old rule's plants. Batters keep the old rule. Here the lead leg is scored against handedness; on the real throw below, the ankle-path rule then in use
 picked the wrong leg from behind even on a projected 7-camera skeleton (no detector error), so pitchers now get the
 leg opposite the throwing arm (see below). **Film pitchers from the side (glove side or arm side).** If the lead foot is
 still moving at the wrist-speed peak, the summary warns that foot plant and release are unreliable (a stride without
@@ -728,14 +759,14 @@ seen in the video), foot plant 861 (Theia3D, foot flat). Left-handed pitcher; di
 
 | camera (direction) | lead leg right, 30 fps | release, 60 fps | release, 30 fps | foot plant, 60 fps | foot plant, 30 fps | release, 30 fps, `--view` |
 |---|---|---|---|---|---|---|
-| 19 (+29°, catcher side) | 12/12 | +43 [+36, +50] | +63 [+47, +78] | +54 [+44, +183] | +72 [+39, +203] | +29 [+14, +44] (`home45-arm`) |
-| 21 (+68°, arm side) | 12/12 | −7 [−14, +17] | +1 [−14, +50] | −54 [−61, −33] | −32 [−56, −14] | +1 [−14, +50] (`side-arm`) |
-| 18 (−70°, glove side) | 12/12 | −10 [−17, −3] | −14 [−78, +19] | +15 [+3, +25] | +14 [−19, +67] | −14 [−78, +19] (`side-glove`) |
-| 22 (−107°, glove side) | 12/12 | −24 [−33, −14] | −4 [−25, +25] | −17 [−28, 0] | +1 [−14, +42] | −4 [−25, +25] (`side-glove`) |
-| 17 (+115°, arm side, behind) | 12/12 | −10 [−25, +14] | −54 [−81, −36] | −121 [−128, +300] | −110 [−125, −94] | −21 [−47, −3] (`behind45-arm`) |
-| 20 (+133°, arm side, behind) | 12/12 | +21 [+14, +28] | +68 [+53, +83] | −118 [−128, −106] | −104 [−125, −28] | +101 [+86, +117] (`behind45-arm`) |
-| 15 (−146°, behind) | 12/12 | −7 [−17, +3] | +7 [−28, +67] | +178 [+142, +203] | +64 [+3, +214] | −26 [−61, +33] (`behind45-glove`) |
-| 16 (−177°, straight behind) | 11/12 | −225 [−475, +19] | +25 [−475, +42] | −79 [−158, +267] | +256 [−192, +294] | −42 [−542, −25] (`behind`) |
+| 19 (+29°, catcher side) | 12/12 | +43 [+36, +50] | +63 [+47, +78] | +12 [+3, +25] | +12 [−3, +28] | +29 [+14, +44] (`home45-arm`) |
+| 21 (+68°, arm side) | 12/12 | −7 [−14, +17] | +1 [−14, +50] | −57 [−64, −50] | −43 [−58, −28] | +1 [−14, +50] (`side-arm`) |
+| 18 (−70°, glove side) | 12/12 | −10 [−17, −3] | −14 [−78, +19] | −7 [−14, 0] | −7 [−25, +11] | −14 [−78, +19] (`side-glove`) |
+| 22 (−107°, glove side) | 12/12 | −24 [−33, −14] | −4 [−25, +25] | −7 [−14, 0] | −15 [−31, 0] | −4 [−25, +25] (`side-glove`) |
+| 17 (+115°, arm side, behind) | 12/12 | −10 [−25, +14] | −54 [−81, −36] | −12 [−22, +247] | −90 [−106, −75] | −21 [−47, −3] (`behind45-arm`) |
+| 20 (+133°, arm side, behind) | 12/12 | +21 [+14, +28] | +68 [+53, +83] | −15 [−22, −8] | −90 [−106, −75] | +101 [+86, +117] (`behind45-arm`) |
+| 15 (−146°, behind) | 12/12 | −7 [−17, +3] | +7 [−28, +67] | +292 [−25, +314] | −26 [−42, −11] | −26 [−61, +33] (`behind45-glove`) |
+| 16 (−177°, straight behind) | 11/12 | −225 [−475, +19] | +25 [−475, +42] | +58 [−158, +269] | +256 [−192, +294] | −42 [−542, −25] (`behind`) |
 
 From the sides (cameras 21, 18, 22) release and foot plant were within about ±80 ms at 30 fps (one frame = 33 ms).
 With the nearest `--view` (offsets chosen on motion capture, not on this throw) release moved closer from the catcher
@@ -746,8 +777,9 @@ happened on the study's leave-one-out 7-camera skeleton projected into each came
 [table](data/output/video_pose/video_pose_obp_pitch_validation_r2.json)): this clip starts after the leg lift, and from there
 to release the two ankles move about the same distance in 3D (1.86 vs 1.90 m), so the back foot's drag wins in the
 image. Now the lead leg follows the throwing arm (right in every run where the arm is right). The foot plant from
-behind is still 0.1–0.35 s off, also on the projected skeleton (camera 20 −110, 15 +40, 16 +211 ms median at 30 fps):
-the stride goes away from the camera. Straight behind, the throwing arm itself was sometimes wrong (−475 ms).
+behind (new rule, re-run 2026-12-25) is still up to 0.3 s off at cameras 15 and 16 and 0.09 s early at 17 and 20 (30 fps); on the projected skeleton 15 and 16 are now
+within 0.03 s, 17 and 20 not: the stride goes away from the camera. Against the old rule it got worse at camera 15 (60 fps, median +178 → +292 ms) and, by less than a frame, at cameras 21 and 22 (30 fps, −32 → −43 and
++1 → −15 ms); elsewhere better or the same. Straight behind, the throwing arm itself was sometimes wrong (−475 ms).
 Release on real keypoints tends to be early from the sides at 120 fps (−11…−31 ms at cameras 21, 18, 22; the iPhone
 clip below −15 ms), which motion capture (−8…+11 ms) does not show. **Film pitchers from the side.**
 One throw, one pitcher, no extra blur: a guide to camera placement, not an accuracy claim for phone clips.
@@ -755,7 +787,7 @@ One throw, one pitcher, no extra blur: a guide to camera placement, not an accur
 **A real phone clip of the same pitcher**: OBP's public `cv_media.zip` holds an iPhone 13 Pro slow-motion clip of a
 throw (about 200 fps, roughly from the throwing-arm side, `--view side-arm`). Labelled frame by frame at full
 resolution (release = first frame with a gap between ball and fingertips; foot plant = the lead foot stops and is flat):
-release estimate −15 ms (3 frames early), foot plant −30 ms (6 frames early). Labelled by Claude by eye, one
+release estimate −15 ms (3 frames early), foot plant −10 ms (2 frames early; −30 ms with the old rule). Labelled by Claude by eye, one
 labeller, no second check (the owner asked for it). One clip; the clip is kept privately for
 evaluation, not here.
 
@@ -821,15 +853,16 @@ starting frames each. "Sharp" = single frames at the same rate. Release error (n
 |---|---|---|---|---|---|---|
 | 21 (+68°, arm side) | 4/4 / 4/4 | −1 [−14, +11] | −7 [−40, +10] | −119 [−132, −107] | −36 [−57, −15] | −44 [−57, −32] |
 | 18 (−70°, glove side) | 4/4 / 4/4 | −10 [−72, +19] | −11 [−107, +18] | +22 [−24, +335] | −3 [−7, +1] | −3 [−15, +10] |
-| 22 (−107°, glove side) | 4/4 / 4/4 | −10 [−22, +3] | −3 [−74, +35] | +31 [−74, +68] | −3 [−7, +1] | +131 [−24, +185] |
-| 19 (+29°, catcher side) | 4/4 / 4/4 | +65 [+53, +78] | +72 [+60, +85] | +60 [−107, +110] | +64 [+60, +68] | +114 [+10, +151] |
-| 17 (+115°, arm side, behind) | 4/4 / 4/4 | −60 [−81, −39] | +81 [−99, +93] | −153 [−174, +68] | −3 [−15, +10] | −111 [−124, −99] |
-| 20 (+133°, arm side, behind) | 4/4 / 4/4 | +65 [+53, +78] | +64 [+51, +76] | −44 [−157, +68] | +22 [+18, +26] | −111 [−140, −49] |
-| 15 (−146°, behind) | 4/4 / 4/4 | +7 [−6, +19] | +72 [−15, +93] | +31 [−40, +101] | +56 [+51, +60] | +176 [−24, +293] |
+| 22 (−107°, glove side) | 4/4 / 4/4 | −10 [−22, +3] | −3 [−74, +35] | +31 [−74, +68] | −3 [−7, +1] | −20 [−32, −7] |
+| 19 (+29°, catcher side) | 4/4 / 4/4 | +65 [+53, +78] | +72 [+60, +85] | +60 [−107, +110] | +64 [+60, +68] | +6 [−7, +18] |
+| 17 (+115°, arm side, behind) | 4/4 / 4/4 | −60 [−81, −39] | +81 [−99, +93] | −153 [−174, +68] | −3 [−15, +10] | −86 [−99, −74] |
+| 20 (+133°, arm side, behind) | 4/4 / 4/4 | +65 [+53, +78] | +64 [+51, +76] | −44 [−157, +68] | +22 [+18, +26] | −94 [−107, −82] |
+| 15 (−146°, behind) | 4/4 / 4/4 | +7 [−6, +19] | +72 [−15, +93] | +31 [−40, +101] | +56 [+51, +60] | −20 [−32, +293] |
 | 16 (−177°, straight behind) | 4/4 / 4/4 | +24 [+11, +36] | +31 [+18, +43] | +39 [+26, +51] | −94 [−215, +26] | +239 [+218, +326] |
 
 From the sides, a 1/60 s shutter costs little, but **a full 1/30 s shutter at 30 fps breaks the release estimate**
-(camera 21: −119 ms in all 4 runs; camera 18: one run +335 ms) and sometimes the foot plant (camera 22 +131 ms).
+(camera 21: −119 ms in all 4 runs; camera 18: one run +335 ms). The foot plant (new rule, re-run 2026-12-25) stays
+within −57…+10 ms from the sides also with the full blur.
 Lead leg (opposite the throwing arm, re-run 2026-12-02) right in every run. At 60 fps with its full
 1/60 s shutter the side views had medians of −36…−3 ms. **Film at 60 fps, or in bright light (short shutter)**.
 

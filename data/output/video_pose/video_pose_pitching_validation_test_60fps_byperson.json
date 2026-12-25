@@ -26,17 +26,17 @@
    },
    "plant_vs_fp100": {
     "n": 211,
-    "median_ms": -22.2,
-    "median_abs_ms": 22.2,
-    "p90_abs_ms": 47.2,
-    "within_50ms": 0.934
+    "median_ms": 5.5,
+    "median_abs_ms": 8.3,
+    "p90_abs_ms": 19.5,
+    "within_50ms": 0.967
    },
    "plant_vs_fp10": {
     "n": 211,
-    "median_ms": -2.8,
-    "median_abs_ms": 8.3,
-    "p90_abs_ms": 25.0,
-    "within_50ms": 0.972
+    "median_ms": 22.3,
+    "median_abs_ms": 22.3,
+    "p90_abs_ms": 38.9,
+    "within_50ms": 0.943
    },
    "abs_angle_error_deg": {
     "lead_knee_at_fp": {
@@ -93,17 +93,17 @@
    },
    "plant_vs_fp100": {
     "n": 211,
-    "median_ms": -36.1,
-    "median_abs_ms": 36.1,
-    "p90_abs_ms": 61.1,
-    "within_50ms": 0.777
+    "median_ms": 11.1,
+    "median_abs_ms": 13.9,
+    "p90_abs_ms": 33.3,
+    "within_50ms": 0.948
    },
    "plant_vs_fp10": {
     "n": 211,
-    "median_ms": -13.9,
-    "median_abs_ms": 16.6,
-    "p90_abs_ms": 38.9,
-    "within_50ms": 0.929
+    "median_ms": 30.5,
+    "median_abs_ms": 30.6,
+    "p90_abs_ms": 47.3,
+    "within_50ms": 0.905
    },
    "abs_angle_error_deg": {
     "lead_knee_at_fp": {
@@ -160,17 +160,17 @@
    },
    "plant_vs_fp100": {
     "n": 211,
-    "median_ms": -58.4,
-    "median_abs_ms": 61.1,
-    "p90_abs_ms": 119.5,
-    "within_50ms": 0.374
+    "median_ms": 8.3,
+    "median_abs_ms": 8.4,
+    "p90_abs_ms": 27.7,
+    "within_50ms": 0.953
    },
    "plant_vs_fp10": {
     "n": 211,
-    "median_ms": -36.2,
-    "median_abs_ms": 38.9,
-    "p90_abs_ms": 102.7,
-    "within_50ms": 0.583
+    "median_ms": 25.0,
+    "median_abs_ms": 27.7,
+    "p90_abs_ms": 47.2,
+    "within_50ms": 0.915
    },
    "abs_angle_error_deg": {
     "lead_knee_at_fp": {
@@ -227,17 +227,17 @@
    },
    "plant_vs_fp100": {
     "n": 211,
-    "median_ms": -130.6,
-    "median_abs_ms": 161.1,
-    "p90_abs_ms": 277.8,
-    "within_50ms": 0.284
+    "median_ms": -8.3,
+    "median_abs_ms": 11.1,
+    "p90_abs_ms": 41.7,
+    "within_50ms": 0.905
    },
    "plant_vs_fp10": {
     "n": 211,
-    "median_ms": -100.0,
-    "median_abs_ms": 141.7,
-    "p90_abs_ms": 263.8,
-    "within_50ms": 0.403
+    "median_ms": 11.1,
+    "median_abs_ms": 13.9,
+    "p90_abs_ms": 38.9,
+    "within_50ms": 0.929
    },
    "abs_angle_error_deg": {
     "lead_knee_at_fp": {
@@ -294,17 +294,17 @@
    },
    "plant_vs_fp100": {
     "n": 211,
-    "median_ms": -25.0,
-    "median_abs_ms": 27.8,
-    "p90_abs_ms": 55.5,
-    "within_50ms": 0.839
+    "median_ms": -8.3,
+    "median_abs_ms": 11.1,
+    "p90_abs_ms": 33.4,
+    "within_50ms": 0.934
    },
    "plant_vs_fp10": {
     "n": 211,
-    "median_ms": -5.6,
-    "median_abs_ms": 8.4,
-    "p90_abs_ms": 36.1,
-    "within_50ms": 0.943
+    "median_ms": 11.1,
+    "median_abs_ms": 11.2,
+    "p90_abs_ms": 27.8,
+    "within_50ms": 0.962
    },
    "abs_angle_error_deg": {
     "lead_knee_at_fp": {
@@ -361,17 +361,17 @@
    },
    "plant_vs_fp100": {
     "n": 211,
-    "median_ms": -36.1,
-    "median_abs_ms": 36.1,
-    "p90_abs_ms": 61.2,
-    "within_50ms": 0.749
+    "median_ms": 0.0,
+    "median_abs_ms": 8.4,
+    "p90_abs_ms": 25.0,
+    "within_50ms": 0.929
    },
    "plant_vs_fp10": {
     "n": 211,
-    "median_ms": -16.6,
-    "median_abs_ms": 16.6,
+    "median_ms": 19.4,
+    "median_abs_ms": 19.5,
     "p90_abs_ms": 38.9,
-    "within_50ms": 0.943
+    "within_50ms": 0.948
    },
    "abs_angle_error_deg": {
     "lead_knee_at_fp": {
@@ -428,17 +428,17 @@
    },
    "plant_vs_fp100": {
     "n": 211,
-    "median_ms": -38.9,
-    "median_abs_ms": 38.9,
-    "p90_abs_ms": 66.6,
-    "within_50ms": 0.687
+    "median_ms": 11.1,
+    "median_abs_ms": 11.1,
+    "p90_abs_ms": 25.0,
+    "within_50ms": 0.967
    },
    "plant_vs_fp10": {
     "n": 211,
-    "median_ms": -19.4,
-    "median_abs_ms": 19.5,
-    "p90_abs_ms": 44.4,
-    "within_50ms": 0.934
+    "median_ms": 27.8,
+    "median_abs_ms": 27.8,
+    "p90_abs_ms": 47.2,
+    "within_50ms": 0.924
    },
    "abs_angle_error_deg": {
     "lead_knee_at_fp": {
@@ -495,17 +495,17 @@
    },
    "plant_vs_fp100": {
     "n": 211,
-    "median_ms": -36.1,
-    "median_abs_ms": 36.1,
-    "p90_abs_ms": 58.4,
-    "within_50ms": 0.758
+    "median_ms": 5.6,
+    "median_abs_ms": 8.3,
+    "p90_abs_ms": 25.0,
+    "within_50ms": 0.943
    },
    "plant_vs_fp10": {
     "n": 211,
-    "median_ms": -13.9,
-    "median_abs_ms": 16.6,
-    "p90_abs_ms": 38.8,
-    "within_50ms": 0.962
+    "median_ms": 25.0,
+    "median_abs_ms": 25.0,
+    "p90_abs_ms": 44.5,
+    "within_50ms": 0.919
    },
    "abs_angle_error_deg": {
     "lead_knee_at_fp": {

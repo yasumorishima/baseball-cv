@@ -51,9 +51,9 @@
     },
     "plant_error": {
      "n": 3,
-     "median_ms": 2.8,
-     "min_ms": -2.8,
-     "max_ms": 8.3
+     "median_ms": -2.8,
+     "min_ms": -5.6,
+     "max_ms": 0.0
     }
    },
    "60fps": {
@@ -73,9 +73,9 @@
     },
     "plant_error": {
      "n": 6,
-     "median_ms": 15.3,
-     "min_ms": 5.6,
-     "max_ms": 27.8
+     "median_ms": -1.4,
+     "min_ms": -8.3,
+     "max_ms": 5.6
     }
    },
    "30fps": {
@@ -95,9 +95,9 @@
     },
     "plant_error": {
      "n": 12,
-     "median_ms": 40.3,
-     "min_ms": 19.4,
-     "max_ms": 147.2
+     "median_ms": 1.4,
+     "min_ms": -13.9,
+     "max_ms": 16.7
     }
    }
   },
@@ -119,9 +119,9 @@
     },
     "plant_error": {
      "n": 1,
-     "median_ms": 33.3,
-     "min_ms": 33.3,
-     "max_ms": 33.3
+     "median_ms": -8.3,
+     "min_ms": -8.3,
+     "max_ms": -8.3
     }
    },
    "120fps": {
@@ -141,9 +141,9 @@
     },
     "plant_error": {
      "n": 3,
-     "median_ms": 188.9,
-     "min_ms": 33.3,
-     "max_ms": 194.4
+     "median_ms": -5.6,
+     "min_ms": -8.3,
+     "max_ms": -2.8
     }
    },
    "60fps": {
@@ -163,9 +163,9 @@
     },
     "plant_error": {
      "n": 6,
-     "median_ms": 120.8,
-     "min_ms": 19.4,
-     "max_ms": 227.8
+     "median_ms": -6.9,
+     "min_ms": -13.9,
+     "max_ms": 0.0
     }
    },
    "30fps": {
@@ -185,9 +185,9 @@
     },
     "plant_error": {
      "n": 12,
-     "median_ms": 211.1,
-     "min_ms": 188.9,
-     "max_ms": 250.0
+     "median_ms": -9.7,
+     "min_ms": -25.0,
+     "max_ms": 5.6
     }
    }
   },
@@ -209,9 +209,9 @@
     },
     "plant_error": {
      "n": 1,
-     "median_ms": -108.3,
-     "min_ms": -108.3,
-     "max_ms": -108.3
+     "median_ms": -19.4,
+     "min_ms": -19.4,
+     "max_ms": -19.4
     }
    },
    "120fps": {
@@ -231,9 +231,9 @@
     },
     "plant_error": {
      "n": 3,
-     "median_ms": -105.6,
-     "min_ms": -108.3,
-     "max_ms": -102.8
+     "median_ms": -22.2,
+     "min_ms": -25.0,
+     "max_ms": -19.4
     }
    },
    "60fps": {
@@ -253,9 +253,9 @@
     },
     "plant_error": {
      "n": 6,
-     "median_ms": -98.6,
-     "min_ms": -105.6,
-     "max_ms": -91.7
+     "median_ms": -81.9,
+     "min_ms": -88.9,
+     "max_ms": -27.8
     }
    },
    "30fps": {
@@ -275,9 +275,9 @@
     },
     "plant_error": {
      "n": 12,
-     "median_ms": -90.3,
-     "min_ms": -105.6,
-     "max_ms": -75.0
+     "median_ms": -84.7,
+     "min_ms": -100.0,
+     "max_ms": -69.4
     }
    }
   },
@@ -299,9 +299,9 @@
     },
     "plant_error": {
      "n": 1,
-     "median_ms": -16.7,
-     "min_ms": -16.7,
-     "max_ms": -16.7
+     "median_ms": -8.3,
+     "min_ms": -8.3,
+     "max_ms": -8.3
     }
    },
    "120fps": {
@@ -321,9 +321,9 @@
     },
     "plant_error": {
      "n": 3,
-     "median_ms": -11.1,
-     "min_ms": -13.9,
-     "max_ms": -8.3
+     "median_ms": -8.3,
+     "min_ms": -11.1,
+     "max_ms": -5.6
     }
    },
    "60fps": {
@@ -365,9 +365,9 @@
     },
     "plant_error": {
      "n": 12,
-     "median_ms": 1.4,
-     "min_ms": -13.9,
-     "max_ms": 16.7
+     "median_ms": -9.7,
+     "min_ms": -25.0,
+     "max_ms": 5.6
     }
    }
   },
@@ -389,9 +389,9 @@
     },
     "plant_error": {
      "n": 1,
-     "median_ms": 13.9,
-     "min_ms": 13.9,
-     "max_ms": 13.9
+     "median_ms": -33.3,
+     "min_ms": -33.3,
+     "max_ms": -33.3
     }
    },
    "120fps": {
@@ -411,9 +411,9 @@
     },
     "plant_error": {
      "n": 3,
-     "median_ms": 16.7,
-     "min_ms": 13.9,
-     "max_ms": 27.8
+     "median_ms": -30.6,
+     "min_ms": -33.3,
+     "max_ms": -27.8
     }
    },
    "60fps": {
@@ -433,9 +433,9 @@
     },
     "plant_error": {
      "n": 6,
-     "median_ms": 25.0,
-     "min_ms": 16.7,
-     "max_ms": 41.7
+     "median_ms": -31.9,
+     "min_ms": -41.7,
+     "max_ms": -22.2
     }
    },
    "30fps": {
@@ -455,9 +455,9 @@
     },
     "plant_error": {
      "n": 12,
-     "median_ms": 126.4,
-     "min_ms": 22.2,
-     "max_ms": 180.6
+     "median_ms": -23.6,
+     "min_ms": -38.9,
+     "max_ms": -8.3
     }
    }
   },
@@ -479,9 +479,9 @@
     },
     "plant_error": {
      "n": 1,
-     "median_ms": -130.6,
-     "min_ms": -130.6,
-     "max_ms": -130.6
+     "median_ms": -16.7,
+     "min_ms": -16.7,
+     "max_ms": -16.7
     }
    },
    "120fps": {
@@ -501,9 +501,9 @@
     },
     "plant_error": {
      "n": 3,
-     "median_ms": -127.8,
-     "min_ms": -130.6,
-     "max_ms": -125.0
+     "median_ms": -19.4,
+     "min_ms": -22.2,
+     "max_ms": -16.7
     }
    },
    "60fps": {
@@ -523,9 +523,9 @@
     },
     "plant_error": {
      "n": 6,
-     "median_ms": -123.6,
-     "min_ms": -130.6,
-     "max_ms": -116.7
+     "median_ms": -20.8,
+     "min_ms": -30.6,
+     "max_ms": -11.1
     }
    },
    "30fps": {
@@ -545,9 +545,9 @@
     },
     "plant_error": {
      "n": 12,
-     "median_ms": -109.7,
-     "min_ms": -127.8,
-     "max_ms": -91.7
+     "median_ms": -101.4,
+     "min_ms": -116.7,
+     "max_ms": -86.1
     }
    }
   },
@@ -591,9 +591,9 @@
     },
     "plant_error": {
      "n": 3,
-     "median_ms": -52.8,
-     "min_ms": -55.6,
-     "max_ms": -50.0
+     "median_ms": -55.6,
+     "min_ms": -58.3,
+     "max_ms": -52.8
     }
    },
    "60fps": {
@@ -613,9 +613,9 @@
     },
     "plant_error": {
      "n": 6,
-     "median_ms": -45.8,
-     "min_ms": -52.8,
-     "max_ms": -38.9
+     "median_ms": -54.2,
+     "min_ms": -61.1,
+     "max_ms": -47.2
     }
    },
    "30fps": {
@@ -635,9 +635,9 @@
     },
     "plant_error": {
      "n": 12,
-     "median_ms": -26.4,
-     "min_ms": -47.2,
-     "max_ms": -5.6
+     "median_ms": -48.6,
+     "min_ms": -63.9,
+     "max_ms": -33.3
     }
    }
   },
@@ -659,9 +659,9 @@
     },
     "plant_error": {
      "n": 1,
-     "median_ms": -19.4,
-     "min_ms": -19.4,
-     "max_ms": -19.4
+     "median_ms": -8.3,
+     "min_ms": -8.3,
+     "max_ms": -8.3
     }
    },
    "120fps": {
@@ -681,9 +681,9 @@
     },
     "plant_error": {
      "n": 3,
-     "median_ms": -11.1,
-     "min_ms": -22.2,
-     "max_ms": -8.3
+     "median_ms": -5.6,
+     "min_ms": -8.3,
+     "max_ms": -2.8
     }
    },
    "60fps": {
@@ -725,9 +725,9 @@
     },
     "plant_error": {
      "n": 12,
-     "median_ms": 1.4,
-     "min_ms": -13.9,
-     "max_ms": 16.7
+     "median_ms": -4.2,
+     "min_ms": -19.4,
+     "max_ms": 11.1
     }
    }
   }

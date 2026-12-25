@@ -200,4 +200,4 @@ def test_landing_to_release_time_only_from_the_side():
     J, K, s = throw(b3.up_vector(), np.array([1.0, 0, 0])), np.zeros((T, 17, 2)), summary()
     assert rp.build(J, b3.up_vector(), K, s)["landing"] is None
     s["view"] = "side-glove"
-    assert rp.build(J, b3.up_vector(), K, s)["landing"] == {"s": 0.5, "err": 0.12}
+    assert rp.build(J, b3.up_vector(), K, s)["landing"] == {"s": 0.5, "err": 0.14}
