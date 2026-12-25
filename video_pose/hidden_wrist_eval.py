@@ -22,9 +22,13 @@ RESULT (run once, rules f9cf5b6): FAILED on mark 1. 78 views, old -> new: more t
   glove side (20 views) within 50 ms 8 -> 14, more than 100 ms off 8 -> 2; arm side (49) 29 -> 36 and 14 -> 6. Marks 2-4 hold. One view got worse by more than 50 ms, 19 better.
 AFTER THE RUN (changes nothing above): 8 of the 10 come from three throws whose truth is not clear-cut: in 14ce-0083 and 7b5d-0092 both hands move about equally fast
   (10.7 and 8.7, 8.4 and 8.7 m/s), eb61-0037 has two peaks of 8.2 and 8.0 m/s 120 ms apart. Look at the 3D speeds of both wrists before choosing test throws.
+NOT IN USE: `effects` (after the test, clips already used elsewhere) compares with and without it where the arm is blurred, and there it does harm: a fast blurred hand also has a low
+  score, so its right positions are thrown away. Penn Action, 167 broadcast-like clips, release within one frame 47 -> 39 % (with --view 60 -> 52 %); OBP throw with a full shutter, more than
+  100 ms off in 13 -> 23 of 32 runs. Limited to wrists close to the other wrist the harm almost goes away, but so does the gain (test views within 50 ms 39 -> 44 instead of 54).
 
 usage: python video_pose/hidden_wrist_eval.py run --set dev|test --data <ASPset-510 folder> --work W     # keypoints only
        python video_pose/hidden_wrist_eval.py score --set dev|test --data <ASPset-510 folder> --work W
+       python video_pose/hidden_wrist_eval.py effects --work W2
 """
 import argparse
 import json
@@ -122,15 +126,39 @@ def score(a):
         Path(a.out).write_text(json.dumps(res, indent=1) + "\n")
 
 
+def effects(a):
+    """With and without the repair on the stored keypoints of penn_release_eval.py (<work>/penn: kp, labels.json, Penn_Action) and validate_video_pose_obp_blur.py (<work>/blur)."""
+    import penn_release_eval as pn
+    import validate_video_pose_obp_blur as bl
+    import video_pose as vp
+    W, out = Path(a.work), {"what": "video_pose with and without hidden_hand on blurred clips", "source": "Penn Action (aggregates only); OBP 8-camera throw, CC BY-NC-SA 4.0"}
+    for name, on in (("without", False), ("with", True)):
+        vp.HIDDEN_HAND = on
+        arms = pn.score_labels(json.loads((W / "penn/labels.json").read_text()), W / "penn/Penn_Action", W / "penn/kp")["arms"]
+        r = {"penn_no_view": arms["A_detector"]["all"], "penn_with_view": arms["C_detector_view_offset"]["all"]}
+        for n, label in ((12, "1/30 s"), (6, "1/60 s"), (1, "1/360 s")):
+            e = []
+            for cam, view in bl.CAM_VIEW.items():
+                for f in sorted((W / "blur").glob(f"{cam}_*_{n}_*.npz")):
+                    z = np.load(f)
+                    i = vp.analyse(z["K"], z["S"], int(f.stem.split("_")[1]), "pitch", view)[2]["events"]["release_or_contact"]
+                    e.append(abs(z["t"][min(i, len(z["t"]) - 1)] - bl.RELEASE) * 1000 / bl.SRC_FPS)
+            r[f"obp_exposure_{label}"] = {"runs": len(e), "over_100_ms": int(np.sum(np.array(e) > 100)), "median_abs_ms": round(float(np.median(e)), 1)}
+        out[name] = r
+    print(json.dumps(out, indent=1))
+    if a.out:
+        Path(a.out).write_text(json.dumps(out, indent=1) + "\n")
+
+
 if __name__ == "__main__":
     import video_pose
     REPAIR = video_pose.hidden_hand
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("part", choices=["run", "score"])
-    ap.add_argument("--set", choices=list(SETS), required=True)
-    ap.add_argument("--data", required=True)
+    ap.add_argument("part", choices=["run", "score", "effects"])
+    ap.add_argument("--set", choices=list(SETS), default="test")
+    ap.add_argument("--data")
     ap.add_argument("--work", required=True)
     ap.add_argument("--out")
     ap.add_argument("--jobs", type=int, default=4)
     a = ap.parse_args()
-    {"run": run, "score": score}[a.part](a)
+    {"run": run, "score": score, "effects": effects}[a.part](a)

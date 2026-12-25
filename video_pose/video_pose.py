@@ -330,7 +330,7 @@ def wrist_peak(K, fps, active, mode):
     return int(np.nanargmax(w)) + 1 if np.isfinite(w).any() else None
 
 
-HIDDEN_HAND = False    # off: the repair failed its registered test (10 of 78 views more than 100 ms off, mark 7; 26 without it)
+HIDDEN_HAND = False    # off: failed its registered test and makes motion-blurred clips worse (hidden_wrist_eval.py)
 WRIST_TRUST = 0.6      # pitchers: a wrist below this score is often on the other hand while it is hidden. This and the next two: chosen on 5 people
 WRIST_OFF = 0.2        # and on the OBP 8-camera throw (hidden_wrist_eval.py); leg lengths
 WRIST_SEEN = 0.2       # with a smaller share of trusted frames the wrist is left as it is
