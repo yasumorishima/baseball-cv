@@ -12,6 +12,8 @@ RULES (committed before any label was made; labels made once):
   The labels count as FREE OF AN EARLY HABIT if the median signed error of the plant labels is no earlier than -10 ms over all cases AND no earlier than
     -10 ms over the side cameras (18, 21, 22; the 24 clips are mostly side views). They count as PRECISE ENOUGH if at least 80 % are within 25 ms.
   Whatever comes out, the 24-clip result is also computed with every label moved by the median error found here (side cameras): shares within 50 ms.
+AFTER THE RUN (review, 2026-12-25; the rules above are unchanged, both marks were met): the truth itself depends on the 20 mm. With 15 / 10 mm the landing is frame 865 / 874 and
+  the median label error +1.4 / -23.6 ms, so the result says "within about 25 ms", not that the sign is known (`posthoc_other_truths`). 14 judged cases = 7 camera views, two overlapping windows each.
 Limits fixed beforehand: one throw, one pitcher (submarine), so this can find a habit, not prove its absence elsewhere.
 
 usage: python video_pose/plant_label_check.py sheets --videos V --kp2d K --work W    # pictures (people: never commit) + key.json
@@ -75,12 +77,17 @@ def score(a):
     med, side = float(np.median(e)), float(np.median(s))
     clips = json.loads(Path("data/output/video_pose/plant_eval.json").read_text())["real"]["rows"]
     share = lambda name, d: round(float(np.mean([abs(c[name] + d) <= 50 for c in clips])), 3)
+    other = {}
+    for name, f in (("toe_20mm", 859), ("ankle_15mm", 865), ("ankle_10mm", 874)):  # after the run, not a rule
+        d = (TRUTH - f) / FPS * 1000
+        other[name] = {"frame": f, "median_ms": round(med + d, 1), "median_side_ms": round(side + d, 1), "min_max_ms": [round(float(x + d), 1) for x in (e.min(), e.max())],
+                       "24_clips_new_within_50ms_if_moved": share("new_ms", side + d)}
     res = {"what": __doc__.split("\n")[0], "error": "label - truth, ms", "licence": "OBP-derived, CC BY-NC-SA 4.0", "cases": len(key), "left_out": left,
            "median_ms": med, "median_side_ms": side, "within_25ms": round(float(np.mean(abs(e) <= 25)), 3), "within_50ms": round(float(np.mean(abs(e) <= 50)), 3),
            "min_max_ms": [float(e.min()), float(e.max())], "touch_median_ms": float(np.median([r["touch_ms"] for r in rows if r["touch_ms"] is not None])),
            "no_early_habit": bool(med >= -10 and side >= -10), "precise_enough": bool(np.mean(abs(e) <= 25) >= .8),
            "24_clips_within_50ms": {"as_labelled": {n: share(f"{n}_ms", 0) for n in ("old", "new")}, "labels_moved_by_side_median": {n: share(f"{n}_ms", side) for n in ("old", "new")}},
-           "rows": rows}
+           "posthoc_other_truths": other, "rows": rows}
     OUT.write_text(json.dumps(res, indent=1, ensure_ascii=False) + "\n")
     print(json.dumps(res, indent=1, ensure_ascii=False))
 
