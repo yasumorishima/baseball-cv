@@ -642,5 +642,233 @@
    "pass": true
   },
   "pass": true
+ },
+ "guard": {
+  "half": "test",
+  "pitches": 192,
+  "jitter_of_body_height": {
+   "0.004": {
+    "30fps": {
+     "new_rule_used": 0.979,
+     "old": {
+      "n": 960,
+      "median_ms": -30.6,
+      "median_abs_ms": 30.6,
+      "p90_abs_ms": 75.0,
+      "within_50ms": 0.747
+     },
+     "new_without_guard": {
+      "n": 960,
+      "median_ms": 8.3,
+      "median_abs_ms": 16.7,
+      "p90_abs_ms": 44.4,
+      "within_50ms": 0.925
+     },
+     "as_used": {
+      "n": 960,
+      "median_ms": 8.3,
+      "median_abs_ms": 16.7,
+      "p90_abs_ms": 44.4,
+      "within_50ms": 0.919
+     }
+    },
+    "60fps": {
+     "new_rule_used": 0.999,
+     "old": {
+      "n": 960,
+      "median_ms": -36.1,
+      "median_abs_ms": 36.1,
+      "p90_abs_ms": 83.4,
+      "within_50ms": 0.697
+     },
+     "new_without_guard": {
+      "n": 960,
+      "median_ms": 5.6,
+      "median_abs_ms": 11.1,
+      "p90_abs_ms": 33.4,
+      "within_50ms": 0.933
+     },
+     "as_used": {
+      "n": 960,
+      "median_ms": 5.6,
+      "median_abs_ms": 11.1,
+      "p90_abs_ms": 33.4,
+      "within_50ms": 0.933
+     }
+    },
+    "120fps": {
+     "new_rule_used": 0.999,
+     "old": {
+      "n": 960,
+      "median_ms": -41.6,
+      "median_abs_ms": 41.7,
+      "p90_abs_ms": 83.7,
+      "within_50ms": 0.643
+     },
+     "new_without_guard": {
+      "n": 960,
+      "median_ms": 5.5,
+      "median_abs_ms": 8.4,
+      "p90_abs_ms": 33.3,
+      "within_50ms": 0.942
+     },
+     "as_used": {
+      "n": 960,
+      "median_ms": 5.5,
+      "median_abs_ms": 8.4,
+      "p90_abs_ms": 33.3,
+      "within_50ms": 0.941
+     }
+    }
+   },
+   "0.008": {
+    "30fps": {
+     "new_rule_used": 0.077,
+     "old": {
+      "n": 960,
+      "median_ms": -30.6,
+      "median_abs_ms": 30.6,
+      "p90_abs_ms": 75.0,
+      "within_50ms": 0.75
+     },
+     "new_without_guard": {
+      "n": 960,
+      "median_ms": 11.1,
+      "median_abs_ms": 19.4,
+      "p90_abs_ms": 47.3,
+      "within_50ms": 0.904
+     },
+     "as_used": {
+      "n": 960,
+      "median_ms": -27.7,
+      "median_abs_ms": 30.5,
+      "p90_abs_ms": 75.0,
+      "within_50ms": 0.768
+     }
+    },
+    "60fps": {
+     "new_rule_used": 0.036,
+     "old": {
+      "n": 960,
+      "median_ms": -36.1,
+      "median_abs_ms": 36.1,
+      "p90_abs_ms": 83.3,
+      "within_50ms": 0.689
+     },
+     "new_without_guard": {
+      "n": 960,
+      "median_ms": 16.6,
+      "median_abs_ms": 19.4,
+      "p90_abs_ms": 94.5,
+      "within_50ms": 0.778
+     },
+     "as_used": {
+      "n": 960,
+      "median_ms": -36.1,
+      "median_abs_ms": 36.1,
+      "p90_abs_ms": 83.3,
+      "within_50ms": 0.693
+     }
+    },
+    "120fps": {
+     "new_rule_used": 0.008,
+     "old": {
+      "n": 960,
+      "median_ms": -38.9,
+      "median_abs_ms": 41.6,
+      "p90_abs_ms": 83.4,
+      "within_50ms": 0.65
+     },
+     "new_without_guard": {
+      "n": 960,
+      "median_ms": 11.1,
+      "median_abs_ms": 13.9,
+      "p90_abs_ms": 72.2,
+      "within_50ms": 0.85
+     },
+     "as_used": {
+      "n": 960,
+      "median_ms": -38.9,
+      "median_abs_ms": 41.6,
+      "p90_abs_ms": 83.4,
+      "within_50ms": 0.651
+     }
+    }
+   },
+   "0.02": {
+    "30fps": {
+     "new_rule_used": 0.0,
+     "old": {
+      "n": 960,
+      "median_ms": -27.7,
+      "median_abs_ms": 33.3,
+      "p90_abs_ms": 86.1,
+      "within_50ms": 0.713
+     },
+     "new_without_guard": {
+      "n": 960,
+      "median_ms": 30.6,
+      "median_abs_ms": 36.1,
+      "p90_abs_ms": 147.2,
+      "within_50ms": 0.609
+     },
+     "as_used": {
+      "n": 960,
+      "median_ms": -27.7,
+      "median_abs_ms": 33.3,
+      "p90_abs_ms": 86.1,
+      "within_50ms": 0.713
+     }
+    },
+    "60fps": {
+     "new_rule_used": 0.0,
+     "old": {
+      "n": 960,
+      "median_ms": -33.3,
+      "median_abs_ms": 36.1,
+      "p90_abs_ms": 86.1,
+      "within_50ms": 0.655
+     },
+     "new_without_guard": {
+      "n": 960,
+      "median_ms": 108.3,
+      "median_abs_ms": 108.3,
+      "p90_abs_ms": 167.0,
+      "within_50ms": 0.126
+     },
+     "as_used": {
+      "n": 960,
+      "median_ms": -33.3,
+      "median_abs_ms": 36.1,
+      "p90_abs_ms": 86.1,
+      "within_50ms": 0.655
+     }
+    },
+    "120fps": {
+     "new_rule_used": 0.0,
+     "old": {
+      "n": 960,
+      "median_ms": -38.9,
+      "median_abs_ms": 38.9,
+      "p90_abs_ms": 86.1,
+      "within_50ms": 0.655
+     },
+     "new_without_guard": {
+      "n": 960,
+      "median_ms": 91.7,
+      "median_abs_ms": 91.7,
+      "p90_abs_ms": 152.8,
+      "within_50ms": 0.195
+     },
+     "as_used": {
+      "n": 960,
+      "median_ms": -38.9,
+      "median_abs_ms": 38.9,
+      "p90_abs_ms": 86.1,
+      "within_50ms": 0.655
+     }
+    }
+   }
+  }
  }
 }

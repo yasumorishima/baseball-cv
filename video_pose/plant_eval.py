@@ -17,13 +17,21 @@ Pre-registered (2026-12-25, committed before either test was scored):
   The rule replaces the old one only if both pass. Everything is reported whatever comes out; nothing is changed on the results.
 Limits: labels by Claude, not a person; lab video; the same three pitchers (other throws) in development and test for the side-on clips. pp05-11 are new people.
 
-RESULT (2026-12-25, each test run once with the code of commit d3b6c14): NOT ADOPTED. Test 1 passed. Test 2 failed on (b): 19 of 24 clips (79.2 %) within 50 ms,
+RESULT (2026-12-25, each test run once with the code of commit d3b6c14): FAILED as registered (both had to pass). Test 1 passed. Test 2 failed on (b): 19 of 24 clips (79.2 %) within 50 ms,
   mark 80 %; (a) held (median absolute error 95.8 -> 18.8 ms; the new rule was nearer to the label in all 24). One clip was left out: the window cut for it ended
-  before the foot was flat. video_pose.py therefore keeps the old rule; the new one is only reachable with events(..., mode="pitch").
+  before the foot was flat.
+  Adopted all the same, by the owner's decision after seeing this result (2026-12-25), because it was nearer than the old rule on every clip and every camera.
+  The mark was not moved: do not call this rule "passed".
   Seen afterwards: four of the five misses are 58-104 ms early, three of them with the heel down first and the forefoot lowering slowly while the ankle is
   already still, which an ankle keypoint cannot show.
 
+SHAKY KEYPOINTS (found after the adoption was agreed, 2026-12-25): with keypoint jitter of 0.8 % of body height or more the new rule is WORSE than the old one at
+  60 fps and above (2 %: 90 % within 160 instead of 68 ms, development half), because a resting ankle then seems to move. Real clips have 0.1-0.5 % (33 TU Delft,
+  6 phone clips, 8 OBP cameras; one OBP camera behind the pitcher 0.7 %). So video_pose.analyse goes back to the old rule when the ankle shakes more than
+  PLANT_JITTER (1.1 % of the leg length, about 0.7 % of body height; set on the development half). `guard` checks that on the other 50 pitchers.
+
 usage: python video_pose/plant_eval.py mocap --cache data/cache
+       python video_pose/plant_eval.py guard --cache data/cache
        python video_pose/plant_eval.py real --out-dirs <folder of video_pose outputs> --labels <csv: file,plant_frame,note>
 Output: data/output/video_pose/plant_eval.json (OBP-derived CC BY-NC-SA 4.0; TU Delft CC BY-NC 4.0). No picture is stored.
 """
@@ -72,20 +80,20 @@ def load(cache, half):
     return {s: o for s, o in out.items() if o[4] in keep}
 
 
-def one_pitch(item):
+def one_pitch(item, noise=NOISE):
     seed, (t, X, truth, hand, _) = item
     rng = np.random.default_rng([20261225, seed])
     rows = []
     for az in v.VIEWS:
         K = v.project(X, *v.camera(X[0], az, hand))
-        K = K + rng.normal(0, NOISE * (np.nanmax(K[:, :, 1]) - np.nanmin(K[:, :, 1])), K.shape)
+        K = K + rng.normal(0, noise * (np.nanmax(K[:, :, 1]) - np.nanmin(K[:, :, 1])), K.shape)
         for fps, step in RATES.items():
             k, tt = K[::step], t[::step]
             S = np.where(np.isfinite(k[..., 0]), 1.0, 0.0)
             Kf, _, info = vp.analyse(np.nan_to_num(k), S, fps, "pitch", v.TOOL_VIEW[az])
             ev = info["events"]
             old, new = (vp.events(Kf, fps, info["lead_leg"], ev["wrist_peak"], m)["foot_plant"] for m in ("bat", "pitch"))
-            rows.append((fps, az, *[np.nan if i is None else (tt[i] - truth) * 1000 for i in (old, new)]))
+            rows.append((fps, az, *[np.nan if i is None else (tt[i] - truth) * 1000 for i in (old, new, ev["foot_plant"])], info["plant_rule"] == "ankle at rest"))
     return rows
 
 
@@ -93,10 +101,10 @@ def mocap(a):
     data = load(a.cache, a.half)
     with ProcessPoolExecutor(4) as ex:
         R = np.array([r for rows in ex.map(one_pitch, enumerate(data.values()), chunksize=8) for r in rows])
-    out = {"half": a.half, "pitches": len(data), "pitchers": len({o[4] for o in data.values()}), "no_estimate_old_new": np.isnan(R[:, 2:]).sum(0).tolist()}
+    out = {"half": a.half, "pitches": len(data), "pitchers": len({o[4] for o in data.values()}), "no_estimate_old_new": np.isnan(R[:, 2:4]).sum(0).tolist()}
     ok = True
     for fps in RATES:
-        r = R[(R[:, 0] == fps) & np.isfinite(R[:, 2:]).all(1)]
+        r = R[(R[:, 0] == fps) & np.isfinite(R[:, 2:4]).all(1)]
         group = r[np.isin(r[:, 1], SIDE_FRONT)]
         o = {"side_and_front": {"old": summary(group[:, 2]), "new": summary(group[:, 3])},
              "cameras": {v.TOOL_VIEW[az]: {"old": summary(r[r[:, 1] == az, 2]), "new": summary(r[r[:, 1] == az, 3])} for az in v.VIEWS}}
@@ -106,6 +114,20 @@ def mocap(a):
         ok &= o["pass"]
         out[f"{fps}fps"] = o
     return {**out, "pass": ok}
+
+
+def guard(a):
+    """video_pose.analyse as it is used (new rule, old one for shaky ankles) at several jitters."""
+    data = load(a.cache, a.half)
+    out = {"half": a.half, "pitches": len(data), "jitter_of_body_height": {}}
+    with ProcessPoolExecutor(4) as ex:
+        for noise in (0.004, 0.008, 0.02):
+            R = np.array([r for rows in ex.map(one_pitch, enumerate(data.values()), [noise] * len(data), chunksize=8) for r in rows])
+            R = R[np.isin(R[:, 1], SIDE_FRONT) & np.isfinite(R[:, 2:5]).all(1)]
+            out["jitter_of_body_height"][str(noise)] = {
+                f"{fps}fps": {"new_rule_used": round(float(r[:, 5].mean()), 3), "old": summary(r[:, 2]), "new_without_guard": summary(r[:, 3]), "as_used": summary(r[:, 4])}
+                for fps in RATES for r in [R[R[:, 0] == fps]]}
+    return out
 
 
 def real(a):
@@ -135,14 +157,14 @@ def real(a):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("test", choices=["mocap", "real"])
+    ap.add_argument("test", choices=["mocap", "real", "guard"])
     ap.add_argument("--cache", type=Path, default=Path("data/cache"))
     ap.add_argument("--half", choices=["dev", "test"], default="test")
     ap.add_argument("--out-dirs")
     ap.add_argument("--labels")
     ap.add_argument("--dry", action="store_true", help="print only (development)")
     a = ap.parse_args()
-    r = {"mocap": mocap, "real": real}[a.test](a)
+    r = {"mocap": mocap, "real": real, "guard": guard}[a.test](a)
     print(json.dumps(r, indent=1))
     if not a.dry:
         res = json.loads(OUT.read_text()) if OUT.exists() else {"what": __doc__.split("\n")[0], "error": "estimate - truth, ms",

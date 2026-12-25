@@ -316,3 +316,18 @@ def test_pitcher_foot_plant_flags_a_moving_foot_and_survives_gaps():
     K = descending_foot(60)
     K[33:36, 15] = np.nan  # ankle lost just as it lands
     assert 31 <= vp.events(K, 60, "left", 48, "pitch")["foot_plant"] <= 34
+
+
+def test_shaky_ankle_goes_back_to_the_older_plant_rule():
+    K = descending_foot(60) + np.zeros((60, 17, 2))
+    K[:, 9] = [300, 200]
+    K[:, 9, 0] += 150 / (1 + np.exp(-(np.arange(60) - 48) * 0.8))  # left wrist whips at 0.8 s
+    K[:, 10], K[:, 5], K[:, 6], K[:, 7], K[:, 8] = [300, 210], [290, 100], [310, 100], [290, 150], [310, 150]
+    K[:, 12], K[:, 14], K[:, 16] = K[:, 11] + 5, K[:, 13] + 5, K[:, 15] + 5
+    S = np.ones((60, 17))
+    assert vp.analyse(K, S, 60, "pitch")[2]["plant_rule"] == "ankle at rest"
+    noisy = K + np.random.default_rng(0).normal(0, 8, K.shape)  # 4 % of the 200 px leg
+    Kf, _, info = vp.analyse(noisy, S, 60, "pitch")
+    assert info["plant_rule"] == "95 % of the way"
+    assert info["events"]["foot_plant"] == vp.events(Kf, 60, info["lead_leg"], info["events"]["release_or_contact"])["foot_plant"]
+    assert "plant_rule" not in vp.analyse(noisy, S, 60, "bat")[2]
