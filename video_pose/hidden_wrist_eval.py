@@ -1,5 +1,23 @@
 """Throwing hand hidden behind the body: does the repaired wrist (video_pose.hidden_hand) find the fastest moment of the arm better?
 
+Why: from the glove side at 50 fps the release taken from the wrist was 60-200 ms early in 5 of 8 views (glove_side_eval.py), because the detector
+puts the hidden throwing hand on the other hand. The repair is used only to find the throwing arm and its fastest moment; the ball, the angles and
+the drawn skeleton do not use it.
+
+RULES (committed before any keypoint of the test set was scored or looked at)
+  Truth: the fastest moment of the throwing wrist in the 3D joints of ASPset-510 (50 fps), not a seen release: the throws are cricket bowling, rugby passes and
+    baseball-like throws without a visible ball. So this tests the wrist peak, not the release.
+  Development: 17 throws x 3 cameras of 5 people, and the OBP 8-camera throw. The three numbers in video_pose.py (WRIST_*) were chosen there
+    (there, with the final ones: within 50 ms 25 -> 36 of 51 views, more than 100 ms off 12 -> 2).
+  Test: 26 throws x 3 cameras of 9 other people, picked by hand from a list made from the 3D joints alone (wrist speed, height, stride). All views count, also from behind.
+  Old = the same keypoints without the repair. Error = peak row - truth row, 20 ms a row; no peak or the wrong arm = more than 100 ms off.
+  PASS if all four hold:
+    1. all views: more than 100 ms off in at most 10 %, and in at most half as many views as before
+    2. all views: within 50 ms in at least 60 %
+    3. glove side (22-158 deg from the throwing direction): within 50 ms in at least 60 %, and more than before
+    4. arm side (22-158 deg): neither the views within 50 ms fewer nor the views more than 100 ms off more than before, by more than one view
+  Run once. If it fails, the repair is not used and the marks are not moved.
+
 usage: python video_pose/hidden_wrist_eval.py run --set dev|test --data <ASPset-510 folder> --work W     # keypoints only
        python video_pose/hidden_wrist_eval.py score --set dev|test --data <ASPset-510 folder> --work W
 """
@@ -60,12 +78,53 @@ def run(a):
         list(ex.map(go, [(n, c) for n in SETS[a.set] for c in CAMS]))
 
 
+def score(a):
+    import video_pose as vp
+    rows = []
+    for name in SETS[a.set]:
+        _, arm, k, _ = joints(a.data, name)
+        for cam in CAMS:
+            z = np.load(Path(a.work) / "out" / f"{name}-{cam}" / "raw_keypoints.npz")
+            start = json.loads((Path(a.work) / "cut" / f"{name[:-1]}-{cam}.json").read_text())["start"]
+            K, S = z["keypoints"].astype(float), z["scores"].astype(float)
+            row = {"clip": f"{name[:-1]}-{cam}", "arm": arm, "azimuth_deg": view_of(a.data, name, cam)[0]}
+            for key, fix in (("old_ms", lambda K, S: K), ("new_ms", REPAIR)):
+                vp.hidden_hand = fix
+                info = vp.analyse(K, S, float(FPS), "pitch", "home")[2]
+                p = info["events"]["wrist_peak"]
+                row[key] = None if p is None or info["active_arm"] != arm else int(round((p + start - k) * 1000 / FPS))
+            rows.append(row)
+
+    def of(rows):
+        out = {"views": len(rows)}
+        for key in ("old_ms", "new_ms"):
+            e = np.array([np.inf if r[key] is None else r[key] for r in rows], float)
+            out[key[:3]] = {"within_50_ms": int((abs(e) <= 50).sum()), "over_100_ms": int((abs(e) > 100).sum()), "wrong_arm_or_none": int(np.isinf(e).sum()),
+                            "median_ms": float(np.median(e)), "median_abs_ms": float(np.median(abs(e)))}
+        return out
+    side = lambda s: [r for r in rows if 22 <= s * r["azimuth_deg"] <= 158]
+    al, gl, ar = of(rows), of(side(-1)), of(side(1))
+    marks = {"1 far off, all": al["new"]["over_100_ms"] <= 0.10 * al["views"] and al["new"]["over_100_ms"] <= al["old"]["over_100_ms"] / 2,
+             "2 near, all": al["new"]["within_50_ms"] >= 0.60 * al["views"],
+             "3 near, glove side": gl["new"]["within_50_ms"] >= 0.60 * gl["views"] and gl["new"]["within_50_ms"] > gl["old"]["within_50_ms"],
+             "4 arm side not worse": ar["new"]["within_50_ms"] >= ar["old"]["within_50_ms"] - 1 and ar["new"]["over_100_ms"] <= ar["old"]["over_100_ms"] + 1}
+    res = {"what": __doc__.split("\n")[0], "source": "ASPset-510 (CC0), 50 fps", "set": a.set, "people": len({n[:4] for n in SETS[a.set]}),
+           "constants": {"WRIST_TRUST": vp.WRIST_TRUST, "WRIST_OFF": vp.WRIST_OFF, "WRIST_SEEN": vp.WRIST_SEEN}, "all": al, "glove_side": gl, "arm_side": ar,
+           "marks": marks, "passed": all(marks.values()), "views": rows}
+    print(json.dumps({k: v for k, v in res.items() if k != "views"}, indent=1))
+    if a.out:
+        Path(a.out).write_text(json.dumps(res, indent=1) + "\n")
+
+
 if __name__ == "__main__":
+    import video_pose
+    REPAIR = video_pose.hidden_hand
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("part", choices=["run", "score"])
     ap.add_argument("--set", choices=list(SETS), required=True)
     ap.add_argument("--data", required=True)
     ap.add_argument("--work", required=True)
+    ap.add_argument("--out")
     ap.add_argument("--jobs", type=int, default=4)
     a = ap.parse_args()
-    {"run": run}[a.part](a)
+    {"run": run, "score": score}[a.part](a)

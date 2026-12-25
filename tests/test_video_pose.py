@@ -331,3 +331,22 @@ def test_shaky_ankle_goes_back_to_the_older_plant_rule():
     assert info["plant_rule"] == "95 % of the way"
     assert info["events"]["foot_plant"] == vp.events(Kf, 60, info["lead_leg"], info["events"]["release_or_contact"])["foot_plant"]
     assert "plant_rule" not in vp.analyse(noisy, S, 60, "bat")[2]
+
+
+def test_hidden_throwing_hand_put_on_the_other_hand_is_not_the_peak():
+    K, S = np.zeros((60, 17, 2)), np.full((60, 17), 0.9)
+    K[:, 13:15, 1], K[:, 15:17, 1] = 50, 100
+    K[:, 10, 0] = 60 * np.tanh((np.arange(60) - 40) / 6)
+    K[:, 9] = [80, 40]
+    bad = K.copy()
+    bad[20:24, 10], S[20:24, 10] = K[20:24, 9], 0.35
+    assert vp.wrist_peak(bad, 50, "right", "pitch") in (20, 24)
+    fixed = vp.hidden_hand(bad, S)
+    assert abs(vp.wrist_peak(fixed, 50, "right", "pitch") - 40) <= 1
+    np.testing.assert_allclose(fixed[:20], K[:20])
+    near = K.copy()
+    near[30, 10] += 2  # low score but on the line: kept
+    S[30, 10] = 0.35
+    assert vp.hidden_hand(near, S)[30, 10, 0] == near[30, 10, 0]
+    S[:, 10] = 0.35  # never trusted: left as it is
+    np.testing.assert_array_equal(vp.hidden_hand(bad, S), bad)
