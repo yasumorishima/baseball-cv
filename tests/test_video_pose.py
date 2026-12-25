@@ -350,3 +350,13 @@ def test_hidden_throwing_hand_put_on_the_other_hand_is_not_the_peak():
     assert vp.hidden_hand(near, S)[30, 10, 0] == near[30, 10, 0]
     S[:, 10] = 0.35  # never trusted: left as it is
     np.testing.assert_array_equal(vp.hidden_hand(bad, S), bad)
+
+
+def test_release_after_the_last_frame_is_held_at_the_end():
+    K, S = np.zeros((60, 17, 2)), np.full((60, 17), 0.9)
+    K[:, 11:13, 1], K[:, 13:15, 1], K[:, 15:17, 1] = 100, 150, 200
+    K[:, 10, 0] = np.r_[np.zeros(55), 20, 60, 120, 200, 300]
+    for view in vp.PITCH_VIEWS if hasattr(vp, "PITCH_VIEWS") else ("home", "behind45-arm", "behind"):
+        _, A, info = vp.analyse(K, S, 50, "pitch", view)
+        assert info["events"]["release_or_contact"] <= 59
+        vp.at_events(info["events"], A, 0, 50)

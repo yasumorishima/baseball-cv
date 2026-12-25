@@ -1,0 +1,617 @@
+{
+ "what": "Throwing hand hidden behind the body: does the repaired wrist (video_pose.hidden_hand) find the fastest moment of the arm better?",
+ "source": "ASPset-510 (CC0), 50 fps",
+ "set": "test",
+ "people": 9,
+ "constants": {
+  "WRIST_TRUST": 0.6,
+  "WRIST_OFF": 0.2,
+  "WRIST_SEEN": 0.2
+ },
+ "all": {
+  "views": 78,
+  "old": {
+   "within_50_ms": 39,
+   "over_100_ms": 26,
+   "wrong_arm_or_none": 10,
+   "median_ms": 0.0,
+   "median_abs_ms": 50.0
+  },
+  "new": {
+   "within_50_ms": 54,
+   "over_100_ms": 10,
+   "wrong_arm_or_none": 4,
+   "median_ms": 0.0,
+   "median_abs_ms": 20.0
+  }
+ },
+ "glove_side": {
+  "views": 20,
+  "old": {
+   "within_50_ms": 8,
+   "over_100_ms": 8,
+   "wrong_arm_or_none": 1,
+   "median_ms": -40.0,
+   "median_abs_ms": 80.0
+  },
+  "new": {
+   "within_50_ms": 14,
+   "over_100_ms": 2,
+   "wrong_arm_or_none": 1,
+   "median_ms": 10.0,
+   "median_abs_ms": 40.0
+  }
+ },
+ "arm_side": {
+  "views": 49,
+  "old": {
+   "within_50_ms": 29,
+   "over_100_ms": 14,
+   "wrong_arm_or_none": 7,
+   "median_ms": 20.0,
+   "median_abs_ms": 20.0
+  },
+  "new": {
+   "within_50_ms": 36,
+   "over_100_ms": 6,
+   "wrong_arm_or_none": 3,
+   "median_ms": 0.0,
+   "median_abs_ms": 20.0
+  }
+ },
+ "marks": {
+  "1 far off, all": false,
+  "2 near, all": true,
+  "3 near, glove side": true,
+  "4 arm side not worse": true
+ },
+ "passed": false,
+ "views": [
+  {
+   "clip": "04ac-0053-left",
+   "arm": "right",
+   "azimuth_deg": -77,
+   "old_ms": -100,
+   "new_ms": 0
+  },
+  {
+   "clip": "04ac-0053-mid",
+   "arm": "right",
+   "azimuth_deg": -108,
+   "old_ms": -340,
+   "new_ms": 60
+  },
+  {
+   "clip": "04ac-0053-right",
+   "arm": "right",
+   "azimuth_deg": -142,
+   "old_ms": -360,
+   "new_ms": 20
+  },
+  {
+   "clip": "11ac-0031-left",
+   "arm": "right",
+   "azimuth_deg": 58,
+   "old_ms": 0,
+   "new_ms": 0
+  },
+  {
+   "clip": "11ac-0031-mid",
+   "arm": "right",
+   "azimuth_deg": 21,
+   "old_ms": -680,
+   "new_ms": 40
+  },
+  {
+   "clip": "11ac-0031-right",
+   "arm": "right",
+   "azimuth_deg": -12,
+   "old_ms": null,
+   "new_ms": 80
+  },
+  {
+   "clip": "14ce-0058-left",
+   "arm": "right",
+   "azimuth_deg": 144,
+   "old_ms": -20,
+   "new_ms": -20
+  },
+  {
+   "clip": "14ce-0058-mid",
+   "arm": "right",
+   "azimuth_deg": 110,
+   "old_ms": -40,
+   "new_ms": 0
+  },
+  {
+   "clip": "14ce-0058-right",
+   "arm": "right",
+   "azimuth_deg": 79,
+   "old_ms": 0,
+   "new_ms": 0
+  },
+  {
+   "clip": "14ce-0074-left",
+   "arm": "right",
+   "azimuth_deg": 145,
+   "old_ms": 580,
+   "new_ms": 580
+  },
+  {
+   "clip": "14ce-0074-mid",
+   "arm": "right",
+   "azimuth_deg": 108,
+   "old_ms": 500,
+   "new_ms": 0
+  },
+  {
+   "clip": "14ce-0074-right",
+   "arm": "right",
+   "azimuth_deg": 74,
+   "old_ms": 20,
+   "new_ms": 20
+  },
+  {
+   "clip": "14ce-0083-left",
+   "arm": "right",
+   "azimuth_deg": 144,
+   "old_ms": null,
+   "new_ms": null
+  },
+  {
+   "clip": "14ce-0083-mid",
+   "arm": "right",
+   "azimuth_deg": 109,
+   "old_ms": null,
+   "new_ms": null
+  },
+  {
+   "clip": "14ce-0083-right",
+   "arm": "right",
+   "azimuth_deg": 75,
+   "old_ms": 140,
+   "new_ms": 140
+  },
+  {
+   "clip": "7b5d-0032-left",
+   "arm": "right",
+   "azimuth_deg": 137,
+   "old_ms": -20,
+   "new_ms": -20
+  },
+  {
+   "clip": "7b5d-0032-mid",
+   "arm": "right",
+   "azimuth_deg": 101,
+   "old_ms": null,
+   "new_ms": -20
+  },
+  {
+   "clip": "7b5d-0032-right",
+   "arm": "right",
+   "azimuth_deg": 68,
+   "old_ms": -20,
+   "new_ms": -20
+  },
+  {
+   "clip": "7b5d-0062-left",
+   "arm": "right",
+   "azimuth_deg": 121,
+   "old_ms": 60,
+   "new_ms": 60
+  },
+  {
+   "clip": "7b5d-0062-mid",
+   "arm": "right",
+   "azimuth_deg": 87,
+   "old_ms": -20,
+   "new_ms": -20
+  },
+  {
+   "clip": "7b5d-0062-right",
+   "arm": "right",
+   "azimuth_deg": 55,
+   "old_ms": 0,
+   "new_ms": 0
+  },
+  {
+   "clip": "7b5d-0070-left",
+   "arm": "right",
+   "azimuth_deg": 130,
+   "old_ms": -100,
+   "new_ms": 60
+  },
+  {
+   "clip": "7b5d-0070-mid",
+   "arm": "right",
+   "azimuth_deg": 95,
+   "old_ms": -20,
+   "new_ms": -20
+  },
+  {
+   "clip": "7b5d-0070-right",
+   "arm": "right",
+   "azimuth_deg": 63,
+   "old_ms": 20,
+   "new_ms": 20
+  },
+  {
+   "clip": "7b5d-0092-left",
+   "arm": "right",
+   "azimuth_deg": -46,
+   "old_ms": null,
+   "new_ms": null
+  },
+  {
+   "clip": "7b5d-0092-mid",
+   "arm": "right",
+   "azimuth_deg": -82,
+   "old_ms": 120,
+   "new_ms": 120
+  },
+  {
+   "clip": "7b5d-0092-right",
+   "arm": "right",
+   "azimuth_deg": -114,
+   "old_ms": -80,
+   "new_ms": -80
+  },
+  {
+   "clip": "a779-0077-left",
+   "arm": "left",
+   "azimuth_deg": 42,
+   "old_ms": 20,
+   "new_ms": 20
+  },
+  {
+   "clip": "a779-0077-mid",
+   "arm": "left",
+   "azimuth_deg": 83,
+   "old_ms": -40,
+   "new_ms": -40
+  },
+  {
+   "clip": "a779-0077-right",
+   "arm": "left",
+   "azimuth_deg": 118,
+   "old_ms": null,
+   "new_ms": null
+  },
+  {
+   "clip": "a779-0080-left",
+   "arm": "left",
+   "azimuth_deg": -27,
+   "old_ms": 20,
+   "new_ms": 20
+  },
+  {
+   "clip": "a779-0080-mid",
+   "arm": "left",
+   "azimuth_deg": 28,
+   "old_ms": null,
+   "new_ms": 0
+  },
+  {
+   "clip": "a779-0080-right",
+   "arm": "left",
+   "azimuth_deg": 75,
+   "old_ms": 0,
+   "new_ms": 0
+  },
+  {
+   "clip": "a779-0083-left",
+   "arm": "left",
+   "azimuth_deg": 70,
+   "old_ms": 40,
+   "new_ms": 40
+  },
+  {
+   "clip": "a779-0083-mid",
+   "arm": "left",
+   "azimuth_deg": 106,
+   "old_ms": -20,
+   "new_ms": -20
+  },
+  {
+   "clip": "a779-0083-right",
+   "arm": "left",
+   "azimuth_deg": 136,
+   "old_ms": null,
+   "new_ms": -20
+  },
+  {
+   "clip": "a779-0085-left",
+   "arm": "left",
+   "azimuth_deg": 85,
+   "old_ms": 60,
+   "new_ms": 60
+  },
+  {
+   "clip": "a779-0085-mid",
+   "arm": "left",
+   "azimuth_deg": 127,
+   "old_ms": 0,
+   "new_ms": 0
+  },
+  {
+   "clip": "a779-0085-right",
+   "arm": "left",
+   "azimuth_deg": 167,
+   "old_ms": 0,
+   "new_ms": 0
+  },
+  {
+   "clip": "b3c1-0035-left",
+   "arm": "right",
+   "azimuth_deg": 145,
+   "old_ms": 220,
+   "new_ms": 80
+  },
+  {
+   "clip": "b3c1-0035-mid",
+   "arm": "right",
+   "azimuth_deg": 106,
+   "old_ms": -20,
+   "new_ms": -20
+  },
+  {
+   "clip": "b3c1-0035-right",
+   "arm": "right",
+   "azimuth_deg": 70,
+   "old_ms": 100,
+   "new_ms": 100
+  },
+  {
+   "clip": "b3c1-0046-left",
+   "arm": "right",
+   "azimuth_deg": 136,
+   "old_ms": -20,
+   "new_ms": -20
+  },
+  {
+   "clip": "b3c1-0046-mid",
+   "arm": "right",
+   "azimuth_deg": 95,
+   "old_ms": 0,
+   "new_ms": 0
+  },
+  {
+   "clip": "b3c1-0046-right",
+   "arm": "right",
+   "azimuth_deg": 59,
+   "old_ms": 20,
+   "new_ms": 20
+  },
+  {
+   "clip": "b3c1-0066-left",
+   "arm": "right",
+   "azimuth_deg": -55,
+   "old_ms": -40,
+   "new_ms": -40
+  },
+  {
+   "clip": "b3c1-0066-mid",
+   "arm": "right",
+   "azimuth_deg": -90,
+   "old_ms": -40,
+   "new_ms": -40
+  },
+  {
+   "clip": "b3c1-0066-right",
+   "arm": "right",
+   "azimuth_deg": -123,
+   "old_ms": 0,
+   "new_ms": 0
+  },
+  {
+   "clip": "b3c1-0073-left",
+   "arm": "right",
+   "azimuth_deg": 145,
+   "old_ms": -20,
+   "new_ms": -20
+  },
+  {
+   "clip": "b3c1-0073-mid",
+   "arm": "right",
+   "azimuth_deg": 106,
+   "old_ms": null,
+   "new_ms": -20
+  },
+  {
+   "clip": "b3c1-0073-right",
+   "arm": "right",
+   "azimuth_deg": 70,
+   "old_ms": 20,
+   "new_ms": 20
+  },
+  {
+   "clip": "bae6-0053-left",
+   "arm": "right",
+   "azimuth_deg": -37,
+   "old_ms": 40,
+   "new_ms": 40
+  },
+  {
+   "clip": "bae6-0053-mid",
+   "arm": "right",
+   "azimuth_deg": -62,
+   "old_ms": -560,
+   "new_ms": 0
+  },
+  {
+   "clip": "bae6-0053-right",
+   "arm": "right",
+   "azimuth_deg": -87,
+   "old_ms": -460,
+   "new_ms": -20
+  },
+  {
+   "clip": "bae6-0058-left",
+   "arm": "right",
+   "azimuth_deg": 40,
+   "old_ms": 280,
+   "new_ms": -20
+  },
+  {
+   "clip": "bae6-0058-mid",
+   "arm": "right",
+   "azimuth_deg": 13,
+   "old_ms": -20,
+   "new_ms": -20
+  },
+  {
+   "clip": "bae6-0058-right",
+   "arm": "right",
+   "azimuth_deg": -13,
+   "old_ms": null,
+   "new_ms": -40
+  },
+  {
+   "clip": "bae6-0073-left",
+   "arm": "right",
+   "azimuth_deg": 82,
+   "old_ms": -20,
+   "new_ms": -20
+  },
+  {
+   "clip": "bae6-0073-mid",
+   "arm": "right",
+   "azimuth_deg": 54,
+   "old_ms": 20,
+   "new_ms": 20
+  },
+  {
+   "clip": "bae6-0073-right",
+   "arm": "right",
+   "azimuth_deg": 25,
+   "old_ms": 60,
+   "new_ms": 60
+  },
+  {
+   "clip": "bae6-0088-left",
+   "arm": "right",
+   "azimuth_deg": 121,
+   "old_ms": 340,
+   "new_ms": -20
+  },
+  {
+   "clip": "bae6-0088-mid",
+   "arm": "right",
+   "azimuth_deg": 97,
+   "old_ms": -20,
+   "new_ms": -20
+  },
+  {
+   "clip": "bae6-0088-right",
+   "arm": "right",
+   "azimuth_deg": 73,
+   "old_ms": 0,
+   "new_ms": 0
+  },
+  {
+   "clip": "eb61-0026-left",
+   "arm": "left",
+   "azimuth_deg": -76,
+   "old_ms": 0,
+   "new_ms": 20
+  },
+  {
+   "clip": "eb61-0026-mid",
+   "arm": "left",
+   "azimuth_deg": -37,
+   "old_ms": -80,
+   "new_ms": -40
+  },
+  {
+   "clip": "eb61-0026-right",
+   "arm": "left",
+   "azimuth_deg": -5,
+   "old_ms": -100,
+   "new_ms": 80
+  },
+  {
+   "clip": "eb61-0037-left",
+   "arm": "right",
+   "azimuth_deg": 58,
+   "old_ms": -540,
+   "new_ms": 120
+  },
+  {
+   "clip": "eb61-0037-mid",
+   "arm": "right",
+   "azimuth_deg": 18,
+   "old_ms": -120,
+   "new_ms": 140
+  },
+  {
+   "clip": "eb61-0037-right",
+   "arm": "right",
+   "azimuth_deg": -15,
+   "old_ms": -60,
+   "new_ms": 160
+  },
+  {
+   "clip": "eb61-0052-left",
+   "arm": "left",
+   "azimuth_deg": -101,
+   "old_ms": 40,
+   "new_ms": 40
+  },
+  {
+   "clip": "eb61-0052-mid",
+   "arm": "left",
+   "azimuth_deg": -62,
+   "old_ms": -40,
+   "new_ms": -20
+  },
+  {
+   "clip": "eb61-0052-right",
+   "arm": "left",
+   "azimuth_deg": -32,
+   "old_ms": -60,
+   "new_ms": 60
+  },
+  {
+   "clip": "fb7c-0038-left",
+   "arm": "right",
+   "azimuth_deg": 103,
+   "old_ms": 0,
+   "new_ms": 0
+  },
+  {
+   "clip": "fb7c-0038-mid",
+   "arm": "right",
+   "azimuth_deg": 69,
+   "old_ms": 40,
+   "new_ms": 40
+  },
+  {
+   "clip": "fb7c-0038-right",
+   "arm": "right",
+   "azimuth_deg": 36,
+   "old_ms": 100,
+   "new_ms": 100
+  },
+  {
+   "clip": "fb7c-0040-left",
+   "arm": "right",
+   "azimuth_deg": -92,
+   "old_ms": 200,
+   "new_ms": 0
+  },
+  {
+   "clip": "fb7c-0040-mid",
+   "arm": "right",
+   "azimuth_deg": -126,
+   "old_ms": -420,
+   "new_ms": 80
+  },
+  {
+   "clip": "fb7c-0040-right",
+   "arm": "right",
+   "azimuth_deg": -159,
+   "old_ms": -60,
+   "new_ms": -60
+  }
+ ]
+}

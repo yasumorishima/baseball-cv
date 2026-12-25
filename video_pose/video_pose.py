@@ -330,6 +330,7 @@ def wrist_peak(K, fps, active, mode):
     return int(np.nanargmax(w)) + 1 if np.isfinite(w).any() else None
 
 
+HIDDEN_HAND = False    # off: the repair failed its registered test (10 of 78 views more than 100 ms off, mark 7; 26 without it)
 WRIST_TRUST = 0.6      # pitchers: a wrist below this score is often on the other hand while it is hidden. This and the next two: chosen on 5 people
 WRIST_OFF = 0.2        # and on the OBP 8-camera throw (hidden_wrist_eval.py); leg lengths
 WRIST_SEEN = 0.2       # with a smaller share of trusted frames the wrist is left as it is
@@ -635,7 +636,7 @@ def analyse(K, S, fps, mode, view=None):
         for d in range(2):
             Kf[:, j, d] = lowpass(Kf[:, j, d], fps)
     Kw = Kf
-    if mode == "pitch":
+    if mode == "pitch" and HIDDEN_HAND:
         Kw = hidden_hand(np.where((S >= SCORE_MIN)[..., None], K, np.nan), S)
         for j in (9, 10):
             for d in range(2):
@@ -658,7 +659,8 @@ def analyse(K, S, fps, mode, view=None):
         ev["release_or_contact"] = None if c is None else min(c, len(Kf) - 1)
     elif view is not None:
         ev["wrist_peak"] = rc
-        ev["release_or_contact"] = pitch_release(rc, fps, view)
+        c = pitch_release(rc, fps, view)
+        ev["release_or_contact"] = None if c is None else min(c, len(Kf) - 1)
     return Kf, A, {"lead_leg": lead, "ankle_path_px": path, "active_arm": active, "wrist_speed_p95_px_s": speed,
                    "events": ev, "view": view, **({"plant_rule": "95 % of the way" if shaky else "ankle at rest"} if mode == "pitch" else {})}
 

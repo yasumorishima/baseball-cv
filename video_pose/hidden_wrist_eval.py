@@ -18,6 +18,11 @@ RULES (committed before any keypoint of the test set was scored or looked at)
     4. arm side (22-158 deg): neither the views within 50 ms fewer nor the views more than 100 ms off more than before, by more than one view
   Run once. If it fails, the repair is not used and the marks are not moved.
 
+RESULT (run once, rules f9cf5b6): FAILED on mark 1. 78 views, old -> new: more than 100 ms off 26 -> 10 (12.8 %, mark 10 %), within 50 ms 39 -> 54 (69 %);
+  glove side (20 views) within 50 ms 8 -> 14, more than 100 ms off 8 -> 2; arm side (49) 29 -> 36 and 14 -> 6. Marks 2-4 hold. One view got worse by more than 50 ms, 19 better.
+AFTER THE RUN (changes nothing above): 8 of the 10 come from three throws whose truth is not clear-cut: in 14ce-0083 and 7b5d-0092 both hands move about equally fast
+  (10.7 and 8.7, 8.4 and 8.7 m/s), eb61-0037 has two peaks of 8.2 and 8.0 m/s 120 ms apart. Look at the 3D speeds of both wrists before choosing test throws.
+
 usage: python video_pose/hidden_wrist_eval.py run --set dev|test --data <ASPset-510 folder> --work W     # keypoints only
        python video_pose/hidden_wrist_eval.py score --set dev|test --data <ASPset-510 folder> --work W
 """
@@ -80,6 +85,7 @@ def run(a):
 
 def score(a):
     import video_pose as vp
+    vp.HIDDEN_HAND = True
     rows = []
     for name in SETS[a.set]:
         _, arm, k, _ = joints(a.data, name)
