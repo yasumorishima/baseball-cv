@@ -849,15 +849,16 @@ starting frames each. "Sharp" = single frames at the same rate. Release error (n
 |---|---|---|---|---|---|---|
 | 21 (+68°, arm side) | 4/4 / 4/4 | −1 [−14, +11] | −7 [−40, +10] | −119 [−132, −107] | −36 [−57, −15] | −44 [−57, −32] |
 | 18 (−70°, glove side) | 4/4 / 4/4 | −10 [−72, +19] | −11 [−107, +18] | +22 [−24, +335] | −3 [−7, +1] | −3 [−15, +10] |
-| 22 (−107°, glove side) | 4/4 / 4/4 | −10 [−22, +3] | −3 [−74, +35] | +31 [−74, +68] | −3 [−7, +1] | +131 [−24, +185] |
-| 19 (+29°, catcher side) | 4/4 / 4/4 | +65 [+53, +78] | +72 [+60, +85] | +60 [−107, +110] | +64 [+60, +68] | +114 [+10, +151] |
-| 17 (+115°, arm side, behind) | 4/4 / 4/4 | −60 [−81, −39] | +81 [−99, +93] | −153 [−174, +68] | −3 [−15, +10] | −111 [−124, −99] |
-| 20 (+133°, arm side, behind) | 4/4 / 4/4 | +65 [+53, +78] | +64 [+51, +76] | −44 [−157, +68] | +22 [+18, +26] | −111 [−140, −49] |
-| 15 (−146°, behind) | 4/4 / 4/4 | +7 [−6, +19] | +72 [−15, +93] | +31 [−40, +101] | +56 [+51, +60] | +176 [−24, +293] |
+| 22 (−107°, glove side) | 4/4 / 4/4 | −10 [−22, +3] | −3 [−74, +35] | +31 [−74, +68] | −3 [−7, +1] | −20 [−32, −7] |
+| 19 (+29°, catcher side) | 4/4 / 4/4 | +65 [+53, +78] | +72 [+60, +85] | +60 [−107, +110] | +64 [+60, +68] | +6 [−7, +18] |
+| 17 (+115°, arm side, behind) | 4/4 / 4/4 | −60 [−81, −39] | +81 [−99, +93] | −153 [−174, +68] | −3 [−15, +10] | −86 [−99, −74] |
+| 20 (+133°, arm side, behind) | 4/4 / 4/4 | +65 [+53, +78] | +64 [+51, +76] | −44 [−157, +68] | +22 [+18, +26] | −94 [−107, −82] |
+| 15 (−146°, behind) | 4/4 / 4/4 | +7 [−6, +19] | +72 [−15, +93] | +31 [−40, +101] | +56 [+51, +60] | −20 [−32, +293] |
 | 16 (−177°, straight behind) | 4/4 / 4/4 | +24 [+11, +36] | +31 [+18, +43] | +39 [+26, +51] | −94 [−215, +26] | +239 [+218, +326] |
 
 From the sides, a 1/60 s shutter costs little, but **a full 1/30 s shutter at 30 fps breaks the release estimate**
-(camera 21: −119 ms in all 4 runs; camera 18: one run +335 ms) and sometimes the foot plant (camera 22 +131 ms).
+(camera 21: −119 ms in all 4 runs; camera 18: one run +335 ms). The foot plant (new rule, re-run 2026-12-25) stays
+within −57…+10 ms from the sides also with the full blur.
 Lead leg (opposite the throwing arm, re-run 2026-12-02) right in every run. At 60 fps with its full
 1/60 s shutter the side views had medians of −36…−3 ms. **Film at 60 fps, or in bright light (short shutter)**.
 
