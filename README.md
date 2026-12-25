@@ -312,7 +312,7 @@ The scripts and images stay in the repository because published articles link to
   着地は 8 本中 7 本が 0.05 秒以内でした（真ん中の値は 0.015 秒早い）。残り 1 本は 0.13 秒早く、目安の外です。正解は人ではなく AI が付けたものです。目安は同じ ±0.10 秒にしています。着地が早めに出やすいため、長めに出ることがあります。
 - **グラブ側から撮った 50 コマ/秒の動画では、リリースの時刻が当てになりません**。投げる手が頭や体に隠れる間に、手首を反対の手と取り違え、
   上の 8 本中 5 本で 0.06〜0.2 秒早く出ました（3D 計測の手首と比べて。ほかに 1 本は 0.1 秒遅い）。
-  そのため、グラブ側・100 コマ/秒未満でボールが見つからない動画では、「着地からリリースまでの秒数」を表示せず、リリースの位置がずれることがあると画面に書きます。
+  そのため、グラブ側・100 コマ/秒未満でボールが見つからない動画では、「着地からリリースまでの秒数」を体の横に出しません。右の一覧の時刻は残るので、リリースの位置がずれることがあると画面に書いています。
 - **前のひざ**の角度はグラブ側から撮ったときだけ、2D の骨格の横に出します。3D の体のひざは 20° 以上ずれることがあります。
 - 体の傾きは、カメラの傾き（`--tilt`）を入れたときだけ表示します。上の動画は傾きが不明なので出していません。
 - **ボール（`--ball`、スローモーション専用）:** 手を離れた後のボールを見つけ、リリースの瞬間をボールから決めます。
@@ -749,7 +749,7 @@ Phone clips: one slow-motion throw −10 ms; five 30 fps shadow throws (no ball)
 (the old rule: median −50 ms). In 2 of the 7 the tool itself flagged the plant as unreliable, because the false wrist peak (below) came at the landing; with the right peak both are −10 ms. Two views of one throw are not independent, and one frame is 20 ms. Release: **not tested**, because nobody is seen to let go of the ball (three views show a mimed throw, the rest
 hide it). Found afterwards: the wrist-speed peak, on which the release rests without a ball, is **wrong from this side at 50 fps**. While the throwing hand is behind the head or body the detector puts it on the other hand for
 a few frames, and that jump counts as the fastest moment: 60–200 ms early in 5 of 8 views against the data set's 3D wrist (one more is 100 ms late, two are within 20 ms). The landing does not hang on it (one frame at most). So the 3D replay
-shows no landing-to-release time for a glove-side clip below 100 fps in which no ball was found.
+does not show the landing-to-release time beside the body for a glove-side clip below 100 fps in which no ball was found; the times in its event list stay, with a warning that the release can be off by about 0.2 s.
 
 **Depends a little on the cut**: the ankle speed is divided by the 90th percentile of the leg length, which changes with the frames included. Trimming the clips in 7 ways moved the landing by more than 3 frames
 in 2 of 32; the demo clip, near the threshold (not one of the 24), gave 1054 in a window cut like the test's and 1034 in the longer one of the GIF (label 1063).
