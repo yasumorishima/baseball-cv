@@ -31,7 +31,8 @@
 
 **自分の動画でも:** スマホで撮った投球・スイングの動画から、棒人間の線だけの動画と関節の角度を作れます（元の映像は保存しません。使い方と、どこまで信頼できるかは下の [Your own video](#your-own-video-pitcher-or-batter)）。
 
-<p align="center"><img src="data/output/video_pose/video_pose_demo.gif" alt="投球動画から作った棒人間と、手首の速さのグラフ" width="420"></p>
+<p align="center"><img src="data/output/video_pose/video_pose_demo.gif" alt="投球動画から作った棒人間と、手首の速さのグラフ。着地とリリースは、推定を点線、実際を実線で示す" width="420"></p>
+<p align="center"><sub>点線＝プログラムの推定、実線＝実際（AI が画像を見て付けた正解）。この動画は、着地の推定が約 0.12 秒早く外れた例です。</sub></p>
 
 ```mermaid
 flowchart LR
@@ -271,8 +272,8 @@ The scripts and images stay in the repository because published articles link to
 <p align="center"><img src="data/output/video_pose/video_pose_demo.gif" alt="棒人間と手首の速さのグラフ。手首がいちばん速い瞬間をリリースと推定する" width="460"></p>
 
 下のグラフは投げる腕の手首の速さです。**いちばん速い瞬間を「リリース」と推定**します。実際にボールが離れる瞬間より
-少し（この動画では 21 ms ＝ 約 50 分の 1 秒）早めに出ます。黄色の「足が着く」も、この動画では約 0.12 秒早く出ています
-（外れる例です。詳しくは下の「足が着いた瞬間はどれくらい合う？」）。
+少し（この動画では 21 ms ＝ 約 50 分の 1 秒）早めに出ます。黄色は前の足の着地で、この動画では推定（点線）が実際（実線）より
+約 0.12 秒早く、外れた例です（詳しくは下の「足が着いた瞬間はどれくらい合う？」）。「実際」は、AI（Claude）が画像を見て付けた正解です。
 
 #### どこから撮ればいい？
 <p align="center"><img src="data/output/video_pose/video_pose_camera_views.png" alt="カメラの位置ごとの向き不向き。投手も打者も真横がおすすめ" width="760"></p>
@@ -321,13 +322,16 @@ The scripts and images stay in the repository because published articles link to
 |---|---|---|---|
 | 実際の動画 24 本（240 fps）: ずれの中央値 | 96 ミリ秒 | **19 ミリ秒** | |
 | 同じ 24 本: ずれが 50 ミリ秒以内 | 1 本 | **19 本（79.2 %）** | 先に決めた合格の基準 80 % に**届かず不合格** |
-| モーションキャプチャ 192 球: ずれの 9 割が入る幅（30〜120 fps） | 75〜84 ミリ秒 | **33〜44 ミリ秒** | 合格 |
+| モーションキャプチャ 192 球、横と前からの 5 方向: ずれの 9 割が入る幅（30〜120 fps） | 75〜84 ミリ秒 | **33〜44 ミリ秒** | 合格 |
 
 - **テストは不合格でした。** それでも 24 本すべてで以前より正解に近かったため、不合格と書いたうえで採用しました。
-- かかとから着いてつま先がゆっくり下りる投げ方では、最大 0.1 秒ほど早く出ます（足首だけを見ているため）。
-- 境目にある動画では、切り出す範囲を変えるだけで着地が動きます（範囲を 7 通り試し、32 本中 2 本で 3 コマより大きく変化。上の例の動画も、範囲の違いで約 20 コマ変わりました）。
-- 関節の位置が毎コマ大きく揺れる粗い動画では以前の方法のほうが良いので、自動で以前の方法に戻します（`summary.json` に注意が出ます）。
-- 動画の正解は、推定値を見せていない Claude が目で付けました（人の確認はありません）。スマホの動画では 1 本だけ（約 10 ミリ秒のずれ）。打者の判定は変えていません。
+- かかとから着いてつま先がゆっくり下りる投げ方では、テストでは最大 0.10 秒早く出ました（足首だけを見ているため）。
+- 境目にある動画では、切り出す範囲を変えるだけで着地が動きます（テストの 24 本に、方法を作るときに使った 8 本を足した 32 本で、範囲を 7 通り試すと、2 本が 3 コマより大きく変わりました。いちばん上の棒人間の動画も、範囲を変えると 0.04 秒早い → 0.12 秒早いと変わりました）。
+- 関節の位置が毎コマ大きく揺れる粗い動画では、新しい方法は大きく外れます。その手前の揺れから、自動で以前の方法に戻します（`summary.json` に注意が出ます）。
+- **正解そのものにも弱さがあります。** 推定値を見せていない Claude（AI）が画像を見て付けたもので、人の確認はありません。別の確認では、Claude は着地をいつも早めに答えて不合格でした。
+  今回は「足が触れた時」と「足の裏全体が着いた時」を分けて付けさせ、後のほうを正解にしていますが、それで早めの癖が消えたかは確かめていません。もし正解も早めなら、本当のずれは表より大きくなります。
+- スマホの動画は 6 本だけです。スローモーションの投球 1 本は約 10 ミリ秒早く、ボールを投げない 30 fps の動き 5 本は、4 本が 0〜3 コマ（0〜0.1 秒）早く、腕を振らない 1 本は 12 コマ（0.4 秒）早く外れました。
+- 打者の判定は変えていません。
 
 #### 他の人が映っていても大丈夫？
 <p align="center"><img src="data/output/video_pose/video_pose_tracking.gif" alt="左: これまでのルールは立っているだけの人を解析してしまう。右: 改良後は投げている人を追う" width="760"></p>
@@ -705,10 +709,12 @@ Pitchers' lead leg is the leg opposite the throwing arm, so it is right exactly 
 the old ankle-path rule had 200/200 here). Without `--view` the wrist peak is about 35–70 ms late from
 the front or behind (the hand moves toward the camera); with it the median is within ±17 ms at 30 fps and ±11 ms at 60 fps
 from every direction (at 30 fps an offset under half a frame changes nothing; at 60 fps `side-arm` −8.4 ms rounds to
-one frame, the old −8.3 ms to none, hence −8 then and +8 now). 2 % keypoint jitter gives similar numbers
-(`..._noise2_byperson.json`); 120 fps was checked on the old split only. Camera height 0.5 / 1.2 / 3 m at 7 m, and 4 / 15 m away (15 m also 5 m high), 30 fps: from the
+one frame, the old −8.3 ms to none, hence −8 then and +8 now). 2 % keypoint jitter gives similar release numbers
+except from `behind45-glove` at 30 fps (90 % within 178 instead of 36 ms), but much worse foot plants (30 fps, 90 % within: `side-arm` 61 → 106, `home` 36 → 75, `behind45-arm` 125 → 275 ms; `..._noise2_byperson.json`); 120 fps was checked on the old split only. Camera height 0.5 / 1.2 / 3 m at 7 m, and 4 / 15 m away (15 m also 5 m high), 30 fps: from the
 sides the release stays within −8…+17 ms (median) and the lead knee at plant within 2–5°; from the front, behind and
-the arm-side diagonal a high camera makes the knees worse (up to 30°) (`..._30fps_d*_h*.json`, old split). **Foot plant (changed 2026-12-25)**: the old rule (95 % of the
+the arm-side diagonal a high camera makes the knees worse (up to 30°) (`..._30fps_d*_h*.json`, old split).
+
+**Foot plant (changed 2026-12-25).** The old rule (95 % of the
 way to the planted position) fired while the foot was still coming down; a pitcher's plant is now where the lead ankle comes to rest (`pitch_plant`). Its column above is from the *other* 50 pitchers
 (192 pitches, keypoint jitter 0.4 % of body height), because the threshold was chosen on the 211 test pitches of this table ([numbers](data/output/video_pose/plant_eval.json)); there the old rule
 had 58 / 69 / 106 / 258 / 69 / 69 / 70 / 70 ms (90th percentile, rows in order). Tests with marks committed first (`plant_eval.py`, d3b6c14), each run once:
@@ -720,11 +726,25 @@ had 58 / 69 / 106 / 258 / 69 / 69 / 70 / 70 ms (90th percentile, rows in order).
 | same clips, within 50 ms | 1 (4 %) | 19 (79.2 %) | 80 % | **fail** |
 
 Both tests had to pass, so **the rule failed its test**; it was adopted all the same because it was nearer than the old one on all 24 clips. Four of the five misses are 58–104 ms early, three of them with
-the heel down first and the forefoot lowering while the ankle is already still. Labels: a Claude subagent that saw no estimate; no person checked them. One clip was left out (window cut before the landing).
+the heel down first and the forefoot lowering while the ankle is already still. One clip was left out (window cut before the landing).
+
+**The labels are a weak point.** They come from a Claude subagent that saw no estimate; no person checked them. In the API check below Claude was always early on the foot plant (median 7 frames at 120 fps, not usable), because it picked the first touch.
+Here touch and whole-sole contact were labelled separately (touch 25–125 ms earlier, median 58) and the later one is the truth, but whether that removes the bias is untested; if these labels are early too, the real errors are larger than in the table.
+Phone clips: one slow-motion throw −10 ms; five 30 fps shadow throws (no ball) −1, 0, −12, −3, −2 frames, the −12 being a stride without an arm throw.
+
 **Depends a little on the cut**: the ankle speed is divided by the 90th percentile of the leg length, which changes with the frames included. Trimming the clips in 7 ways moved the landing by more than 3 frames
-in 2 of 32; the demo clip, near the threshold, gave 1054 in the test window and 1034 in the longer one of the GIF (label 1063).
-**Shaky keypoints**: with a jitter of 0.8 % of body height or more the new rule is worse than the old one at 60 fps and above, so there `video_pose.py` goes back to the old rule and says so in the
-summary (jitter 0.4 %, 60 fps: 90 % within 83 ms old, 33 new, 33 as used; jitter 0.8 %, 60 fps: 90 % within 83 ms old, 94 new, 83 as used; jitter 2.0 %, 60 fps: 90 % within 86 ms old, 167 new, 86 as used). Real clips here had 0.1–0.5 %. The older result files (without `_byperson`, and those of 2026-12-03) still hold the old rule's plants. Batters keep the old rule. Here the lead leg is scored against handedness; on the real throw below, the ankle-path rule then in use
+in 2 of 32; the demo clip, near the threshold (not one of the 24), gave 1054 in a window cut like the test's and 1034 in the longer one of the GIF (label 1063).
+
+**Shaky keypoints**: at a jitter of 2 % of body height the new rule is clearly worse than the old one, so above about 0.7 % `video_pose.py` goes back to the old rule and says so in the
+summary. At 0.8 % that is cautious: the new rule is worse only in the 90 % value at 60 fps and better otherwise.
+
+| 90 % within, old / new / as used | 30 fps | 60 fps | 120 fps |
+|---|---|---|---|
+| jitter 0.4 % | 75 / 44 / 44 ms | 83 / 33 / 33 ms | 84 / 33 / 33 ms |
+| jitter 0.8 % | 75 / 47 / 75 ms | 83 / 94 / 83 ms | 83 / 72 / 83 ms |
+| jitter 2 % | 86 / 147 / 86 ms | 86 / 167 / 86 ms | 86 / 153 / 86 ms |
+
+Real clips here had 0.1–0.5 %; one OBP camera behind the pitcher (16) had 0.7 %: 11 of its 12 runs at 30 fps use the old rule, none at 60 fps or above. The older result files (without `_byperson`, and those of 2026-12-03) still hold the old rule's plants. Batters keep the old rule. Here the lead leg is scored against handedness; on the real throw below, the ankle-path rule then in use
 picked the wrong leg from behind even on a projected 7-camera skeleton (no detector error), so pitchers now get the
 leg opposite the throwing arm (see below). **Film pitchers from the side (glove side or arm side).** If the lead foot is
 still moving at the wrist-speed peak, the summary warns that foot plant and release are unreliable (a stride without
@@ -777,9 +797,9 @@ happened on the study's leave-one-out 7-camera skeleton projected into each came
 [table](data/output/video_pose/video_pose_obp_pitch_validation_r2.json)): this clip starts after the leg lift, and from there
 to release the two ankles move about the same distance in 3D (1.86 vs 1.90 m), so the back foot's drag wins in the
 image. Now the lead leg follows the throwing arm (right in every run where the arm is right). The foot plant from
-behind (new rule, re-run 2026-12-25) is still up to 0.3 s off at cameras 15 and 16 and 0.09 s early at 17 and 20 (30 fps); on the projected skeleton 15 and 16 are now
-within 0.03 s, 17 and 20 not: the stride goes away from the camera. Against the old rule it got worse at camera 15 (60 fps, median +178 → +292 ms) and, by less than a frame, at cameras 21 and 22 (30 fps, −32 → −43 and
-+1 → −15 ms); elsewhere better or the same. Straight behind, the throwing arm itself was sometimes wrong (−475 ms).
+behind (new rule, re-run 2026-12-25) is still up to 0.3 s off at cameras 15 and 16 (16 at 30 fps: keypoints too shaky, so almost all runs there still use the old rule) and 0.09 s early at 17 and 20 (30 fps); on the projected skeleton 15 and 16 are now
+within 0.03 s, 17 and 20 not: the stride goes away from the camera. Against the old rule it got worse at camera 15 (60 fps, median +178 → +292 ms) and, by less than a frame, at camera 21 (−54 → −57 ms at 60 fps, −32 → −43 at 30) and
+camera 22 (30 fps, +1 → −15 ms); elsewhere better or the same. Straight behind, the throwing arm itself was sometimes wrong (−475 ms).
 Release on real keypoints tends to be early from the sides at 120 fps (−11…−31 ms at cameras 21, 18, 22; the iPhone
 clip below −15 ms), which motion capture (−8…+11 ms) does not show. **Film pitchers from the side.**
 One throw, one pitcher, no extra blur: a guide to camera placement, not an accuracy claim for phone clips.
@@ -862,7 +882,8 @@ starting frames each. "Sharp" = single frames at the same rate. Release error (n
 
 From the sides, a 1/60 s shutter costs little, but **a full 1/30 s shutter at 30 fps breaks the release estimate**
 (camera 21: −119 ms in all 4 runs; camera 18: one run +335 ms). The foot plant (new rule, re-run 2026-12-25) stays
-within −57…+10 ms from the sides also with the full blur.
+within −57…+10 ms from the sides also with the full blur
+(camera 16 at 30 fps falls back to the old rule in every run, camera 15 in one).
 Lead leg (opposite the throwing arm, re-run 2026-12-02) right in every run. At 60 fps with its full
 1/60 s shutter the side views had medians of −36…−3 ms. **Film at 60 fps, or in bright light (short shutter)**.
 
