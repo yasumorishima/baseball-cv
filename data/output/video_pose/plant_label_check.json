@@ -1,0 +1,155 @@
+{
+ "what": "Are Claude's landing labels early? The 24 real clips of plant_eval.py have no other truth than labels made by a Claude subagent.",
+ "error": "label - truth, ms",
+ "licence": "OBP-derived, CC BY-NC-SA 4.0",
+ "cases": 16,
+ "left_out": [
+  {
+   "camera": 16,
+   "note": "cannot be judged: front foot is the far one at the top edge and its heel is hidden behind the near leg; visible forefoot seems to stop around 901 (uncertain by 3 or more)"
+  },
+  {
+   "camera": 16,
+   "note": "cannot be judged: no landing in the crop; foot of the near leg is below the picture until about 264 then its heel rises and it leaves the ground; possibly wrong foot or wrong moment"
+  }
+ ],
+ "median_ms": 12.5,
+ "median_side_ms": 11.1,
+ "within_25ms": 1.0,
+ "within_50ms": 1.0,
+ "min_max_ms": [
+  -5.6,
+  25.0
+ ],
+ "touch_median_ms": -55.6,
+ "no_early_habit": true,
+ "precise_enough": true,
+ "24_clips_within_50ms": {
+  "as_labelled": {
+   "old": 0.042,
+   "new": 0.792
+  },
+  "labels_moved_by_side_median": {
+   "old": 0.208,
+   "new": 0.833
+  }
+ },
+ "posthoc_other_truths": {
+  "toe_20mm": {
+   "frame": 859,
+   "median_ms": 18.1,
+   "median_side_ms": 16.7,
+   "min_max_ms": [
+    -0.0,
+    30.6
+   ],
+   "24_clips_new_within_50ms_if_moved": 0.792
+  },
+  "ankle_15mm": {
+   "frame": 865,
+   "median_ms": 1.4,
+   "median_side_ms": -0.0,
+   "min_max_ms": [
+    -16.7,
+    13.9
+   ],
+   "24_clips_new_within_50ms_if_moved": 0.792
+  },
+  "ankle_10mm": {
+   "frame": 874,
+   "median_ms": -23.6,
+   "median_side_ms": -25.0,
+   "min_max_ms": [
+    -41.7,
+    -11.1
+   ],
+   "24_clips_new_within_50ms_if_moved": 0.667
+  }
+ },
+ "rows": [
+  {
+   "camera": 15,
+   "plant_ms": 25.0,
+   "touch_ms": -8.3,
+   "note": "seen from behind the heel; forefoot hidden; plant uncertain by 2 and touch by 3"
+  },
+  {
+   "camera": 15,
+   "plant_ms": 22.2,
+   "touch_ms": -11.1,
+   "note": "seen from behind the heel; forefoot hidden; plant uncertain by 2 and touch by 3"
+  },
+  {
+   "camera": 17,
+   "plant_ms": 13.9,
+   "touch_ms": -61.1,
+   "note": "toe first then heel lowers; plant uncertain by about 1.5 and touch by about 1"
+  },
+  {
+   "camera": 17,
+   "plant_ms": 13.9,
+   "touch_ms": -69.4,
+   "note": "toe lands first then heel lowers; dark shadow under heel; plant uncertain by 2; touch by 2"
+  },
+  {
+   "camera": 18,
+   "plant_ms": 0.0,
+   "touch_ms": -41.7,
+   "note": "forefoot lands first then heel lowers; plant uncertain by 1.5 and touch by 2"
+  },
+  {
+   "camera": 18,
+   "plant_ms": 8.3,
+   "touch_ms": -33.3,
+   "note": "toe lands first then heel lowers; plant uncertain by 1-2; touch by 2"
+  },
+  {
+   "camera": 19,
+   "plant_ms": 22.2,
+   "touch_ms": -61.1,
+   "note": "front view; toe lands first and heel lowers slowly so heel contact is hard to see; plant uncertain by 3; touch by 2"
+  },
+  {
+   "camera": 19,
+   "plant_ms": 11.1,
+   "touch_ms": -55.6,
+   "note": "seen from the front; toe lands first then heel lowers; heel partly hidden; plant uncertain by 2 and touch by 1.5"
+  },
+  {
+   "camera": 20,
+   "plant_ms": -2.8,
+   "touch_ms": -61.1,
+   "note": "toe lands first then heel lowers; plant uncertain by 1 and touch by 2"
+  },
+  {
+   "camera": 20,
+   "plant_ms": -5.6,
+   "touch_ms": -55.6,
+   "note": "toe first then heel lowers; plant uncertain by about 1 and touch by about 1"
+  },
+  {
+   "camera": 21,
+   "plant_ms": 13.9,
+   "touch_ms": -61.1,
+   "note": "toe first then heel lowers slowly; front view so heel gap hard to see; plant uncertain by about 3 and touch by about 2"
+  },
+  {
+   "camera": 21,
+   "plant_ms": 19.4,
+   "touch_ms": -55.6,
+   "note": "toe first then heel lowers slowly; front view so heel gap hard to see; plant uncertain by about 3 and touch by about 2"
+  },
+  {
+   "camera": 22,
+   "plant_ms": 11.1,
+   "touch_ms": -22.2,
+   "note": "seen partly from behind; forefoot seems to land first then heel settles; plant uncertain by 2; touch by 2"
+  },
+  {
+   "camera": 22,
+   "plant_ms": 11.1,
+   "touch_ms": -30.6,
+   "note": "seen from above; heel and sole settle gradually; plant uncertain by 2 and touch by 3"
+  }
+ ]
+}

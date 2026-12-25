@@ -132,9 +132,13 @@ function drawTail(r){if(!wr)return;const p=[],n=Math.round(.35*D.fps),st=Math.ma
 const bl=new THREE.Mesh(new THREE.SphereGeometry(.037,20,14),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.5,emissive:0x333333})),
  bt=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.6}));bl.castShadow=true;if(D.ball)scene.add(bl,bt);
 const fly=r=>{const t=(r-D.ball.release)/D.fps,s=D.ball.start,v=D.ball.velocity;return V(s[0]+v[0]*t,s[1]+v[1]*t-4.905*t*t,s[2]+v[2]*t)};
+// Picture only: ball.py calls it released when it is 0.17 body heights from the wrist, the held ball is drawn .13 m from it; so it starts in the hand and joins its path within JOIN s.
+let JOIN=.03;const inHand=(w,e)=>w.clone().sub(e).setLength(.13).add(w);let gap=null;
+if(D.ball){JOIN=Math.min(JOIN,(D.ball.last-D.ball.release)/D.fps);const i=Math.max(0,Math.min(T-2,Math.floor(D.ball.release))),q=D.ball.release-i,a=D.joints[i],b=D.joints[i+1],p=k=>V(a[3*k],a[3*k+1],a[3*k+2]).lerp(V(b[3*k],b[3*k+1],b[3*k+2]),q);gap=inHand(p(wr),p(wr-2)).sub(V(...D.ball.start))}
+const shown3=r=>fly(r).addScaledVector(gap,Math.max(0,1-(r-D.ball.release)/(JOIN*D.fps)));
 function drawBall(r){if(!D.ball)return;const B=D.ball,out=r>=B.release;bl.visible=seen&&r<=B.last+.5;
-  if(out)bl.position.copy(fly(Math.min(r,B.last)));else{const h=J[wr].clone().sub(J[wr-2]).setLength(.13).add(J[wr]),k=Math.max(0,1-(B.release-r)/(.02*D.fps));bl.position.copy(h.lerp(V(...B.start),k))}
-  bt.geometry.dispose();bt.visible=out&&r>B.release+.5;if(bt.visible){const p=[],e=Math.min(r,B.last);for(let i=0;i<=8;i++)p.push(fly(B.release+(e-B.release)*i/8));bt.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p),24,.012,8)}}
+  bl.position.copy(out?shown3(Math.min(r,B.last)):inHand(J[wr],J[wr-2]));
+  bt.geometry.dispose();bt.visible=out&&r>B.release+.5;if(bt.visible){const p=[],e=Math.min(r,B.last);for(let i=0;i<=8;i++)p.push(shown3(B.release+(e-B.release)*i/8));bt.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p),24,.012,8)}}
 // ---------- measurements at the events ----------
 const marks=new THREE.Group();scene.add(marks);const tags=[];
 function seg(a,b,c,r=.008){const d=b.clone().sub(a),o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),8),new THREE.MeshBasicMaterial({color:lin(c),depthTest:false,transparent:true}));
@@ -194,7 +198,7 @@ let row=0,playing=false,speed=.25,hold=0,held=null,last=0;const seek=$("#seek");
 const end=D.events.find(e=>e.key==="end").row,sec=r=>((r-end)/D.fps);const fmt=s=>(s<-.0005?"−":s>.0005?"+":"")+Math.abs(s).toFixed(2)+" 秒";
 $("#title").textContent=D.title;document.title=D.title;$("#credit").textContent=D.credit;
 $("#note").textContent="時刻は"+(D.pitch?"リリース":"インパクト")+"を0秒とした目安です。"+(D.mesh?"体の表面は平均的な体形で、本人の肉づきや顔ではありません（骨の長さは動画からの推定）。":"人形は関節の位置から描いた共通の形で、本人の体つきではありません。")+(D.angles&&D.angles.knee?"前のひざの角度は、横から撮った2Dの骨格から出しています（±"+D.angles.knee.err+"° 目安）。":"")+"3Dの体のひざは20度以上ずれることがあります。"
- +(D.angles?"ひじの角度は±"+D.angles.elbow.err+"°が目安で、特にずれやすいリリース前後の0.05秒は出していません。":"")+(D.landing?"着地は早めに出やすいので、着地からリリースまでの時間は長めに出ることがあります。":"")+(D.pitch?"軸足がプレートにある前提で置いています。"+(D.ball?"ボールはカメラに写った所まで描き、その先は描いていません（向きは8度ほどずれることがあります）。球速は合わなかったので出しません。ホームベースは球の向きに置いています。":D.ball_seen?"ボールは写りましたが、飛ぶ向きを1台では決められないので描いていません。":"ボールは追跡していません。"):"打者の3Dの角度は、正解と比べた検証をしていません。")
+ +(D.angles?"ひじの角度は±"+D.angles.elbow.err+"°が目安で、特にずれやすいリリース前後の0.05秒は出していません。":"")+(D.landing?"着地は早めに出やすいので、着地からリリースまでの時間は長めに出ることがあります。":"")+(D.pitch?"軸足がプレートにある前提で置いています。"+(D.ball?"ボールはカメラに写った所まで描き、その先は描いていません（向きは8度ほどずれることがあります）。離れた直後の0.03秒は、手から自然につながるように描いています（この間の向きと速さは実際と違います）。球速は合わなかったので出しません。ホームベースは球の向きに置いています。":D.ball_seen?"ボールは写りましたが、飛ぶ向きを1台では決められないので描いていません。":"ボールは追跡していません。"):"打者の3Dの角度は、正解と比べた検証をしていません。")
  +(D.tilt===null?"カメラの傾きが未入力なので、体の傾きは出していません。":"")+(D.height_m?"":"身長が未入力なので、大きさは実際より約1割小さめです。");
 const rows=D.events.map(e=>{const li=document.createElement("li"),b=document.createElement("button"),t=document.createElement("time"),n=document.createElement("span");n.textContent=e.name;t.textContent=fmt(sec(e.row));b.append(n,t);
   const m=[];if(e.stride_m!=null)m.push("歩幅 "+e.stride_m.toFixed(2)+" m");else if(e.stride_leg)m.push("歩幅 脚の長さの"+e.stride_leg+"倍");if(e.trunk!=null)m.push("体の傾き "+Math.round(e.trunk)+"°");if(e.elbow!=null)m.push("ひじ "+Math.round(e.elbow)+"°");

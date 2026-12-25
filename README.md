@@ -314,6 +314,7 @@ The scripts and images stay in the repository because published articles link to
   試していない動画 20 本のうち 18 本で見つかり、ラベルとの差は中央値 0 ミリ秒、最大 12.5 ミリ秒でした（手の速さから決める方法は約 21 ミリ秒早い）。
 - **球速は表示しません。** 正解 28 m/s に対し、カメラの位置によって 22〜35 m/s とばらつき、先に決めた合格の基準を外れました。
 - 腰や手の速さ、手の高さも正解と合わなかったので表示しません。
+- ボールが手首から 30 cm ほど離れた時をリリースとしているため、その瞬間のボールは手より少し先にあります（上の動画で約 20 cm）。見やすさのため、離れてから 0.03 秒は、手から計算した軌道へつなげて描いています。この間の向きと速さは実際と違います。
 
 #### 足が着いた瞬間はどれくらい合う？（投手、2026-12-25 変更）
 以前は「前足が前へ進むのをやめた時」を着地としていて、まだ足が下りている途中でした。「足首が止まった時」に変えました。
@@ -328,8 +329,10 @@ The scripts and images stay in the repository because published articles link to
 - かかとから着いてつま先がゆっくり下りる投げ方では、テストでは最大 0.10 秒早く出ました（足首だけを見ているため）。
 - 境目にある動画では、切り出す範囲を変えるだけで着地が動きます（テストの 24 本に、方法を作るときに使った 8 本を足した 32 本で、範囲を 7 通り試すと、2 本が 3 コマより大きく変わりました。いちばん上の棒人間の動画も、範囲を変えると 0.04 秒早い → 0.12 秒早いと変わりました）。
 - 関節の位置が毎コマ大きく揺れる粗い動画では、新しい方法は大きく外れます。その手前の揺れから、自動で以前の方法に戻します（`summary.json` に注意が出ます）。
-- **正解そのものにも弱さがあります。** 推定値を見せていない Claude（AI）が画像を見て付けたもので、人の確認はありません。別の確認では、Claude は着地をいつも早めに答えて不合格でした。
-  今回は「足が触れた時」と「足の裏全体が着いた時」を分けて付けさせ、後のほうを正解にしていますが、それで早めの癖が消えたかは確かめていません。もし正解も早めなら、本当のずれは表より大きくなります。
+- **動画の正解は AI が付けたものです。** 推定値を見せていない Claude が、画像を見て「足が触れた時」と「足の裏全体が着いた時」を分けて答え、後のほうを正解にしました。人の確認はありません。
+  以前、別の聞き方をしたときは、いつも早めに答えて不合格でした。そこで今回の付け方を、別の方法（8 台のカメラの 3D 計測）で着地の時刻を求めてある 1 球（8 方向の映像、答えを知らせずに 16 回）で確かめました。
+  判定できた 14 回は**すべて基準の時刻から 25 ミリ秒以内**で、先に決めた合格の基準を満たしました（真ん中の値は約 13 ミリ秒遅め。残り 2 回は足がよく見えず「判定できない」）。
+  ただし 1 人・1 球での確認で、「足がどこまで下がれば着地か」の決め方を厳しくすると、真ん中の値は逆に約 24 ミリ秒早め、いちばん外れた回は 42 ミリ秒早めになります。正解にも最大 0.04 秒ほどの幅があると考えてください。
 - スマホの動画は 6 本だけです。スローモーションの投球 1 本は約 10 ミリ秒早く、ボールを投げない 30 fps の動き 5 本は、4 本が 0〜3 コマ（0〜0.1 秒）早く、腕を振らない 1 本は 12 コマ（0.4 秒）早く外れました。
 - 打者の判定は変えていません。
 
@@ -608,7 +611,7 @@ median |error| over the 8 cameras is ≤ 1 frame and none is off by more than 3.
 | foot plant | 120 | −5, −12, −11, −2, −6, −8, −8, −3 | 7 | 12 | |
 
 Release: usable. Foot plant: not usable; Claude is always early (it picks the first touch, the truth is the
-foot-flat frame). 48 requests, $3.61. Limits: one throw, lab lighting, frames decimated from 360 fps (no motion blur).
+foot-flat frame). Asked for touch and whole-sole contact separately it did better on the same throw (`plant_label_check.py`, see "How good are the labels?" under Foot plant). 48 requests, $3.61. Limits: one throw, lab lighting, frames decimated from 360 fps (no motion blur).
 
 **2. Used on real broadcast video**: release labels for the 167 Penn Action pitch clips ($18.55, 0 refusals),
 against which `video_pose` was scored for the first time on real footage: table under
@@ -728,8 +731,12 @@ had 58 / 69 / 106 / 258 / 69 / 69 / 70 / 70 ms (90th percentile, rows in order).
 Both tests had to pass, so **the rule failed its test**; it was adopted all the same because it was nearer than the old one on all 24 clips. Four of the five misses are 58–104 ms early, three of them with
 the heel down first and the forefoot lowering while the ankle is already still. One clip was left out (window cut before the landing).
 
-**The labels are a weak point.** They come from a Claude subagent that saw no estimate; no person checked them. In the API check below Claude was always early on the foot plant (median 7 frames at 120 fps, not usable), because it picked the first touch.
-Here touch and whole-sole contact were labelled separately (touch 25–125 ms earlier, median 58) and the later one is the truth, but whether that removes the bias is untested; if these labels are early too, the real errors are larger than in the table.
+**How good are the labels?** They come from a Claude subagent that saw no estimate; no person checked them. In the API check below Claude was always early on the foot plant (median 7 frames at 120 fps, not usable), because it picked the first touch.
+Here touch and whole-sole contact were labelled separately (touch 25–125 ms earlier, median 58) and the later one is the truth.
+This way of labelling was then checked on the OBP 8-camera throw, whose landing was measured separately (Theia; `plant_label_check.py`, rules committed first, b124fe2, labelled once by subagents who did not know the truth, 2 windows per camera;
+[numbers](data/output/video_pose/plant_label_check.json)): median +12.5 ms (late), side cameras +11.1 ms, all 14 judged cases (7 camera views, two overlapping windows each) between −6 and +25 ms, touch −56 ms; both cases of camera 16 could not be judged. Both registered marks were met.
+**But the truth moves too**: 861 is the frame in which the ankle comes within 20 mm of its lowest height (Theia, itself from video). With 15 / 10 mm (frame 865 / 874) the median is +1 / −24 ms, so read it as "median within about 25 ms, single labels up to about 40 ms off", not as proof that no early habit exists.
+If the 24 labels are off like these, 67–83 % instead of 79.2 % would be within 50 ms, depending on that choice; the registered test stays failed. Limits: one throw, one pitcher, who lands toe first, while several of the 24 clips land heel first.
 Phone clips: one slow-motion throw −10 ms; five 30 fps shadow throws (no ball) −1, 0, −12, −3, −2 frames, the −12 being a stride without an arm throw.
 
 **Depends a little on the cut**: the ankle speed is divided by the 90th percentile of the leg length, which changes with the frames included. Trimming the clips in 7 ways moved the landing by more than 3 frames
