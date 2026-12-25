@@ -25,9 +25,10 @@ RESULT (2026-12-25, each test run once with the code of commit d3b6c14): FAILED 
   Seen afterwards: four of the five misses are 58-104 ms early, three of them with the heel down first and the forefoot lowering slowly while the ankle is
   already still, which an ankle keypoint cannot show.
 
-SHAKY KEYPOINTS (found after the adoption was agreed, 2026-12-25): with keypoint jitter of 0.8 % of body height or more the new rule is WORSE than the old one at
-  60 fps and above (2 %: 90 % within 160 instead of 68 ms, development half), because a resting ankle then seems to move. Real clips have 0.1-0.5 % (33 TU Delft,
-  6 phone clips, 8 OBP cameras; one OBP camera behind the pitcher 0.7 %). So video_pose.analyse goes back to the old rule when the ankle shakes more than
+SHAKY KEYPOINTS (found after the adoption was agreed, 2026-12-25): with keypoint jitter of 2 % of body height the new rule is clearly WORSE than the old one at
+  30, 60 and 120 fps (60 fps: 90 % within 160 instead of 68 ms, development half), because a resting ankle then seems to move. At 0.8 % it is worse only in the 90 % value at 60 fps and
+  better otherwise, so the guard gives away some accuracy there to stay clear of the bad range. Real clips have 0.1-0.5 % (33 TU Delft,
+  6 phone clips, 8 OBP cameras; one OBP camera behind the pitcher 0.7 %: 11 of its 12 runs at 30 fps use the old rule, none at 60 fps or above). So video_pose.analyse goes back to the old rule when the ankle shakes more than
   PLANT_JITTER (1.1 % of the leg length, about 0.7 % of body height; set on the development half). `guard` checks that on the other 50 pitchers.
 
 usage: python video_pose/plant_eval.py mocap --cache data/cache

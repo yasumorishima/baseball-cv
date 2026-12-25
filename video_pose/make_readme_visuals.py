@@ -33,6 +33,7 @@ JP = next((f.name for f in font_manager.fontManager.ttflist if "IPAGothic" in f.
            or "Noto Sans CJK JP" in f.name), None)
 if JP:
     plt.rcParams["font.family"] = JP
+DEMO_PLANT_LABEL = 1063  # file frame in which the demo clip's whole front sole is down (Claude subagent, 2026-12-25, +-3)
 BG, FG, GREY = "#111418", "#e8e8e8", "#5b6470"
 ARM, BODY, LEG = "#ff6b6b", "#4dabf7", "#ffd43b"
 CREDIT = "TU Delft fastball dataset (CC BY-NC 4.0) · 線は検出した関節（元の映像は使っていません）"
@@ -68,6 +69,7 @@ def demo(work, tmp):
     Kf, A, info = vp.analyse(K, S, FPS, "pitch", None)
     arm, first = info["active_arm"], d["first"]
     label -= first  # file frame -> index in this window
+    down = DEMO_PLANT_LABEL - first
     fp, rel = info["events"]["foot_plant"], info["events"]["release_or_contact"]
     j = 9 if arm == "left" else 10
     sp = np.r_[np.nan, np.linalg.norm(np.diff(Kf[:, j], axis=0), axis=1) * FPS]
@@ -83,27 +85,29 @@ def demo(work, tmp):
         ax = fig.add_axes([0.03, 0.36, 0.94, 0.6]); ax.set_facecolor(BG)
         skeleton(ax, K[i], S[i], BODY, lw=4, arm=arm)
         ax.set_xlim(x0, x1); ax.set_ylim(y1, y0); ax.set_aspect("equal"); ax.axis("off")
-        stage = "足を上げて踏み出す" if i < fp - 20 else ("踏み出した足が着く" if i <= fp + 10 else
-                                             ("腕を振る" if i < rel - 2 else ("ボールが離れる" if i <= label + 6 else "フォロースルー")))
+        # the phase names follow the labels, not the estimates
+        stage = "足を上げて踏み出す" if i < down - 12 else ("踏み出した足が着く" if i <= down + 10 else
+                                             ("腕を振る" if i < label - 5 else ("ボールが離れる" if i <= label + 6 else "フォロースルー")))
         ax.text(0.02, 0.98, stage, transform=ax.transAxes, color=FG, fontsize=16, va="top")
         bx = fig.add_axes([0.1, 0.1, 0.86, 0.22]); bx.set_facecolor(BG)
         bx.plot(t[lo:hi + 1], sp[lo:hi + 1], color=GREY, lw=1.5)
         bx.plot(t[lo:i + 1], sp[lo:i + 1], color=ARM, lw=2.5)
         top = np.nanmax(sp[lo:hi + 1])
-        for f, c, txt, ha in ((fp, LEG, "足が着く", "center"), (rel, ARM, "推定 ", "right"), (label, FG, " 実際のリリース", "left")):
-            bx.axvline(t[f], color=c, lw=1.2, ls="--")
-            bx.text(t[f], top * 1.02, txt, color=c, fontsize=9, ha=ha, va="bottom")
+        for f, c, y, ls, txt, ha in ((fp, LEG, 0.68, "--", "着地の推定 ", "right"), (down, LEG, 0.68, "-", "実際 ", "right"),
+                                     (rel, ARM, 1.04, "--", "リリースの推定 ", "right"), (label, FG, 1.04, "-", " 実際", "left")):
+            bx.axvline(t[f], color=c, lw=1.4, ls=ls, ymax=1 if y > 1 else 0.79)  # not through the text above
+            bx.text(t[f], top * y, txt, color=c, fontsize=10, ha=ha, va="bottom")
         bx.set_ylim(0, top * 1.25)
-        bx.set_xlabel("リリースからの時間 (ms)", color=FG, fontsize=9)
+        bx.set_xlabel("推定したリリースからの時間 (ms)", color=FG, fontsize=9)
         bx.set_ylabel("手首の速さ\n(身長/秒)", color=FG, fontsize=8)
         bx.tick_params(colors=FG, labelsize=8)
         for sp_ in bx.spines.values():
             sp_.set_color(GREY)
-        fig.text(0.5, 0.012, CREDIT, color=GREY, fontsize=7, ha="center")
+        fig.text(0.5, 0.012, CREDIT, color="#a9b2bd", fontsize=8.5, ha="center")
         f = Path(tmp) / f"d{n:04d}.png"; fig.savefig(f, facecolor=BG); plt.close(fig); figs.append(f)
     frames_to_gif(figs, OUT / "video_pose_demo.gif", 70)
     return {"clip": stem, "foot_plant": first + fp, "release_estimate": first + rel, "release_label": first + label,
-            "error_ms": round((rel - label) / FPS * 1000, 1)}
+            "foot_plant_label": DEMO_PLANT_LABEL, "error_ms": round((rel - label) / FPS * 1000, 1)}
 
 
 def tracking(work, tmp):
