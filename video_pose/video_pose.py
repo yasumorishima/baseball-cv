@@ -668,8 +668,8 @@ def warnings_for(fps, S, mode="pitch", view=None):
     if mode == "pitch" and view in ("home", "behind"):
         w.append("front/behind view: the hand moves toward the camera, so release is rough; film from the side.")
     if mode == "pitch" and view in ("behind", "behind45-arm", "behind45-glove"):
-        w.append("from behind, the stride goes away from the camera: foot plant was 0.1-0.35 s off on a real throw "
-                 "even with perfect keypoints. Film from the side for the foot plant.")
+        w.append("from behind, the stride goes away from the camera: foot plant was up to 0.3 s off on a real throw. "
+                 "Film from the side for the foot plant.")
     if mode == "pitch":
         w.append("lead leg = the leg opposite the throwing arm (fastest wrist); if the throwing arm is wrong, so is it.")
     if fps < 120:

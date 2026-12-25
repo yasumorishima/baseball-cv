@@ -755,14 +755,14 @@ seen in the video), foot plant 861 (Theia3D, foot flat). Left-handed pitcher; di
 
 | camera (direction) | lead leg right, 30 fps | release, 60 fps | release, 30 fps | foot plant, 60 fps | foot plant, 30 fps | release, 30 fps, `--view` |
 |---|---|---|---|---|---|---|
-| 19 (+29°, catcher side) | 12/12 | +43 [+36, +50] | +63 [+47, +78] | +54 [+44, +183] | +72 [+39, +203] | +29 [+14, +44] (`home45-arm`) |
-| 21 (+68°, arm side) | 12/12 | −7 [−14, +17] | +1 [−14, +50] | −54 [−61, −33] | −32 [−56, −14] | +1 [−14, +50] (`side-arm`) |
-| 18 (−70°, glove side) | 12/12 | −10 [−17, −3] | −14 [−78, +19] | +15 [+3, +25] | +14 [−19, +67] | −14 [−78, +19] (`side-glove`) |
-| 22 (−107°, glove side) | 12/12 | −24 [−33, −14] | −4 [−25, +25] | −17 [−28, 0] | +1 [−14, +42] | −4 [−25, +25] (`side-glove`) |
-| 17 (+115°, arm side, behind) | 12/12 | −10 [−25, +14] | −54 [−81, −36] | −121 [−128, +300] | −110 [−125, −94] | −21 [−47, −3] (`behind45-arm`) |
-| 20 (+133°, arm side, behind) | 12/12 | +21 [+14, +28] | +68 [+53, +83] | −118 [−128, −106] | −104 [−125, −28] | +101 [+86, +117] (`behind45-arm`) |
-| 15 (−146°, behind) | 12/12 | −7 [−17, +3] | +7 [−28, +67] | +178 [+142, +203] | +64 [+3, +214] | −26 [−61, +33] (`behind45-glove`) |
-| 16 (−177°, straight behind) | 11/12 | −225 [−475, +19] | +25 [−475, +42] | −79 [−158, +267] | +256 [−192, +294] | −42 [−542, −25] (`behind`) |
+| 19 (+29°, catcher side) | 12/12 | +43 [+36, +50] | +63 [+47, +78] | +12 [+3, +25] | +12 [−3, +28] | +29 [+14, +44] (`home45-arm`) |
+| 21 (+68°, arm side) | 12/12 | −7 [−14, +17] | +1 [−14, +50] | −57 [−64, −50] | −43 [−58, −28] | +1 [−14, +50] (`side-arm`) |
+| 18 (−70°, glove side) | 12/12 | −10 [−17, −3] | −14 [−78, +19] | −7 [−14, 0] | −7 [−25, +11] | −14 [−78, +19] (`side-glove`) |
+| 22 (−107°, glove side) | 12/12 | −24 [−33, −14] | −4 [−25, +25] | −7 [−14, 0] | −15 [−31, 0] | −4 [−25, +25] (`side-glove`) |
+| 17 (+115°, arm side, behind) | 12/12 | −10 [−25, +14] | −54 [−81, −36] | −12 [−22, +247] | −90 [−106, −75] | −21 [−47, −3] (`behind45-arm`) |
+| 20 (+133°, arm side, behind) | 12/12 | +21 [+14, +28] | +68 [+53, +83] | −15 [−22, −8] | −90 [−106, −75] | +101 [+86, +117] (`behind45-arm`) |
+| 15 (−146°, behind) | 12/12 | −7 [−17, +3] | +7 [−28, +67] | +292 [−25, +314] | −26 [−42, −11] | −26 [−61, +33] (`behind45-glove`) |
+| 16 (−177°, straight behind) | 11/12 | −225 [−475, +19] | +25 [−475, +42] | +58 [−158, +269] | +256 [−192, +294] | −42 [−542, −25] (`behind`) |
 
 From the sides (cameras 21, 18, 22) release and foot plant were within about ±80 ms at 30 fps (one frame = 33 ms).
 With the nearest `--view` (offsets chosen on motion capture, not on this throw) release moved closer from the catcher
@@ -773,8 +773,9 @@ happened on the study's leave-one-out 7-camera skeleton projected into each came
 [table](data/output/video_pose/video_pose_obp_pitch_validation_r2.json)): this clip starts after the leg lift, and from there
 to release the two ankles move about the same distance in 3D (1.86 vs 1.90 m), so the back foot's drag wins in the
 image. Now the lead leg follows the throwing arm (right in every run where the arm is right). The foot plant from
-behind is still 0.1–0.35 s off, also on the projected skeleton (camera 20 −110, 15 +40, 16 +211 ms median at 30 fps):
-the stride goes away from the camera. Straight behind, the throwing arm itself was sometimes wrong (−475 ms).
+behind (new rule, re-run 2026-12-25) is still up to 0.3 s off at cameras 15 and 16 and 0.09 s early at 17 and 20 (30 fps); on the projected skeleton 15 and 16 are now
+within 0.03 s, 17 and 20 not: the stride goes away from the camera. Against the old rule it got worse at camera 15 (60 fps, median +178 → +292 ms) and, by less than a frame, at cameras 21 and 22 (30 fps, −32 → −43 and
++1 → −15 ms); elsewhere better or the same. Straight behind, the throwing arm itself was sometimes wrong (−475 ms).
 Release on real keypoints tends to be early from the sides at 120 fps (−11…−31 ms at cameras 21, 18, 22; the iPhone
 clip below −15 ms), which motion capture (−8…+11 ms) does not show. **Film pitchers from the side.**
 One throw, one pitcher, no extra blur: a guide to camera placement, not an accuracy claim for phone clips.
@@ -782,7 +783,7 @@ One throw, one pitcher, no extra blur: a guide to camera placement, not an accur
 **A real phone clip of the same pitcher**: OBP's public `cv_media.zip` holds an iPhone 13 Pro slow-motion clip of a
 throw (about 200 fps, roughly from the throwing-arm side, `--view side-arm`). Labelled frame by frame at full
 resolution (release = first frame with a gap between ball and fingertips; foot plant = the lead foot stops and is flat):
-release estimate −15 ms (3 frames early), foot plant −30 ms (6 frames early). Labelled by Claude by eye, one
+release estimate −15 ms (3 frames early), foot plant −10 ms (2 frames early; −30 ms with the old rule). Labelled by Claude by eye, one
 labeller, no second check (the owner asked for it). One clip; the clip is kept privately for
 evaluation, not here.
 
