@@ -287,3 +287,32 @@ def test_link_tracks_max_gap():
     assert vp.link_tracks(c) == [{0: 0, vp.TRACK_MAX_GAP + 1: 0}]
     c = [one(0)] + [none] * (vp.TRACK_MAX_GAP + 1) + [one(10)]    # one frame too late: a new track
     assert len(vp.link_tracks(c)) == 2
+
+
+def descending_foot(fps, drop_until=0.55, drop=28, n_s=1.0):
+    """Lead (left) ankle: goes forward until 0.40 s, then comes down `drop` px until drop_until s, then rests. Leg 200 px."""
+    t = np.arange(int(n_s * fps)) / fps
+    K = np.zeros((len(t), 17, 2))
+    K[:, 15, 0] = 600 * np.clip(t / 0.40, 0, 1)
+    K[:, 15, 1] = 400 + drop * np.clip((t - 0.40) / (drop_until - 0.40), 0, 1)
+    K[:, 13] = K[:, 15] - [0, 100]
+    K[:, 11] = K[:, 15] - [0, 200]
+    return K
+
+
+def test_pitcher_foot_plant_waits_until_the_foot_is_down():
+    for fps in (30, 60, 240):
+        K = descending_foot(fps)
+        rc = int(0.8 * fps)
+        assert vp.events(K, fps, "left", rc)["foot_plant"] <= 0.41 * fps + 1  # batters: the old rule
+        ev = vp.events(K, fps, "left", rc, "pitch")
+        assert abs(ev["foot_plant"] / fps - 0.55) <= 1.01 / fps and "plant_at_wrist_peak" not in ev
+
+
+def test_pitcher_foot_plant_flags_a_moving_foot_and_survives_gaps():
+    K = descending_foot(60, drop_until=0.9, drop=150)
+    ev = vp.events(K, 60, "left", 48, "pitch")  # wrist peak at 0.8 s, the foot still coming down
+    assert ev["foot_plant"] == 48 and ev["plant_at_wrist_peak"] is True
+    K = descending_foot(60)
+    K[33:36, 15] = np.nan  # ankle lost just as it lands
+    assert 31 <= vp.events(K, 60, "left", 48, "pitch")["foot_plant"] <= 34

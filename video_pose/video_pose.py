@@ -332,11 +332,37 @@ def wrist_peak(K, fps, active, mode):
 
 PLANT_FRACTION = 0.05  # chosen on the development half of the OBP hitting swings (validate_video_pose_hitting.py)
 
+PLANT_SPEED = 0.7      # pitchers: leg lengths per second; the planted ankle stays slower. Chosen on 50 motion-capture pitchers (plant_eval.py)
+PLANT_SETTLE_S = 0.05  # the last moment before the wrist peak is not searched: the planted ankle can be pulled by the follow-through
 
-def events(K, fps, lead, rc):
+
+def pitch_plant(K, fps, lead, rc, far):
+    """Foot plant of a pitcher: where the last fast movement ends, between the lead ankle's furthest point and the wrist peak (the ankle's
+    speed falls below PLANT_SPEED). The old rule (within PLANT_FRACTION of the way) fired while the foot was still coming down."""
+    a = 15 if lead == "left" else 16
+    leg = np.linalg.norm(K[:, a - 4] - K[:, a - 2], axis=1) + np.linalg.norm(K[:, a - 2] - K[:, a], axis=1)
+    if not np.isfinite(leg).any() or rc - far < 1:
+        return None
+    speed = np.linalg.norm(np.gradient(K[:, a], axis=0), axis=1) * fps / np.nanpercentile(leg, 90)
+    fast = speed > PLANT_SPEED
+    last = max(far, rc - int(round(PLANT_SETTLE_S * fps)))
+    if fast[last]:  # still moving there: go on toward the wrist peak
+        while last < rc and fast[last]:
+            last += 1
+        return last
+    moving = np.flatnonzero(fast[far:last])
+    if not len(moving):
+        return None
+    i = far + int(moving[-1])
+    if not np.isfinite(speed[i + 1]):  # the ankle is not seen in the next frame
+        return i + 1
+    return i + int(round((speed[i] - PLANT_SPEED) / (speed[i] - speed[i + 1])))  # i or i + 1, whichever is nearer to the crossing
+
+
+def events(K, fps, lead, rc, mode="bat"):
     """Rough 2D events (frame indices or None). release_or_contact = rc (wrist peak). foot_plant: the lead ankle's
     planted position is where it is at rc; after its furthest point from there, the first frame where it is within
-    PLANT_FRACTION of that furthest distance."""
+    PLANT_FRACTION of that furthest distance (batters), or where it has come to rest (pitchers, pitch_plant)."""
     a = 15 if lead == "left" else 16
     end = len(K) - 1 if rc is None else rc
     P = K[end, a]
@@ -348,6 +374,8 @@ def events(K, fps, lead, rc):
     far = int(np.nanargmax(d))
     near = np.flatnonzero(d[far:] <= PLANT_FRACTION * d[far])
     fp = far + int(near[0]) if len(near) else None
+    if mode == "pitch" and rc is not None:
+        fp = pitch_plant(K, fps, lead, rc, far) or fp
     ev = {"foot_plant": fp, "release_or_contact": rc}
     if rc is not None and (fp is None or fp >= end - 1):
         # the lead foot was still moving at the wrist peak: owner's shadow rep 3 (a stride without an arm throw) had
@@ -576,7 +604,7 @@ def analyse(K, S, fps, mode, view=None):
         lead = "right" if active == "left" else "left"
     A = angles(Kf)
     A["stride_over_leg_length"] = stride(Kf, lead)
-    ev = events(Kf, fps, lead, rc)
+    ev = events(Kf, fps, lead, rc, mode)
     if mode == "bat":
         ev["wrist_peak"] = rc
         c = batter_contact(ev, rc, fps, view)
