@@ -199,5 +199,12 @@ def test_angles_are_shown_only_where_they_were_checked(fps):
 def test_landing_to_release_time_only_from_the_side():
     J, K, s = throw(b3.up_vector(), np.array([1.0, 0, 0])), np.zeros((T, 17, 2)), summary()
     assert rp.build(J, b3.up_vector(), K, s)["landing"] is None
-    s["view"] = "side-glove"
-    assert rp.build(J, b3.up_vector(), K, s)["landing"] == {"s": 0.5, "err": 0.14}
+    s["view"] = "side-arm"
+    d = rp.build(J, b3.up_vector(), K, s)
+    assert d["landing"] == {"s": 0.5, "err": 0.14} and not d["release_rough"]
+    s["view"] = "side-glove"  # slow video without the ball: the hidden hand makes the release unusable
+    d = rp.build(J, b3.up_vector(), K, s)
+    assert d["landing"] is None and d["release_rough"]
+    s["fps"] = 120.0
+    d = rp.build(J, b3.up_vector(), K, s)
+    assert d["landing"] is not None and not d["release_rough"]

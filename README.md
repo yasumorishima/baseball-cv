@@ -307,8 +307,12 @@ The scripts and images stay in the repository because published articles link to
 - 身長を入れると、**歩幅は正解との差が 15 cm 以内**でした（正解 1.03〜1.05 m、8 方向で 0.89〜1.08 m。1 人・1 球）。
 - **ひじの角度**は ±25° が目安です。特にずれやすいリリース前後 0.05 秒は表示しません。
 - **着地からリリースまでの秒数**は横から撮った投球だけに出します。目安は ±0.10 秒（投げる腕の側から撮った実際の動画 17 本で、
-  着地の誤差の 9 割が入る幅）。グラブ側からの実際の映像は、別の 1 球を 2 台のカメラ（360 コマ/秒）で撮ったものだけで確かめ、
-  着地は 0.01 秒未満早いだけでした（着地の基準を厳しく取ると約 0.04 秒早い）。1 人・1 球なので、目安は同じ ±0.10 秒にしています。着地が早めに出やすいため、長めに出ることがあります。
+  着地の誤差の 9 割が入る幅）。グラブ側からの実際の映像は、別の 1 球を 2 台のカメラ（360 コマ/秒）で撮ったもので確かめ、
+  着地は 0.01 秒未満早いだけでした（着地の基準を厳しく取ると約 0.04 秒早い）。ほかに一般の 5 人（野球の投げ方、50 コマ/秒、8 本）では、
+  着地は 8 本中 7 本が 0.05 秒以内でした（真ん中の値は 0.015 秒早い）。残り 1 本は 0.13 秒早く、目安の外です。正解は人ではなく AI が付けたものです。目安は同じ ±0.10 秒にしています。着地が早めに出やすいため、長めに出ることがあります。
+- **グラブ側から撮った 50 コマ/秒の動画では、リリースの時刻が当てになりません**。投げる手が頭や体に隠れる間に、手首を反対の手と取り違え、
+  上の 8 本中 5 本で 0.06〜0.2 秒早く出ました（3D 計測の手首と比べて。ほかに 1 本は 0.1 秒遅い）。
+  そのため、グラブ側・100 コマ/秒未満でボールが見つからない動画では、「着地からリリースまでの秒数」を体の横に出しません。右の一覧の時刻は残るので、リリースの位置がずれることがあると画面に書いています。
 - **前のひざ**の角度はグラブ側から撮ったときだけ、2D の骨格の横に出します。3D の体のひざは 20° 以上ずれることがあります。
 - 体の傾きは、カメラの傾き（`--tilt`）を入れたときだけ表示します。上の動画は傾きが不明なので出していません。
 - **ボール（`--ball`、スローモーション専用）:** 手を離れた後のボールを見つけ、リリースの瞬間をボールから決めます。
@@ -462,7 +466,7 @@ The iPhone example uses 183 cm, the height implied by the same pitcher's Theia l
 The body is a wire mesh (`mesh3d.py`: 2,600 evenly spaced points of the body model's surface, average shape, the person's pose and bone lengths). For the picture only,
 the height is adjusted so that the feet stay on the ground (with an unknown tilt the body jumped 11 cm at the plant). Numbers beside the body: elbow (3D, ±25° = the
 largest RMSE of any camera; hidden within 0.05 s of the release, where single values were up to 44° off); front knee (2D, ±14°, glove side only); foot plant to release
-(side views only; ±0.10 s: 90 % of the foot plants of 17 real clips from the arm side within 0.093 s, mostly early, so the time tends to read long; no real clip from the glove side was tested;
+(side views only; ±0.10 s: 90 % of the foot plants of 17 real clips from the arm side within 0.093 s, mostly early, so the time tends to read long; from the glove side one throw at 360 fps and five people at 50 fps, see "Glove side, five people" under Foot plant;
 +0.04 s without the ball).
 
 ### The ball (`--ball`, `ball.py`)
@@ -739,6 +743,13 @@ This way of labelling was then checked on the OBP 8-camera throw, whose landing 
 **But the truth moves too**: 861 is the frame in which the ankle comes within 20 mm of its lowest height (Theia, itself from video). With 15 / 10 mm (frame 865 / 874) the median is +1 / −24 ms, so read it as "median within about 25 ms, single labels up to about 40 ms off", not as proof that no early habit exists.
 If the 24 labels are off like these, 67–83 % instead of 79.2 % would be within 50 ms, depending on that choice; the registered test stays failed. Limits: one throw, one pitcher, who lands toe first, while several of the 24 clips land heel first.
 Phone clips: one slow-motion throw −10 ms; five 30 fps shadow throws (no ball) −1, 0, −12, −3, −2 frames, the −12 being a stride without an arm throw.
+
+**Glove side, five people** (`glove_side_eval.py`, rules committed first, dad54bd, run once; [numbers](data/output/video_pose/glove_side_eval.json)): baseball throws of 5 amateurs in ASPset-510
+(CC0, 50 fps, 8 views, cut to a normal framing), landing labelled by two subagents on their own, who agreed within one frame on all 8. Landing: **passed**, median −15 ms, 7 of 8 within 50 ms, the miss −130 ms; 4 of the 5 people have every view within 50 ms
+(the old rule: median −50 ms). In 2 of the 7 the tool itself flagged the plant as unreliable, because the false wrist peak (below) came at the landing; with the right peak both are −10 ms. Two views of one throw are not independent, and one frame is 20 ms. Release: **not tested**, because nobody is seen to let go of the ball (three views show a mimed throw, the rest
+hide it). Found afterwards: the wrist-speed peak, on which the release rests without a ball, is **wrong from this side at 50 fps**. While the throwing hand is behind the head or body the detector puts it on the other hand for
+a few frames, and that jump counts as the fastest moment: 60–200 ms early in 5 of 8 views against the data set's 3D wrist (one more is 100 ms late, two are within 20 ms). The landing does not hang on it (one frame at most). So the 3D replay
+does not show the landing-to-release time beside the body for a glove-side clip below 100 fps in which no ball was found; the times in its event list stay, with a warning that the release can be off by about 0.2 s.
 
 **Depends a little on the cut**: the ankle speed is divided by the 90th percentile of the leg length, which changes with the frames included. Trimming the clips in 7 ways moved the landing by more than 3 frames
 in 2 of 32; the demo clip, near the threshold (not one of the 24), gave 1054 in a window cut like the test's and 1034 in the longer one of the GIF (label 1063).
