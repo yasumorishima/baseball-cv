@@ -13,7 +13,7 @@ RULES (committed before any label was made; labels made once):
     -10 ms over the side cameras (18, 21, 22; the 24 clips are mostly side views). They count as PRECISE ENOUGH if at least 80 % are within 25 ms.
   Whatever comes out, the 24-clip result is also computed with every label moved by the median error found here (side cameras): shares within 50 ms.
 AFTER THE RUN (review, 2026-12-25; the rules above are unchanged, both marks were met): the truth itself depends on the 20 mm. With 15 / 10 mm the landing is frame 865 / 874 and
-  the median label error +1.4 / -23.6 ms, so the result says "within about 25 ms", not that the sign is known (`posthoc_other_truths`). 14 judged cases = 7 camera views, two overlapping windows each.
+  the median label error +1.4 / -23.6 ms, so the result says "median within about 25 ms, single labels up to about 40 ms off", not that the sign is known (`posthoc_other_truths`). 14 judged cases = 7 camera views, two overlapping windows each.
 Limits fixed beforehand: one throw, one pitcher (submarine), so this can find a habit, not prove its absence elsewhere.
 
 usage: python video_pose/plant_label_check.py sheets --videos V --kp2d K --work W    # pictures (people: never commit) + key.json
