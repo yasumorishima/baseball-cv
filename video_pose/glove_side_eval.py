@@ -15,6 +15,11 @@ RULES (committed before any label was made and before video_pose.py was run on t
   RELEASE (from the wrist, there is no ball tracking at 50 fps) passes if the median error lies within +-25 ms and at least 80 % of the judged views are within 50 ms.
   A part with fewer than 6 judged views, or fewer than 4 people, counts as NOT TESTED. A view in which the tool follows someone else or finds no event counts as a miss.
   Also reported, not a mark: the old landing rule, errors per person, and the landing from the data set's 3D ankle (first frame within 20 mm of its lowest height).
+RESULT (2026-12-25, run once with the code of commit dad54bd): LANDING passed (8 views, median -15 ms, 7 of 8 within 50 ms; the miss is 130 ms early: a shoe that keeps rolling for 0.1 s after the heel is down).
+  RELEASE not tested: nobody is seen to let go of the ball (three views show it still in the hand after the arm has come through: mimed throws; the others are hidden, cut off or blurred).
+AFTER THE RUN (not a rule; `after_the_run` in the JSON): the wrist, on which the release rests, is wrong from this side. While the throwing hand is behind the head or body the detector puts it on the
+  other hand for a few frames (score 0.3-0.5) and that jump is taken for the fastest moment. Against the fastest moment of the data set's 3D wrist seen from the same camera the peak is up to 0.2 s early.
+  The landing does not hang on it: with the right peak it moves by at most one frame.
 Limits fixed beforehand: 5 throws (two views of one throw are not independent), labels by Claude, 20 ms frames, amateurs.
 
 usage: python video_pose/glove_side_eval.py run|sheets|score --data <ASPset-510 folder> --work W     # W holds pictures of people: never commit
@@ -158,7 +163,7 @@ def score(a):
     w = Path(a.work)
     key = json.loads((w / "key.json").read_text())
     labs = [{r["case"]: r for r in csv.DictReader(open(w / f"labels_{i}.csv"))} for i in (1, 2)]
-    rows = []
+    rows, peaks = [], []
     for n, k in sorted(key.items(), key=lambda x: (x[1]["clip"], x[1]["view"])):
         row = {"clip": k["clip"], "view": k["view"]}
         for part in ("plant", "touch", "release"):
@@ -183,6 +188,12 @@ def score(a):
             if body < 60 and s["active_arm"] == "right":
                 old = vp.events(K, s["fps"], now["lead_leg"], now["events"]["wrist_peak"], "bat")["foot_plant"]
                 est = {n: None if i is None else first + float(i) for n, i in (("plant", ev["foot_plant"]), ("old_plant", old), ("release", ev["release_or_contact"]))}
+            seen = to_image(a.data, k["clip"], k["view"], J["right_wrist"])[first:first + len(K)]
+            true = int(np.nanargmax(np.linalg.norm(np.diff(seen, axis=0), axis=1))) + 1
+            p = vp.events(K, s["fps"], now["lead_leg"], true, "pitch")["foot_plant"]
+            peaks.append({"clip": k["clip"], "view": k["view"], "wrist_peak_minus_3d_wrist_ms": (ev["wrist_peak"] - true) / FPS * 1000,
+                          "wrist_px_off_at_the_peak": round(float(np.linalg.norm(raw["keypoints"][ev["wrist_peak"], 10] + [box["x0"], box["y0"]] - seen[ev["wrist_peak"]])), 0),
+                          "plant_with_the_3d_peak_ms": None if p is None or row["plant"] is None else round((first + p - row["plant"]) / FPS * 1000, 1)})
         for name, truth in (("plant", "plant"), ("old_plant", "plant"), ("release", "release")):
             row[f"{name}_est"] = est[name]
             row[f"{name}_ms"] = None if est[name] is None or row[truth] is None else round((est[name] - row[truth]) / FPS * 1000, 1)
@@ -190,7 +201,8 @@ def score(a):
     old = [x["old_plant_ms"] for x in rows if x["old_plant_ms"] is not None]
     a3 = [x["plant_from_3d_ankle"] - x["plant"] for x in rows if x["plant"] is not None]
     res = {"what": __doc__.split("\n")[0], "error": "estimate - truth, ms (one frame = 20 ms)", "source": "ASPset-510, CC0", "views": len(rows), "landing": judge(rows, "plant"), "release": judge(rows, "release"),
-           "old_landing_rule_median_ms": float(np.median(old)) if old else None, "label_minus_3d_ankle_median_ms": round(-float(np.median(a3)) * 20, 1) if a3 else None, "rows": rows}
+           "old_landing_rule_median_ms": float(np.median(old)) if old else None, "label_minus_3d_ankle_median_ms": round(-float(np.median(a3)) * 20, 1) if a3 else None,
+           "after_the_run": {"wrist_peak_median_ms": float(np.median([q["wrist_peak_minus_3d_wrist_ms"] for q in peaks])) if peaks else None, "views": peaks}, "rows": rows}
     print(json.dumps(res, indent=1))
     if not a.dry:
         OUT.write_text(json.dumps(res, indent=1) + "\n")

@@ -28,7 +28,8 @@ ELBOW_ERR = 25                  # deg, largest RMSE of the 3D elbow over cameras
 ELBOW_SPAN = (-0.49, 0.34)      # s around the release: the part of the throw that was checked
 ELBOW_BLIND = 0.05              # s around the release left out: single values were up to 44 deg off there
 KNEE_ERR = 14                   # deg, largest RMSE of the 2D front knee from the glove side (4-14)
-LANDING_ERR = {"side-arm": 0.10, "side-glove": 0.10}  # s, 90 % of 17 real clips from the arm side within 0.093 (plant_eval.py, mostly early); motion capture 0.03-0.06; glove side: one real throw only (OBP cameras 18 / 22, 360 fps: -0.006 / -0.008 s, -0.04 with a stricter landing), so the same
+LANDING_ERR = {"side-arm": 0.10, "side-glove": 0.10}  # s, 90 % of 17 real clips from the arm side within 0.093 (plant_eval.py, mostly early); motion capture 0.03-0.06; glove side: one real throw only (OBP cameras 18 / 22, 360 fps: -0.006 / -0.008 s, -0.04 with a stricter landing) and five people at 50 fps (7 of 8 views within 0.05 s, glove_side_eval.py), so the same
+WRIST_FPS = 100                 # below this the release from the wrist is not usable from the glove side (hidden hand put on the other one, up to 0.2 s early: glove_side_eval.py)
 WRIST_ERR = 0.04                # s more when the release is taken from the wrist and not from the ball
 MESH_FPS = 100                  # surface positions kept per second; the page interpolates
 TEMPLATE = Path(__file__).with_name("replay3d.html")
@@ -141,8 +142,9 @@ def build(J, up, K, summary, height_m=None, title="", flown=None, surface=None, 
             e["elbow"] = a.get(f"elbow_flexion_3d_{arm}") if arm else None
     K = smooth(K, fps)
     angles = shown_angles(J, K, fps, arm, lead, end, summary.get("view")) if pitch else None
+    rough = bool(pitch and summary.get("view") == "side-glove" and flown is None and fps < WRIST_FPS)
     landing = {"s": round((end - plant) / fps, 2), "err": round(LANDING_ERR[summary["view"]] + (0 if flown is not None else WRIST_ERR), 2)} \
-        if pitch and summary.get("view") in LANDING_ERR else None
+        if pitch and summary.get("view") in LANDING_ERR and not rough else None
     mesh = None if surface is None else mesh3d.pack(V, [e["row"] for e in events], max(1, round(fps / MESH_FPS)))
     if mesh:
         mesh |= {"faces": surface.faces.ravel().tolist(), "arm": np.flatnonzero(surface.arm).tolist()}
@@ -150,7 +152,7 @@ def build(J, up, K, summary, height_m=None, title="", flown=None, surface=None, 
     return {"title": title, "pitch": pitch, "arm": arm, "lead": lead, "fps": fps, "size": summary["size"], "events": events,
             "tilt": summary["body3d"]["camera_tilt_deg"], "height_m": height_m, "scale": round(scale, 3),
             "ball": None if flown is None else ball_path(flown, J, W, scale, np.asarray(up, float), summary), "ball_seen": flown is not None,
-            "joints": r(W, 3), "keypoints": r(K, 0), "angles": angles, "landing": landing, "mesh": mesh}
+            "joints": r(W, 3), "keypoints": r(K, 0), "angles": angles, "landing": landing, "release_rough": rough, "mesh": mesh}
 
 
 def page(data, credit="", template=TEMPLATE):

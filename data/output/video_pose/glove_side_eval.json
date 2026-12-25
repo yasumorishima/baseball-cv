@@ -1,0 +1,290 @@
+{
+ "what": "Pitcher filmed from the glove side: are the foot plant and the release of video_pose.py right on real video of several people?",
+ "error": "estimate - truth, ms (one frame = 20 ms)",
+ "source": "ASPset-510, CC0",
+ "views": 8,
+ "landing": {
+  "judged": 8,
+  "median_ms": -15.0,
+  "median_abs_ms": 15.0,
+  "within_50ms": 0.875,
+  "result": "pass"
+ },
+ "release": {
+  "judged": 0,
+  "result": "not tested"
+ },
+ "old_landing_rule_median_ms": -50.0,
+ "label_minus_3d_ankle_median_ms": -0.0,
+ "after_the_run": {
+  "wrist_peak_median_ms": -80.0,
+  "views": [
+   {
+    "clip": "4d9e-0083",
+    "view": "mid",
+    "wrist_peak_minus_3d_wrist_ms": -100.0,
+    "wrist_px_off_at_the_peak": 122.0,
+    "plant_with_the_3d_peak_ms": -10.0
+   },
+   {
+    "clip": "4d9e-0083",
+    "view": "right",
+    "wrist_peak_minus_3d_wrist_ms": -60.0,
+    "wrist_px_off_at_the_peak": 156.0,
+    "plant_with_the_3d_peak_ms": -10.0
+   },
+   {
+    "clip": "5ff4-0066",
+    "view": "right",
+    "wrist_peak_minus_3d_wrist_ms": -200.0,
+    "wrist_px_off_at_the_peak": 117.0,
+    "plant_with_the_3d_peak_ms": -20.0
+   },
+   {
+    "clip": "b8e1-0053",
+    "view": "mid",
+    "wrist_peak_minus_3d_wrist_ms": -100.0,
+    "wrist_px_off_at_the_peak": 103.0,
+    "plant_with_the_3d_peak_ms": -10.0
+   },
+   {
+    "clip": "b8e1-0053",
+    "view": "right",
+    "wrist_peak_minus_3d_wrist_ms": 100.0,
+    "wrist_px_off_at_the_peak": 2.0,
+    "plant_with_the_3d_peak_ms": -10.0
+   },
+   {
+    "clip": "c9f8-0065",
+    "view": "right",
+    "wrist_peak_minus_3d_wrist_ms": -20.0,
+    "wrist_px_off_at_the_peak": 11.0,
+    "plant_with_the_3d_peak_ms": -40.0
+   },
+   {
+    "clip": "d26c-0054",
+    "view": "mid",
+    "wrist_peak_minus_3d_wrist_ms": -100.0,
+    "wrist_px_off_at_the_peak": 126.0,
+    "plant_with_the_3d_peak_ms": -30.0
+   },
+   {
+    "clip": "d26c-0054",
+    "view": "right",
+    "wrist_peak_minus_3d_wrist_ms": 0.0,
+    "wrist_px_off_at_the_peak": 3.0,
+    "plant_with_the_3d_peak_ms": -130.0
+   }
+  ]
+ },
+ "rows": [
+  {
+   "clip": "4d9e-0083",
+   "view": "mid",
+   "plant_labels": [
+    154.0,
+    155.0
+   ],
+   "plant": 154.5,
+   "touch_labels": [
+    152.0,
+    152.0
+   ],
+   "touch": 152.0,
+   "release_labels": [],
+   "release": null,
+   "plant_from_3d_ankle": 155,
+   "plant_rule": "ankle at rest",
+   "hip_px_from_data_set": 14.1,
+   "active_arm": "right",
+   "plant_est": 155.0,
+   "plant_ms": 10.0,
+   "old_plant_est": 152.0,
+   "old_plant_ms": -50.0,
+   "release_est": 156.0,
+   "release_ms": null
+  },
+  {
+   "clip": "4d9e-0083",
+   "view": "right",
+   "plant_labels": [
+    155.0,
+    156.0
+   ],
+   "plant": 155.5,
+   "touch_labels": [
+    152.0,
+    152.0
+   ],
+   "touch": 152.0,
+   "release_labels": [],
+   "release": null,
+   "plant_from_3d_ankle": 155,
+   "plant_rule": "ankle at rest",
+   "hip_px_from_data_set": 16.2,
+   "active_arm": "right",
+   "plant_est": 155.0,
+   "plant_ms": -10.0,
+   "old_plant_est": 153.0,
+   "old_plant_ms": -50.0,
+   "release_est": 159.0,
+   "release_ms": null
+  },
+  {
+   "clip": "5ff4-0066",
+   "view": "right",
+   "plant_labels": [
+    35.0,
+    35.0
+   ],
+   "plant": 35.0,
+   "touch_labels": [
+    30.0,
+    29.0
+   ],
+   "touch": 29.5,
+   "release_labels": [],
+   "release": null,
+   "plant_from_3d_ankle": 34,
+   "plant_rule": "ankle at rest",
+   "hip_px_from_data_set": 14.0,
+   "active_arm": "right",
+   "plant_est": 34.0,
+   "plant_ms": -20.0,
+   "old_plant_est": 33.0,
+   "old_plant_ms": -40.0,
+   "release_est": 40.0,
+   "release_ms": null
+  },
+  {
+   "clip": "b8e1-0053",
+   "view": "mid",
+   "plant_labels": [
+    115.0,
+    116.0
+   ],
+   "plant": 115.5,
+   "touch_labels": [
+    112.0,
+    112.0
+   ],
+   "touch": 112.0,
+   "release_labels": [],
+   "release": null,
+   "plant_from_3d_ankle": 116,
+   "plant_rule": "ankle at rest",
+   "hip_px_from_data_set": 20.8,
+   "active_arm": "right",
+   "plant_est": 116.0,
+   "plant_ms": 10.0,
+   "old_plant_est": 113.0,
+   "old_plant_ms": -50.0,
+   "release_est": 116.0,
+   "release_ms": null
+  },
+  {
+   "clip": "b8e1-0053",
+   "view": "right",
+   "plant_labels": [
+    115.0,
+    116.0
+   ],
+   "plant": 115.5,
+   "touch_labels": [
+    111.0,
+    111.0
+   ],
+   "touch": 111.0,
+   "release_labels": [],
+   "release": null,
+   "plant_from_3d_ankle": 116,
+   "plant_rule": "ankle at rest",
+   "hip_px_from_data_set": 17.5,
+   "active_arm": "right",
+   "plant_est": 115.0,
+   "plant_ms": -10.0,
+   "old_plant_est": 114.0,
+   "old_plant_ms": -30.0,
+   "release_est": 126.0,
+   "release_ms": null
+  },
+  {
+   "clip": "c9f8-0065",
+   "view": "right",
+   "plant_labels": [
+    524.0,
+    524.0
+   ],
+   "plant": 524.0,
+   "touch_labels": [
+    520.0,
+    520.0
+   ],
+   "touch": 520.0,
+   "release_labels": [],
+   "release": null,
+   "plant_from_3d_ankle": 521,
+   "plant_rule": "ankle at rest",
+   "hip_px_from_data_set": 9.0,
+   "active_arm": "right",
+   "plant_est": 522.0,
+   "plant_ms": -40.0,
+   "old_plant_est": 518.0,
+   "old_plant_ms": -120.0,
+   "release_est": 528.0,
+   "release_ms": null
+  },
+  {
+   "clip": "d26c-0054",
+   "view": "mid",
+   "plant_labels": [
+    67.0,
+    68.0
+   ],
+   "plant": 67.5,
+   "touch_labels": [
+    63.0,
+    63.0
+   ],
+   "touch": 63.0,
+   "release_labels": [],
+   "release": null,
+   "plant_from_3d_ankle": 68,
+   "plant_rule": "ankle at rest",
+   "hip_px_from_data_set": 22.2,
+   "active_arm": "right",
+   "plant_est": 66.0,
+   "plant_ms": -30.0,
+   "old_plant_est": 64.0,
+   "old_plant_ms": -70.0,
+   "release_est": 70.0,
+   "release_ms": null
+  },
+  {
+   "clip": "d26c-0054",
+   "view": "right",
+   "plant_labels": [
+    72.0,
+    73.0
+   ],
+   "plant": 72.5,
+   "touch_labels": [
+    63.0,
+    63.0
+   ],
+   "touch": 63.0,
+   "release_labels": [],
+   "release": null,
+   "plant_from_3d_ankle": 68,
+   "plant_rule": "ankle at rest",
+   "hip_px_from_data_set": 22.0,
+   "active_arm": "right",
+   "plant_est": 66.0,
+   "plant_ms": -130.0,
+   "old_plant_est": 65.0,
+   "old_plant_ms": -150.0,
+   "release_est": 77.0,
+   "release_ms": null
+  }
+ ]
+}

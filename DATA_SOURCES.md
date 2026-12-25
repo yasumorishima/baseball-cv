@@ -52,6 +52,13 @@
   to the Claude API for release labels; only frame numbers and errors are kept (`data/output/video_pose/tudelft_release_eval.json`).
   No video or image is in the repository.
 
+## ASPset-510 (glove-side check, 2026-12-25)
+
+- **Source**: https://archive.org/details/aspset510 (Nibali et al., "ASPset: An outdoor sports pose video dataset with 3D keypoint annotations", Image and Vision Computing, 2021)
+- **License**: CC0 1.0
+- **Usage**: 8 views of 5 baseball throws read in a cloud session by `glove_side_eval.py`; only frame numbers and errors are kept
+  (`data/output/video_pose/glove_side_eval.json`). No video or image is in the repository.
+
 ## Penn Action (detector and release checks, 2026-12-02/03)
 
 - **Source**: Zhang, Zhu & Derpanis, "From Actemes to Action", ICCV 2013 (cis.upenn.edu)
