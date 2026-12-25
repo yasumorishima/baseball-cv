@@ -271,7 +271,8 @@ The scripts and images stay in the repository because published articles link to
 <p align="center"><img src="data/output/video_pose/video_pose_demo.gif" alt="棒人間と手首の速さのグラフ。手首がいちばん速い瞬間をリリースと推定する" width="460"></p>
 
 下のグラフは投げる腕の手首の速さです。**いちばん速い瞬間を「リリース」と推定**します。実際にボールが離れる瞬間より
-少し（この動画では 21 ms ＝ 約 50 分の 1 秒）早めに出ます。
+少し（この動画では 21 ms ＝ 約 50 分の 1 秒）早めに出ます。黄色の「足が着く」も、この動画では約 0.12 秒早く出ています
+（外れる例です。詳しくは下の「足が着いた瞬間はどれくらい合う？」）。
 
 #### どこから撮ればいい？
 <p align="center"><img src="data/output/video_pose/video_pose_camera_views.png" alt="カメラの位置ごとの向き不向き。投手も打者も真横がおすすめ" width="760"></p>
@@ -324,6 +325,7 @@ The scripts and images stay in the repository because published articles link to
 
 - **テストは不合格でした。** それでも 24 本すべてで以前より正解に近かったため、不合格と書いたうえで採用しました。
 - かかとから着いてつま先がゆっくり下りる投げ方では、最大 0.1 秒ほど早く出ます（足首だけを見ているため）。
+- 境目にある動画では、切り出す範囲を変えるだけで着地が動きます（範囲を 7 通り試し、32 本中 2 本で 3 コマより大きく変化。上の例の動画も、範囲の違いで約 20 コマ変わりました）。
 - 関節の位置が毎コマ大きく揺れる粗い動画では以前の方法のほうが良いので、自動で以前の方法に戻します（`summary.json` に注意が出ます）。
 - 動画の正解は、推定値を見せていない Claude が目で付けました（人の確認はありません）。スマホの動画では 1 本だけ（約 10 ミリ秒のずれ）。打者の判定は変えていません。
 
@@ -719,6 +721,8 @@ had 58 / 69 / 106 / 258 / 69 / 69 / 70 / 70 ms (90th percentile, rows in order).
 
 Both tests had to pass, so **the rule failed its test**; it was adopted all the same because it was nearer than the old one on all 24 clips. Four of the five misses are 58–104 ms early, three of them with
 the heel down first and the forefoot lowering while the ankle is already still. Labels: a Claude subagent that saw no estimate; no person checked them. One clip was left out (window cut before the landing).
+**Depends a little on the cut**: the ankle speed is divided by the 90th percentile of the leg length, which changes with the frames included. Trimming the clips in 7 ways moved the landing by more than 3 frames
+in 2 of 32; the demo clip, near the threshold, gave 1054 in the test window and 1034 in the longer one of the GIF (label 1063).
 **Shaky keypoints**: with a jitter of 0.8 % of body height or more the new rule is worse than the old one at 60 fps and above, so there `video_pose.py` goes back to the old rule and says so in the
 summary (jitter 0.4 %, 60 fps: 90 % within 83 ms old, 33 new, 33 as used; jitter 0.8 %, 60 fps: 90 % within 83 ms old, 94 new, 83 as used; jitter 2.0 %, 60 fps: 90 % within 86 ms old, 167 new, 86 as used). Real clips here had 0.1–0.5 %. The older result files (without `_byperson`, and those of 2026-12-03) still hold the old rule's plants. Batters keep the old rule. Here the lead leg is scored against handedness; on the real throw below, the ankle-path rule then in use
 picked the wrong leg from behind even on a projected 7-camera skeleton (no detector error), so pitchers now get the

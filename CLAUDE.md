@@ -92,7 +92,8 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   at 60+ fps (I had told the owner "nearer everywhere" before checking that: test robustness to jitter before recommending a rule). Guard: `PLANT_JITTER`, old rule for shaky ankles, `plant_rule` in summary.json
   (real clips 0.1-0.5 %, 0 of 33 trigger it). The `_byperson` test half (211 pitches) = the half the rule was tuned on; its held-out half is the 192 pitches in `plant_eval.json`. Replay margin
   now ±0.10 s on both sides (real arm-side clips; glove side untested). Rerun with it: `_byperson` files, both 8-camera files, blur, pro reference (landing rows moved: lead knee side-arm 31 -> 42 deg), demo and replay GIF.
-  video-pose-eval outputs made before today still hold the old plants.
+  video-pose-eval outputs made before today still hold the old plants. Seen last: the plant depends a little on the cut (leg length = 90th percentile over the clip): 2 of 32 clips moved > 3 frames in 7 trims,
+  the README demo clip 1054 -> 1034 (label 1063). Not tuned; for a next try use a leg length that does not depend on the cut.
 
 ## What this is
 Scripts are grouped by analysis (since 2026-12-06; README "Folders"): `core/` (shared C3D code; `statcast_correlation.py` downloads C3D trials and builds `data/output/core/features_*.csv`; `paths.py` holds the data paths), `body_efficiency/` (`speed_model.py` = the current ball speed analysis, its README lists the withdrawn scripts), `lead_leg_block/` (`llb_*.py`), `head_stability/`, `bat_path/` (`bat_path.py`), `video_pose/` (`video_pose.py`, its validation and Claude-label checks, `skeleton_video.py` MediaPipe demo). Each writes into `data/output/<its folder>/`. Run from the repository root (`python video_pose/video_pose.py ...`); tests find `video_pose/` through `tests/conftest.py`; video-pose-eval `analyze.py` looks in `video_pose/` first.
