@@ -49,11 +49,26 @@ def test_throwing_arm_survives_a_glove_hand_put_on_the_throwing_hand(monkeypatch
     K[:, 10], K[:, 9] = np.c_[x, np.full(120, 150.0)], [440, 400]
     K[54:58, 9] = K[54:58, 10]  # the hidden left one is put on it for four frames, twice
     K[62:66, 9] = K[62:66, 10]
-    monkeypatch.setattr(vp, "ARM_HZ", 4.0)
-    i = vp.analyse(K, np.ones((120, 17)), 60, "pitch", "home")[2]
+    S = np.ones((120, 17))
+    S[54:66, 9] = 0.4
+    i = vp.analyse(K, S, 60, "pitch", "home")[2]
     assert i["active_arm"] == "right" and i["lead_leg"] == "left"
-    monkeypatch.setattr(vp, "ARM_HZ", None)
-    assert vp.analyse(K, np.ones((120, 17)), 60, "pitch", "home")[2]["active_arm"] == "left"  # the smoothing is what saves it
+    monkeypatch.setattr(vp, "HANDS_APART", False)
+    assert vp.analyse(K, S, 60, "pitch", "home")[2]["active_arm"] == "left"  # apart_hands is what saves it
+
+
+def test_apart_hands_touches_only_the_doubtful_wrist_on_the_other_hand():
+    K, S = body(20), np.ones((20, 17))
+    K[:, 9], K[:, 10] = [90, 200], [300, 200]
+    K[5:8, 9] = K[5:8, 10]
+    assert np.array_equal(vp.apart_hands(K, S), K)  # both sure: hands really together
+    S[5:8, 9] = 0.4
+    A = vp.apart_hands(K, S)
+    assert np.allclose(A[:, 9], [90, 200]) and np.array_equal(A[:, 10], K[:, 10])
+    S[:] = 0.4
+    S[:, 10] = 0.5
+    K[:, 9] = [90, 200]
+    assert np.array_equal(vp.apart_hands(K, S), K)  # low score but far apart
 
 
 def test_lead_leg_fast_wrist_and_events():

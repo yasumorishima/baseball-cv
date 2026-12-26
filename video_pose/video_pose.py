@@ -311,20 +311,32 @@ def lead_leg(K, until=None, fps=None):
     return max(path, key=path.get), path
 
 
-ARM_HZ = None          # off: 4 Hz failed its registered test, more wrong arms on motion capture (arm_eval.py)
-
-
-def fast_wrist(K, fps, hz=None):
-    """'left'/'right': the wrist with the higher 95th-percentile speed (px/s). hz: smooth the wrists with this cutoff first. A hidden glove hand
-    is put on the throwing hand for a few frames and back; unsmoothed, those two jumps are faster than the throw."""
-    if hz:
-        K = K.copy()
-        for j in (9, 10):
-            for d in range(2):
-                K[:, j, d] = lowpass(K[:, j, d], fps, min(hz, 0.2 * fps))
+def fast_wrist(K, fps):
+    """'left'/'right': the wrist with the higher 95th-percentile speed (px/s)."""
     sp = {side: float(np.nanpercentile(np.linalg.norm(np.diff(K[:, j], axis=0), axis=1), 95) * fps)
           for side, j in (("left", 9), ("right", 10))}
     return max(sp, key=sp.get), sp
+
+
+HANDS_APART = True
+HANDS_TOGETHER = 0.3   # leg lengths; wrists nearer than this may be one hand seen twice (arm_eval.py)
+
+
+def apart_hands(K, S):
+    """K without the wrist that is put on the other hand while it is hidden: where the wrists are nearly on one another, the one with the lower score
+    (and below WRIST_TRUST) is replaced by the straight line between its other frames. Only for choosing the throwing arm: the jumps there and back are
+    faster than the throw, so the glove arm was taken."""
+    K, t = K.copy(), np.arange(len(K))
+    legs = np.linalg.norm(K[:, 11:13] - K[:, 13:15], axis=2) + np.linalg.norm(K[:, 13:15] - K[:, 15:17], axis=2)
+    if not np.isfinite(legs).any():
+        return K
+    near = np.linalg.norm(K[:, 9] - K[:, 10], axis=1) < HANDS_TOGETHER * np.nanpercentile(legs, 90)
+    for j, o in ((9, 10), (10, 9)):
+        bad = near & (S[:, j] < S[:, o]) & (S[:, j] < WRIST_TRUST)
+        ok = np.isfinite(K[:, j, 0]) & ~bad
+        if bad.any() and ok.sum() >= 4:
+            K[bad, j] = np.stack([np.interp(t[bad], t[ok], K[ok, j, d]) for d in range(2)], axis=1)
+    return K
 
 
 def stride(K, lead):
@@ -689,8 +701,12 @@ def analyse(K, S, fps, mode, view=None, wrists=None):
             for d in range(2):
                 Kw[:, j, d] = lowpass(wrists[:, j, d], fps)
     active, speed = fast_wrist(Kw, fps)
-    if mode == "pitch" and ARM_HZ:
-        active = fast_wrist(Kw, fps, ARM_HZ)[0]
+    if mode == "pitch" and HANDS_APART and not from_model:
+        Ka = apart_hands(np.where((S >= SCORE_MIN)[..., None], K, np.nan), S)
+        for j in (9, 10):
+            for d in range(2):
+                Ka[:, j, d] = lowpass(Ka[:, j, d], fps)
+        active = fast_wrist(Ka, fps)[0]
     rc = wrist_peak(Kw, fps, active, mode)
     lead, path = lead_leg(Kf, rc, fps)
     if mode == "pitch":
