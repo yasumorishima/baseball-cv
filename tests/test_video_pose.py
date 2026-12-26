@@ -378,3 +378,9 @@ def test_wrists_of_the_3d_model_set_only_the_arm_and_the_peak():
     np.testing.assert_allclose(vp.drop_jumps(good, 50), good)  # a fast but steady wrist is kept
     lost = np.full_like(good, np.nan)
     assert vp.analyse(K, S, 50, "pitch", "home", lost)[2]["active_arm"] == "left"
+
+
+def test_diagonally_behind_on_the_arm_side_warns_about_the_release():
+    S = np.ones((10, 17))
+    says = lambda view: any("0.1-0.15 s off" in w for w in vp.warnings_for(240, S, "pitch", view))
+    assert says("behind45-arm") and not says("side-arm")
