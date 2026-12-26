@@ -1,0 +1,144 @@
+"""Throwing arm of a pitcher: is the right one chosen when the wrists are smoothed at 4 Hz first (video_pose.ARM_HZ)?
+
+Why: at 60 fps the wrong arm was taken in 5 of 62 TU Delft clips (foot_plant_eval.py), and with it the wrong front foot, release and elbow. Cause: the glove hand,
+hidden behind the body, is put on the throwing hand for a few frames and back; the two jumps (17000-23000 px/s) are faster than the throw (7000 px/s).
+
+RULES (committed before the new rule was run on any test set)
+  Rule: the arm is the wrist with the higher 95th-percentile speed, as before, but on wrists smoothed at 4 Hz. Only the choice changes; the peak itself is taken as before.
+  Development (wrong arms, before -> 4 Hz): 110 TU Delft clips at 240 / 120 / 80 / 60 / 40 / 30 fps from different first frames (20 -> 0 of 1430), 51 views of 5 people of ASPset-510 at 50 and
+    25 fps (4 -> 0 of 102), OBP 8-camera throw with blur (0 -> 0 of 128). 6 and 5 Hz left 2 and 1, 3 Hz made 13 new ones on TU Delft.
+  Tests, none of them used for choosing the number:
+    A. ASPset-510, 9 other people, 26 throws x 3 cameras, at 50 and at 25 fps. The arm is known from the 3D joints. Throws 14ce-0083 and 7b5d-0092 (both hands about equally fast in 3D) are
+       counted apart: 72 views.
+    B. Penn Action, broadcast-like clips, 30 fps, blurred: truth = Penn's hand-made keypoints, the wrist whose largest movement over 3 frames is at least 1.5 times the other's; the rest is
+       left out and counted. Also the release within one frame of the stored labels.
+    C. OBP motion capture, test half by pitcher (validate_video_pose_pitching.py), 8 camera directions, 30 / 60 / 120 fps, keypoint jitter 0 and 2 % of body height.
+  PASS if all hold:
+    A. at 50 and at 25 fps: wrong in at most 2 of the 72 views, and not in more views than before
+    B. wrong in no more clips than before; releases within one frame: at most one clip fewer than before
+    C. in each of the 6 settings: not more wrong arms than before, and at least 99 % right
+  Run once. If it fails, the rule is not used and the marks are not moved.
+  Limit fixed beforehand: the fault itself was seen at 60 fps in one place (TU Delft, pitchers pp05 and pp06), and those clips are development data. The tests show whether the choice holds on other
+  people and does no harm; they are no unseen proof that this very fault is gone.
+
+usage: python video_pose/arm_eval.py --aspset-work W --penn <dir with Penn_Action, kp, labels.json> --landmarks landmarks.csv --poi poi_metrics.csv --metadata metadata.csv --out <json>
+"""
+import argparse
+import csv
+import json
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+
+import hidden_wrist_eval as hw
+import penn_release_eval as pn
+import validate_video_pose_pitching as v
+import video_pose as vp
+
+RULES = {"before": None, "4Hz": vp.ARM_HZ}
+UNCLEAR = ("14ce-0083r", "7b5d-0092r")
+
+
+def arms(K, S, fps):
+    out = {}
+    for n, hz in RULES.items():
+        vp.ARM_HZ = hz
+        out[n] = vp.analyse(K, S, fps, "pitch", "home")[2]["active_arm"]
+    return out
+
+
+def aspset(work):
+    out = {}
+    for st in (1, 2):
+        for part in ("clear", "both hands equally fast"):
+            r = {"views": 0, **{n: 0 for n in RULES}}
+            for name in hw.SETS["test"]:
+                if (name in UNCLEAR) == (part == "clear"):
+                    continue
+                for cam in hw.CAMS:
+                    z = np.load(Path(work) / "out" / f"{name}-{cam}" / "raw_keypoints.npz")
+                    a = arms(z["keypoints"].astype(float)[::st], z["scores"].astype(float)[::st], hw.FPS / st)
+                    r["views"] += 1
+                    for n in RULES:
+                        r[n] += a[n] != ("left" if name[-1] == "l" else "right")
+            out[f"{hw.FPS // st}fps, {part}"] = r
+    return out
+
+
+def penn(folder):
+    folder = Path(folder)
+    lab = json.loads((folder / "labels.json").read_text())
+    r, near = {"clips": 0, "arm_unclear_in_hand_made_keypoints": 0, **{n: 0 for n in RULES}}, {}
+    for sid, L in pn.clips(folder / "Penn_Action"):
+        T = int(L["nframes"][0][0])
+        mv = {}
+        for p, side in ((6, "left"), (5, "right")):
+            w = np.c_[L["x"][:T, p], L["y"][:T, p]].astype(float)
+            w[L["visibility"][:T, p] == 0] = np.nan
+            d = np.linalg.norm(w[3:] - w[:-3], axis=1)
+            mv[side] = float(np.nanmax(d)) if np.isfinite(d).any() else np.nan
+        hi, lo = max(mv, key=lambda k: np.nan_to_num(mv[k])), min(mv.values())
+        if not np.isfinite(lo) or mv[hi] < 1.5 * lo:
+            r["arm_unclear_in_hand_made_keypoints"] += 1
+            continue
+        z = np.load(folder / "kp" / f"{sid}.npz")
+        a = arms(z["keypoints"].astype(float), z["scores"].astype(float), pn.FPS)
+        r["clips"] += 1
+        for n in RULES:
+            r[n] += a[n] != hi
+    for n, hz in RULES.items():
+        vp.ARM_HZ = hz
+        near[n] = pn.score_labels(lab, folder / "Penn_Action", folder / "kp")["arms"]["A_detector"]["all"]
+    return {"wrong_arm": r, "release": near}
+
+
+def mocap_one(job):
+    fps, noise, az, data = job
+    rng, step, bad, n = np.random.default_rng(int(fps + az % 360 + noise * 1000)), int(round(v.SRC_FPS / fps)), {k: 0 for k in RULES}, 0
+    for t, X, _, hand in data:
+        K = v.project(X, *v.camera(X[0], az, hand))
+        if noise:
+            K = K + rng.normal(0, noise * (np.nanmax(K[:, :, 1]) - np.nanmin(K[:, :, 1])), K.shape)
+        k = K[int(rng.integers(step))::step]
+        S = np.where(np.isfinite(k[..., 0]), 1.0, 0.0)
+        S[:, :5] = 0.0
+        a = arms(np.nan_to_num(k), S, v.SRC_FPS / step)
+        n += 1
+        for q in RULES:
+            bad[q] += a[q] != ("right" if hand == "R" else "left")
+    return (fps, noise), n, bad
+
+
+def mocap(a):
+    with open(a.poi) as f:
+        hands = {r["session_pitch"]: r["p_throws"] for r in csv.DictReader(f)}
+    with open(a.metadata) as f:
+        person = {r["session_pitch"]: r["user"] for r in csv.DictReader(f)}
+    data = v.load(a.landmarks, hands)
+    data = [data[s] for s in v.split([s for s in data if s in person], "test", person)]
+    out = {}
+    with ProcessPoolExecutor(4) as ex:
+        for (fps, noise), n, bad in ex.map(mocap_one, [(f, q, az, data) for f in (30, 60, 120) for q in (0, .02) for az in v.VIEWS]):
+            r = out.setdefault(f"{fps}fps, jitter {noise:g}", {"runs": 0, **{k: 0 for k in RULES}})
+            r["runs"] += n
+            for k in RULES:
+                r[k] += bad[k]
+    return out
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    for x in ("aspset-work", "penn", "landmarks", "poi", "metadata", "out"):
+        ap.add_argument(f"--{x}", required=True)
+    a = ap.parse_args()
+    A, B, C = aspset(a.aspset_work), penn(a.penn), mocap(a)
+    ck = [A["50fps, clear"], A["25fps, clear"]]
+    w, near = B["wrong_arm"], {n: round(r["within_1"] * r["n"]) for n, r in B["release"].items()}
+    marks = {"A_other_people": all(r["4Hz"] <= 2 and r["4Hz"] <= r["before"] for r in ck),
+             "B_broadcast_like": w["4Hz"] <= w["before"] and near["4Hz"] >= near["before"] - 1,
+             "C_motion_capture": all(r["4Hz"] <= r["before"] and r["4Hz"] <= .01 * r["runs"] for r in C.values())}
+    res = {"what": __doc__.split("\n")[0], "numbers": "wrong arms", "source": "ASPset-510 (CC0); Penn Action (aggregates only); OpenBiomechanics Project, CC BY-NC-SA 4.0",
+           "aspset": A, "penn": B, "motion_capture": C, "marks": marks, "result": "pass" if all(marks.values()) else "fail"}
+    Path(a.out).write_text(json.dumps(res, indent=1) + "\n")
+    print(json.dumps(res, indent=1))

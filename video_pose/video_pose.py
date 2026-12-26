@@ -311,8 +311,17 @@ def lead_leg(K, until=None, fps=None):
     return max(path, key=path.get), path
 
 
-def fast_wrist(K, fps):
-    """'left'/'right': the wrist with the higher 95th-percentile speed (px/s)."""
+ARM_HZ = 4.0           # pitchers: the throwing arm is chosen on wrists smoothed this much (arm_eval.py)
+
+
+def fast_wrist(K, fps, hz=None):
+    """'left'/'right': the wrist with the higher 95th-percentile speed (px/s). hz: smooth the wrists with this cutoff first. A hidden glove hand
+    is put on the throwing hand for a few frames and back; unsmoothed, those two jumps are faster than the throw."""
+    if hz:
+        K = K.copy()
+        for j in (9, 10):
+            for d in range(2):
+                K[:, j, d] = lowpass(K[:, j, d], fps, min(hz, 0.2 * fps))
     sp = {side: float(np.nanpercentile(np.linalg.norm(np.diff(K[:, j], axis=0), axis=1), 95) * fps)
           for side, j in (("left", 9), ("right", 10))}
     return max(sp, key=sp.get), sp
@@ -680,6 +689,8 @@ def analyse(K, S, fps, mode, view=None, wrists=None):
             for d in range(2):
                 Kw[:, j, d] = lowpass(wrists[:, j, d], fps)
     active, speed = fast_wrist(Kw, fps)
+    if mode == "pitch" and ARM_HZ:
+        active = fast_wrist(Kw, fps, ARM_HZ)[0]
     rc = wrist_peak(Kw, fps, active, mode)
     lead, path = lead_leg(Kf, rc, fps)
     if mode == "pitch":
