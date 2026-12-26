@@ -56,17 +56,17 @@
   "A_detector": {
    "all": {
     "n": 167,
-    "median_frames": 0.0,
+    "median_frames": -1.0,
     "median_abs_frames": 2.0,
-    "within_1": 0.491,
+    "within_1": 0.485,
     "within_2": 0.701,
-    "p90_abs_frames": 6.400000000000006
+    "p90_abs_frames": 7.0
    },
    "back": {
     "n": 61,
     "median_frames": -2.0,
     "median_abs_frames": 2.0,
-    "within_1": 0.311,
+    "within_1": 0.295,
     "within_2": 0.508,
     "p90_abs_frames": 8.0
    },
@@ -74,9 +74,9 @@
     "n": 45,
     "median_frames": 1.0,
     "median_abs_frames": 1.0,
-    "within_1": 0.6,
-    "within_2": 0.867,
-    "p90_abs_frames": 3.0
+    "within_1": 0.556,
+    "within_2": 0.822,
+    "p90_abs_frames": 4.0
    },
    "left": {
     "n": 21,
@@ -90,9 +90,9 @@
     "n": 40,
     "median_frames": -1.0,
     "median_abs_frames": 1.0,
-    "within_1": 0.55,
-    "within_2": 0.75,
-    "p90_abs_frames": 4.100000000000001
+    "within_1": 0.6,
+    "within_2": 0.8,
+    "p90_abs_frames": 3.1000000000000014
    }
   },
   "B_penn_keypoints": {
@@ -142,25 +142,25 @@
     "n": 167,
     "median_frames": -1.0,
     "median_abs_frames": 1.0,
-    "within_1": 0.569,
-    "within_2": 0.665,
-    "p90_abs_frames": 8.0
+    "within_1": 0.563,
+    "within_2": 0.659,
+    "p90_abs_frames": 8.400000000000006
    },
    "back": {
     "n": 61,
     "median_frames": -4.0,
     "median_abs_frames": 4.0,
-    "within_1": 0.377,
-    "within_2": 0.41,
+    "within_1": 0.344,
+    "within_2": 0.393,
     "p90_abs_frames": 10.0
    },
    "front": {
     "n": 45,
     "median_frames": -1.0,
     "median_abs_frames": 1.0,
-    "within_1": 0.8,
-    "within_2": 0.867,
-    "p90_abs_frames": 4.200000000000003
+    "within_1": 0.778,
+    "within_2": 0.822,
+    "p90_abs_frames": 6.0
    },
    "left": {
     "n": 21,
@@ -174,9 +174,9 @@
     "n": 40,
     "median_frames": -1.0,
     "median_abs_frames": 1.0,
-    "within_1": 0.55,
-    "within_2": 0.75,
-    "p90_abs_frames": 4.100000000000001
+    "within_1": 0.6,
+    "within_2": 0.8,
+    "p90_abs_frames": 3.1000000000000014
    }
   },
   "0_middle_frame": {
