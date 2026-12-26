@@ -742,6 +742,19 @@ had 58 / 69 / 106 / 258 / 69 / 69 / 70 / 70 ms (90th percentile, rows in order).
 Both tests had to pass, so **the rule failed its test**; it was adopted all the same because it was nearer than the old one on all 24 clips. Four of the five misses are 58–104 ms early, three of them with
 the heel down first and the forefoot lowering while the ankle is already still. One clip was left out (window cut before the landing).
 
+**Toe and heel instead of the ankle (2026-12-26, failed, not used).** `foot_plant.py` reads the big toe and the heel with a second keypoint model and aims at the first frame with the whole sole on the ground. Test on 62 TU Delft
+clips not used before, same 10 pitchers, truth = two Claude labellers per clip, marks committed first (`foot_plant_eval.py`, 7a48bf2), run once ([numbers](data/output/video_pose/foot_plant_eval.json)):
+
+| within 50 ms of | frames per second | ankle rule (in use) | toe and heel | mark | |
+|---|---|---|---|---|---|
+| whole sole down | 240 | 56.5 % | 90.3 % (median error 11 ms) | 80 % | pass |
+| whole sole down, each view | 240 | 83 % side-on, 50 % front | 100 % side-on, 88 % front | 75 % | pass |
+| whole sole down | 60 | 50.0 % | 77.4 % | 80 % | **fail** |
+| sole down **and foot stopped** (59 clips) | 240 | 89.8 % | 62.7 % | none | |
+
+The last row matters: on these indoor mats the foot slides on for a median of 25 ms after the sole is down, for four in ten at least 40 ms. The ankle rule finds the end of that slide, the new one its start, so neither is simply better.
+Seen afterwards: at 60 fps the tool took the wrong throwing arm, and so the wrong foot, in 5 of the 62 clips (120 fps: 2; 240 and 30 fps: none). With the right arm given the new rule has 85.5 % there.
+
 **How good are the labels?** They come from a Claude subagent that saw no estimate; no person checked them. In the API check below Claude was always early on the foot plant (median 7 frames at 120 fps, not usable), because it picked the first touch.
 Here touch and whole-sole contact were labelled separately (touch 25–125 ms earlier, median 58) and the later one is the truth.
 This way of labelling was then checked on the OBP 8-camera throw, whose landing was measured separately (Theia; `plant_label_check.py`, rules committed first, b124fe2, labelled once by subagents who did not know the truth, 2 windows per camera;

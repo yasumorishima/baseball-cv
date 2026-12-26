@@ -1,0 +1,1675 @@
+{
+ "what": "Is the foot plant from the toe and the heel (foot_plant.py) right on real clips, and better than the ankle rule in use?",
+ "error": "estimate - first frame with the whole sole down, ms",
+ "source": "TU Delft fastball videos, CC BY-NC 4.0",
+ "judged": 62,
+ "left_out": [
+  {
+   "clip": "pp04_video_fb_06_fc",
+   "why": "labels differ by 8 frames"
+  }
+ ],
+ "new": {
+  "240fps": {
+   "n": 62,
+   "median_ms": 9.4,
+   "median_abs_ms": 11.4,
+   "p90_abs_ms": 26.9,
+   "within_50ms": 0.903
+  },
+  "120fps": {
+   "n": 62,
+   "median_ms": 8.3,
+   "median_abs_ms": 12.5,
+   "p90_abs_ms": 74.2,
+   "within_50ms": 0.871
+  },
+  "60fps": {
+   "n": 62,
+   "median_ms": 12.5,
+   "median_abs_ms": 15.6,
+   "p90_abs_ms": 89.4,
+   "within_50ms": 0.774
+  },
+  "30fps": {
+   "n": 62,
+   "median_ms": 14.6,
+   "median_abs_ms": 29.2,
+   "p90_abs_ms": 87.5,
+   "within_50ms": 0.694
+  }
+ },
+ "ankle_rule": {
+  "240fps": {
+   "n": 62,
+   "median_ms": 8.3,
+   "median_abs_ms": 16.7,
+   "p90_abs_ms": 97.9,
+   "within_50ms": 0.565
+  },
+  "120fps": {
+   "n": 62,
+   "median_ms": 13.6,
+   "median_abs_ms": 39.6,
+   "p90_abs_ms": 101.7,
+   "within_50ms": 0.532
+  },
+  "60fps": {
+   "n": 62,
+   "median_ms": 18.8,
+   "median_abs_ms": 53.1,
+   "p90_abs_ms": 111.9,
+   "within_50ms": 0.5
+  },
+  "30fps": {
+   "n": 62,
+   "median_ms": 8.3,
+   "median_abs_ms": 57.2,
+   "p90_abs_ms": 124.8,
+   "within_50ms": 0.452
+  }
+ },
+ "views": {
+  "side-arm": {
+   "new": {
+    "n": 12,
+    "median_ms": -2.1,
+    "median_abs_ms": 6.2,
+    "p90_abs_ms": 23.5,
+    "within_50ms": 1.0
+   },
+   "ankle": {
+    "n": 12,
+    "median_ms": -7.2,
+    "median_abs_ms": 7.2,
+    "p90_abs_ms": 59.2,
+    "within_50ms": 0.833
+   }
+  },
+  "home45-arm": {
+   "new": {
+    "n": 50,
+    "median_ms": 11.4,
+    "median_abs_ms": 12.5,
+    "p90_abs_ms": 70.8,
+    "within_50ms": 0.88
+   },
+   "ankle": {
+    "n": 50,
+    "median_ms": 28.1,
+    "median_abs_ms": 49.0,
+    "p90_abs_ms": 102.3,
+    "within_50ms": 0.5
+   }
+  }
+ },
+ "pitchers": {
+  "pp02": {
+   "new": {
+    "n": 4,
+    "median_ms": -5.2,
+    "median_abs_ms": 6.2,
+    "p90_abs_ms": 20.0,
+    "within_50ms": 1.0
+   },
+   "ankle": {
+    "n": 4,
+    "median_ms": -4.2,
+    "median_abs_ms": 7.2,
+    "p90_abs_ms": 46.2,
+    "within_50ms": 0.75
+   }
+  },
+  "pp03": {
+   "new": {
+    "n": 5,
+    "median_ms": -2.1,
+    "median_abs_ms": 6.2,
+    "p90_abs_ms": 10.4,
+    "within_50ms": 1.0
+   },
+   "ankle": {
+    "n": 5,
+    "median_ms": -6.2,
+    "median_abs_ms": 6.2,
+    "p90_abs_ms": 11.2,
+    "within_50ms": 1.0
+   }
+  },
+  "pp04": {
+   "new": {
+    "n": 3,
+    "median_ms": 2.1,
+    "median_abs_ms": 2.1,
+    "p90_abs_ms": 20.4,
+    "within_50ms": 1.0
+   },
+   "ankle": {
+    "n": 3,
+    "median_ms": -29.2,
+    "median_abs_ms": 29.2,
+    "p90_abs_ms": 84.2,
+    "within_50ms": 0.667
+   }
+  },
+  "pp05": {
+   "new": {
+    "n": 7,
+    "median_ms": 10.4,
+    "median_abs_ms": 10.4,
+    "p90_abs_ms": 15.4,
+    "within_50ms": 1.0
+   },
+   "ankle": {
+    "n": 7,
+    "median_ms": 6.2,
+    "median_abs_ms": 6.2,
+    "p90_abs_ms": 7.0,
+    "within_50ms": 1.0
+   }
+  },
+  "pp06": {
+   "new": {
+    "n": 6,
+    "median_ms": 15.6,
+    "median_abs_ms": 15.6,
+    "p90_abs_ms": 19.8,
+    "within_50ms": 1.0
+   },
+   "ankle": {
+    "n": 6,
+    "median_ms": 5.2,
+    "median_abs_ms": 5.2,
+    "p90_abs_ms": 7.2,
+    "within_50ms": 1.0
+   }
+  },
+  "pp07": {
+   "new": {
+    "n": 8,
+    "median_ms": -3.2,
+    "median_abs_ms": 9.3,
+    "p90_abs_ms": 85.2,
+    "within_50ms": 0.625
+   },
+   "ankle": {
+    "n": 8,
+    "median_ms": 9.4,
+    "median_abs_ms": 13.6,
+    "p90_abs_ms": 35.4,
+    "within_50ms": 0.875
+   }
+  },
+  "pp08": {
+   "new": {
+    "n": 7,
+    "median_ms": 0.0,
+    "median_abs_ms": 6.2,
+    "p90_abs_ms": 12.1,
+    "within_50ms": 1.0
+   },
+   "ankle": {
+    "n": 7,
+    "median_ms": 14.6,
+    "median_abs_ms": 14.6,
+    "p90_abs_ms": 107.9,
+    "within_50ms": 0.571
+   }
+  },
+  "pp09": {
+   "new": {
+    "n": 6,
+    "median_ms": 11.4,
+    "median_abs_ms": 11.4,
+    "p90_abs_ms": 13.6,
+    "within_50ms": 1.0
+   },
+   "ankle": {
+    "n": 6,
+    "median_ms": 79.2,
+    "median_abs_ms": 79.2,
+    "p90_abs_ms": 88.5,
+    "within_50ms": 0.0
+   }
+  },
+  "pp10": {
+   "new": {
+    "n": 8,
+    "median_ms": 12.5,
+    "median_abs_ms": 12.5,
+    "p90_abs_ms": 79.0,
+    "within_50ms": 0.75
+   },
+   "ankle": {
+    "n": 8,
+    "median_ms": 96.8,
+    "median_abs_ms": 96.8,
+    "p90_abs_ms": 108.3,
+    "within_50ms": 0.0
+   }
+  },
+  "pp11": {
+   "new": {
+    "n": 8,
+    "median_ms": 19.8,
+    "median_abs_ms": 19.8,
+    "p90_abs_ms": 40.2,
+    "within_50ms": 0.875
+   },
+   "ankle": {
+    "n": 8,
+    "median_ms": 67.8,
+    "median_abs_ms": 67.8,
+    "p90_abs_ms": 86.7,
+    "within_50ms": 0.125
+   }
+  }
+ },
+ "against_sole_down_and_stopped": {
+  "new": {
+   "n": 59,
+   "median_ms": -33.4,
+   "median_abs_ms": 33.4,
+   "p90_abs_ms": 88.3,
+   "within_50ms": 0.627
+  },
+  "ankle": {
+   "n": 59,
+   "median_ms": -8.4,
+   "median_abs_ms": 8.4,
+   "p90_abs_ms": 50.9,
+   "within_50ms": 0.898
+  }
+ },
+ "marks": {
+  "1_error": true,
+  "2_each_view": true,
+  "3_60fps": false,
+  "4_better_than_ankle": true
+ },
+ "result": "fail",
+ "clips_without_a_throw": [
+  "pp06_video_fb_05_fc",
+  "pp09_video_fb_01_fc"
+ ],
+ "after_the_run": {
+  "note": "looked at after the score; does not change the result",
+  "throwing_arm_wrong": {
+   "240fps": 0,
+   "120fps": 2,
+   "60fps": 5,
+   "30fps": 0
+  },
+  "new_within_50ms_with_the_right_arm_given": {
+   "240fps": 0.903,
+   "120fps": 0.903,
+   "60fps": 0.855,
+   "30fps": 0.694
+  },
+  "ankle_within_50ms_with_the_right_arm_given": {
+   "240fps": 0.565,
+   "120fps": 0.565,
+   "60fps": 0.548,
+   "30fps": 0.452
+  },
+  "stopped_after_sole_median_ms": 25.0
+ },
+ "rows": [
+  {
+   "clip": "pp02_video_fb_01_fc",
+   "view": "side-arm",
+   "sole_labels": [
+    821.0,
+    821.0
+   ],
+   "stopped_labels": [
+    824.0,
+    823.0
+   ],
+   "new_240fps_ms": 4.2,
+   "ankle_240fps_ms": 0.0,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 4.2,
+   "ankle_120fps_ms": -4.2,
+   "new_60fps_ms": 12.5,
+   "ankle_60fps_ms": -4.2,
+   "new_30fps_ms": -4.2,
+   "ankle_30fps_ms": -4.2,
+   "stopped_after_sole_ms": 10.4
+  },
+  {
+   "clip": "pp02_video_fb_03_fc",
+   "view": "side-arm",
+   "sole_labels": [
+    924.0,
+    926.0
+   ],
+   "stopped_labels": [
+    928.0,
+    929.0
+   ],
+   "new_240fps_ms": -8.3,
+   "ankle_240fps_ms": -8.3,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": -4.2,
+   "ankle_120fps_ms": -12.5,
+   "new_60fps_ms": -12.5,
+   "ankle_60fps_ms": -12.5,
+   "new_30fps_ms": -79.2,
+   "ankle_30fps_ms": -112.5,
+   "stopped_after_sole_ms": 14.6
+  },
+  {
+   "clip": "pp02_video_fb_08_fc",
+   "view": "side-arm",
+   "sole_labels": [
+    915.0,
+    917.0
+   ],
+   "stopped_labels": [
+    919.0,
+    938.0
+   ],
+   "new_240fps_ms": -25.0,
+   "ankle_240fps_ms": -62.5,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": -25.0,
+   "ankle_120fps_ms": -58.3,
+   "new_60fps_ms": -25.0,
+   "ankle_60fps_ms": -58.3,
+   "new_30fps_ms": -41.7,
+   "ankle_30fps_ms": -41.7,
+   "stopped_after_sole_ms": 52.1
+  },
+  {
+   "clip": "pp02_video_fb_15_fc",
+   "view": "side-arm",
+   "sole_labels": [
+    1105.0,
+    1104.0
+   ],
+   "stopped_labels": [
+    1107.0,
+    1107.0
+   ],
+   "new_240fps_ms": -2.1,
+   "ankle_240fps_ms": 6.2,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": -2.1,
+   "ankle_120fps_ms": 6.2,
+   "new_60fps_ms": -2.1,
+   "ankle_60fps_ms": 14.6,
+   "new_30fps_ms": 14.6,
+   "ankle_30fps_ms": 14.6,
+   "stopped_after_sole_ms": 10.4
+  },
+  {
+   "clip": "pp03_video_fb_01_fc",
+   "view": "side-arm",
+   "sole_labels": [
+    1026.0,
+    1027.0
+   ],
+   "stopped_labels": [
+    1029.0,
+    1029.0
+   ],
+   "new_240fps_ms": 10.4,
+   "ankle_240fps_ms": 2.1,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 14.6,
+   "ankle_120fps_ms": -2.1,
+   "new_60fps_ms": 14.6,
+   "ankle_60fps_ms": -2.1,
+   "new_30fps_ms": 14.6,
+   "ankle_30fps_ms": 14.6,
+   "stopped_after_sole_ms": 10.4
+  },
+  {
+   "clip": "pp03_video_fb_02_fc",
+   "view": "side-arm",
+   "sole_labels": [
+    913.0,
+    914.0
+   ],
+   "stopped_labels": [
+    914.0,
+    918.0
+   ],
+   "new_240fps_ms": 6.2,
+   "ankle_240fps_ms": 2.1,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 2.1,
+   "ankle_120fps_ms": 2.1,
+   "new_60fps_ms": 10.4,
+   "ankle_60fps_ms": 10.4,
+   "new_30fps_ms": -6.2,
+   "ankle_30fps_ms": -6.2,
+   "stopped_after_sole_ms": 10.4
+  },
+  {
+   "clip": "pp03_video_fb_03_fc",
+   "view": "side-arm",
+   "sole_labels": [
+    901.0,
+    902.0
+   ],
+   "stopped_labels": [
+    906.0,
+    903.0
+   ],
+   "new_240fps_ms": -6.2,
+   "ankle_240fps_ms": -6.2,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": -6.2,
+   "ankle_120fps_ms": -6.2,
+   "new_60fps_ms": 2.1,
+   "ankle_60fps_ms": -14.6,
+   "new_30fps_ms": 2.1,
+   "ankle_30fps_ms": 2.1,
+   "stopped_after_sole_ms": 12.5
+  },
+  {
+   "clip": "pp03_video_fb_12_fc",
+   "view": "side-arm",
+   "sole_labels": [
+    894.0,
+    895.0
+   ],
+   "stopped_labels": [
+    896.0,
+    898.0
+   ],
+   "new_240fps_ms": -10.4,
+   "ankle_240fps_ms": -14.6,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": -10.4,
+   "ankle_120fps_ms": -10.4,
+   "new_60fps_ms": -10.4,
+   "ankle_60fps_ms": -10.4,
+   "new_30fps_ms": -10.4,
+   "ankle_30fps_ms": -10.4,
+   "stopped_after_sole_ms": 10.4
+  },
+  {
+   "clip": "pp03_video_fb_14_fc",
+   "view": "side-arm",
+   "sole_labels": [
+    887.0,
+    890.0
+   ],
+   "stopped_labels": [
+    890.0,
+    894.0
+   ],
+   "new_240fps_ms": -2.1,
+   "ankle_240fps_ms": -6.2,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": -2.1,
+   "ankle_120fps_ms": -10.4,
+   "new_60fps_ms": -2.1,
+   "ankle_60fps_ms": -2.1,
+   "new_30fps_ms": 14.6,
+   "ankle_30fps_ms": -18.8,
+   "stopped_after_sole_ms": 14.6
+  },
+  {
+   "clip": "pp04_video_fb_03_fc",
+   "view": "side-arm",
+   "sole_labels": [
+    1142.0,
+    1143.0
+   ],
+   "stopped_labels": [
+    1147.0,
+    1145.0
+   ],
+   "new_240fps_ms": 2.1,
+   "ankle_240fps_ms": -97.9,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": -2.1,
+   "ankle_120fps_ms": -102.1,
+   "new_60fps_ms": -2.1,
+   "ankle_60fps_ms": -102.1,
+   "new_30fps_ms": -2.1,
+   "ankle_30fps_ms": -102.1,
+   "stopped_after_sole_ms": 14.6
+  },
+  {
+   "clip": "pp04_video_fb_07_fc",
+   "view": "side-arm",
+   "sole_labels": [
+    1193.0,
+    1194.0
+   ],
+   "stopped_labels": [
+    1195.0,
+    1195.0
+   ],
+   "new_240fps_ms": 2.1,
+   "ankle_240fps_ms": -18.8,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 2.1,
+   "ankle_120fps_ms": -97.9,
+   "new_60fps_ms": 10.4,
+   "ankle_60fps_ms": -106.2,
+   "new_30fps_ms": -6.2,
+   "ankle_30fps_ms": -106.2,
+   "stopped_after_sole_ms": 6.2
+  },
+  {
+   "clip": "pp04_video_fb_13_fc",
+   "view": "side-arm",
+   "sole_labels": [
+    1024.0,
+    1026.0
+   ],
+   "stopped_labels": [
+    1028.0,
+    1030.0
+   ],
+   "new_240fps_ms": -25.0,
+   "ankle_240fps_ms": -29.2,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": -29.2,
+   "ankle_120fps_ms": -29.2,
+   "new_60fps_ms": -29.2,
+   "ankle_60fps_ms": -29.2,
+   "new_30fps_ms": -12.5,
+   "ankle_30fps_ms": -112.5,
+   "stopped_after_sole_ms": 16.7
+  },
+  {
+   "clip": "pp05_video_fb_01_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    865.0,
+    864.0
+   ],
+   "stopped_labels": [
+    866.0,
+    867.0
+   ],
+   "new_240fps_ms": 10.4,
+   "ankle_240fps_ms": 6.2,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 14.6,
+   "ankle_120fps_ms": 6.2,
+   "new_60fps_ms": 114.6,
+   "ankle_60fps_ms": 114.6,
+   "new_30fps_ms": 14.6,
+   "ankle_30fps_ms": 14.6,
+   "stopped_after_sole_ms": 8.3
+  },
+  {
+   "clip": "pp05_video_fb_03_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    778.0,
+    779.0
+   ],
+   "stopped_labels": [
+    780.0,
+    783.0
+   ],
+   "new_240fps_ms": 14.6,
+   "ankle_240fps_ms": 6.2,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 14.6,
+   "ankle_120fps_ms": 6.2,
+   "new_60fps_ms": 89.6,
+   "ankle_60fps_ms": 89.6,
+   "new_30fps_ms": 39.6,
+   "ankle_30fps_ms": 6.2,
+   "stopped_after_sole_ms": 12.5
+  },
+  {
+   "clip": "pp05_video_fb_06_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    698.0,
+    696.0
+   ],
+   "stopped_labels": [
+    699.0,
+    699.0
+   ],
+   "new_240fps_ms": 12.5,
+   "ankle_240fps_ms": 4.2,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 12.5,
+   "ankle_120fps_ms": 4.2,
+   "new_60fps_ms": 12.5,
+   "ankle_60fps_ms": 12.5,
+   "new_30fps_ms": 12.5,
+   "ankle_30fps_ms": 12.5,
+   "stopped_after_sole_ms": 8.3
+  },
+  {
+   "clip": "pp05_video_fb_08_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    825.0,
+    826.0
+   ],
+   "stopped_labels": [
+    827.0,
+    829.0
+   ],
+   "new_240fps_ms": 10.4,
+   "ankle_240fps_ms": 6.2,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 10.4,
+   "ankle_120fps_ms": 10.4,
+   "new_60fps_ms": 18.8,
+   "ankle_60fps_ms": 2.1,
+   "new_30fps_ms": 18.8,
+   "ankle_30fps_ms": 18.8,
+   "stopped_after_sole_ms": 10.4
+  },
+  {
+   "clip": "pp05_video_fb_09_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    809.0,
+    808.0
+   ],
+   "stopped_labels": [
+    810.0,
+    811.0
+   ],
+   "new_240fps_ms": 10.4,
+   "ankle_240fps_ms": 2.1,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 6.2,
+   "ankle_120fps_ms": 6.2,
+   "new_60fps_ms": 6.2,
+   "ankle_60fps_ms": 6.2,
+   "new_30fps_ms": 39.6,
+   "ankle_30fps_ms": 6.2,
+   "stopped_after_sole_ms": 8.3
+  },
+  {
+   "clip": "pp05_video_fb_10_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    781.0,
+    780.0
+   ],
+   "stopped_labels": [
+    782.0,
+    782.0
+   ],
+   "new_240fps_ms": 10.4,
+   "ankle_240fps_ms": 2.1,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 114.6,
+   "ankle_120fps_ms": 114.6,
+   "new_60fps_ms": 114.6,
+   "ankle_60fps_ms": 114.6,
+   "new_30fps_ms": 31.2,
+   "ankle_30fps_ms": 131.2,
+   "stopped_after_sole_ms": 6.2
+  },
+  {
+   "clip": "pp05_video_fb_14_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    717.0,
+    717.0
+   ],
+   "stopped_labels": [
+    720.0,
+    720.0
+   ],
+   "new_240fps_ms": 16.7,
+   "ankle_240fps_ms": 8.3,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 112.5,
+   "ankle_120fps_ms": 112.5,
+   "new_60fps_ms": 112.5,
+   "ankle_60fps_ms": 112.5,
+   "new_30fps_ms": 45.8,
+   "ankle_30fps_ms": 12.5,
+   "stopped_after_sole_ms": 12.5
+  },
+  {
+   "clip": "pp06_video_fb_02_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    932.0,
+    932.0
+   ],
+   "stopped_labels": [
+    943.0,
+    939.0
+   ],
+   "new_240fps_ms": 16.7,
+   "ankle_240fps_ms": 4.2,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 16.7,
+   "ankle_120fps_ms": 8.3,
+   "new_60fps_ms": 25.0,
+   "ankle_60fps_ms": 8.3,
+   "new_30fps_ms": 25.0,
+   "ankle_30fps_ms": 25.0,
+   "stopped_after_sole_ms": 37.5
+  },
+  {
+   "clip": "pp06_video_fb_04_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    720.0,
+    721.0
+   ],
+   "stopped_labels": [
+    730.0,
+    730.0
+   ],
+   "new_240fps_ms": 2.1,
+   "ankle_240fps_ms": -2.1,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 6.2,
+   "ankle_120fps_ms": -2.1,
+   "new_60fps_ms": 14.6,
+   "ankle_60fps_ms": -2.1,
+   "new_30fps_ms": 31.2,
+   "ankle_30fps_ms": -2.1,
+   "stopped_after_sole_ms": 39.6
+  },
+  {
+   "clip": "pp06_video_fb_07_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    995.0,
+    996.0
+   ],
+   "stopped_labels": [
+    998.0,
+    1000.0
+   ],
+   "new_240fps_ms": 14.6,
+   "ankle_240fps_ms": 6.2,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 18.8,
+   "ankle_120fps_ms": 10.4,
+   "new_60fps_ms": 10.4,
+   "ankle_60fps_ms": 10.4,
+   "new_30fps_ms": 43.8,
+   "ankle_30fps_ms": 10.4,
+   "stopped_after_sole_ms": 14.6
+  },
+  {
+   "clip": "pp06_video_fb_10_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    889.0,
+    889.0
+   ],
+   "stopped_labels": [
+    895.0,
+    905.0
+   ],
+   "new_240fps_ms": 16.7,
+   "ankle_240fps_ms": 8.3,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 20.8,
+   "ankle_120fps_ms": 12.5,
+   "new_60fps_ms": 29.2,
+   "ankle_60fps_ms": 12.5,
+   "new_30fps_ms": 29.2,
+   "ankle_30fps_ms": 29.2,
+   "stopped_after_sole_ms": 45.8
+  },
+  {
+   "clip": "pp06_video_fb_11_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    942.0,
+    943.0
+   ],
+   "stopped_labels": [
+    945.0,
+    947.0
+   ],
+   "new_240fps_ms": 22.9,
+   "ankle_240fps_ms": 6.2,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 22.9,
+   "ankle_120fps_ms": 6.2,
+   "new_60fps_ms": -393.8,
+   "ankle_60fps_ms": 22.9,
+   "new_30fps_ms": 22.9,
+   "ankle_30fps_ms": 56.2,
+   "stopped_after_sole_ms": 14.6
+  },
+  {
+   "clip": "pp06_video_fb_15_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    944.0,
+    943.0
+   ],
+   "stopped_labels": [
+    962.0,
+    961.0
+   ],
+   "new_240fps_ms": 14.6,
+   "ankle_240fps_ms": 2.1,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 18.8,
+   "ankle_120fps_ms": 2.1,
+   "new_60fps_ms": 18.8,
+   "ankle_60fps_ms": 2.1,
+   "new_30fps_ms": 52.1,
+   "ankle_30fps_ms": 18.8,
+   "stopped_after_sole_ms": 75.0
+  },
+  {
+   "clip": "pp07_video_fb_01_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    1209.0,
+    1211.0
+   ],
+   "stopped_labels": [
+    1213.0,
+    1214.0
+   ],
+   "new_240fps_ms": 4.2,
+   "ankle_240fps_ms": 8.3,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 0.0,
+   "ankle_120fps_ms": 8.3,
+   "new_60fps_ms": -8.3,
+   "ankle_60fps_ms": 8.3,
+   "new_30fps_ms": -91.7,
+   "ankle_30fps_ms": -91.7,
+   "stopped_after_sole_ms": 14.6
+  },
+  {
+   "clip": "pp07_video_fb_03_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    799.0,
+    799.0
+   ],
+   "stopped_labels": [
+    805.0,
+    804.0
+   ],
+   "new_240fps_ms": -83.3,
+   "ankle_240fps_ms": 16.7,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": -87.5,
+   "ankle_120fps_ms": 12.5,
+   "new_60fps_ms": -87.5,
+   "ankle_60fps_ms": 12.5,
+   "new_30fps_ms": -87.5,
+   "ankle_30fps_ms": -87.5,
+   "stopped_after_sole_ms": 22.9
+  },
+  {
+   "clip": "pp07_video_fb_06_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    1077.0,
+    1075.0
+   ],
+   "stopped_labels": [
+    1086.0,
+    1081.0
+   ],
+   "new_240fps_ms": -4.2,
+   "ankle_240fps_ms": 16.7,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": -8.3,
+   "ankle_120fps_ms": 16.7,
+   "new_60fps_ms": -75.0,
+   "ankle_60fps_ms": 8.3,
+   "new_30fps_ms": -75.0,
+   "ankle_30fps_ms": -75.0,
+   "stopped_after_sole_ms": 31.2
+  },
+  {
+   "clip": "pp07_video_fb_09_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    1249.0,
+    1249.0
+   ],
+   "stopped_labels": [
+    1253.0,
+    1252.0
+   ],
+   "new_240fps_ms": 12.5,
+   "ankle_240fps_ms": 12.5,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 12.5,
+   "ankle_120fps_ms": 12.5,
+   "new_60fps_ms": 12.5,
+   "ankle_60fps_ms": 12.5,
+   "new_30fps_ms": -20.8,
+   "ankle_30fps_ms": -87.5,
+   "stopped_after_sole_ms": 14.6
+  },
+  {
+   "clip": "pp07_video_fb_10_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    930.0,
+    930.0
+   ],
+   "stopped_labels": [
+    935.0,
+    933.0
+   ],
+   "new_240fps_ms": -70.8,
+   "ankle_240fps_ms": -79.2,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": -66.7,
+   "ankle_120fps_ms": -75.0,
+   "new_60fps_ms": -75.0,
+   "ankle_60fps_ms": -75.0,
+   "new_30fps_ms": -58.3,
+   "ankle_30fps_ms": -58.3,
+   "stopped_after_sole_ms": 16.7
+  },
+  {
+   "clip": "pp07_video_fb_11_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    892.0,
+    893.0
+   ],
+   "stopped_labels": [
+    896.0,
+    898.0
+   ],
+   "new_240fps_ms": -2.1,
+   "ankle_240fps_ms": 10.4,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": -2.1,
+   "ankle_120fps_ms": 14.6,
+   "new_60fps_ms": -2.1,
+   "ankle_60fps_ms": 14.6,
+   "new_30fps_ms": -102.1,
+   "ankle_30fps_ms": -102.1,
+   "stopped_after_sole_ms": 18.8
+  },
+  {
+   "clip": "pp07_video_fb_13_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    800.0,
+    801.0
+   ],
+   "stopped_labels": [
+    806.0,
+    806.0
+   ],
+   "new_240fps_ms": -89.6,
+   "ankle_240fps_ms": -14.6,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": -85.4,
+   "ankle_120fps_ms": -10.4,
+   "new_60fps_ms": -93.8,
+   "ankle_60fps_ms": -10.4,
+   "new_30fps_ms": -93.8,
+   "ankle_30fps_ms": -93.8,
+   "stopped_after_sole_ms": 22.9
+  },
+  {
+   "clip": "pp07_video_fb_14_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    1137.0,
+    1136.0
+   ],
+   "stopped_labels": [
+    1141.0,
+    1140.0
+   ],
+   "new_240fps_ms": 6.2,
+   "ankle_240fps_ms": 6.2,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 6.2,
+   "ankle_120fps_ms": 39.6,
+   "new_60fps_ms": -2.1,
+   "ankle_60fps_ms": 14.6,
+   "new_30fps_ms": -118.8,
+   "ankle_30fps_ms": -85.4,
+   "stopped_after_sole_ms": 16.7
+  },
+  {
+   "clip": "pp08_video_fb_01_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    1063.0,
+    1062.0
+   ],
+   "stopped_labels": [
+    1067.0,
+    1070.0
+   ],
+   "new_240fps_ms": -10.4,
+   "ankle_240fps_ms": 102.1,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": -10.4,
+   "ankle_120fps_ms": 39.6,
+   "new_60fps_ms": -10.4,
+   "ankle_60fps_ms": 39.6,
+   "new_30fps_ms": -10.4,
+   "ankle_30fps_ms": -43.8,
+   "stopped_after_sole_ms": 25.0
+  },
+  {
+   "clip": "pp08_video_fb_05_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    986.0,
+    987.0
+   ],
+   "stopped_labels": [
+    992.0,
+    990.0
+   ],
+   "new_240fps_ms": -14.6,
+   "ankle_240fps_ms": -14.6,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": -10.4,
+   "ankle_120fps_ms": 31.2,
+   "new_60fps_ms": -10.4,
+   "ankle_60fps_ms": 22.9,
+   "new_30fps_ms": 6.2,
+   "ankle_30fps_ms": -93.8,
+   "stopped_after_sole_ms": 18.8
+  },
+  {
+   "clip": "pp08_video_fb_10_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    1102.0,
+    1103.0
+   ],
+   "stopped_labels": [
+    1105.0,
+    1113.0
+   ],
+   "new_240fps_ms": 6.2,
+   "ankle_240fps_ms": -10.4,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 6.2,
+   "ankle_120fps_ms": -10.4,
+   "new_60fps_ms": 6.2,
+   "ankle_60fps_ms": -10.4,
+   "new_30fps_ms": 22.9,
+   "ankle_30fps_ms": -43.8,
+   "stopped_after_sole_ms": 27.1
+  },
+  {
+   "clip": "pp08_video_fb_11_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    757.0,
+    757.0
+   ],
+   "stopped_labels": [
+    761.0,
+    764.0
+   ],
+   "new_240fps_ms": 4.2,
+   "ankle_240fps_ms": 4.2,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 4.2,
+   "ankle_120fps_ms": 4.2,
+   "new_60fps_ms": 12.5,
+   "ankle_60fps_ms": -37.5,
+   "new_30fps_ms": 12.5,
+   "ankle_30fps_ms": -87.5,
+   "stopped_after_sole_ms": 22.9
+  },
+  {
+   "clip": "pp08_video_fb_14_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    1014.0,
+    1015.0
+   ],
+   "stopped_labels": [
+    1032.0,
+    1034.0
+   ],
+   "new_240fps_ms": -6.2,
+   "ankle_240fps_ms": 85.4,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": -2.1,
+   "ankle_120fps_ms": 97.9,
+   "new_60fps_ms": 6.2,
+   "ankle_60fps_ms": 106.2,
+   "new_30fps_ms": 22.9,
+   "ankle_30fps_ms": 22.9,
+   "stopped_after_sole_ms": 77.1
+  },
+  {
+   "clip": "pp08_video_fb_15_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    1189.0,
+    1191.0
+   ],
+   "stopped_labels": [
+    1194.0,
+    1208.0
+   ],
+   "new_240fps_ms": 0.0,
+   "ankle_240fps_ms": 116.7,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 0.0,
+   "ankle_120fps_ms": 83.3,
+   "new_60fps_ms": 0.0,
+   "ankle_60fps_ms": 83.3,
+   "new_30fps_ms": 0.0,
+   "ankle_30fps_ms": -100.0,
+   "stopped_after_sole_ms": 45.8
+  },
+  {
+   "clip": "pp08_video_fb_16_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    1091.0,
+    1092.0
+   ],
+   "stopped_labels": [
+    1094.0,
+    1112.0
+   ],
+   "new_240fps_ms": 6.2,
+   "ankle_240fps_ms": 14.6,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 10.4,
+   "ankle_120fps_ms": 10.4,
+   "new_60fps_ms": 2.1,
+   "ankle_60fps_ms": -97.9,
+   "new_30fps_ms": 2.1,
+   "ankle_30fps_ms": -97.9,
+   "stopped_after_sole_ms": 47.9
+  },
+  {
+   "clip": "pp09_video_fb_04_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    1181.0,
+    1182.0
+   ],
+   "stopped_labels": [
+    1203.0,
+    1202.0
+   ],
+   "new_240fps_ms": 14.6,
+   "ankle_240fps_ms": 81.2,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 10.4,
+   "ankle_120fps_ms": 77.1,
+   "new_60fps_ms": 18.8,
+   "ankle_60fps_ms": 85.4,
+   "new_30fps_ms": 2.1,
+   "ankle_30fps_ms": -31.2,
+   "stopped_after_sole_ms": 87.5
+  },
+  {
+   "clip": "pp09_video_fb_06_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    1082.0,
+    1082.0
+   ],
+   "stopped_labels": [
+    1102.0,
+    1103.0
+   ],
+   "new_240fps_ms": 4.2,
+   "ankle_240fps_ms": 83.3,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 8.3,
+   "ankle_120fps_ms": 83.3,
+   "new_60fps_ms": 0.0,
+   "ankle_60fps_ms": 83.3,
+   "new_30fps_ms": -66.7,
+   "ankle_30fps_ms": 100.0,
+   "stopped_after_sole_ms": 85.4
+  },
+  {
+   "clip": "pp09_video_fb_07_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    954.0,
+    955.0
+   ],
+   "stopped_labels": [
+    976.0,
+    978.0
+   ],
+   "new_240fps_ms": 2.1,
+   "ankle_240fps_ms": 93.8,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 6.2,
+   "ankle_120fps_ms": 89.6,
+   "new_60fps_ms": 6.2,
+   "ankle_60fps_ms": 89.6,
+   "new_30fps_ms": -43.8,
+   "ankle_30fps_ms": 122.9,
+   "stopped_after_sole_ms": 93.8
+  },
+  {
+   "clip": "pp09_video_fb_10_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    1012.0,
+    1012.0
+   ],
+   "stopped_labels": [
+    1032.0,
+    1031.0
+   ],
+   "new_240fps_ms": 12.5,
+   "ankle_240fps_ms": 75.0,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 16.7,
+   "ankle_120fps_ms": 75.0,
+   "new_60fps_ms": 16.7,
+   "ankle_60fps_ms": 66.7,
+   "new_30fps_ms": -100.0,
+   "ankle_30fps_ms": -33.3,
+   "stopped_after_sole_ms": 81.2
+  },
+  {
+   "clip": "pp09_video_fb_12_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    988.0,
+    989.0
+   ],
+   "stopped_labels": [
+    1008.0,
+    1009.0
+   ],
+   "new_240fps_ms": 10.4,
+   "ankle_240fps_ms": 77.1,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 6.2,
+   "ankle_120fps_ms": 72.9,
+   "new_60fps_ms": 14.6,
+   "ankle_60fps_ms": 81.2,
+   "new_30fps_ms": -85.4,
+   "ankle_30fps_ms": -52.1,
+   "stopped_after_sole_ms": 83.3
+  },
+  {
+   "clip": "pp09_video_fb_16_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    1066.0,
+    1068.0
+   ],
+   "stopped_labels": [
+    1087.0,
+    1087.0
+   ],
+   "new_240fps_ms": 12.5,
+   "ankle_240fps_ms": 75.0,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 12.5,
+   "ankle_120fps_ms": 79.2,
+   "new_60fps_ms": 4.2,
+   "ankle_60fps_ms": 70.8,
+   "new_30fps_ms": -79.2,
+   "ankle_30fps_ms": -45.8,
+   "stopped_after_sole_ms": 83.3
+  },
+  {
+   "clip": "pp10_video_fb_01_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    814.0,
+    814.0
+   ],
+   "stopped_labels": [
+    834.0,
+    834.0
+   ],
+   "new_240fps_ms": 12.5,
+   "ankle_240fps_ms": 83.3,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 16.7,
+   "ankle_120fps_ms": 83.3,
+   "new_60fps_ms": 25.0,
+   "ankle_60fps_ms": 91.7,
+   "new_30fps_ms": 25.0,
+   "ankle_30fps_ms": 25.0,
+   "stopped_after_sole_ms": 83.3
+  },
+  {
+   "clip": "pp10_video_fb_03_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    828.0,
+    828.0
+   ],
+   "stopped_labels": [
+    857.0,
+    860.0
+   ],
+   "new_240fps_ms": 8.3,
+   "ankle_240fps_ms": 108.3,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 8.3,
+   "ankle_120fps_ms": 108.3,
+   "new_60fps_ms": 91.7,
+   "ankle_60fps_ms": 125.0,
+   "new_30fps_ms": 108.3,
+   "ankle_30fps_ms": 141.7,
+   "stopped_after_sole_ms": 127.1
+  },
+  {
+   "clip": "pp10_video_fb_04_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    819.0,
+    820.0
+   ],
+   "stopped_labels": [
+    840.0,
+    842.0
+   ],
+   "new_240fps_ms": 77.1,
+   "ankle_240fps_ms": 89.6,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 77.1,
+   "ankle_120fps_ms": 93.8,
+   "new_60fps_ms": 68.8,
+   "ankle_60fps_ms": 102.1,
+   "new_30fps_ms": 2.1,
+   "ankle_30fps_ms": 135.4,
+   "stopped_after_sole_ms": 89.6
+  },
+  {
+   "clip": "pp10_video_fb_06_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    687.0,
+    687.0
+   ],
+   "stopped_labels": [
+    711.0,
+    711.0
+   ],
+   "new_240fps_ms": 83.3,
+   "ankle_240fps_ms": 95.8,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 87.5,
+   "ankle_120fps_ms": 95.8,
+   "new_60fps_ms": 79.2,
+   "ankle_60fps_ms": 95.8,
+   "new_30fps_ms": 79.2,
+   "ankle_30fps_ms": 112.5,
+   "stopped_after_sole_ms": 100.0
+  },
+  {
+   "clip": "pp10_video_fb_10_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    702.0,
+    702.0
+   ],
+   "stopped_labels": [
+    724.0,
+    725.0
+   ],
+   "new_240fps_ms": 8.3,
+   "ankle_240fps_ms": 91.7,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 8.3,
+   "ankle_120fps_ms": 91.7,
+   "new_60fps_ms": 75.0,
+   "ankle_60fps_ms": 91.7,
+   "new_30fps_ms": 58.3,
+   "ankle_30fps_ms": 125.0,
+   "stopped_after_sole_ms": 93.8
+  },
+  {
+   "clip": "pp10_video_fb_11_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    675.0,
+    675.0
+   ],
+   "stopped_labels": [
+    705.0
+   ],
+   "new_240fps_ms": 12.5,
+   "ankle_240fps_ms": 108.3,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 12.5,
+   "ankle_120fps_ms": 112.5,
+   "new_60fps_ms": 20.8,
+   "ankle_60fps_ms": 120.8,
+   "new_30fps_ms": 87.5,
+   "ankle_30fps_ms": 120.8
+  },
+  {
+   "clip": "pp10_video_fb_12_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    740.0,
+    743.0
+   ],
+   "stopped_labels": [
+    763.0,
+    766.0
+   ],
+   "new_240fps_ms": -2.1,
+   "ankle_240fps_ms": 97.9,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": -6.2,
+   "ankle_120fps_ms": 93.8,
+   "new_60fps_ms": -6.2,
+   "ankle_60fps_ms": 93.8,
+   "new_30fps_ms": 27.1,
+   "ankle_30fps_ms": 127.1,
+   "stopped_after_sole_ms": 95.8
+  },
+  {
+   "clip": "pp10_video_fb_14_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    671.0,
+    669.0
+   ],
+   "stopped_labels": [
+    696.0,
+    698.0
+   ],
+   "new_240fps_ms": 12.5,
+   "ankle_240fps_ms": 104.2,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 16.7,
+   "ankle_120fps_ms": 108.3,
+   "new_60fps_ms": 16.7,
+   "ankle_60fps_ms": 116.7,
+   "new_30fps_ms": 66.7,
+   "ankle_30fps_ms": 133.3,
+   "stopped_after_sole_ms": 112.5
+  },
+  {
+   "clip": "pp11_video_fb_04_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    1015.0,
+    1015.0
+   ],
+   "stopped_labels": [
+    1033.0,
+    1034.0
+   ],
+   "new_240fps_ms": 16.7,
+   "ankle_240fps_ms": 66.7,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 12.5,
+   "ankle_120fps_ms": 62.5,
+   "new_60fps_ms": 20.8,
+   "ankle_60fps_ms": 70.8,
+   "new_30fps_ms": 20.8,
+   "ankle_30fps_ms": 54.2,
+   "stopped_after_sole_ms": 77.1
+  },
+  {
+   "clip": "pp11_video_fb_06_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    1041.0,
+    1041.0
+   ],
+   "stopped_labels": [
+    1060.0,
+    1061.0
+   ],
+   "new_240fps_ms": 20.8,
+   "ankle_240fps_ms": 58.3,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 20.8,
+   "ankle_120fps_ms": 62.5,
+   "new_60fps_ms": 29.2,
+   "ankle_60fps_ms": 62.5,
+   "new_30fps_ms": 29.2,
+   "ankle_30fps_ms": 62.5,
+   "stopped_after_sole_ms": 81.2
+  },
+  {
+   "clip": "pp11_video_fb_07_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    1038.0,
+    1039.0
+   ],
+   "stopped_labels": [],
+   "new_240fps_ms": 14.6,
+   "ankle_240fps_ms": 39.6,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 14.6,
+   "ankle_120fps_ms": 39.6,
+   "new_60fps_ms": 22.9,
+   "ankle_60fps_ms": 39.6,
+   "new_30fps_ms": 39.6,
+   "ankle_30fps_ms": 39.6
+  },
+  {
+   "clip": "pp11_video_fb_08_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    946.0,
+    947.0
+   ],
+   "stopped_labels": [
+    964.0,
+    963.0
+   ],
+   "new_240fps_ms": 18.8,
+   "ankle_240fps_ms": 60.4,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 22.9,
+   "ankle_120fps_ms": 64.6,
+   "new_60fps_ms": 14.6,
+   "ankle_60fps_ms": 47.9,
+   "new_30fps_ms": 14.6,
+   "ankle_30fps_ms": 47.9,
+   "stopped_after_sole_ms": 70.8
+  },
+  {
+   "clip": "pp11_video_fb_09_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    1058.0,
+    1059.0
+   ],
+   "stopped_labels": [
+    1075.0,
+    1077.0
+   ],
+   "new_240fps_ms": 22.9,
+   "ankle_240fps_ms": 68.8,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 22.9,
+   "ankle_120fps_ms": 72.9,
+   "new_60fps_ms": 22.9,
+   "ankle_60fps_ms": 72.9,
+   "new_30fps_ms": 39.6,
+   "ankle_30fps_ms": 72.9,
+   "stopped_after_sole_ms": 72.9
+  },
+  {
+   "clip": "pp11_video_fb_12_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    790.0,
+    792.0
+   ],
+   "stopped_labels": [
+    813.0,
+    814.0
+   ],
+   "new_240fps_ms": 16.7,
+   "ankle_240fps_ms": 79.2,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 20.8,
+   "ankle_120fps_ms": 79.2,
+   "new_60fps_ms": 29.2,
+   "ankle_60fps_ms": 79.2,
+   "new_30fps_ms": 29.2,
+   "ankle_30fps_ms": 95.8,
+   "stopped_after_sole_ms": 93.8
+  },
+  {
+   "clip": "pp11_video_fb_14_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    972.0,
+    973.0
+   ],
+   "stopped_labels": [
+    998.0
+   ],
+   "new_240fps_ms": 27.1,
+   "ankle_240fps_ms": 77.1,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 31.2,
+   "ankle_120fps_ms": 81.2,
+   "new_60fps_ms": 31.2,
+   "ankle_60fps_ms": 81.2,
+   "new_30fps_ms": 31.2,
+   "ankle_30fps_ms": 97.9
+  },
+  {
+   "clip": "pp11_video_fb_15_fc",
+   "view": "home45-arm",
+   "sole_labels": [
+    920.0,
+    920.0
+   ],
+   "stopped_labels": [
+    947.0,
+    948.0
+   ],
+   "new_240fps_ms": 70.8,
+   "ankle_240fps_ms": 104.2,
+   "answered_by_toe_and_heel": true,
+   "new_120fps_ms": 75.0,
+   "ankle_120fps_ms": 108.3,
+   "new_60fps_ms": 83.3,
+   "ankle_60fps_ms": 116.7,
+   "new_30fps_ms": 66.7,
+   "ankle_30fps_ms": 133.3,
+   "stopped_after_sole_ms": 114.6
+  }
+ ]
+}
