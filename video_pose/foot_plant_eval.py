@@ -22,6 +22,11 @@ RULES (committed before a test clip was looked at or scored; run once):
 Development (not a test): 12 of the 14 clips labelled this way, 12 within 50 ms (ankle rule 6); the 32 clips of 2026-12-25, labelled "down and stopped", without 2 that slide:
   30 of 30 (ankle rule 24). ASPset-510 glove side: 7 of 8. OBP throw, 360 fps: cameras 18, 19, 22 within 14 ms, camera 21 (looks down from above) 72 ms early; from behind (15, 16, 17, 20)
   wrong by 74-319 ms, so those views keep the ankle rule.
+RESULT (2026-12-26, run once with the code of commit 7a48bf2): FAILED mark 3. 63 clips with a throw (2 end before it), 62 judged. 240 fps: median error 11 ms, 56 of 62 = 90.3 % within 50 ms
+  (ankle rule 35 = 56.5 %); side-on 12 of 12, front 44 of 50; 60 fps: 48 of 62 = 77.4 %, mark 80 %. So foot_plant.py is not used by video_pose.py.
+  Against "sole down and stopped", the ankle rule's own target, it is the other way round: ankle rule 53 of 59 = 89.8 %, new rule 37 = 62.7 %. The two rules answer different questions.
+AFTER THE RUN (not a rule; `after_the_run` in the JSON): at 60 fps video_pose.py picked the wrong throwing arm in 5 of 62 clips (120 fps 2, 240 and 30 fps none) and so the wrong foot. With the right arm
+  given the new rule has 85.5 % at 60 fps. The misses at 240 fps are 3 of pp07 (soft landing, 71-90 ms early) and 2 of pp10, 1 of pp11 (feet that slide on, 71-83 ms late).
 Limits fixed beforehand: the same 10 pitchers as in development, so a pass says nothing about other people; one laboratory; arm side only; labels by Claude.
 
 usage: python video_pose/foot_plant_eval.py sheets|score --work W      # W holds pictures of people: never commit

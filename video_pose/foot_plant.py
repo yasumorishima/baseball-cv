@@ -1,4 +1,5 @@
 """Foot plant of a pitcher from the toe and the heel (video_pose.py's 17 keypoints end at the ankle).
+NOT USED by video_pose.py: failed its test on 2026-12-26 (one of four marks; foot_plant_eval.py).
 
 A second pass over the clip runs RTMPose-m "halpe26" (rtmlib, Apache-2.0; 26 keypoints, 6 of them on the feet) in the box of the person
 that video_pose.py follows, about 40 ms per frame. The 17 body keypoints and everything made from them stay as they are.
