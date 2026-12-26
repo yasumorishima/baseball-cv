@@ -429,7 +429,8 @@ Hence off by default.
 ### 3D elbow and trunk (`--body3d`)
 `body3d.py` runs [InstantHMR](https://github.com/Naturalpad-studio/InstantHMR) (2026-11) on every frame (about 0.4 s per frame per CPU
 core) and adds to the CSV and `summary.json`: `elbow_flexion_3d_left/right`, `trunk_lean_3d` (against the vertical, any
-direction) and, for pitchers, `trunk_forward_tilt_3d` (+ = toward the target). Without the option every output is unchanged.
+direction) and, for pitchers, `trunk_forward_tilt_3d` (+ = toward the target). For pitchers its wrists also set the throwing arm and the release estimate (since
+2026-12-26, although that failed its test by one view: see "Another pose model" under Foot plant). Without the option every output is unchanged.
 
 Checked with the tool's own detection, events and smoothing on 30 / 60 fps clips made from one OBP throw
 (`validate_body3d_obp.py`, reference Theia3D, RMSE over about 0.8 s around the throw, mean of 6 cameras, 2D → 3D;
@@ -439,7 +440,7 @@ Checked with the tool's own detection, events and smoothing on 30 / 60 fps clips
 |---|---|---|---|---|
 | 30 fps, sharp | 27.5° → **14.6°** | 24.0° → **9.7°** | 24.0° → 17.7° | 17.7° → 14.4° |
 | 30 fps, full 1/30 s blur | 30.6° → **18.4°** | 23.6° → **9.6°** | 23.6° → 18.0° | 18.1° → 13.9° |
-| 60 fps, full 1/60 s blur | 29.7° → **17.1°** | 23.7° → **10.6°** | 23.7° → 17.8° | 17.9° → 14.4° |
+| 60 fps, full 1/60 s blur | 29.7° → **17.1°** | 23.7° → **10.6°** | 23.7° → 18.0° | 17.9° → 14.4° |
 
 - Rule fixed before the first run: offered if 3D is lower on at least 5 of 6 cameras in every setting. Elbow 6 / 5 / 6 and trunk 6 / 6 / 6
   pass; the knee fails (4 / 4 / 4: from the glove side 2D is 4–14°, 3D 18–24°) and is not reported in 3D. On the throwing-arm side (camera 21, a development camera
@@ -447,8 +448,9 @@ Checked with the tool's own detection, events and smoothing on 30 / 60 fps clips
 - The trunk numbers are from a third run. In the first (5 / 5 / 5 cameras, mean 16–18°) the target direction came from the 2D foot plant,
   which is late from behind; in the second (6 / 6 / 6, 8.5–9.2°) from the widest 3D stride. That can come after the back foot has swung round
   (25° off on the OBP iPhone clip), so it is now taken at the landing: slightly worse here on average, better at release. All on the same throw.
-- **At the estimated release** the trunk is 3–5° off (median), the elbow 24–26° at 30 fps (2D: 20°) and 13° at 60 fps: the
+- **At the estimated release** the trunk is 3–6° off (median), the elbow 23–44° at 30 fps and 19° at 60 fps (24–26° and 13° in the third run, before the release came from the 3D model's wrists: worse, not used further): the
   elbow straightens so fast that a small timing error spoils it.
+- Fourth run (2026-12-26), release from the 3D model's wrists: elbow and trunk over the whole throw as before; release more than 100 ms off in 6 of the 40 clips instead of 8 (all 8 cameras), but from camera 20 (diagonally behind, arm side) in 5 of 5 instead of 3.
 - These cameras look down 20–34°, more than a phone on a tripod usually does, so without `--tilt` a level phone should lose less.
 - One throw, one left-handed pitcher, lab light; batters never checked.
 
@@ -756,9 +758,9 @@ does not show the landing-to-release time beside the body for a glove-side clip 
 between the trusted frames are replaced by that path. On 26 throws of 9 other people in ASPset-510 (78 views, against the fastest moment of the 3D wrist, not a seen release) it **failed** one of its
 four marks: more than 100 ms off in 10 views (12.8 %, mark 10 %), 26 without it; within 50 ms 54 views, 39 without it. Checked afterwards on motion-blurred clips it does harm
 ([numbers](data/output/video_pose/hidden_wrist_effects.json)), because a fast blurred hand has a low score too: on the 167 Penn Action clips the release is within one frame in 39 % instead of 47 %
-(with `--view` 52 instead of 60 %). So the code stays switched off (`HIDDEN_HAND`), and the wrong wrist from the glove side is not fixed.
+(with `--view` 52 instead of 60 %). So the code stays switched off (`HIDDEN_HAND`), and without `--body3d` the wrong wrist from the glove side is not fixed.
 
-**Another pose model, also not in use** (`model_wrist_eval.py`, rules committed first, d02d7c2, run once; [numbers](data/output/video_pose/model_wrist_eval.json)): five models were compared on the 51 development views.
+**Another pose model: failed its test by one view, in use with `--body3d` all the same** (`model_wrist_eval.py`, rules committed first, d02d7c2, run once; [numbers](data/output/video_pose/model_wrist_eval.json)): five models were compared on the 51 development views.
 RTMW-x was best there but worse than the present one on blurred clips, so the 3D body model of `--body3d` (InstantHMR) was taken: its wrists, without jumps of a few frames, only to find the throwing arm and its fastest moment.
 The test used the same 26 throws and the same four marks as above; 6 throws whose 3D joints do not say clearly which moment is the fastest were set aside by a rule fixed before the run. It **failed** one mark, by one view:
 
@@ -771,7 +773,10 @@ The test used the same 26 throws and the same four marks as above; 6 throws whos
 
 On all 78 views two marks fail (more than 100 ms off 26 → 10 = 12.8 %; glove side 11 of 20 within 50 ms). Unlike the repair above it does no clear harm on blurred clips
 ([numbers](data/output/video_pose/model_wrist_effects.json); clips also used to choose it): Penn Action release within one frame 47 → 58 % (with `--view` 60 → 81 %); OBP throw with a full 1/30 s shutter more than 100 ms off in 13 → 9 of 32 runs,
-1/60 s 7 → 6 of 48, sharp 2 → 3 of 48. It is switched off (`MODEL_WRISTS`), as the rules said for a failed test.
+1/60 s 7 → 6 of 48, sharp 2 → 3 of 48. The rules said that the option stays off after a failed test; the owner
+decided on 2026-12-26 to use it although it failed, because far misses fell from 17 to 4 of 60 and blurred clips do not get worse. So with `--body3d` a pitcher's throwing arm and wrist-speed peak come from the 3D model (`peak_from` in the summary;
+`MODEL_WRISTS`); without it nothing changes. From the glove side 7 of the 16 views were still more than 50 ms off, so the replay keeps hiding the landing-to-release time there. Checked before the switch: the ball is found in the same 18 of
+20 TU Delft clips with the same release; the 3D angles on the 8-camera throw are in the table under `--body3d`.
 
 **Depends a little on the cut**: the ankle speed is divided by the 90th percentile of the leg length, which changes with the frames included. Trimming the clips in 7 ways moved the landing by more than 3 frames
 in 2 of 32; the demo clip, near the threshold (not one of the 24), gave 1054 in a window cut like the test's and 1034 in the longer one of the GIF (label 1063).
