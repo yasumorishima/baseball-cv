@@ -313,6 +313,7 @@ The scripts and images stay in the repository because published articles link to
 - **グラブ側から撮った 50 コマ/秒の動画では、リリースの時刻が当てになりません**。投げる手が頭や体に隠れる間に、手首を反対の手と取り違え、
   上の 8 本中 5 本で 0.06〜0.2 秒早く出ました（3D 計測の手首と比べて。ほかに 1 本は 0.1 秒遅い）。
   そのため、グラブ側・100 コマ/秒未満でボールが見つからない動画では、「着地からリリースまでの秒数」を体の横に出しません。右の一覧の時刻は残るので、リリースの位置がずれることがあると画面に書いています。
+  取り違えを直す計算も試しましたが、合格の基準に届かず、腕がぶれて写る動画ではかえって悪くなったため、使っていません。
 - **前のひざ**の角度はグラブ側から撮ったときだけ、2D の骨格の横に出します。3D の体のひざは 20° 以上ずれることがあります。
 - 体の傾きは、カメラの傾き（`--tilt`）を入れたときだけ表示します。上の動画は傾きが不明なので出していません。
 - **ボール（`--ball`、スローモーション専用）:** 手を離れた後のボールを見つけ、リリースの瞬間をボールから決めます。
@@ -750,6 +751,12 @@ Phone clips: one slow-motion throw −10 ms; five 30 fps shadow throws (no ball)
 hide it). Found afterwards: the wrist-speed peak, on which the release rests without a ball, is **wrong from this side at 50 fps**. While the throwing hand is behind the head or body the detector puts it on the other hand for
 a few frames, and that jump counts as the fastest moment: 60–200 ms early in 5 of 8 views against the data set's 3D wrist (one more is 100 ms late, two are within 20 ms). The landing does not hang on it (one frame at most). So the 3D replay
 does not show the landing-to-release time beside the body for a glove-side clip below 100 fps in which no ball was found; the times in its event list stay, with a warning that the release can be off by about 0.2 s.
+
+**A repair that is not in use** (`hidden_wrist_eval.py`, rules committed first, f9cf5b6, run once; [numbers](data/output/video_pose/hidden_wrist_eval.json)): wrist positions of low score that lie far off the path
+between the trusted frames are replaced by that path. On 26 throws of 9 other people in ASPset-510 (78 views, against the fastest moment of the 3D wrist, not a seen release) it **failed** one of its
+four marks: more than 100 ms off in 10 views (12.8 %, mark 10 %), 26 without it; within 50 ms 54 views, 39 without it. Checked afterwards on motion-blurred clips it does harm
+([numbers](data/output/video_pose/hidden_wrist_effects.json)), because a fast blurred hand has a low score too: on the 167 Penn Action clips the release is within one frame in 39 % instead of 47 %
+(with `--view` 52 instead of 60 %). So the code stays switched off (`HIDDEN_HAND`), and the wrong wrist from the glove side is not fixed.
 
 **Depends a little on the cut**: the ankle speed is divided by the 90th percentile of the leg length, which changes with the frames included. Trimming the clips in 7 ways moved the landing by more than 3 frames
 in 2 of 32; the demo clip, near the threshold (not one of the 24), gave 1054 in a window cut like the test's and 1034 in the longer one of the GIF (label 1063).

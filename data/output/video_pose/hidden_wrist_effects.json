@@ -1,0 +1,70 @@
+{
+ "what": "video_pose with and without hidden_hand on blurred clips",
+ "source": "Penn Action (aggregates only); OBP 8-camera throw, CC BY-NC-SA 4.0",
+ "without": {
+  "penn_no_view": {
+   "n": 167,
+   "median_frames": 0.0,
+   "median_abs_frames": 2.0,
+   "within_1": 0.473,
+   "within_2": 0.725,
+   "p90_abs_frames": 6.0
+  },
+  "penn_with_view": {
+   "n": 167,
+   "median_frames": -1.0,
+   "median_abs_frames": 1.0,
+   "within_1": 0.605,
+   "within_2": 0.683,
+   "p90_abs_frames": 8.0
+  },
+  "obp_exposure_1/30 s": {
+   "runs": 32,
+   "over_100_ms": 13,
+   "median_abs_ms": 73.6
+  },
+  "obp_exposure_1/60 s": {
+   "runs": 48,
+   "over_100_ms": 7,
+   "median_abs_ms": 40.3
+  },
+  "obp_exposure_1/360 s": {
+   "runs": 48,
+   "over_100_ms": 2,
+   "median_abs_ms": 22.2
+  }
+ },
+ "with": {
+  "penn_no_view": {
+   "n": 167,
+   "median_frames": -1.0,
+   "median_abs_frames": 2.0,
+   "within_1": 0.389,
+   "within_2": 0.659,
+   "p90_abs_frames": 6.0
+  },
+  "penn_with_view": {
+   "n": 167,
+   "median_frames": -1.0,
+   "median_abs_frames": 1.0,
+   "within_1": 0.521,
+   "within_2": 0.599,
+   "p90_abs_frames": 8.0
+  },
+  "obp_exposure_1/30 s": {
+   "runs": 32,
+   "over_100_ms": 23,
+   "median_abs_ms": 244.4
+  },
+  "obp_exposure_1/60 s": {
+   "runs": 48,
+   "over_100_ms": 10,
+   "median_abs_ms": 43.1
+  },
+  "obp_exposure_1/360 s": {
+   "runs": 48,
+   "over_100_ms": 2,
+   "median_abs_ms": 19.4
+  }
+ }
+}

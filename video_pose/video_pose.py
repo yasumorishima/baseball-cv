@@ -330,6 +330,35 @@ def wrist_peak(K, fps, active, mode):
     return int(np.nanargmax(w)) + 1 if np.isfinite(w).any() else None
 
 
+HIDDEN_HAND = False    # off: failed its registered test and makes motion-blurred clips worse (hidden_wrist_eval.py)
+WRIST_TRUST = 0.6      # pitchers: a wrist below this score is often on the other hand while it is hidden. This and the next two: chosen on 5 people
+WRIST_OFF = 0.2        # and on the OBP 8-camera throw (hidden_wrist_eval.py); leg lengths
+WRIST_SEEN = 0.2       # with a smaller share of trusted frames the wrist is left as it is
+
+
+def hidden_hand(K, S):
+    """K with a wrist of low score replaced by the straight line between its trusted frames where it lies far off that line; only for finding
+    the throwing arm and its fastest moment: a hidden throwing hand is put on the other hand, and that jump would count as the peak.
+    A wrist trusted in too few of the frames it is seen in (WRIST_SEEN) is left as it is."""
+    K = K.copy()
+    t = np.arange(len(K))
+    legs = np.linalg.norm(K[:, 11:13] - K[:, 13:15], axis=2) + np.linalg.norm(K[:, 13:15] - K[:, 15:17], axis=2)
+    if not np.isfinite(legs).any():
+        return K
+    leg = np.nanpercentile(legs, 90)
+
+    def line(j, ok):
+        return np.stack([np.interp(t, t[ok], K[ok, j, d], left=np.nan, right=np.nan) for d in range(2)], axis=1)
+    for j in (9, 10):
+        seen = np.isfinite(K[:, j, 0])
+        ok = seen & (S[:, j] >= WRIST_TRUST)
+        if ok.sum() < max(2, WRIST_SEEN * seen.sum()):
+            continue
+        off = seen & ~ok & (np.linalg.norm(K[:, j] - line(j, ok), axis=1) > WRIST_OFF * leg)
+        K[off, j] = line(j, seen & ~off)[off]
+    return K
+
+
 PLANT_FRACTION = 0.05  # chosen on the development half of the OBP hitting swings (validate_video_pose_hitting.py)
 
 PLANT_SPEED = 0.7      # pitchers: leg lengths per second; the planted ankle stays slower. Chosen on 50 motion-capture pitchers (plant_eval.py)
@@ -606,8 +635,14 @@ def analyse(K, S, fps, mode, view=None):
     for j in range(17):
         for d in range(2):
             Kf[:, j, d] = lowpass(Kf[:, j, d], fps)
-    active, speed = fast_wrist(Kf, fps)
-    rc = wrist_peak(Kf, fps, active, mode)
+    Kw = Kf
+    if mode == "pitch" and HIDDEN_HAND:
+        Kw = hidden_hand(np.where((S >= SCORE_MIN)[..., None], K, np.nan), S)
+        for j in (9, 10):
+            for d in range(2):
+                Kw[:, j, d] = lowpass(Kw[:, j, d], fps)
+    active, speed = fast_wrist(Kw, fps)
+    rc = wrist_peak(Kw, fps, active, mode)
     lead, path = lead_leg(Kf, rc, fps)
     if mode == "pitch":
         # a pitcher strides with the glove-side leg. The ankle-path rule fails from behind when the clip starts after
@@ -624,7 +659,8 @@ def analyse(K, S, fps, mode, view=None):
         ev["release_or_contact"] = None if c is None else min(c, len(Kf) - 1)
     elif view is not None:
         ev["wrist_peak"] = rc
-        ev["release_or_contact"] = pitch_release(rc, fps, view)
+        c = pitch_release(rc, fps, view)
+        ev["release_or_contact"] = None if c is None else min(c, len(Kf) - 1)
     return Kf, A, {"lead_leg": lead, "ankle_path_px": path, "active_arm": active, "wrist_speed_p95_px_s": speed,
                    "events": ev, "view": view, **({"plant_rule": "95 % of the way" if shaky else "ankle at rest"} if mode == "pitch" else {})}
 
