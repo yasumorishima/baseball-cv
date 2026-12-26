@@ -9,6 +9,7 @@ What it measures (all in the IMAGE plane, from one camera, so they depend on whe
   image horizontal, stride (ankle distance / lead-leg length). Sides are found from the motion:
   active arm = the faster wrist (pitcher: throwing arm); release / contact = peak speed of the active (pitcher) or
   both (batter) wrists; lead leg = the ankle with the longer (smoothed) path up to that moment;
+  with --body3d a pitcher's arm and its fastest moment come from the 3D model's wrists, which lose a hidden hand less often (model_wrist_eval.py);
   pitcher --view shifts release by the typical lag of the wrist peak from that direction (RELEASE_OFFSET_MS); foot plant = the
   lead ankle comes to rest (pitcher; plant_eval.py) or gets within 5 % of its largest distance from its planted position (batter). All rough 2D estimates.
 Single-camera accuracy for one throw at 360 fps: github.com/yasumorishima/pitching-pose-one-camera
@@ -359,7 +360,7 @@ def hidden_hand(K, S):
     return K
 
 
-MODEL_WRISTS = False   # off: --body3d's wrists for the throwing arm and its fastest moment; better on most clips, but failed one of the four marks of its registered test (model_wrist_eval.py)
+MODEL_WRISTS = True    # with --body3d: its wrists for the throwing arm and its fastest moment. Better on most clips, but it FAILED one of the four marks of its registered test (model_wrist_eval.py); in use by the owner's decision
 JUMP_S, JUMP_LEGS = 0.06, 0.5  # chosen on the development clips of model_wrist_eval.py
 
 
@@ -672,7 +673,8 @@ def analyse(K, S, fps, mode, view=None, wrists=None):
         for j in (9, 10):
             for d in range(2):
                 Kw[:, j, d] = lowpass(Kw[:, j, d], fps)
-    if mode == "pitch" and wrists is not None and np.isfinite(wrists[:, 9:11]).all(2).any(0).all():
+    from_model = mode == "pitch" and wrists is not None and bool(np.isfinite(wrists[:, 9:11]).all(2).any(0).all())
+    if from_model:
         Kw, wrists = Kf.copy(), drop_jumps(wrists, fps)
         for j in (9, 10):
             for d in range(2):
@@ -698,7 +700,8 @@ def analyse(K, S, fps, mode, view=None, wrists=None):
         c = pitch_release(rc, fps, view)
         ev["release_or_contact"] = None if c is None else min(c, len(Kf) - 1)
     return Kf, A, {"lead_leg": lead, "ankle_path_px": path, "active_arm": active, "wrist_speed_p95_px_s": speed,
-                   "events": ev, "view": view, **({"plant_rule": "95 % of the way" if shaky else "ankle at rest"} if mode == "pitch" else {})}
+                   "events": ev, "view": view, **({"plant_rule": "95 % of the way" if shaky else "ankle at rest"} if mode == "pitch" else {}),
+                   **({"peak_from": "wrists of the 3D model"} if from_model else {})}
 
 
 def add_ball(video, first, Kf, fps, info):

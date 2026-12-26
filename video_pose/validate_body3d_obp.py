@@ -15,6 +15,7 @@ from the widest 3D ankle distance (body3d.target_direction, chosen on cameras 17
 blind. The first run's summary is kept in the JSON (first_run_direction_from_foot_plant).
 Third run (same day): the widest distance can come after the back foot has left the ground (25 deg off on the OBP iPhone clip); the
 direction is now taken where the distance first comes within 5 % of its largest. Second summary kept (second_run_direction_from_widest_stride).
+Fourth run (2026-12-26): the throwing arm and the release now come from the 3D model's wrists (video_pose.MODEL_WRISTS). Third summary kept (third_run_events_from_2d_wrists).
 usage: python video_pose/validate_body3d_obp.py --study ../pitching-pose-one-camera [--cams 15,16] --part /tmp/a.json
        python video_pose/validate_body3d_obp.py --merge /tmp/a.json /tmp/b.json
 Output: data/output/video_pose/body3d_obp_validation.json (numbers only; OBP-derived -> CC BY-NC-SA 4.0).
@@ -121,8 +122,8 @@ def merge(parts):
 def _earlier_runs():
     f = Path("data/output/video_pose/body3d_obp_validation.json")
     old = json.loads(f.read_text()) if f.exists() else {}
-    second = "second_run_direction_from_widest_stride"
-    return {"first_run_direction_from_foot_plant": old.get("first_run_direction_from_foot_plant"), second: old.get(second, old.get("summary"))}
+    third = "third_run_events_from_2d_wrists"
+    return {k: old.get(k) for k in ("first_run_direction_from_foot_plant", "second_run_direction_from_widest_stride")} | {third: old.get(third, old.get("summary"))}
 
 
 def main():

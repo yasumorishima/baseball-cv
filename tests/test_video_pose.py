@@ -372,6 +372,7 @@ def test_wrists_of_the_3d_model_set_only_the_arm_and_the_peak():
     jump[20:22, 10] += [150, 0]  # arms swapped for two frames
     plain, new = (vp.analyse(K, S, 50, "pitch", "home", w) for w in (None, jump))
     assert plain[2]["active_arm"] == "left" and new[2]["active_arm"] == "right"
+    assert "peak_from" not in plain[2] and new[2]["peak_from"] == "wrists of the 3D model"
     assert abs(new[2]["events"]["wrist_peak"] - 40) <= 1
     np.testing.assert_array_equal(plain[0], new[0])  # the skeleton stays the detector's
     np.testing.assert_allclose(vp.drop_jumps(good, 50), good)  # a fast but steady wrist is kept
