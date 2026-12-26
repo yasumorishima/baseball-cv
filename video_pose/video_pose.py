@@ -318,7 +318,7 @@ def fast_wrist(K, fps):
     return max(sp, key=sp.get), sp
 
 
-HANDS_APART = True
+HANDS_APART = False    # off: failed its registered test by one view (arm_eval.py)
 HANDS_TOGETHER = 0.3   # leg lengths; wrists nearer than this may be one hand seen twice (arm_eval.py)
 
 

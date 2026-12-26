@@ -755,6 +755,18 @@ clips not used before, same 10 pitchers, truth = two Claude labellers per clip, 
 The last row matters: on these indoor mats the foot slides on for a median of 25 ms after the sole is down, for four in ten at least 40 ms. The ankle rule finds the end of that slide, the new one its start, so neither is simply better.
 Seen afterwards: at 60 fps the tool took the wrong throwing arm, and so the wrong foot, in 5 of the 62 clips (120 fps: 2; 240 and 30 fps: none). With the right arm given the new rule has 85.5 % there.
 
+**The wrong throwing arm (2026-12-26, two tries, both failed, not used).** Cause: the glove hand, hidden behind the body, is put on the throwing hand for a few frames and back, and those jumps are faster than the throw. Marks committed
+first, each run once (`arm_eval.py`; [first](data/output/video_pose/arm_eval_4hz.json), [second](data/output/video_pose/arm_eval.json)). Wrong arms:
+
+| | now | wrists smoothed at 4 Hz | wrist on the other hand not believed | |
+|---|---|---|---|---|
+| TU Delft, 60 fps (used for choosing, not a test) | 12 of 220 | 0 | 0 | |
+| 9 other people, 50 fps (ASPset-510) | 7 of 72 | 1 | **3** (mark: 2) | second try fails |
+| broadcast-like clips, 30 fps (Penn Action) | 20 of 141 | 13 | 17 | |
+| motion capture, 6 settings of 1744 runs | 20–37 | **85–117** | 0–8 more than now, with random scores | first try fails |
+
+So check `active_arm` in `summary.json`: if it is wrong, the front foot, the landing, the release and the elbow of that clip are wrong too.
+
 **How good are the labels?** They come from a Claude subagent that saw no estimate; no person checked them. In the API check below Claude was always early on the foot plant (median 7 frames at 120 fps, not usable), because it picked the first touch.
 Here touch and whole-sole contact were labelled separately (touch 25–125 ms earlier, median 58) and the later one is the truth.
 This way of labelling was then checked on the OBP 8-camera throw, whose landing was measured separately (Theia; `plant_label_check.py`, rules committed first, b124fe2, labelled once by subagents who did not know the truth, 2 windows per camera;

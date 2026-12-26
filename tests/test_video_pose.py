@@ -51,6 +51,7 @@ def test_throwing_arm_survives_a_glove_hand_put_on_the_throwing_hand(monkeypatch
     K[62:66, 9] = K[62:66, 10]
     S = np.ones((120, 17))
     S[54:66, 9] = 0.4
+    monkeypatch.setattr(vp, "HANDS_APART", True)
     i = vp.analyse(K, S, 60, "pitch", "home")[2]
     assert i["active_arm"] == "right" and i["lead_leg"] == "left"
     monkeypatch.setattr(vp, "HANDS_APART", False)
