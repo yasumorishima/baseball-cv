@@ -1,0 +1,62 @@
+{
+ "what": "video_pose with the 2D detector's wrists and with the 3D model's on blurred clips",
+ "source": "Penn Action (aggregates only); OBP 8-camera throw, CC BY-NC-SA 4.0",
+ "detector": {
+  "penn_no_view": {
+   "clips": 167,
+   "within_1_frame": 0.473,
+   "within_2_frames": 0.725,
+   "over_3_frames": 0.18
+  },
+  "penn_with_view": {
+   "clips": 167,
+   "within_1_frame": 0.605,
+   "within_2_frames": 0.683,
+   "over_3_frames": 0.24
+  },
+  "obp_exposure_1/30 s": {
+   "runs": 32,
+   "over_100_ms": 13,
+   "median_abs_ms": 73.6
+  },
+  "obp_exposure_1/60 s": {
+   "runs": 48,
+   "over_100_ms": 7,
+   "median_abs_ms": 40.3
+  },
+  "obp_exposure_1/360 s": {
+   "runs": 48,
+   "over_100_ms": 2,
+   "median_abs_ms": 22.2
+  }
+ },
+ "model": {
+  "penn_no_view": {
+   "clips": 167,
+   "within_1_frame": 0.581,
+   "within_2_frames": 0.862,
+   "over_3_frames": 0.048
+  },
+  "penn_with_view": {
+   "clips": 167,
+   "within_1_frame": 0.808,
+   "within_2_frames": 0.892,
+   "over_3_frames": 0.072
+  },
+  "obp_exposure_1/30 s": {
+   "runs": 32,
+   "over_100_ms": 9,
+   "median_abs_ms": 48.6
+  },
+  "obp_exposure_1/60 s": {
+   "runs": 48,
+   "over_100_ms": 6,
+   "median_abs_ms": 31.9
+  },
+  "obp_exposure_1/360 s": {
+   "runs": 48,
+   "over_100_ms": 3,
+   "median_abs_ms": 22.2
+  }
+ }
+}

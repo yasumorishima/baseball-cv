@@ -360,3 +360,20 @@ def test_release_after_the_last_frame_is_held_at_the_end():
         _, A, info = vp.analyse(K, S, 50, "pitch", view)
         assert info["events"]["release_or_contact"] <= 59
         vp.at_events(info["events"], A, 0, 50)
+
+
+def test_wrists_of_the_3d_model_set_only_the_arm_and_the_peak():
+    K, S = np.zeros((60, 17, 2)), np.full((60, 17), 0.9)
+    K[:, 11:13, 1], K[:, 13:15, 1], K[:, 15:17, 1] = 100, 150, 200
+    good = K.copy()
+    good[:, 10, 0] = 60 * np.tanh((np.arange(60) - 40) / 6)
+    K[:, 9, 0] = 90 * np.tanh((np.arange(60) - 15) / 3)  # the 2D detector sees the other hand move
+    jump = good.copy()
+    jump[20:22, 10] += [150, 0]  # arms swapped for two frames
+    plain, new = (vp.analyse(K, S, 50, "pitch", "home", w) for w in (None, jump))
+    assert plain[2]["active_arm"] == "left" and new[2]["active_arm"] == "right"
+    assert abs(new[2]["events"]["wrist_peak"] - 40) <= 1
+    np.testing.assert_array_equal(plain[0], new[0])  # the skeleton stays the detector's
+    np.testing.assert_allclose(vp.drop_jumps(good, 50), good)  # a fast but steady wrist is kept
+    lost = np.full_like(good, np.nan)
+    assert vp.analyse(K, S, 50, "pitch", "home", lost)[2]["active_arm"] == "left"
