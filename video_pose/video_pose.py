@@ -742,6 +742,9 @@ def warnings_for(fps, S, mode="pitch", view=None):
                  "(403 motion-capture pitches). Pass --view.")
     if mode == "pitch" and view in ("home", "behind"):
         w.append("front/behind view: the hand moves toward the camera, so release is rough; film from the side.")
+    if mode == "pitch" and view == "behind45-arm":
+        w.append("from diagonally behind on the arm side the release from the wrist can be 0.1-0.15 s off, above all with a low (sidearm / "
+                 "submarine) arm: in the picture the wrist is then about as fast before the release as at it. Film from the side.")
     if mode == "pitch" and view in ("behind", "behind45-arm", "behind45-glove"):
         w.append("from behind, the stride goes away from the camera: foot plant was up to 0.3 s off on a real throw. "
                  "Film from the side for the foot plant.")

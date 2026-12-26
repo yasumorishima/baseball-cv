@@ -451,6 +451,9 @@ Checked with the tool's own detection, events and smoothing on 30 / 60 fps clips
 - **At the estimated release** the trunk is 3–6° off (median), the elbow 23–44° at 30 fps and 19° at 60 fps (24–26° and 13° in the third run, before the release came from the 3D model's wrists: worse, not used further): the
   elbow straightens so fast that a small timing error spoils it.
 - Fourth run (2026-12-26), release from the 3D model's wrists: elbow and trunk over the whole throw as before; release more than 100 ms off in 6 of the 40 clips instead of 8 (all 8 cameras), but from camera 20 (diagonally behind, arm side) in 5 of 5 instead of 3.
+  Looked into afterwards: seen from there, this submarine pitcher's true wrist (from the other 7 cameras) has two similar speed peaks in the picture, one 0.15–0.2 s before the release and one just after it; the 3D model picks the first in the blurred clips.
+  It is not the view as such: on 13 views of 5 other people from there the switch cut far misses from 6 to 3, and their true wrist has the right peak in the picture (16 views, none more than 100 ms off). Tried and dropped: the
+  speed of the 3D wrist (depth too shaky: at most 40 instead of 42 of the 60 clear test views within 50 ms) and taking the later of two similar peaks (better on this throw, worse on the other people). `video_pose.py` now warns for `behind45-arm`.
 - These cameras look down 20–34°, more than a phone on a tripod usually does, so without `--tilt` a level phone should lose less.
 - One throw, one left-handed pitcher, lab light; batters never checked.
 
