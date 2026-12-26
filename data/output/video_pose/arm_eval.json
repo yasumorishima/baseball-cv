@@ -1,0 +1,91 @@
+{
+ "what": "Throwing arm of a pitcher: is the right one chosen when a wrist put on the other hand is not believed (video_pose.apart_hands)?",
+ "numbers": "wrong arms",
+ "source": "ASPset-510 (CC0); Penn Action (aggregates only); OpenBiomechanics Project, CC BY-NC-SA 4.0",
+ "aspset": {
+  "50fps, clear": {
+   "views": 72,
+   "before": 7,
+   "new": 3
+  },
+  "50fps, both hands equally fast": {
+   "views": 6,
+   "before": 3,
+   "new": 3
+  },
+  "25fps, clear": {
+   "views": 72,
+   "before": 1,
+   "new": 0
+  },
+  "25fps, both hands equally fast": {
+   "views": 6,
+   "before": 3,
+   "new": 4
+  }
+ },
+ "penn": {
+  "wrong_arm": {
+   "clips": 141,
+   "arm_unclear_in_hand_made_keypoints": 26,
+   "before": 20,
+   "new": 17
+  },
+  "release": {
+   "before": {
+    "n": 167,
+    "median_frames": 0.0,
+    "median_abs_frames": 2.0,
+    "within_1": 0.473,
+    "within_2": 0.725,
+    "p90_abs_frames": 6.0
+   },
+   "new": {
+    "n": 167,
+    "median_frames": 0.0,
+    "median_abs_frames": 2.0,
+    "within_1": 0.467,
+    "within_2": 0.725,
+    "p90_abs_frames": 6.0
+   }
+  }
+ },
+ "motion_capture": {
+  "30fps, jitter 0": {
+   "runs": 1744,
+   "before": 28,
+   "new": 33
+  },
+  "30fps, jitter 0.02": {
+   "runs": 1744,
+   "before": 26,
+   "new": 34
+  },
+  "60fps, jitter 0": {
+   "runs": 1744,
+   "before": 30,
+   "new": 31
+  },
+  "60fps, jitter 0.02": {
+   "runs": 1744,
+   "before": 28,
+   "new": 30
+  },
+  "120fps, jitter 0": {
+   "runs": 1744,
+   "before": 23,
+   "new": 23
+  },
+  "120fps, jitter 0.02": {
+   "runs": 1744,
+   "before": 21,
+   "new": 22
+  }
+ },
+ "marks": {
+  "A_other_people": false,
+  "B_broadcast_like": true,
+  "C_motion_capture": true
+ },
+ "result": "fail"
+}

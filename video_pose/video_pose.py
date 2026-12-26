@@ -318,6 +318,27 @@ def fast_wrist(K, fps):
     return max(sp, key=sp.get), sp
 
 
+HANDS_APART = False    # off: failed its registered test by one view (arm_eval.py)
+HANDS_TOGETHER = 0.3   # leg lengths; wrists nearer than this may be one hand seen twice (arm_eval.py)
+
+
+def apart_hands(K, S):
+    """K without the wrist that is put on the other hand while it is hidden: where the wrists are nearly on one another, the one with the lower score
+    (and below WRIST_TRUST) is replaced by the straight line between its other frames. Only for choosing the throwing arm: the jumps there and back are
+    faster than the throw, so the glove arm was taken."""
+    K, t = K.copy(), np.arange(len(K))
+    legs = np.linalg.norm(K[:, 11:13] - K[:, 13:15], axis=2) + np.linalg.norm(K[:, 13:15] - K[:, 15:17], axis=2)
+    if not np.isfinite(legs).any():
+        return K
+    near = np.linalg.norm(K[:, 9] - K[:, 10], axis=1) < HANDS_TOGETHER * np.nanpercentile(legs, 90)
+    for j, o in ((9, 10), (10, 9)):
+        bad = near & (S[:, j] < S[:, o]) & (S[:, j] < WRIST_TRUST)
+        ok = np.isfinite(K[:, j, 0]) & ~bad
+        if bad.any() and ok.sum() >= 4:
+            K[bad, j] = np.stack([np.interp(t[bad], t[ok], K[ok, j, d]) for d in range(2)], axis=1)
+    return K
+
+
 def stride(K, lead):
     h, k, a = (11, 13, 15) if lead == "left" else (12, 14, 16)
     leg = np.linalg.norm(K[:, h] - K[:, k], axis=-1) + np.linalg.norm(K[:, k] - K[:, a], axis=-1)
@@ -680,6 +701,12 @@ def analyse(K, S, fps, mode, view=None, wrists=None):
             for d in range(2):
                 Kw[:, j, d] = lowpass(wrists[:, j, d], fps)
     active, speed = fast_wrist(Kw, fps)
+    if mode == "pitch" and HANDS_APART and not from_model:
+        Ka = apart_hands(np.where((S >= SCORE_MIN)[..., None], K, np.nan), S)
+        for j in (9, 10):
+            for d in range(2):
+                Ka[:, j, d] = lowpass(Ka[:, j, d], fps)
+        active = fast_wrist(Ka, fps)[0]
     rc = wrist_peak(Kw, fps, active, mode)
     lead, path = lead_leg(Kf, rc, fps)
     if mode == "pitch":
