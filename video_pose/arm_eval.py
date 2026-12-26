@@ -26,7 +26,7 @@ SECOND TRY, RULES (committed before this rule was run on any of the test sets; t
     C. in each of the 6 settings: at most 0.5 % of the runs (8 of 1744) more wrong arms than before
   Run once. If it fails, the rule is not used and the marks are not moved.
 RESULT (run once, rules 25f392c): FAILED mark A by one view: wrong at 50 fps 7 -> 3 of 72 (mark: at most 2), at 25 fps 1 -> 0. B holds (20 -> 17 of 141; releases within one frame 47.3 -> 46.7 %, one clip),
-  C holds (0 to 8 more of 1744, with random scores). So it is switched off (HANDS_APART = False).
+  C holds (0 to 8 more of 1744, with random scores). So it was switched off; since 2026-12-26 it is in use by the owner's decision (HANDS_APART = True). It stays failed.
 AFTER THE RUN (changes nothing above): of the 72 views 5 were put right and 1 made wrong (14ce-0074, left 1613 and right 1597 px/s); in the other 2 (a779, seen from in front and from behind) both wrists are
   detected with a score near 0.8 and the glove hand is simply faster in the picture: no jump, another cause. Penn: 6 put right, 3 made wrong; 10 of the 17 left are seen from behind.
   Any third try needs people not used here: these three sets have now been looked at twice.

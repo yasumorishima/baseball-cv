@@ -353,7 +353,7 @@ The scripts and images stay in the repository because published articles link to
 <p align="center"><img src="data/output/video_pose/video_pose_real_accuracy.png" alt="実際の投球動画20本で、リリース推定の誤差。改良後は全部±42ms以内" width="620"></p>
 
 - 実験室の 240 fps 動画 20 本（投手 10 人）: リリースの推定は全部 **42 ms（10 フレーム）以内**、だいたい 13〜25 ms 早め。
-- テレビ中継のような動画 167 本（30 fps 相当）: 横からなら半分以上が ±1 フレーム以内、後ろからは 3〜4 割。
+- テレビ中継のような動画 167 本（30 fps 相当）: 横からなら半分以上が ±1 フレーム以内、後ろからは 2〜4 割。
 - 「正解」の多くは Claude（AI）が画像を見て付けたもので、人の目での確認ではありません。詳しい表と注意点は下の
   「How far to trust it」（英語）にあります。
 
@@ -755,17 +755,22 @@ clips not used before, same 10 pitchers, truth = two Claude labellers per clip, 
 The last row matters: on these indoor mats the foot slides on for a median of 25 ms after the sole is down, for four in ten at least 40 ms. The ankle rule finds the end of that slide, the new one its start, so neither is simply better.
 Seen afterwards: at 60 fps the tool took the wrong throwing arm, and so the wrong foot, in 5 of the 62 clips (120 fps: 2; 240 and 30 fps: none). With the right arm given the new rule has 85.5 % there.
 
-**The wrong throwing arm (2026-12-26, two tries, both failed, not used).** Cause: the glove hand, hidden behind the body, is put on the throwing hand for a few frames and back, and those jumps are faster than the throw. Marks committed
+**The wrong throwing arm (2026-12-26, two tries, both failed their tests; the second is in use all the same).** Cause: the glove hand, hidden behind the body, is put on the throwing hand for a few frames and back, and those jumps are faster than the throw. Marks committed
 first, each run once (`arm_eval.py`; [first](data/output/video_pose/arm_eval_4hz.json), [second](data/output/video_pose/arm_eval.json)). Wrong arms:
 
-| | now | wrists smoothed at 4 Hz | wrist on the other hand not believed | |
+| | before | wrists smoothed at 4 Hz (not used) | wrist on the other hand not believed (in use) | |
 |---|---|---|---|---|
 | TU Delft, 60 fps (used for choosing, not a test) | 12 of 220 | 0 | 0 | |
 | 9 other people, 50 fps (ASPset-510) | 7 of 72 | 1 | **3** (mark: 2) | second try fails |
 | broadcast-like clips, 30 fps (Penn Action) | 20 of 141 | 13 | 17 | |
-| motion capture, 6 settings of 1744 runs | 20–37 | **85–117** | 0–8 more than now, with random scores | first try fails |
+| motion capture, 6 settings of 1744 runs | 20–37 | **85–117** | 0–8 more than before, with random scores | first try fails |
 
-So check `active_arm` in `summary.json`: if it is wrong, the front foot, the landing, the release and the elbow of that clip are wrong too.
+The owner decided to use the second one although it **failed its test by one view**, because it makes fewer mistakes on all three kinds of real footage. It does not only help: of the 72 views 5 were put right and 1 made wrong, of the 141
+clips 6 and 3; the release of the broadcast-like clips stays as it was (within one frame 47.3 → 46.7 %: better from the side, worse from the front and from behind). Of the 6 stored throws of our own, one changed to the wrong arm: a stride
+without an arm throw. No arm changed in the blurred 8-camera clips, the TU Delft clips at 240 fps, or the clips behind the pictures above. With `--body3d` the arm still comes from the 3D model.
+
+So check `active_arm` in `summary.json`: if it is wrong, the front foot, the landing, the release and the elbow of that clip are wrong too. Where the new choice differs from the old one the summary says `arm_doubtful` and warns.
+Other tables on this page made before with 2D wrists on ASPset-510, Penn Action or TU Delft below 240 fps keep the old choice.
 
 **How good are the labels?** They come from a Claude subagent that saw no estimate; no person checked them. In the API check below Claude was always early on the foot plant (median 7 frames at 120 fps, not usable), because it picked the first touch.
 Here touch and whole-sole contact were labelled separately (touch 25–125 ms earlier, median 58) and the later one is the truth.
@@ -921,14 +926,14 @@ labels failed, so only release is used). 30 fps is assumed (Penn states none); e
 
 | Penn view (clips) | detector, no `--view`: median [share within ±1 / ±2] | detector + `--view` (back→`behind`, front→`home`) | Penn's human keypoints, no `--view` | middle frame (do-nothing) |
 |---|---|---|---|---|
-| all (167) | 0 [47 % / 73 %] | −1 [61 % / 68 %] | −1 [37 % / 60 %] | −17 [2 % / 2 %] |
-| back (61) | −1 [26 % / 56 %] | −3 [39 % / 41 %] | −3 [13 % / 31 %] | −20 |
-| front (45) | +1 [44 % / 82 %] | −1 [76 % / 87 %] | +2 [38 % / 80 %] | −17 |
+| all (167) | 0 [47 % / 73 %] | −1 [60 % / 68 %] | −1 [37 % / 60 %] | −17 [2 % / 2 %] |
+| back (61) | −2 [25 % / 56 %] | −4 [36 % / 39 %] | −3 [13 % / 31 %] | −20 |
+| front (45) | +1 [40 % / 78 %] | −1 [73 % / 82 %] | +2 [38 % / 80 %] | −17 |
 | left (21) | −1 [71 % / 90 %] | (no offset) | 0 [52 % / 67 %] | −15 |
-| right (40) | −1 [70 % / 78 %] | (no offset) | 0 [65 % / 78 %] | −17 |
+| right (40) | −1 [75 % / 83 %] | (no offset) | 0 [65 % / 78 %] | −17 |
 
-From the sides 55–71 % of estimates are within one frame of a Claude label (70 / 71 % against the first labels,
-55 / 67 % against the blind second look; the two label sets differ by a frame or more in 67 of 167 clips, so these
+(Detector columns re-run 2026-12-26 with the new choice of the throwing arm.) From the sides 60–75 % of estimates are within one frame of a Claude label (75 / 71 % against the first labels,
+60 / 67 % against the blind second look; the two label sets differ by a frame or more in 67 of 167 clips, so these
 shares are as uncertain as the labels); from the front the `home` offset helps;
 from behind (centre-field camera) it is worst, and the `behind` offset moves the median the wrong way there. Penn's
 human keypoints did not do better than the detector (not investigated why). Limits: the "truth" is

@@ -51,9 +51,9 @@ def test_throwing_arm_survives_a_glove_hand_put_on_the_throwing_hand(monkeypatch
     K[62:66, 9] = K[62:66, 10]
     S = np.ones((120, 17))
     S[54:66, 9] = 0.4
-    monkeypatch.setattr(vp, "HANDS_APART", True)
     i = vp.analyse(K, S, 60, "pitch", "home")[2]
-    assert i["active_arm"] == "right" and i["lead_leg"] == "left"
+    assert i["active_arm"] == "right" and i["lead_leg"] == "left" and i["arm_doubtful"]
+    assert "arm_doubtful" not in vp.analyse(body(120) + K * 0, S, 60, "pitch", "home")[2]
     monkeypatch.setattr(vp, "HANDS_APART", False)
     assert vp.analyse(K, S, 60, "pitch", "home")[2]["active_arm"] == "left"  # apart_hands is what saves it
 

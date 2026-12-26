@@ -318,7 +318,7 @@ def fast_wrist(K, fps):
     return max(sp, key=sp.get), sp
 
 
-HANDS_APART = False    # off: failed its registered test by one view (arm_eval.py)
+HANDS_APART = True     # in use by the owner's decision although it failed its registered test by one view (arm_eval.py)
 HANDS_TOGETHER = 0.3   # leg lengths; wrists nearer than this may be one hand seen twice (arm_eval.py)
 
 
@@ -701,12 +701,14 @@ def analyse(K, S, fps, mode, view=None, wrists=None):
             for d in range(2):
                 Kw[:, j, d] = lowpass(wrists[:, j, d], fps)
     active, speed = fast_wrist(Kw, fps)
+    doubtful = False
     if mode == "pitch" and HANDS_APART and not from_model:
         Ka = apart_hands(np.where((S >= SCORE_MIN)[..., None], K, np.nan), S)
         for j in (9, 10):
             for d in range(2):
                 Ka[:, j, d] = lowpass(Ka[:, j, d], fps)
-        active = fast_wrist(Ka, fps)[0]
+        plain, active = active, fast_wrist(Ka, fps)[0]
+        doubtful = plain != active
     rc = wrist_peak(Kw, fps, active, mode)
     lead, path = lead_leg(Kf, rc, fps)
     if mode == "pitch":
@@ -728,7 +730,8 @@ def analyse(K, S, fps, mode, view=None, wrists=None):
         ev["release_or_contact"] = None if c is None else min(c, len(Kf) - 1)
     return Kf, A, {"lead_leg": lead, "ankle_path_px": path, "active_arm": active, "wrist_speed_p95_px_s": speed,
                    "events": ev, "view": view, **({"plant_rule": "95 % of the way" if shaky else "ankle at rest"} if mode == "pitch" else {}),
-                   **({"peak_from": "wrists of the 3D model"} if from_model else {})}
+                   **({"peak_from": "wrists of the 3D model"} if from_model else {}),
+                   **({"arm_doubtful": True} if doubtful else {})}
 
 
 def add_ball(video, first, Kf, fps, info):
@@ -897,6 +900,8 @@ def main():
                "frames_with_several_people": int((nbox > 1).sum()),
                "median_joint_score": round(float(np.nanmedian(S[:, BODY])), 3), **info, "at_events": at,
                "warnings": warnings_for(fps, S, a.mode, a.view) + (
+                   [f"throwing arm: {info['active_arm']} was chosen because the other hand seemed to be the same hand seen twice; check it, a wrong arm makes the landing and the release wrong too"]
+                   if info.get("arm_doubtful") else []) + (
                    ["the lead foot was still moving at the wrist-speed peak: foot plant and release / contact are "
                     "unreliable (no throw or swing in this clip, or the throwing arm was picked wrong)."]
                    if a.mode == "pitch" and info["events"].get("plant_at_wrist_peak") else []) + (
