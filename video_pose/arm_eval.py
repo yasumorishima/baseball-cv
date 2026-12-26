@@ -18,6 +18,8 @@ RULES (committed before the new rule was run on any test set)
     B. wrong in no more clips than before; releases within one frame: at most one clip fewer than before
     C. in each of the 6 settings: not more wrong arms than before, and at least 99 % right
   Run once. If it fails, the rule is not used and the marks are not moved.
+RESULT (run once, rules 06b8284): FAILED mark C. Wrong arms before -> 4 Hz: A 7 -> 1 of 72 (50 fps), 1 -> 1 (25 fps); B 20 -> 13 of 141; C 20-37 -> 85-117 of 1744 in each setting (1-2 -> 5-7 %).
+  So it is switched off (ARM_HZ = None). Smoothing also flattens the short, fast throw against the slower glove arm. The development half of C was not looked at beforehand; it would have shown this.
   Limit fixed beforehand: the fault itself was seen at 60 fps in one place (TU Delft, pitchers pp05 and pp06), and those clips are development data. The tests show whether the choice holds on other
   people and does no harm; they are no unseen proof that this very fault is gone.
 
@@ -36,7 +38,7 @@ import penn_release_eval as pn
 import validate_video_pose_pitching as v
 import video_pose as vp
 
-RULES = {"before": None, "4Hz": vp.ARM_HZ}
+RULES = {"before": None, "4Hz": 4.0}
 UNCLEAR = ("14ce-0083r", "7b5d-0092r")
 
 

@@ -311,7 +311,7 @@ def lead_leg(K, until=None, fps=None):
     return max(path, key=path.get), path
 
 
-ARM_HZ = 4.0           # pitchers: the throwing arm is chosen on wrists smoothed this much (arm_eval.py)
+ARM_HZ = None          # off: 4 Hz failed its registered test, more wrong arms on motion capture (arm_eval.py)
 
 
 def fast_wrist(K, fps, hz=None):
