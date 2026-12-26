@@ -359,6 +359,30 @@ def hidden_hand(K, S):
     return K
 
 
+MODEL_WRISTS = False   # off: --body3d's wrists for the throwing arm and its fastest moment; better on most clips, but failed one of the four marks of its registered test (model_wrist_eval.py)
+JUMP_S, JUMP_LEGS = 0.06, 0.5  # chosen on the development clips of model_wrist_eval.py
+
+
+def drop_jumps(K, fps):
+    """K with wrist positions further than JUMP_LEGS leg lengths from the median position within JUMP_S replaced by the straight line between their
+    neighbours: the 3D model, too, swaps the arms for a frame or two when a hand is hidden, and that jump would count as the fastest moment."""
+    K = K.copy()
+    legs = np.linalg.norm(K[:, 11:13] - K[:, 13:15], axis=2) + np.linalg.norm(K[:, 13:15] - K[:, 15:17], axis=2)
+    seen = np.isfinite(K[:, 9:11]).all(2)
+    if not np.isfinite(legs).any():
+        return K
+    leg, w, t = np.nanpercentile(legs, 90), max(1, int(round(JUMP_S * fps))), np.arange(len(K))
+    for j in (9, 10):
+        ok = seen[:, j - 9].copy()
+        for i in np.flatnonzero(ok):
+            near = K[max(0, i - w):i + w + 1, j]
+            ok[i] = np.linalg.norm(K[i, j] - np.nanmedian(near, axis=0)) <= JUMP_LEGS * leg
+        bad = seen[:, j - 9] & ~ok
+        if ok.sum() > 2:
+            K[bad, j] = np.stack([np.interp(t[bad], t[ok], K[ok, j, d]) for d in range(2)], axis=1)
+    return K
+
+
 PLANT_FRACTION = 0.05  # chosen on the development half of the OBP hitting swings (validate_video_pose_hitting.py)
 
 PLANT_SPEED = 0.7      # pitchers: leg lengths per second; the planted ankle stays slower. Chosen on 50 motion-capture pitchers (plant_eval.py)
@@ -586,20 +610,25 @@ def detect(video, pick, start_s, end_s, bat=False, pose_mode="balanced", track="
     return K, S, nbox, fps, W, H, first, B
 
 
-def add_body3d(video, first, boxes, fps, A, info, mode, tilt=None):
-    """Second pass over the clip with the 3D model. Adds its angles to A; returns the raw and smoothed joints, the vertical and the raw pose."""
+def run_body3d(video, first, boxes):
+    """Second pass over the clip with the 3D model: raw joints and raw pose."""
     import cv2
     cap = cv2.VideoCapture(str(video))
     pose = np.full((len(boxes), 207), np.nan, np.float32)
     raw = body3d.estimate(read_frames(cap, first, first + len(boxes) - 1), boxes, pose=pose)
     cap.release()
+    return raw, pose
+
+
+def add_body3d(raw, fps, A, info, mode, tilt=None):
+    """Adds the angles of the 3D joints to A; returns the smoothed joints and the vertical."""
     J = raw.copy()
     for j in range(raw.shape[1]):
         for d in range(3):
             J[:, j, d] = lowpass(raw[:, j, d], fps)
     up = body3d.up_vector(tilt or 0.0)
     A.update(body3d.angles3d(J, up, *((info["active_arm"], info["events"]["release_or_contact"]) if mode == "pitch" else ())))
-    return raw, J, up, pose
+    return J, up
 
 
 def body3d_warnings(mode, tilt):
@@ -629,7 +658,9 @@ def pitch_release(wrist_peak_i, fps, view):
     return max(0, wrist_peak_i - int(round(RELEASE_OFFSET_MS[30 if fps < 45 else 60][view] / 1000 * fps)))
 
 
-def analyse(K, S, fps, mode, view=None):
+def analyse(K, S, fps, mode, view=None, wrists=None):
+    """wrists: (T, 17, 2) image positions whose wrists are used to find a pitcher's throwing arm and its fastest moment instead of those in K
+    (the 3D body model's, body3d.project: model_wrist_eval.py). Everything else, also the drawn skeleton, stays with K."""
     Kf = K.copy()
     Kf[S < SCORE_MIN] = np.nan
     for j in range(17):
@@ -641,6 +672,11 @@ def analyse(K, S, fps, mode, view=None):
         for j in (9, 10):
             for d in range(2):
                 Kw[:, j, d] = lowpass(Kw[:, j, d], fps)
+    if mode == "pitch" and wrists is not None and np.isfinite(wrists[:, 9:11]).all(2).any(0).all():
+        Kw, wrists = Kf.copy(), drop_jumps(wrists, fps)
+        for j in (9, 10):
+            for d in range(2):
+                Kw[:, j, d] = lowpass(wrists[:, j, d], fps)
     active, speed = fast_wrist(Kw, fps)
     rc = wrist_peak(Kw, fps, active, mode)
     lead, path = lead_leg(Kf, rc, fps)
@@ -771,11 +807,11 @@ def main():
     fps = a.fps or file_fps
     if len(K) == 0:
         raise SystemExit("no frame read")
-    Kf, A, info = analyse(K, S, fps, a.mode, a.view)
+    raw3, pose3 = run_body3d(a.input, first, [None if j is None else c[0][j] for c, j in zip(cands, sel)]) if a.body3d else (None, None)
+    Kf, A, info = analyse(K, S, fps, a.mode, a.view, body3d.project(raw3, W, H) if a.body3d and MODEL_WRISTS else None)
     flown = add_ball(a.input, first, Kf, fps, info) if a.ball else None
     if a.body3d:
-        raw3, J3, up, pose3 = add_body3d(a.input, first, [None if j is None else c[0][j] for c, j in zip(cands, sel)], fps, A,
-                                         info, a.mode, a.tilt)
+        J3, up = add_body3d(raw3, fps, A, info, a.mode, a.tilt)
         info["body3d"] = {"model": "InstantHMR medium fit2", "camera_tilt_deg": a.tilt}
     bat = np.array([pick_bat(B[i], (Kf[i, 9] + Kf[i, 10]) / 2) for i in range(len(K))]) if B else None
     bat_est = np.zeros(len(K), bool)

@@ -758,6 +758,21 @@ four marks: more than 100 ms off in 10 views (12.8 %, mark 10 %), 26 without it;
 ([numbers](data/output/video_pose/hidden_wrist_effects.json)), because a fast blurred hand has a low score too: on the 167 Penn Action clips the release is within one frame in 39 % instead of 47 %
 (with `--view` 52 instead of 60 %). So the code stays switched off (`HIDDEN_HAND`), and the wrong wrist from the glove side is not fixed.
 
+**Another pose model, also not in use** (`model_wrist_eval.py`, rules committed first, d02d7c2, run once; [numbers](data/output/video_pose/model_wrist_eval.json)): five models were compared on the 51 development views.
+RTMW-x was best there but worse than the present one on blurred clips, so the 3D body model of `--body3d` (InstantHMR) was taken: its wrists, without jumps of a few frames, only to find the throwing arm and its fastest moment.
+The test used the same 26 throws and the same four marks as above; 6 throws whose 3D joints do not say clearly which moment is the fastest were set aside by a rule fixed before the run. It **failed** one mark, by one view:
+
+| 60 views of clear throws | 2D detector (in use) | 3D model | mark | |
+|---|---|---|---|---|
+| more than 100 ms off | 17 | 4 (6.7 %) | at most 10 %, at most half | pass |
+| within 50 ms | 33 | 42 (70 %) | 60 % | pass |
+| glove side (16 views), within 50 ms | 7 | 9 (56 %) | 60 % | **fail** |
+| arm side (38 views), within 50 ms / more than 100 ms off | 25 / 8 | 30 / 2 | not worse | pass |
+
+On all 78 views two marks fail (more than 100 ms off 26 → 10 = 12.8 %; glove side 11 of 20 within 50 ms). Unlike the repair above it does no clear harm on blurred clips
+([numbers](data/output/video_pose/model_wrist_effects.json); clips also used to choose it): Penn Action release within one frame 47 → 58 % (with `--view` 60 → 81 %); OBP throw with a full 1/30 s shutter more than 100 ms off in 13 → 9 of 32 runs,
+1/60 s 7 → 6 of 48, sharp 2 → 3 of 48. It is switched off (`MODEL_WRISTS`), as the rules said for a failed test.
+
 **Depends a little on the cut**: the ankle speed is divided by the 90th percentile of the leg length, which changes with the frames included. Trimming the clips in 7 ways moved the landing by more than 3 frames
 in 2 of 32; the demo clip, near the threshold (not one of the 24), gave 1054 in a window cut like the test's and 1034 in the longer one of the GIF (label 1063).
 

@@ -107,6 +107,12 @@ def estimate(images, boxes, workers=None, model=None, pose=None):
     return out
 
 
+def project(J, W, H):
+    """Image positions (pixels) of 3D joints (camera axes) in a W x H picture, with the camera the model assumes."""
+    f = FOCAL_DIAG * math.hypot(W, H)
+    return J[..., :2] / J[..., 2:] * f + np.array([W / 2, H / 2])
+
+
 # ---------------- angles ----------------
 def up_vector(tilt_deg=0.0):
     """True vertical in camera axes for a camera pointing `tilt_deg` below the horizon (negative = above), no roll."""
