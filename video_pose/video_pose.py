@@ -359,6 +359,7 @@ def hidden_hand(K, S):
     return K
 
 
+MODEL_WRISTS = False   # off: --body3d's wrists for the throwing arm and its fastest moment; better on most clips, but failed one of the four marks of its registered test (model_wrist_eval.py)
 JUMP_S, JUMP_LEGS = 0.06, 0.5  # chosen on the development clips of model_wrist_eval.py
 
 
@@ -807,7 +808,7 @@ def main():
     if len(K) == 0:
         raise SystemExit("no frame read")
     raw3, pose3 = run_body3d(a.input, first, [None if j is None else c[0][j] for c, j in zip(cands, sel)]) if a.body3d else (None, None)
-    Kf, A, info = analyse(K, S, fps, a.mode, a.view, None if raw3 is None else body3d.project(raw3, W, H))
+    Kf, A, info = analyse(K, S, fps, a.mode, a.view, body3d.project(raw3, W, H) if a.body3d and MODEL_WRISTS else None)
     flown = add_ball(a.input, first, Kf, fps, info) if a.ball else None
     if a.body3d:
         J3, up = add_body3d(raw3, fps, A, info, a.mode, a.tilt)

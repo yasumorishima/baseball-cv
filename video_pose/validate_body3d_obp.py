@@ -68,7 +68,7 @@ def one_clip(path, fps, pick, view, tilt, t, VF, T):
     import cv2
     cap = cv2.VideoCapture(str(path))
     raw, _ = vp.run_body3d(path, 0, [None if j is None else c[0][j] for c, j in zip(cands, sel)])
-    _, A, info = vp.analyse(K, S, fps, "pitch", view, body3d.project(raw, cap.get(3), cap.get(4)))
+    _, A, info = vp.analyse(K, S, fps, "pitch", view, body3d.project(raw, cap.get(3), cap.get(4)) if vp.MODEL_WRISTS else None)
     ev, arm = info["events"], info["active_arm"]
     J, _ = vp.add_body3d(raw, fps, A, info, "pitch", tilt)
     A["trunk_forward_no_tilt"] = body3d.angles3d(J, body3d.up_vector(0), arm, ev["release_or_contact"])["trunk_forward_tilt_3d"]

@@ -22,6 +22,10 @@ RULES (committed before any of the new models saw a test clip)
   PASS if all four hold on the 60 clear views. The same four marks on all 78 views are reported next to it, whatever they say.
   Run once. If it fails, the option stays off and the marks are not moved.
 
+RESULT (run once, rules d02d7c2): FAILED on mark 3. 60 clear views, old -> new: more than 100 ms off 17 -> 4 (6.7 %), within 50 ms 33 -> 42 (70 %); arm side (38) 25 -> 30 and 8 -> 2; glove side (16)
+  within 50 ms 7 -> 9 = 56 % (mark 60 %, one view short), more than 100 ms off 6 -> 2. All 78 views: 26 -> 10 and 39 -> 51; marks 1 (12.8 %) and 3 (11 of 20) fail there. More than 50 ms better in 15 of the 60 views, worse in 1.
+NOT IN USE (video_pose.MODEL_WRISTS = False): the rules said so before the test. The test views are used up.
+
 usage: python video_pose/model_wrist_eval.py run --set dev|test --data <ASPset-510 folder> --work W      # about 1 min per clip and core
        python video_pose/model_wrist_eval.py score --set dev|test --data <ASPset-510 folder> --work W [--out JSON]
        python video_pose/model_wrist_eval.py effects --work W2 [--out JSON]     # Penn Action and the blurred OBP throw, with the stored 3D joints
