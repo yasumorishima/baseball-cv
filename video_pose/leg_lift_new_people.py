@@ -9,13 +9,14 @@ RULES (committed before any video of the test set was opened or run)
   Clips: ASPset-510 (CC0, 50 fps), chosen from the 3D joints alone, by hand from a list: people other than the five of leg_lift_eval.py, throwing hand 7 m/s or more and not
     more than 0.1 m below the neck when fastest, a step of 0.5 m or more, the other hand slower than 6 m/s, front knee 0.2 m or more higher than at the landing.
     8 throws of 6 people x 3 cameras = 24 views; all count. The videos of five of these throws were used for the wrist before, never for the leg.
+  Changed before any clip was run: the data set gives only the left camera's video for 8a59, so 22 views (its 90 % is the 20th). Nothing else changed.
   Truth, error and the way the tool is run: as in leg_lift_eval.py (the single highest row of the front knee in the 3D joints). A wrong front leg or no row counts as infinitely far off.
   Old = the first rule on the same keypoints.
   PASS if all three hold:
-    1. 90 % of the views (nearest rank, 22nd of 24) within 0.2 s
+    1. 90 % of the views (nearest rank) within 0.2 s
     2. more views within 50 ms than with the old rule
     3. not more views beyond 0.2 s than with the old rule
-  Passed: the page shows the 90th percentile of |error| rounded up to 0.05 s, taken over these 24 views and never less than 0.05 s. Failed: no number, as now, and the marks are not moved.
+  Passed: the page shows the 90th percentile of |error| rounded up to 0.05 s, taken over these views and never less than 0.05 s. Failed: no number, as now, and the marks are not moved.
   Run once.
 
 usage: python video_pose/leg_lift_new_people.py run|score --data <ASPset-510 folder> --work W [--jobs 4]
@@ -31,6 +32,7 @@ import hidden_wrist_eval as hw
 import leg_lift_eval as first
 
 THROWS = "4448-0040l 7b5d-0062r 14ce-0058r b3c1-0046r b3c1-0066r bae6-0053r bae6-0073r 8a59-0053l".split()
+VIEWS = [(n, c) for n in THROWS for c in hw.CAMS if n[:4] != "8a59" or c == "left"]
 OUT = Path("data/output/video_pose/leg_lift_new_people.json")
 
 
@@ -53,11 +55,11 @@ def old_rule(folder, s, lead):
 
 def score(a):
     rows = []
-    for name in THROWS:
+    for name in dict.fromkeys(n for n, _ in VIEWS):
         J, arm, k, _ = hw.joints(a.data, name)
         lead, s0 = "left" if arm == "right" else "right", max(0, k - 100)
         true = int(np.argmin(J[f"{lead}_knee"][s0:k, 1]))  # y points down
-        for cam in hw.CAMS:
+        for cam in [c for n, c in VIEWS if n == name]:
             f = Path(a.work) / "out" / f"{name}-{cam}"
             i, s = first.lift(f, lead)
             row = {"clip": f"{name[:-1]}-{cam}", "view": s["view"], "true_row": true, "plant": s["events"]["foot_plant"], "leg_right": s["lead_leg"] == lead}
@@ -88,4 +90,4 @@ if __name__ == "__main__":
         score(a)
     else:
         with ThreadPoolExecutor(a.jobs) as ex:
-            list(ex.map(lambda j: first.aspset(a, *j), [(n, c) for n in THROWS for c in hw.CAMS]))
+            list(ex.map(lambda j: first.aspset(a, *j), VIEWS))
