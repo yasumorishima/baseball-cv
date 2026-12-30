@@ -878,7 +878,7 @@ def main():
         if bat is not None:
             r += [round(float(v), 1) for v in bat[i].ravel()] + [int(bat_est[i])]
         rows.append(",".join("" if (isinstance(v, float) and np.isnan(v)) else str(v) for v in r))
-    (out / "pose.csv").write_text(",".join(cols) + "\n" + "\n".join(rows) + "\n")
+    (out / "pose.csv").write_text(",".join(cols) + "\n" + "\n".join(rows) + "\n", encoding="utf-8")
     # skeleton-only video
     vw = cv2.VideoWriter(str(out / "skeleton.mp4"), cv2.VideoWriter_fourcc(*"mp4v"), min(file_fps, 60.0), (W, H))
     ev = info["events"]
@@ -913,7 +913,7 @@ def main():
                    ["--ball: release from the ball; from in front or behind it was 10-48 ms off on the 8-camera throw."]
                    if flown is not None and a.view in ("home", "behind", "home45-arm", "home45-glove", "behind45-arm", "behind45-glove") else []),
                "note": "2D image angles from one camera; rough guide only. No video pixels are saved."}
-    (out / "summary.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False) + "\n")
+    (out / "summary.json").write_text(json.dumps(summary, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=1, ensure_ascii=False))
     print("written:", out)
 
