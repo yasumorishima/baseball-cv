@@ -20,6 +20,7 @@ RULES (committed before any video of the test set was opened or run)
   Run once.
 
 RESULT (run once, rules c7ce32a): PASSED. 90 % within 0.12 s (19 of 22 within 50 ms, none beyond 0.2 s).
+  The rule was replaced again on 2026-12-30 (leg_lift_slow.py): `score` run today would use the newer one; this result is at commit d55d775.
   Not shown by it: that the repair is better. The old rule had 90 % within 0.06 s and 18 of 22 on these clips; all three misses of the new rule are one throw (7b5d-0062: leg held up, sinking slowly).
 
 usage: python video_pose/leg_lift_new_people.py run|score --data <ASPset-510 folder> --work W [--jobs 4]

@@ -13,7 +13,7 @@ WRIST_ERR = 0.04                # s, release from the wrist and not from the bal
 WRIST_ERR_SLOW = 0.10           # s, the same below 100 fps from the arm side (90 % of 38 views at 50 fps, model_wrist_eval.json)
 WRIST_ERR_HIDDEN = 0.20         # s, the same from the glove side
 BALL_ERR = 0.02                 # s, release from the ball (TU Delft at most 0.0125, the OBP throw 0.019 from the side; 0.048 from camera 20, diagonally behind)
-LIFT_ERR = 0.15                 # front leg highest: 90 % of 22 views of six new people within 0.12 s, rounded up to 0.05 (leg_lift_new_people.json)
+LIFT_ERR = 0.15                 # front leg highest: from leg_lift_new_people.json (90 % within 0.12 s, rounded up to 0.05); kept with the rule of leg_lift_slow.json, which missed by 0.06 s at most
 
 
 def event_err(key, view, fps, ball, pitch=True):
@@ -135,6 +135,6 @@ def checks(pitch, ball, wrists_3d):
     return rows
 
 
-LIFT_ROW = {"key": "lift", "name": "前の脚がいちばん高い瞬間", "kind": "pass", "label": "合格（作り直し後）", "use": "0.15秒ほどずれることがあります。脚を高く上げない投げ方と、真後ろからの動画では確かめていません。",
-            "how": "別の6人が脚を上げて投げる動きの22本で、3Dの計測でひざがいちばん高い瞬間と比べました。基準は「9割が0.2秒以内」など3つで、先に決めました。",
-            "result": "9割が0.12秒以内、22本中19本が0.05秒以内でした。最初の方法は別の5人の15本で9割の幅が0.26秒あり、原因を直して作り直しました。新しい22本だけを見ると、最初の方法も9割が0.06秒以内で、そちらの方が小さいずれでした。"}
+LIFT_ROW = {"key": "lift", "name": "前の脚がいちばん高い瞬間", "kind": "fail", "label": "不合格・使用中", "use": "0.15秒ほどずれることがあります。脚を高く上げない投げ方と、真後ろからの動画では確かめていません。",
+            "how": "2回直しました。1回目の直しは、別の6人の22本で合格しました。いまの方法は2回目の直しで、新しい14本と、実際の投手50人の計測で、4つの基準で試しました。",
+            "result": "基準の1つ「動画の9割が0.2秒以内」に届きませんでした。14本中2本で時刻が出なかったためで、この2本は投球ではなく、ボールを蹴る動きでした（AIの選び間違い）。残り12本のずれは平均0.028秒、最大0.06秒で、前の方法の0.068秒と0.12秒より小さかったので使っています。脚をゆっくり下げる実際の投球では、確かめられていません。"}

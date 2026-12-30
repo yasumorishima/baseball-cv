@@ -4,7 +4,7 @@ Why: the rule in use (middle of the time the knee is near its top) was 0.12 s la
 Candidate, two changes:
   signal: the mean of three heights of the front knee, each in leg lengths and with its own mean taken off: in the 3D body standing on the ground (in use), in the 3D body as the model gives it, and in the
     picture (2D). Putting the body on the ground adds the noise of the standing ankle; near the top the difference to the truth falls from 0.029 to 0.016 leg lengths.
-  moment: the centre of the rows within NEAR leg lengths of the top, weighted by (height above that limit) ** POWER.
+  moment: the centre of the rows within 0.15 leg lengths of the top, weighted by (height above that limit) ** 4.
 Chosen among 9 signals and about 30 rules on the 37 views of 11 people used so far, the OBP 8-camera throw and the development half of the OBP pitchers (50 people). In use -> candidate there:
   37 views 90 % 0.05 -> 0.05 s, mean 0.031 -> 0.026, the slowly sinking throw 0.13 -> 0.05; clips that start late, mean 0.041 -> 0.019; 8 cameras, largest 0.02 -> 0.07 (worse).
 No real pitcher of that half lets the leg sink slowly (knee within 0.1 leg lengths of its top for 0.11-0.31 s, the same before and after the top).
@@ -24,7 +24,8 @@ RULES (committed before the test half of the pitchers was loaded and before any 
   Otherwise the rule in use stays and the marks are not moved. The number on the page (0.15 s) stays unless the 90 % value of B is above it; then that value rounded up to 0.05 s.
   Run once.
 
-RESULT (run once, rules d8bd2bf): FAILED on mark 3. NOT in use, never call it passed. In use -> candidate:
+RESULT (run once, rules d8bd2bf): FAILED on mark 3, never call it passed. Put into use all the same by the owner's decision after seeing this result (2026-12-30; replay3d.knee_height, high_centre).
+  In use -> candidate:
   A, 192 pitches of 50 pitchers: 90 % within 46 -> 22 ms; sinking in 0.15 s, mean 74 -> 38 ms, 90 % 127 -> 73; in 0.30 s, 147 -> 89 and 281 -> 148. Marks 1 and 2 hold.
   B, 14 views: 2 without a row (both rules alike), so 90 % is not within 0.2 s; in the 12 others mean 68 -> 28 ms, largest 120 -> 60. Mark 4 holds.
 AFTER THE RUN (changes nothing above): 14ce-0020 is no throw at all but a person juggling and kicking a football, and 1e28-0048 a swing of a racket; both came into the test because the clips were chosen from the 3D
@@ -50,31 +51,19 @@ import world3d
 
 THROWS = "14ce-0020l 14ce-0080r 7b5d-0070r b8e1-0040r 1e28-0048r 8a59-0038l".split()
 VIEWS = [(n, c) for n in THROWS for c in hw.CAMS if n[:4] not in ("8a59", "1e28") or c == "right"]
-NEAR, POWER = 0.15, 4
 DRAWS, SINK, SLOW = 4, 0.08, (0.0, 0.15, 0.30)
 OUT = Path("data/output/video_pose/leg_lift_slow.json")
 
 
 def in_use(y):
-    """The rule of replay3d.leg_lift on heights in leg lengths."""
+    """The rule of replay3d.leg_lift until 2026-12-30, on heights in leg lengths."""
     a = b = top = int(np.nanargmax(y))
-    near = y >= y[top] - rp.LIFT_NEAR
+    near = y >= y[top] - 0.1
     while a > 0 and near[a - 1]:
         a -= 1
     while b < len(y) - 1 and near[b + 1]:
         b += 1
     return (a + b) // 2
-
-
-def weighted(y):
-    a = b = top = int(np.nanargmax(y))
-    low = y[top] - NEAR
-    while a > 0 and y[a - 1] >= low:
-        a -= 1
-    while b < len(y) - 1 and y[b + 1] >= low:
-        b += 1
-    w = (y[a:b + 1] - low) ** POWER
-    return int(round(float((np.arange(a, b + 1) * w).sum() / w.sum())))
 
 
 def estimate(folder, lead):
@@ -88,18 +77,7 @@ def estimate(folder, lead):
     if W is None:
         return None, s
     K = rp.smooth(np.where(k["scores"][..., None] >= vp.SCORE_MIN, k["keypoints"], np.nan), s["fps"])
-    return (W[:plant + 1, 13 if lead == "left" else 14, 1] / world3d.leg_length(W), knee_height(W, J, up, K, lead, plant)), s
-
-
-def knee_height(W, J, up, K, lead, plant):
-    """Mean of the three heights, leg lengths; without the picture's where the knee is not seen in it."""
-    j, leg = 13 if lead == "left" else 14, world3d.leg_length(W)
-    size = lambda a: np.nanmedian(np.linalg.norm(K[:, a] - K[:, a + 2], axis=1) + np.linalg.norm(K[:, a + 2] - K[:, a + 4], axis=1)) if np.isfinite(K[:, [a, a + 2, a + 4]]).all((1, 2)).any() else 0
-    three = [W[:plant + 1, j, 1] / leg, (J @ up)[:plant + 1, j] / leg]
-    y, seen = -K[:plant + 1, j, 1], np.isfinite(K[:plant + 1, j, 1])
-    if seen.sum() > 1 and (leg2 := max(size(11), size(12))) > 0:  # the longer leg in the picture: the other one may point at the camera
-        three.append(np.interp(np.arange(plant + 1), np.flatnonzero(seen), y[seen]) / leg2)
-    return np.mean([y - np.nanmean(y) for y in three], 0)
+    return (W[:plant + 1, 13 if lead == "left" else 14, 1] / world3d.leg_length(W), rp.knee_height(W, J, up, K, lead, plant)), s
 
 
 def truth(data, name):
@@ -152,7 +130,7 @@ def mocap(a):
                 m = min(len(x[0]), len(y))
                 if g[-m] > top - 0.1:  # the error series does not reach back to the leg lift
                     continue
-                for key, f, d in (("in_use", in_use, x[0]), ("weighted", weighted, x[1])):
+                for key, f, d in (("in_use", in_use, x[0]), ("weighted", rp.high_centre, x[1])):
                     e[key].append((g[-m:][f(y[-m:] + d[:m][::-1])] - top) * 1000)
         out[f"sinks_in_{slow:.2f}_s"] = {k: {"n": len(v), "median_ms": round(float(np.median(v)), 1), "mean_abs_ms": round(float(np.mean(np.abs(v))), 1),
                                              "p90_abs_ms": round(float(np.percentile(np.abs(v), 90)), 1)} for k, v in e.items()}
@@ -165,7 +143,7 @@ def videos(a):
         T, lead = truth(a.data, name)
         pair, s = estimate(Path(a.work) / "out" / f"{name}-{cam}", lead)
         r = {"clip": f"{name[:-1]}-{cam}", "view": s["view"], "true_row": int(np.argmax(T)), "plant": s["events"]["foot_plant"]}
-        for n, (key, f) in enumerate((("in_use_ms", in_use), ("weighted_ms", weighted))):
+        for n, (key, f) in enumerate((("in_use_ms", in_use), ("weighted_ms", rp.high_centre))):
             i = None if pair is None else f(pair[n])
             r[key] = None if i is None or i >= len(pair[n]) - 1 else (i - r["true_row"]) * 1000 // hw.FPS
         rows.append(r)

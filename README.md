@@ -306,7 +306,7 @@ The scripts and images stay in the repository because published articles link to
 動画 1 本から、好きな向きに回せる 3D の画面を作ります。足が着いた瞬間とリリースで自動で止まり、ひじの角度、着地からの秒数、歩幅を体の横に表示します。
 画面でできること（2026-12-30 追加）：
 
-- **区切りごとに見る**：再生バーを「足を上げる・踏み出す・着地からリリース・振り終わり」で色分けしました。ボタンを押すと、その区間だけをゆっくり再生します。区切りの位置は推定なので、ずれの目安をしま模様で示します。「前の脚がいちばん高い」瞬間の目安は ±0.15 秒です。最初の方法は 5 人・15 本で 9 割の幅が 0.26 秒あったため原因を直し、別の 6 人・22 本で 9 割が 0.12 秒以内でした（合格。ただしこの 22 本では、最初の方法も 0.06 秒以内でした）。真後ろからの動画では目安を出しません。
+- **区切りごとに見る**：再生バーを「足を上げる・踏み出す・着地からリリース・振り終わり」で色分けしました。ボタンを押すと、その区間だけをゆっくり再生します。区切りの位置は推定なので、ずれの目安をしま模様で示します。「前の脚がいちばん高い」瞬間の目安は ±0.15 秒です。いまの方法はテストに**不合格**でしたが（4 つの基準のうち 1 つ：14 本中 2 本で時刻が出ず、「9 割が 0.2 秒以内」に届かず。この 2 本は投球ではない動画の選び間違い）、残り 12 本のずれが平均 0.028 秒と、前の方法の 0.068 秒より小さかったので使っています。真後ろからの動画では目安を出しません。
 - **体の部位を押す**：ひじや足の丸い印を押すと、数値と誤差の目安が出ます。確かめていない数値は出さず、理由を書きます。
 - **この数値の根拠**：それぞれの数値をどう確かめたかを、不合格のテストも含めて一覧で見られます。
 
@@ -480,11 +480,12 @@ The iPhone example uses 183 cm, the height implied by the same pitcher's Theia l
 The bar is cut into phases at the front leg's highest point, the foot plant and the release; pressing a phase plays it alone and slowly, and the hatching shows how far an edge
 may be off. Pressing a body part shows its number with a rough error, or why there is none. 「この数値の根拠」 lists how every number was checked, failed tests included. The texts are in
 `replay_facts.py`; `tests/test_replay3d.py` compares their numbers with the result files.
-The leg-lift edge is within about 0.15 s. The first rule (`leg_lift_eval.py`, [numbers](data/output/video_pose/leg_lift_eval.json)) had 90 % of 15 views of five people within 0.26 s, above the 0.2 s fixed
-beforehand, for two reasons: the row was looked for after the step that puts the feet on the ground for the picture, and a leg held high has no clear top. The repaired rule takes the middle of the time the knee is near
-its top. On six other people (22 views, rules fixed beforehand, run once: passed; `leg_lift_new_people.py`, [numbers](data/output/video_pose/leg_lift_new_people.json)) 90 % are within 0.12 s. On those 22 the first rule was
-at 0.06 s, so they do not show that the repair is better; over all 37 views 90 % are within 0.04 s instead of 0.20 s and the largest miss is 0.12 s instead of 0.26 s, but 15 of them were used to make it. One throw held the leg up unevenly:
-0.12 s late from all three cameras. Throws with less than 0.2 m of knee lift, and real people filmed from straight behind, were not tested.
+The leg-lift edge is within about 0.15 s. The rule in use FAILED its test and is used by the owner's decision (`leg_lift_slow.py`, [numbers](data/output/video_pose/leg_lift_slow.json), rules fixed beforehand, run once): it
+takes the mean of three heights of the front knee and the centre of the time the knee is up, weighted by height. Three of four marks hold: on motion capture of 50 other pitchers with real estimate errors added, 90 % within
+0.022 s (0.046 s with the rule before it), and with a leg made to sink slowly about half the error. The fourth, 90 % of 14 views within 0.2 s, does not: two views gave no moment at all. They show a person kicking a football,
+a clip wrongly chosen from the 3D joints alone. In the other 12 views the mean error is 0.028 s instead of 0.068 s and the largest 0.06 s instead of 0.12 s; on the 8-camera throw, used to choose the rule, the largest rose from 0.02 to 0.07 s.
+The rule before it had passed on 22 views of six people (`leg_lift_new_people.py`, 90 % within 0.12 s), after the first one had failed to reach 0.2 s (`leg_lift_eval.py`, 0.26 s). Not tested: real throws whose leg sinks slowly (one was
+seen, and used to make the rule), less than 0.15 m of knee lift, and people filmed from straight behind.
 
 The body is a wire mesh (`mesh3d.py`: 2,600 evenly spaced points of the body model's surface, average shape, the person's pose and bone lengths). For the picture only,
 the height is adjusted so that the feet stay on the ground (with an unknown tilt the body jumped 11 cm at the plant). Numbers beside the body: elbow (3D, ±26° = the

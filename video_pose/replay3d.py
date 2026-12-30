@@ -28,7 +28,7 @@ THREE_URL = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
 THREE_SHA256 = "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2"
 ELBOW_SPAN = (-0.49, 0.34)      # s around the release: the part of the throw that was checked
 ELBOW_BLIND = 0.05              # s around the release left out: the median was up to 44 deg off there, single values up to 111
-LIFT_NEAR = 0.1                 # leg lengths: how near to its top the front knee counts as "up"
+LIFT_NEAR, LIFT_POWER = 0.15, 4  # leg lengths: how near to its top the front knee counts as "up"; how much the higher rows count
 MESH_FPS = 100                  # surface positions kept per second; the page interpolates
 TEMPLATE = Path(__file__).with_name("replay3d.html")
 
@@ -58,20 +58,34 @@ def smooth(X, fps, whole=False):
     return Y
 
 
-def leg_lift(W, lead, plant):
-    """Row where the front knee is highest before the foot plant: the middle of the time it stays within LIFT_NEAR leg lengths of its top.
-    A leg held high has no clear top, so the highest single row jumps about by 0.1-0.2 s. W: before settle(), whose rise at the plant
-    was taken for the leg lift in 2 of 15 views (leg_lift_new_people.py)."""
-    y = W[:plant + 1, 13 if lead == "left" else 14, 1]
-    if not np.isfinite(y).any():
-        return None
+def knee_height(W, J, up, K, lead, plant):
+    """Height of the front knee up to the plant, leg lengths around 0: the mean of three that err differently, on the ground, as the 3D model gives it, and in the picture
+    (left out where the knee is not seen in it). W: before settle(), whose rise at the plant was once taken for the leg lift. J, K: smoothed."""
+    j, leg = 13 if lead == "left" else 14, world3d.leg_length(W)
+    size = lambda a: np.nanmedian(np.linalg.norm(K[:, a] - K[:, a + 2], axis=1) + np.linalg.norm(K[:, a + 2] - K[:, a + 4], axis=1)) if np.isfinite(K[:, [a, a + 2, a + 4]]).all((1, 2)).any() else 0
+    three = [W[:plant + 1, j, 1] / leg, (J @ up)[:plant + 1, j] / leg]
+    y, seen = -K[:plant + 1, j, 1], np.isfinite(K[:plant + 1, j, 1])
+    if seen.sum() > 1 and (leg2 := max(size(11), size(12))) > 0:  # the longer leg in the picture: the other one may point at the camera
+        three.append(np.interp(np.arange(plant + 1), np.flatnonzero(seen), y[seen]) / leg2)
+    return np.mean([y - np.nanmean(y) for y in three], 0)
+
+
+def high_centre(y):
+    """Row in the middle of the time the knee is up: rows within LIFT_NEAR of the top, weighted by height. A leg held high has no clear top, and one that sinks slowly
+    pulls a plain middle late. Its test (leg_lift_slow.py) failed one of four marks; in use by the owner's decision."""
     a = b = top = int(np.nanargmax(y))
-    near = y >= y[top] - LIFT_NEAR * world3d.leg_length(W)
-    while a > 0 and near[a - 1]:
+    low = y[top] - LIFT_NEAR
+    while a > 0 and y[a - 1] >= low:
         a -= 1
-    while b < plant and near[b + 1]:
+    while b < len(y) - 1 and y[b + 1] >= low:
         b += 1
-    return (a + b) // 2
+    w = (y[a:b + 1] - low) ** LIFT_POWER
+    return int(round(float((np.arange(a, b + 1) * w).sum() / w.sum())))
+
+
+def leg_lift(W, J, up, K, lead, plant):
+    """Row where the front leg is highest before the foot plant."""
+    return high_centre(knee_height(W, J, up, K, lead, plant)) if np.isfinite(W[:plant + 1, 13 if lead == "left" else 14, 1]).any() else None
 
 
 def shown_angles(J, K, fps, arm, lead, end, view):
@@ -145,7 +159,8 @@ def build(J, up, K, summary, height_m=None, title="", flown=None, surface=None, 
         raise SystemExit("the feet were not seen; no direction toward the target")
     W, V = W[:, :n], W[:, n:]
     m, at = world3d.measures(W, fps, lead, plant, end), summary["at_events"]
-    lift = leg_lift(W, lead, plant) if pitch else None
+    K = smooth(K, fps)
+    lift = leg_lift(W, J, np.asarray(up, float), K, lead, plant) if pitch else None
     W, V = settle(W, V, lead, plant, fps)
     arm = summary["active_arm"] if pitch else None
     events = [{"key": "plant", "row": plant, "name": "前の足が着く"},
@@ -163,7 +178,6 @@ def build(J, up, K, summary, height_m=None, title="", flown=None, surface=None, 
             e["elbow"] = a.get(f"elbow_flexion_3d_{arm}") if arm and summary.get("view") != "behind" and (end - plant) / fps <= -ELBOW_SPAN[0] else None  # only where it was checked
             e["elbow_err"] = facts.ELBOW_ERR
         e["err"] = facts.event_err(e["key"], summary.get("view"), fps, flown is not None, pitch)
-    K = smooth(K, fps)
     angles = shown_angles(J, K, fps, arm, lead, end, summary.get("view")) if pitch else None
     rough = bool(pitch and summary.get("view") == "side-glove" and flown is None and fps < facts.WRIST_FPS)
     landing = {"s": round((end - plant) / fps, 2), "err": round(facts.LANDING_ERR[summary["view"]] + (0 if flown is not None else facts.event_err("end", summary["view"], fps, False)), 2)} \
