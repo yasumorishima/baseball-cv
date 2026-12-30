@@ -13,7 +13,7 @@ WRIST_ERR = 0.04                # s, release from the wrist and not from the bal
 WRIST_ERR_SLOW = 0.10           # s, the same below 100 fps from the arm side (90 % of 38 views at 50 fps, model_wrist_eval.json)
 WRIST_ERR_HIDDEN = 0.20         # s, the same from the glove side
 BALL_ERR = 0.02                 # s, release from the ball (TU Delft at most 0.0125, the OBP throw 0.019 from the side; 0.048 from camera 20, diagonally behind)
-LIFT_ERR = None
+LIFT_ERR = None                 # front leg highest: 90 % of 15 views of five people within 0.26 s, above the 0.2 s fixed beforehand for giving a number (leg_lift_eval.json)
 
 
 def event_err(key, view, fps, ball, pitch=True):
@@ -135,4 +135,6 @@ def checks(pitch, ball, wrists_3d):
     return rows
 
 
-LIFT_ROW = {"key": "lift", "name": "前の脚がいちばん高い瞬間", "kind": "none", "label": "参考", "how": "", "result": "", "use": "ずれの目安はまだ測っていません。"}
+LIFT_ROW = {"key": "lift", "name": "前の脚がいちばん高い瞬間", "kind": "none", "label": "参考", "use": "大まかな位置です。大きくずれることがあるので、ずれの目安は出していません。",
+            "how": "一般の5人が投げる動きを3台のカメラで撮った15本で、3Dの計測でひざがいちばん高い瞬間と比べました。9割が入る幅が0.2秒以内なら目安を出す、と先に決めていました。",
+            "result": "9割が入る幅は0.26秒で、目安は出さないことにしました。15本中7本は0.05秒以内です。別の1球を8台で撮ったときは、5台が0.02秒以内、1台は0.15秒、真後ろの1台は0.83秒ずれ、1台は着地がリリースと同じ時刻になり、画面を作れませんでした。"}

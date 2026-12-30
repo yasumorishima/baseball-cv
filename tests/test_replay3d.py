@@ -338,3 +338,12 @@ def test_batter_proof_covers_every_card_and_event():
     t = text(facts.proof(False, False, False), "着地")
     assert f"{-lo / 1000:.3f}秒早い" in t and all(x["foot_plant_error_ms"]["p10_p90"][1] <= 32.0 for k, x in v.items() if k in ("chest side", "back side"))
     assert f"{v['pitcher (front)']['contact_error_ms']['median'] / 1000:.3f}秒" in text(facts.proof(False, False, False), "インパクトの瞬間")
+
+
+def test_leg_lift_edge_has_no_number_because_its_measured_error_is_above_the_limit():
+    d, t = result("leg_lift_eval"), facts.LIFT_ROW["how"] + facts.LIFT_ROW["result"]
+    p = d["five_people"]
+    assert p["p90_abs_ms"] > 200 and facts.LIFT_ERR is None
+    assert f"{p['p90_abs_ms'] / 1000:.2f}秒" in t and f"{p['views']}本中{p['within_50ms']}本" in t
+    e = sorted(abs(c["error_ms"]) for c in d["cameras"] if c["error_ms"] is not None)
+    assert len(e) == 7 and e[4] <= 20 and f"{e[5] / 1000:.2f}秒" in t and f"{e[6] / 1000:.2f}秒" in t

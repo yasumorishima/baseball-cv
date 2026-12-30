@@ -301,9 +301,15 @@ The scripts and images stay in the repository because published articles link to
 - 1 人・1 球での確認です。打者では確かめていません。
 
 #### 3D リプレイ画面（`replay3d.py`、2026-12-22 追加）
-<p align="center"><img src="data/output/video_pose/replay3d.gif" alt="iPhone 1台の動画から作った投球の3Dリプレイ。網目の体が動き、ひじの角度、着地からの秒数、歩幅が画面に出て、ボールが手から離れて飛ぶ" width="820"></p>
+<p align="center"><img src="data/output/video_pose/replay3d.gif" alt="iPhone 1台の動画から作った投球の3Dリプレイ。網目の体が動き、ひじの角度、着地からの秒数、歩幅が画面に出る。区切りのボタンを押すと、着地からリリースまでだけをゆっくり見られる" width="820"></p>
 
 動画 1 本から、好きな向きに回せる 3D の画面を作ります。足が着いた瞬間とリリースで自動で止まり、ひじの角度、着地からの秒数、歩幅を体の横に表示します。
+画面でできること（2026-12-30 追加）：
+
+- **区切りごとに見る**：再生バーを「足を上げる・踏み出す・着地からリリース・振り終わり」で色分けしました。ボタンを押すと、その区間だけをゆっくり再生します。区切りの位置は推定なので、ずれの目安をしま模様で示します。「前の脚がいちばん高い」瞬間は、5 人・15 本で 9 割が入る幅が 0.26 秒と大きく、先に決めた 0.2 秒を超えたので、目安を付けていません。
+- **体の部位を押す**：ひじや足の丸い印を押すと、数値と誤差の目安が出ます。確かめていない数値は出さず、理由を書きます。
+- **この数値の根拠**：それぞれの数値をどう確かめたかを、不合格のテストも含めて一覧で見られます。
+
 上は、公開データの iPhone 動画（OpenBiomechanics Project）1 本だけから作ったものです。体の表面は平均的な体形で、本人の姿は出ません（骨の長さは動画からの推定）。
 
 - 身長を入れると、**歩幅は正解との差が 15 cm 以内**でした（正解 1.03〜1.05 m、8 方向で 0.89〜1.08 m。1 人・1 球）。
@@ -317,7 +323,7 @@ The scripts and images stay in the repository because published articles link to
   そのため、グラブ側・100 コマ/秒未満でボールが見つからない動画では、「着地からリリースまでの秒数」を体の横に出しません。右の一覧の時刻は残るので、リリースの位置がずれることがあると画面に書いています。
   取り違えを直す計算も試しましたが、合格の基準に届かず、腕がぶれて写る動画ではかえって悪くなったため、使っていません。
 - **前のひざ**の角度はグラブ側から撮ったときだけ、2D の骨格の横に出します。3D の体のひざは 20° 以上ずれることがあります。
-- 体の傾きは、カメラの傾き（`--tilt`）を入れたときだけ表示します。上の動画は傾きが不明なので出していません。
+- 体の傾きは、カメラの傾き（`--tilt`）を入れたときだけ表示します。目安は着地で ±24°、リリースで ±12° です（8 台 × 5 通りの 9 割が入る幅。最大では 33° と 35°）。上の動画は傾きが不明なので出していません。
 - **ボール（`--ball`、スローモーション専用）:** 手を離れた後のボールを見つけ、リリースの瞬間をボールから決めます。
   試していない動画 20 本のうち 18 本で見つかり、ラベルとの差は中央値 0 ミリ秒、最大 12.5 ミリ秒でした（手の速さから決める方法は約 21 ミリ秒早い）。
 - **球速は表示しません。** 正解 28 m/s に対し、カメラの位置によって 22〜35 m/s とばらつき、先に決めた合格の基準を外れました。
@@ -470,6 +476,12 @@ and camera tilt (`validate_world3d_obp.py`, [numbers](data/output/video_pose/wor
 position off by 0.08–0.23 m on average. Peak hip speed (1.3–6.1 m/s against 1.7) and hand height at release (0.4–0.9 m against 0.7) did not hold up and
 are not shown. The foot lock was chosen on this same throw. The page assumes the back foot is on the rubber; its drag before the plant is not shown. Batters: works, not checked.
 The iPhone example uses 183 cm, the height implied by the same pitcher's Theia leg length; its camera tilt is unknown.
+
+The bar is cut into phases at the front leg's highest point, the foot plant and the release; pressing a phase plays it alone and slowly, and the hatching shows how far an edge
+may be off. Pressing a body part shows its number with a rough error, or why there is none. 「この数値の根拠」 lists how every number was checked, failed tests included. The texts are in
+`replay_facts.py`; `tests/test_replay3d.py` compares their numbers with the result files.
+The leg-lift edge carries no number: on 15 views of five people (`leg_lift_eval.py`, [numbers](data/output/video_pose/leg_lift_eval.json), rule fixed beforehand: a number only if 90 % are within 0.2 s)
+90 % were within 0.26 s (7 of 15 within 0.05 s). On the OBP throw 5 of 8 cameras were within 0.02 s; from behind it was 0.83 s off and for one camera (15) foot plant and release fell on the same frame, so no page could be made.
 
 The body is a wire mesh (`mesh3d.py`: 2,600 evenly spaced points of the body model's surface, average shape, the person's pose and bone lengths). For the picture only,
 the height is adjusted so that the feet stay on the ground (with an unknown tilt the body jumped 11 cm at the plant). Numbers beside the body: elbow (3D, ±26° = the
