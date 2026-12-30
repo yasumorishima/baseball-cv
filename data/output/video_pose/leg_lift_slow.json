@@ -1,0 +1,192 @@
+{
+ "what": "Third look at \"front leg highest\" (replay3d.leg_lift): a rule for legs that are held up and sink slowly.",
+ "error": "estimate - truth, ms",
+ "source": "OpenBiomechanics Project, CC BY-NC-SA 4.0; ASPset-510 (CC0)",
+ "passed": false,
+ "marks": {
+  "1_no_harm_mocap": true,
+  "2_sinking_25_percent_better": true,
+  "3_videos_p90_within_200ms": false,
+  "4_no_harm_videos": true
+ },
+ "mocap": {
+  "pitches": 192,
+  "pitchers": 50,
+  "sinks_in_0.00_s": {
+   "in_use": {
+    "n": 703,
+    "median_ms": -3.3,
+    "mean_abs_ms": 19.9,
+    "p90_abs_ms": 46.1
+   },
+   "weighted": {
+    "n": 703,
+    "median_ms": 1.1,
+    "mean_abs_ms": 11.2,
+    "p90_abs_ms": 22.1
+   }
+  },
+  "sinks_in_0.15_s": {
+   "in_use": {
+    "n": 679,
+    "median_ms": 68.8,
+    "mean_abs_ms": 73.9,
+    "p90_abs_ms": 127.2
+   },
+   "weighted": {
+    "n": 679,
+    "median_ms": 29.4,
+    "mean_abs_ms": 38.0,
+    "p90_abs_ms": 73.1
+   }
+  },
+  "sinks_in_0.30_s": {
+   "in_use": {
+    "n": 692,
+    "median_ms": 146.1,
+    "mean_abs_ms": 147.2,
+    "p90_abs_ms": 281.4
+   },
+   "weighted": {
+    "n": 692,
+    "median_ms": 77.5,
+    "mean_abs_ms": 89.1,
+    "p90_abs_ms": 148.2
+   }
+  }
+ },
+ "videos": {
+  "in_use": {
+   "views": 14,
+   "median_ms": 90.0,
+   "median_abs_ms": 90.0,
+   "p90_abs_ms": null,
+   "within_50ms": 3,
+   "none_or_wrong_leg": 2,
+   "mean_abs_ms_where_both": 68.3
+  },
+  "weighted": {
+   "views": 14,
+   "median_ms": 30.0,
+   "median_abs_ms": 30.0,
+   "p90_abs_ms": null,
+   "within_50ms": 11,
+   "none_or_wrong_leg": 2,
+   "mean_abs_ms_where_both": 28.3
+  }
+ },
+ "views": [
+  {
+   "clip": "14ce-0020-left",
+   "view": "side-glove",
+   "true_row": 54,
+   "plant": 101,
+   "in_use_ms": null,
+   "weighted_ms": null
+  },
+  {
+   "clip": "14ce-0020-mid",
+   "view": "side-glove",
+   "true_row": 54,
+   "plant": 105,
+   "in_use_ms": null,
+   "weighted_ms": null
+  },
+  {
+   "clip": "14ce-0020-right",
+   "view": "home45-glove",
+   "true_row": 54,
+   "plant": 112,
+   "in_use_ms": 0,
+   "weighted_ms": 20
+  },
+  {
+   "clip": "14ce-0080-left",
+   "view": "behind45-arm",
+   "true_row": 74,
+   "plant": 95,
+   "in_use_ms": 60,
+   "weighted_ms": 40
+  },
+  {
+   "clip": "14ce-0080-mid",
+   "view": "side-arm",
+   "true_row": 74,
+   "plant": 95,
+   "in_use_ms": 60,
+   "weighted_ms": 40
+  },
+  {
+   "clip": "14ce-0080-right",
+   "view": "home45-arm",
+   "true_row": 74,
+   "plant": 95,
+   "in_use_ms": 60,
+   "weighted_ms": 20
+  },
+  {
+   "clip": "7b5d-0070-left",
+   "view": "behind45-arm",
+   "true_row": 71,
+   "plant": 92,
+   "in_use_ms": 100,
+   "weighted_ms": 20
+  },
+  {
+   "clip": "7b5d-0070-mid",
+   "view": "side-arm",
+   "true_row": 71,
+   "plant": 92,
+   "in_use_ms": 100,
+   "weighted_ms": 20
+  },
+  {
+   "clip": "7b5d-0070-right",
+   "view": "home45-arm",
+   "true_row": 71,
+   "plant": 89,
+   "in_use_ms": 80,
+   "weighted_ms": 20
+  },
+  {
+   "clip": "b8e1-0040-left",
+   "view": "behind45-arm",
+   "true_row": 65,
+   "plant": 90,
+   "in_use_ms": 100,
+   "weighted_ms": 40
+  },
+  {
+   "clip": "b8e1-0040-mid",
+   "view": "side-arm",
+   "true_row": 65,
+   "plant": 91,
+   "in_use_ms": 100,
+   "weighted_ms": 40
+  },
+  {
+   "clip": "b8e1-0040-right",
+   "view": "home45-arm",
+   "true_row": 65,
+   "plant": 90,
+   "in_use_ms": 120,
+   "weighted_ms": 60
+  },
+  {
+   "clip": "1e28-0048-right",
+   "view": "home45-arm",
+   "true_row": 13,
+   "plant": 27,
+   "in_use_ms": 40,
+   "weighted_ms": 20
+  },
+  {
+   "clip": "8a59-0038-right",
+   "view": "side-glove",
+   "true_row": 81,
+   "plant": 94,
+   "in_use_ms": 0,
+   "weighted_ms": 0
+  }
+ ]
+}
