@@ -67,7 +67,8 @@ def test_page_data_shows_no_elbow_at_release_and_is_valid_json(monkeypatch):
     J = throw(b3.up_vector(), np.array([1.0, 0, 0]))
     J[3] = np.nan
     J[:3], K = np.nan, np.full((T, 17, 2), 100.0)
-    D = rp.build(J, b3.up_vector(), K, summary(), None, "a </script> title")
+    assert rp.build(J, b3.up_vector(), K, summary())["events"][1]["elbow"] is None  # landing 0.5 s before the release: not checked there
+    D = rp.build(J, b3.up_vector(), K, summary() | {"fps": 40.0}, None, "a </script> title")
     ev = {e["key"]: e for e in D["events"]}
     assert ev["plant"]["elbow"] == 80 and "elbow" not in ev["end"] and ev["plant"]["stride_m"] is None
     assert ev["lift"]["row"] < PLANT and D["joints"][0][0] is None and len(D["joints"][10]) == 69
@@ -202,7 +203,7 @@ def test_landing_to_release_time_only_from_the_side():
     assert rp.build(J, b3.up_vector(), K, s)["landing"] is None
     s["view"] = "side-arm"
     d = rp.build(J, b3.up_vector(), K, s)
-    assert d["landing"] == {"s": 0.5, "err": 0.14} and not d["release_rough"]
+    assert d["landing"] == {"s": 0.5, "err": 0.2} and not d["release_rough"]
     s["view"] = "side-glove"  # slow video without the ball: the hidden hand makes the release unusable
     d = rp.build(J, b3.up_vector(), K, s)
     assert d["landing"] is None and d["release_rough"]
@@ -267,11 +268,20 @@ def test_numbers_in_the_proof_are_those_of_the_result_files():
     assert f"{min(of('stride_m')):.2f}〜{max(of('stride_m')):.2f} m" in text(P, "歩幅") and f"{off:.2f} m" in text(P, "歩幅") and off <= facts.STRIDE_ERR
     v, h = of("hip_speed_max_m_s"), of("wrist_height_m")
     assert f"{min(v):.1f}〜{max(v):.1f}" in text(P, "腰の速さ・手の高さ") and f"{min(h):.1f}〜{max(h):.1f}" in text(P, "腰の速さ・手の高さ")
-    S = result("body3d_obp_validation")["summary"].values()
+    S, C = result("body3d_obp_validation")["summary"].values(), result("body3d_obp_validation")["cameras"]
+    at = lambda m, k, cams=C: sorted(abs(x[m][k]) for c in cams for r in C[c].values() if isinstance(r, list) for x in r)  # all 8 cameras, not only the 6 scored
+    for key, k in (("plant", "at_plant"), ("end", "at_release")):
+        v = at("trunk_3d", k)
+        assert len(v) == 40 and v[35] <= facts.TRUNK_ERR[key] < v[35] + 1 and f"最大{v[-1]:.0f}°" in text(P, "体の前への傾き")
+    assert f"最大は{at('elbow_3d', 'at_release')[-1]:.0f}°" in text(P, "ひじ") and at("elbow_3d", "at_plant", [c for c in C if c != "16"])[-1] <= facts.ELBOW_ERR
+    v = at("elbow_3d", "at_plant", ["16"])
+    assert f"{v[0]:.0f}〜{v[-1]:.0f}°" in text(P, "ひじ") and max(at("elbow_3d", "rmse")) <= facts.ELBOW_ERR + .5
+    o = [abs(c["ball_ms"]) for c in result("ball_eval")["obp_test"]["cameras"].values() if c["found"]]
+    assert len(o) == 7 and sum(x <= 20 for x in o) == 6 and f"{max(o) / 1000:.3f}秒" in text(P, "リリース（ボールから）")
     rm = lambda m, d="3d": [x for s in S for x in s[m][f"rmse_{d}"].values()]
     assert f"{min(rm('elbow')):.0f}〜{max(rm('elbow')):.0f}°" in text(P, "ひじ") and max(rm("elbow")) <= facts.ELBOW_ERR + .5
     assert "・".join(f"{s['elbow']['3d_lower_on']}台" for s in S) in text(P, "ひじ") and f"{max(s['elbow']['median_abs_error_at_release_3d'] for s in S):.0f}°" in text(P, "ひじ")
-    assert f"{min(rm('trunk')):.0f}〜{max(rm('trunk')):.0f}°" in text(P, "体の前への傾き") and max(rm("trunk")) <= facts.TRUNK_ERR + .5
+    assert f"{min(at('trunk_3d', 'rmse')):.0f}〜{max(at('trunk_3d', 'rmse')):.0f}°" in text(P, "体の前への傾き")
     assert {s["trunk"]["3d_lower_on"] for s in S} == {6} and {s["knee"]["3d_lower_on"] for s in S} == {4}
     glove = [s["knee"]["rmse_2d"][c] for s in S for c in ("18", "22")]
     assert f"{min(glove):.0f}〜{max(glove):.0f}°" in text(P, "前のひざ") and max(glove) <= facts.KNEE_ERR
@@ -304,5 +314,24 @@ def test_every_row_says_first_what_the_number_is_good_for_and_every_number_has_i
     assert "--" not in json.dumps([facts.parts(p, "left", "right", "side-arm", None, None, ev) for p in (True, False)], ensure_ascii=False)
     html = rp.TEMPLATE.read_text(encoding="utf-8")
     assert ".tag.live small{display:none}" not in html
-    for name in ("D.stride_err", "D.trunk_err", "D.angles.elbow.err"):  # the event list, not only the picture
+    for name in ("D.stride_err", "e.trunk_err", "e.elbow_err"):  # the event list, not only the picture
         assert f"pm({name}" in html
+
+
+def test_landing_to_release_carries_the_error_of_both_ends_and_no_elbow_from_behind():
+    J, K, s = throw(b3.up_vector(), np.array([1.0, 0, 0])), np.full((T, 17, 2), 100.0), summary()
+    s |= {"view": "side-arm", "fps": 50.0}
+    assert rp.build(J, b3.up_vector(), K, s)["landing"]["err"] == pytest.approx(facts.LANDING_ERR["side-arm"] + facts.WRIST_ERR_SLOW)
+    s["view"] = "behind"
+    D = rp.build(J, b3.up_vector(), K, s)
+    assert D["angles"]["elbow"] is None and all(e.get("elbow") is None for e in D["events"]) and "live" not in D["parts"][0]
+
+
+def test_batter_proof_covers_every_card_and_event():
+    keys = {r["key"] for r in facts.proof(False, False, False)}
+    assert {"contact", "stride", "plant"} <= keys
+    v = result("video_pose_hitting_validation_60fps_byperson")["views"]
+    lo, hi = v["chest side"]["foot_plant_error_ms"]["p10_p90"]
+    t = text(facts.proof(False, False, False), "着地")
+    assert f"{-lo / 1000:.3f}秒早い" in t and all(x["foot_plant_error_ms"]["p10_p90"][1] <= 32.0 for k, x in v.items() if k in ("chest side", "back side"))
+    assert f"{v['pitcher (front)']['contact_error_ms']['median'] / 1000:.3f}秒" in text(facts.proof(False, False, False), "インパクトの瞬間")

@@ -5,14 +5,14 @@ a test that failed is called failed, also when its method is in use.
 """
 ELBOW_ERR = 26                  # deg, largest RMSE of the 3D elbow over cameras and settings (10-25.5, body3d_obp_validation.json)
 KNEE_ERR = 14                   # deg, largest RMSE of the 2D front knee from the glove side (4-14)
-TRUNK_ERR = 16                  # deg, largest RMSE of the forward tilt with the camera tilt given (3-16)
+TRUNK_ERR = {"plant": 24, "end": 12}  # deg, forward tilt with the camera tilt given: 90 % of the 40 runs (8 cameras x 5) at that moment; at most 33 / 35 (RMSE over the throw 3-20)
 STRIDE_ERR = 0.15               # m, largest 0.142 (world3d_obp_validation.json)
 LANDING_ERR = {"side-arm": 0.10, "side-glove": 0.10}  # s, 90 % of 17 real clips from the arm side within 0.093 (plant_eval.py, mostly early); motion capture 0.03-0.06; glove side: one real throw only (OBP cameras 18 / 22, 360 fps: -0.006 / -0.008 s, -0.04 with a stricter landing) and five people at 50 fps (7 of 8 views within 0.05 s, glove_side_eval.py), so the same
 WRIST_FPS = 100                 # below this the release from the wrist is not usable from the glove side (hidden hand put on the other one, up to 0.2 s early: glove_side_eval.py)
 WRIST_ERR = 0.04                # s, release from the wrist and not from the ball, 100+ fps (TU Delft at most 0.029, the OBP throw 0.031 from the side)
 WRIST_ERR_SLOW = 0.10           # s, the same below 100 fps from the arm side (90 % of 38 views at 50 fps, model_wrist_eval.json)
 WRIST_ERR_HIDDEN = 0.20         # s, the same from the glove side
-BALL_ERR = 0.02                 # s, release from the ball (TU Delft at most 0.0125, the OBP throw 0.019 from the side)
+BALL_ERR = 0.02                 # s, release from the ball (TU Delft at most 0.0125, the OBP throw 0.019 from the side; 0.048 from camera 20, diagonally behind)
 LIFT_ERR = None
 
 
@@ -43,8 +43,12 @@ def parts(pitch, arm, lead, view, tilt, height, events):
                 {"key": "trunk", "name": "体の傾き", "joints": [5, 6], "rows": trunk, "why": "打者では正解と比べていないので、誤差は分かりません。",
                  "off": ["カメラの傾きが未入力なので出していません。"]},
                 {"key": "stride", "name": "歩幅", "joints": [15 + k], "rows": stride, "why": "打者では正解と比べていないので、誤差は分かりません。"}]
+    elbow = {"live": "elbow", "err": f"±{ELBOW_ERR}°", "why": "8台のカメラで撮った1球で、平均的な誤差が10〜26°でした（1人・1球）。一瞬だけ見ると、もっとずれることがあります。",
+             "off": ["リリース前後の0.05秒は、真ん中の値で44°、最大で111°ずれた条件があるので出していません。", "リリースの約0.5秒前から0.3秒後まで出しています。その外は確かめていません。"]}
+    if view == "behind":
+        elbow = {"off": ["真後ろからでは、着地の瞬間に30〜55°ずれたので出していません。横から撮ると出ます。"]}
     if view == "side-glove":
-        knee = {"live": "knee", "err": f"±{KNEE_ERR}°", "why": "2Dの骨格から出しています。グラブ側の2台のカメラで4〜14°の誤差でした（1人・1球）。",
+        knee = {"live": "knee", "err": f"±{KNEE_ERR}°", "why": "2Dの骨格から出しています。グラブ側の2台のカメラで、平均的な誤差が4〜14°でした（1人・1球）。一瞬だけ見ると、もっとずれることがあります。",
                 "off": ["リリースの約0.5秒前から0.3秒後まで出しています。その外は確かめていません。"]}
     elif view == "side-arm":
         knee = {"off": ["投げる腕の側からでは、1台のカメラで2Dが20°ほど、3Dが7〜9°ずれたので出していません。グラブ側から撮ると出ます。"]}
@@ -52,12 +56,10 @@ def parts(pitch, arm, lead, view, tilt, height, events):
         knee = {"off": ["斜めや後ろからでは、2Dの骨格で14〜28°ずれたので出していません。グラブ側から撮ると出ます。"]}
     else:
         knee = {"off": ["この向きからの誤差は確かめていないので出していません。グラブ側から撮ると出ます。"]}
-    return [{"key": "elbow", "name": "ひじ（投げる腕）", "joints": [7 + a], "live": "elbow", "err": f"±{ELBOW_ERR}°",
-             "why": "8台のカメラで撮った1球で、10〜26°の誤差でした（1人・1球）。",
-             "off": ["リリース前後の0.05秒は、44°ずれた例があるので出していません。", "リリースの約0.5秒前から0.3秒後まで出しています。その外は確かめていません。"]},
+    return [{"key": "elbow", "name": "ひじ（投げる腕）", "joints": [7 + a], **elbow},
             {"key": "knee", "name": "前のひざ", "joints": [13 + k], **knee},
-            {"key": "trunk", "name": "体の前への傾き", "joints": [5, 6], "rows": trunk, "err": f"±{TRUNK_ERR}°",
-             "why": "カメラの傾きが正しいとき、8台のカメラで3〜16°の誤差でした（1人・1球）。",
+            {"key": "trunk", "name": "体の前への傾き", "joints": [5, 6], "rows": trunk, "err": f"着地±{TRUNK_ERR['plant']}°、リリース±{TRUNK_ERR['end']}°",
+             "why": "カメラの傾きが正しいときに、8台のカメラで5通りずつ試した40回の9割が入る幅です（1人・1球）。最大では、着地で33°、リリースで35°ずれました。",
              "off": ["撮影したときのカメラの傾きが未入力なので出していません。分からないまま計算すると、30°ほどずれた例があります。"]},
             {"key": "stride", "name": "歩幅", "joints": [15 + k], "rows": stride, "err": f"±{STRIDE_ERR} m" if height else None,
              "why": "身長が正しいとき、8台のカメラで正解との差は最大0.14 m でした（1人・1球）。" if height else "身長が未入力なので、脚の長さとの比で出しています。比の誤差は確かめていません。"},
@@ -66,15 +68,15 @@ def parts(pitch, arm, lead, view, tilt, height, events):
 
 
 USE = {  # by name, or by (name, wrists_3d): what the number can be used for, before the verdict, because "pass" is not "exact"
-    "インパクトの瞬間": "撮り方がよければ1コマほどのずれです。実際の動画では、もっとずれることがあります。",
+    "インパクトの瞬間": "真横から撮ったときの目安は1コマほどです。投手側や捕手側から撮ると、大きく遅れることがあります。",
     "3Dの体・歩幅・体の傾き": "動きの形を見るためのものです。数値の比較には使えません。",
     "歩幅": f"{STRIDE_ERR:.2f} m ほどずれることがあります。大きな違いを見る目安です。",
-    "ひじ": f"{ELBOW_ERR}°ほどずれることがあります。細かい比較には向きません。",
-    "体の前への傾き": f"{TRUNK_ERR}°ほどずれることがあります。カメラの傾きを正しく入れたときの値です。",
-    "前のひざ": f"グラブ側から撮ったときだけ出します。{KNEE_ERR}°ほどずれることがあります。",
-    "着地（実際の動画）": f"{LANDING_ERR['side-arm']:.1f}秒ほどずれることがあり、早めに出やすいです。",
+    "ひじ": f"平均的な誤差が{ELBOW_ERR}°になることがあり、一瞬だけ見るともっとずれます。細かい比較には向きません。",
+    "体の前への傾き": f"着地で{TRUNK_ERR['plant']}°、リリースで{TRUNK_ERR['end']}°ほどずれることがあります。カメラの傾きを正しく入れたときの値です。",
+    "前のひざ": f"グラブ側から撮ったときだけ出します。平均的な誤差が{KNEE_ERR}°になることがあります。",
+    "着地（実際の動画）": f"{LANDING_ERR['side-arm']:.1f}秒ほどずれることがあります。横から撮ると早め、斜め前からは遅めに出やすいです。",
     "着地（グラブ側から）": f"{LANDING_ERR['side-glove']:.1f}秒ほどずれることがあります。",
-    "リリース（ボールから）": f"{BALL_ERR:.2f}秒ほどのずれです。画面の時刻の中では、いちばん確かです。",
+    "リリース（ボールから）": f"横から撮ったときは{BALL_ERR:.2f}秒ほどのずれで、画面の時刻の中ではいちばん確かです。斜め後ろからは0.05秒ずれた例があります。",
     "ボールの向き": "飛び始めた向きの目安です。コースや変化量は分かりません。",
     "球速": "使えないので、出していません。",
     "リリース（手の速さから）": f"撮り方で変わります。100コマ/秒以上で{WRIST_ERR:.2f}秒、それより少ないと{WRIST_ERR_SLOW:.1f}〜{WRIST_ERR_HIDDEN:.1f}秒ほどずれることがあります。",
@@ -92,27 +94,29 @@ def checks(pitch, ball, wrists_3d):
     if not pitch:
         return [{"key": "contact", "name": "インパクトの瞬間", "kind": "none", "label": "参考",
                  "how": "モーションキャプチャの326スイング（49人）を、仮想のカメラで見た場合の誤差です。関節の位置は正解を使っています。",
-                 "result": "真横から60コマ/秒で、8割が0.014秒早い〜0.006秒遅いの間でした。実際の動画では、もっとずれます。"},
+                 "result": "真横から60コマ/秒で、8割が0.014秒早い〜0.006秒遅いの間でした。投手側の正面からは、真ん中の値で0.058秒遅れました。実際の動画では、もっとずれます。"},
+                {"key": "plant", "name": "着地", "kind": "none", "label": "参考", "how": "インパクトと同じ326スイングでの誤差です。",
+                 "result": "真横から60コマ/秒で、8割が0.053秒早い〜0.032秒遅いの間でした。投手側の正面からは、真ん中の値で0.042秒遅れました。", "use": "真横から撮ったときの目安は0.05秒ほどです。実際の動画では、もっとずれることがあります。"},
                 {"key": "stride", "name": "3Dの体・歩幅・体の傾き", "kind": "none", "label": "未検証", "how": "打者では、3Dの正解と比べた確認をしていません。", "result": "動きの形を見るためのもので、数値は目安になりません。"}]
     one = "実際の投球1球（1人）を8台のカメラで撮り、1台ずつの結果を8台すべてから作った計測用の3Dと比べました。"
     rows = [
         {"key": "stride", "name": "歩幅", "kind": "none", "label": "参考", "how": one + "着地の時刻・カメラの傾き・身長は正解を使っています。",
          "result": "正解1.03〜1.05 m に対し0.89〜1.08 m（差は最大0.14 m）。合格の線は決めていませんでした。"},
         {"key": "elbow", "name": "ひじ", "kind": "pass", "label": "合格", "how": one + "基準は「2Dの骨格より誤差が小さいカメラが、6台中5台以上」。",
-         "result": "コマ数とぶれを変えた3通りで、6台・5台・6台が2Dより良く、基準は満たしました。ただし誤差は10〜26°あり、リリースの瞬間は44°ずれた例があります。"},
+         "result": "コマ数とぶれを変えた3通りで、6台・5台・6台が2Dより良く、基準は満たしました。ただし平均的な誤差は10〜26°あります。リリースの瞬間は、真ん中の値で44°ずれた条件があり、最大は111°でした。真後ろからは着地の瞬間に30〜55°ずれたので、出していません。"},
         {"key": "trunk", "name": "体の前への傾き", "kind": "pass", "label": "合格（やり直し後）", "how": one + "基準はひじと同じ。カメラの傾きは正解を使っています。",
-         "result": "コマ数とぶれを変えた3通りとも、6台で2Dより良く、誤差は3〜16°。最初の結果を見てから計算を直しているので、初見のテストではありません。"},
+         "result": "コマ数とぶれを変えた3通りとも、6台で2Dより良くなりました。投球全体での平均的な誤差は、8台で3〜20°。着地の瞬間は最大33°、リリースは最大35°ずれました。最初の結果を見てから計算を直しているので、初見のテストではありません。"},
         {"key": "knee", "name": "前のひざ", "kind": "fail", "label": "3Dは不合格", "how": one + "基準はひじと同じ。",
          "result": "3Dが2Dより良かったのは6台中4台で、基準の5台に届きませんでした。そのため3Dは使わず、グラブ側からの2Dだけ出しています（誤差4〜14°）。"},
         {"key": "plant", "name": "着地（実際の動画）", "kind": "fail", "label": "不合格・使用中", "how": "投げる腕の側などから撮った24本で、AIが画像を見て付けた正解と比べました。基準は「80%以上が0.05秒以内」。",
-         "result": "24本中19本（79.2%）で、わずかに届きませんでした。前の方法は24本すべてでこれより正解から遠かったため、使っています。別の62本で、靴底全体が着いた瞬間と比べると、0.05秒以内は56.5%でした。"},
+         "result": "24本中19本（79.2%）で、わずかに届きませんでした。前の方法は24本すべてでこれより正解から遠かったため、使っています。別の62本で、靴底全体が着いた瞬間と比べると、0.05秒以内は240コマ/秒で56.5%、30コマ/秒で45.2%でした。横からは真ん中の値で0.007秒早く、斜め前からは0.028秒遅く出ました。"},
         {"key": "plant", "name": "着地（グラブ側から）", "kind": "pass", "label": "合格", "how": "一般の5人が投げる動きを50コマ/秒で撮った8本で、AIが付けた正解と比べました。基準は同じ80%。",
          "result": "8本中7本が0.05秒以内。残り1本は0.13秒早く出ました。"},
         LIFT_ROW]
     if ball:
         rows += [{"key": "end", "name": "リリース（ボールから）", "kind": "pass", "label": "合格", "how": "試していない動画20本で、AIが付けた正解と比べました。基準は「16本以上で見つかり、手の速さから決めるより近い」。",
-                  "result": "18本で見つかり、ずれは中央値0、最大0.0125秒でした。"},
-                 {"key": "ball", "name": "ボールの向き", "kind": "pass", "label": "合格", "how": "8台のカメラで撮った1球。基準は15°以内。", "result": "答えが決まった4台で、3〜8°のずれでした。"},
+                  "result": "18本で見つかり、ずれは真ん中の値で0、最大0.0125秒でした。別の1球を8台で撮ったときは7台で見つかり、6台は0.02秒以内、斜め後ろの1台は0.048秒ずれました。"},
+                 {"key": "ball", "name": "ボールの向き", "kind": "pass", "label": "合格", "how": "8台のカメラで撮った1球。基準は15°以内。", "result": "6台中4台で答えが決まり、3〜8°のずれでした。決まらないときは、ボールを描きません。"},
                  {"key": "ball", "name": "球速", "kind": "fail", "label": "不合格・表示なし", "how": "同じ1球。基準は「正解との差が15%以内」。", "result": "正解28.0 m/s に対し21.6〜34.6 m/s でした。画面には出していません。"}]
     elif wrists_3d:
         rows += [{"key": "end", "name": "リリース（手の速さから）", "kind": "fail", "label": "不合格・使用中", "how": "9人が投げる動きを50コマ/秒で撮った60本で、手首がいちばん速い瞬間を3Dの計測と比べました（ボールが離れた瞬間ではありません）。基準は4つ。",

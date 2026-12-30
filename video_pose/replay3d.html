@@ -171,7 +171,7 @@ let shown=null;
 function measure(e){if(shown===e)return;shown=e;marks.children.forEach(o=>o.geometry.dispose());marks.clear();tags.splice(0).forEach(t=>t[0].remove());if(!e||!seen)return;
   const h=mid(11,12),s=mid(5,6);
   if(e.trunk!=null){const top=h.clone().add(V(0,s.distanceTo(h)*1.15,0));seg(h,top,0xffffff,.004);seg(h,h.clone().lerp(s,1.15),0x4fd1a5);
-    tag(h.clone().lerp(s,1.15).lerp(top,.5),(D.pitch?"体の前への傾き ":"体の傾き ")+Math.round(e.trunk)+"°",D.pitch?"±"+D.trunk_err+"° 目安":"未検証",0,-1)}
+    tag(h.clone().lerp(s,1.15).lerp(top,.5),(D.pitch?"体の前への傾き ":"体の傾き ")+Math.round(e.trunk)+"°",D.pitch?"±"+e.trunk_err+"° 目安":"未検証",0,-1)}
   if(e.key==="plant"){const[b,f]=D.lead==="left"?[16,15]:[15,16],p=J[b].clone().setY(.02),q=J[f].clone().setY(.02);seg(p,q,0xffd166);
     tag(p.lerp(q,.5),"歩幅 "+(e.stride_m!=null?e.stride_m.toFixed(2)+" m":"脚の長さの "+e.stride_leg+" 倍"),e.stride_m!=null?D.pitch?"±"+D.stride_err+" m 目安":"未検証":"誤差は未確認",0,1);
     }}
@@ -211,7 +211,7 @@ const info=$("#info"),el2=(t,c,x)=>{const e=document.createElement(t);if(c)e.cla
 // on a phone the card sits right under the picture, on a wide screen in the side panel
 const small=matchMedia("(max-width:820px)"),dock=()=>{if(small.matches){$("#bar").before(info);box.before($("#top"))}else{$("#none").parentElement.after(info);$("#side").prepend($("#top"))}
   $("#hint").textContent=(small.matches?"横になぞると体が回ります。":"ドラッグで体が回り、ホイールで大きさが変わります。")+"丸い印を押すと、数値と誤差の目安が出ます。"};small.addEventListener("change",dock);dock();
-const rowsOf=p=>p.live?D.angles[p.live].deg.flatMap((v,i)=>v===null?[]:[i]):[],some=p=>rowsOf(p).length>0||!!(p.rows&&p.rows.length);
+const rowsOf=p=>p.live&&D.angles[p.live]?D.angles[p.live].deg.flatMap((v,i)=>v===null?[]:[i]):[],some=p=>rowsOf(p).length>0||!!(p.rows&&p.rows.length);
 const rings=D.parts.map(p=>{const m=el2("div","mark"+(some(p)?"":" no"));box.append(m);const b=el2("button","",p.name);b.setAttribute("aria-pressed","false");b.onclick=()=>pick(picked===p?null:p,true);$(some(p)?"#parts":"#none").append(b);return[p,m,b]});if(!$("#none").children.length)$("#noneT").remove();
 const spot=p=>p.joints.reduce((s,j)=>s.add(J[j]),V(0,0,0)).multiplyScalar(1/p.joints.length).project(cam);
 const marksAt=()=>seen?rings.map(([p])=>{const q=spot(p);return[p,(q.x+1)/2*box.clientWidth,(1-q.y)/2*box.clientHeight]}):[];
@@ -225,7 +225,7 @@ function card(){info.hidden=!picked;if(!picked)return;const p=picked,v=p.live?at
 const dlg=$("#proof");for(const r of D.proof){const a=el2("article",r.kind),h=el2("h3","",r.name);a.dataset.key=r.key;h.append(el2("span","",(r.kind==="none"?"":"テスト ")+r.label));const de=el2("details");de.append(el2("summary","","調べ方と結果"),el2("p","how",r.how),el2("p","",r.result));a.append(h,el2("p","",r.use));if(r.how)a.append(de);dlg.querySelector(r.shown?"#pShown":"#pLeft").append(a)}
 if(!D.proof.some(r=>!r.shown))$("#pLeft").remove();
 {const p=el2("p","","「合格」は、先に決めた線を超えたという意味で、数値が正確という意味ではありません。「使用中」は、不合格でも前の方法より良かったので使っているものです。正解を付けたAIはClaudeで、人の確認は受けていません。");dlg.querySelector(".body").prepend(p)}
-function proof(key){go(false);dlg.showModal();let first=null;dlg.querySelectorAll("article").forEach(a=>{const on=a.dataset.key===(key==="hand"?"hip":key);a.classList.toggle("hit",on);const de=a.querySelector("details");if(de)de.open=on;if(on&&!first)first=a});if(first)first.scrollIntoView({block:"center"});else dlg.scrollTop=0}
+function proof(key){if(key==="hand")key="hip";if(!D.pitch&&["elbow","knee","trunk"].includes(key))key="stride";go(false);dlg.showModal();let first=null;dlg.querySelectorAll("article").forEach(a=>{const on=a.dataset.key===key;a.classList.toggle("hit",on);const de=a.querySelector("details");if(de)de.open=on;if(on&&!first)first=a});if(first)first.scrollIntoView({block:"center"});else dlg.scrollTop=0}
 $("#why").onclick=()=>proof(null);$("#proofX").onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
 // ---------- 2D panel ----------
 const c2=$("#cam"),x2=c2.getContext("2d"),E2=[[5,7],[7,9],[6,8],[8,10],[5,6],[11,12],[5,11],[6,12],[11,13],[13,15],[12,14],[14,16],[0,5],[0,6]];
@@ -243,11 +243,11 @@ let row=0,playing=false,speed=.25,hold=0,held=null,last=0;const seek=$("#seek");
 const end=D.events.find(e=>e.key==="end").row,sec=r=>((r-end)/D.fps);const fmt=s=>(s<-.0005?"−":s>.0005?"+":"")+Math.abs(s).toFixed(2)+" 秒";
 $("#title").textContent=D.title;document.title=D.title;$("#credit").textContent=D.credit;
 $("#note").textContent="時刻は"+(D.pitch?"リリース":"インパクト")+"を0秒とした目安です。"+(D.release_rough?"グラブ側から撮った100コマ/秒未満の動画では、投げる手が体に隠れるため、リリースの位置が0.2秒ほどずれることがあります。":"")+(D.mesh?"体の表面は平均的な体形で、本人の肉づきや顔ではありません（骨の長さは動画からの推定）。":"人形は関節の位置から描いた共通の形で、本人の体つきではありません。")+(D.angles&&D.angles.knee?"前のひざの角度は、横から撮った2Dの骨格から出しています（±"+D.angles.knee.err+"° 目安）。":"")+"3Dの体のひざは20度以上ずれることがあります。"
- +(D.angles?"ひじの角度は±"+D.angles.elbow.err+"°が目安で、特にずれやすいリリース前後の0.05秒は出していません。":"")+(D.landing?"着地は早めに出やすいので、着地からリリースまでの時間は長めに出ることがあります。":"")+(D.pitch?"軸足がプレートにある前提で置いています。"+(D.ball?"ボールはカメラに写った所まで描き、その先は描いていません（向きは8度ほどずれることがあります）。離れた直後の0.03秒は、手から自然につながるように描いています（この間の向きと速さは実際と違います）。球速は合わなかったので出しません。ホームベースは球の向きに置いています。":D.ball_seen?"ボールは写りましたが、飛ぶ向きを1台では決められないので描いていません。":"ボールは追跡していません。"):"打者の3Dの角度は、正解と比べた検証をしていません。")
+ +(D.angles&&D.angles.elbow?"ひじの角度は±"+D.angles.elbow.err+"°（平均的な誤差）が目安で、特にずれやすいリリース前後の0.05秒は出していません。":"")+(D.landing?"着地は早めに出やすいので、着地からリリースまでの時間は長めに出ることがあります。":"")+(D.pitch?"軸足がプレートにある前提で置いています。"+(D.ball?"ボールはカメラに写った所まで描き、その先は描いていません（向きは8度ほどずれることがあります）。離れた直後の0.03秒は、手から自然につながるように描いています（この間の向きと速さは実際と違います）。球速は合わなかったので出しません。ホームベースは球の向きに置いています。":D.ball_seen?"ボールは写りましたが、飛ぶ向きを1台では決められないので描いていません。":"ボールは追跡していません。"):"打者の3Dの角度は、正解と比べた検証をしていません。")
  +(D.tilt===null?"カメラの傾きが未入力なので、体の傾きは出していません。":"")+(D.height_m?"":"身長が未入力なので、大きさは実際より約1割小さめです。");
 // ---------- the bar coloured by phase; hatched = how far the edge may be off ----------
 const COL=["#4c86c6","#2f9e8f","#e08a3c","#8a78c9"].slice(-D.phases.length),strip=$("#strip"),bits=[];
-let zoom=null,span=[0,T-1]; // the part pressed: played slowly, and the bar shows it alone with a little on both sides
+let zoom=null,done=false,span=[0,T-1]; // the part pressed: played slowly, and the bar shows it alone with a little on both sides
 const bit=(c,a,b,k)=>{const s=el2("i",c);if(k)s.style.background=k;strip.append(s);bits.push([s,a,b])},pct=r=>(r-span[0])/(span[1]-span[0])*100;
 function lay(){const m=zoom?.25*(zoom.to-zoom.from):0;span=zoom?[Math.max(0,zoom.from-m),Math.min(T-1,zoom.to+m)]:[0,T-1];seek.min=span[0];seek.max=span[1];
   for(const[s,a,b]of bits){s.style.left=pct(a)+"%";if(b!==null)s.style.width=pct(b)-pct(a)+"%"}}
@@ -259,18 +259,18 @@ for(const e of D.events){if(e.err)bit("err",Math.max(0,e.row-e.err*D.fps),Math.m
 lay();
 {const no=D.events.filter(e=>!e.err).map(e=>e.name.replace(/（.*/,""));$("#key").textContent="区切りは推定です。"+(D.events.some(e=>e.err)?"しま模様は、ずれの目安です。":"")+(no.length?"「"+no.join("」「")+"」は、ずれの目安がありません。":"")}
 const pm=x=>D.pitch?"（±"+x+"）":"（誤差は未確認）",rows=D.events.map(e=>{const li=document.createElement("li"),b=document.createElement("button"),t=document.createElement("time"),n=document.createElement("span");n.textContent=e.name;t.textContent=fmt(sec(e.row));b.append(n,t);
-  const m=[];if(e.stride_m!=null)m.push("歩幅 "+e.stride_m.toFixed(2)+" m"+pm(D.stride_err+" m"));else if(e.stride_leg)m.push("歩幅 脚の長さの"+e.stride_leg+"倍（誤差は未確認）");if(e.trunk!=null)m.push("体の傾き "+Math.round(e.trunk)+"°"+pm(D.trunk_err+"°"));if(e.elbow!=null)m.push("ひじ "+Math.round(e.elbow)+"°"+pm(D.angles.elbow.err+"°"));if(e.err)m.push("時刻 ±"+e.err.toFixed(2)+" 秒 目安");
+  const m=[];if(e.stride_m!=null)m.push("歩幅 "+e.stride_m.toFixed(2)+" m"+pm(D.stride_err+" m"));else if(e.stride_leg)m.push("歩幅 脚の長さの"+e.stride_leg+"倍（誤差は未確認）");if(e.trunk!=null)m.push("体の傾き "+Math.round(e.trunk)+"°"+pm(e.trunk_err+"°"));if(e.elbow!=null)m.push("ひじ "+Math.round(e.elbow)+"°"+pm(e.elbow_err+"°"));if(e.err)m.push("時刻 ±"+e.err.toFixed(2)+" 秒 目安");
   if(m.length){const s=document.createElement("small");for(const x of m){const i=el2("span","",x);s.append(i," ")}b.append(s)}b.onclick=()=>{go(false);set(e.row)};li.append(b);$("#log").append(li);return[e,b]});
-function set(r){row=Math.min(T-1,Math.max(0,r));hold=0;if(zoom&&(row<span[0]-.01||row>span[1]+.01))part(null);held=D.events.find(e=>Math.abs(e.row-row)<.51)||null}
+function set(r){row=Math.min(T-1,Math.max(0,r));hold=0;done=false;if(zoom&&(row<span[0]-.01||row>span[1]+.01))part(null);held=D.events.find(e=>Math.abs(e.row-row)<.51)||null}
 function go(p){playing=p;$("#play").textContent=p?"停止":"再生"}
-$("#play").onclick=()=>{if(!playing&&zoom&&(row>=zoom.to-.01||row<zoom.from)){set(zoom.from);hold=.8}else if(!playing&&row>=T-1.01){set(0);held=null}go(!playing)};
+$("#play").onclick=()=>{if(!playing&&zoom&&done){set(zoom.from);hold=.8}else if(!playing&&zoom&&(row>=zoom.to-.01||row<zoom.from)){part(null)}else if(!playing&&row>=T-1.01){set(0);held=null}go(!playing)};
 seek.oninput=()=>{go(false);set(+seek.value)};
-document.querySelectorAll("#speed button").forEach(b=>b.onclick=()=>pace(+b.dataset.s));
+document.querySelectorAll("#speed button").forEach(b=>b.onclick=()=>pace(pace0=+b.dataset.s));
 pace(.25);
 addEventListener("keydown",e=>{if(dlg.open)return;if(e.target.tagName==="BUTTON"&&e.key===" ")return;if(e.key===" "){e.preventDefault();$("#play").click()}
   if(e.target!==seek&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){go(false);set(Math.round(row)+(e.key==="ArrowRight"?1:-1))}});
 function step(dt){if(!playing)return;if(hold>0){hold-=dt;return}const n=row+dt*D.fps*speed,e=D.events.find(e=>e.row>row+1e-6&&e.row<=n);
-  if(e){row=e.row;held=e;hold=1.6}else{row=n;held=null}const stop=zoom?zoom.to:T-1;if(row>=stop-1e-6){row=stop;held=D.events.find(e=>e.row===stop)||null;hold=0;go(false)}}
+  if(e){row=e.row;held=e;hold=1.6}else{row=n;held=null}const stop=zoom?zoom.to:T-1;if(row>=stop-1e-6){row=stop;held=D.events.find(e=>e.row===stop)||null;hold=0;go(false);done=!!zoom}}
 function render(){pose(row);drawBody();drawMesh(row);hud(row);drawTail(row);drawBall(row);measure(held);if(goal){const w=Math.atan2(Math.sin(goal[0]-az),Math.cos(goal[0]-az));az+=w*.14;el+=(goal[1]-el)*.14;if(Math.abs(w)+Math.abs(goal[1]-el)<.003)goal=null}
   camera();ren.render(scene,cam);drawMarks();card();placeTags(row);for(const[p,b]of chips)b.classList.toggle("on",zoom?zoom===p:row<=p.to+.01&&(row>p.from+.01||!p.from));whole.classList.toggle("on",!zoom);draw2(row);seek.value=row;$("#now").textContent=fmt(sec(row));
   for(const[e,b]of rows){b.classList.toggle("done",row>=e.row-.01);b.classList.toggle("on",held===e)}}

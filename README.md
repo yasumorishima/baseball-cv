@@ -307,7 +307,7 @@ The scripts and images stay in the repository because published articles link to
 上は、公開データの iPhone 動画（OpenBiomechanics Project）1 本だけから作ったものです。体の表面は平均的な体形で、本人の姿は出ません（骨の長さは動画からの推定）。
 
 - 身長を入れると、**歩幅は正解との差が 15 cm 以内**でした（正解 1.03〜1.05 m、8 方向で 0.89〜1.08 m。1 人・1 球）。
-- **ひじの角度**は ±26° が目安です。特にずれやすいリリース前後 0.05 秒は表示しません。
+- **ひじの角度**は ±26° が目安です。これは平均的な誤差で、一瞬だけ見るともっとずれます。特にずれやすいリリース前後 0.05 秒と、真後ろから撮った動画では表示しません。
 - **着地からリリースまでの秒数**は横から撮った投球だけに出します。目安は ±0.10 秒（投げる腕の側から撮った実際の動画 17 本で、
   着地の誤差の 9 割が入る幅）。グラブ側からの実際の映像は、別の 1 球を 2 台のカメラ（360 コマ/秒）で撮ったもので確かめ、
   着地は 0.01 秒未満早いだけでした（着地の基準を厳しく取ると約 0.04 秒早い）。ほかに一般の 5 人（野球の投げ方、50 コマ/秒、8 本）では、
@@ -473,9 +473,9 @@ The iPhone example uses 183 cm, the height implied by the same pitcher's Theia l
 
 The body is a wire mesh (`mesh3d.py`: 2,600 evenly spaced points of the body model's surface, average shape, the person's pose and bone lengths). For the picture only,
 the height is adjusted so that the feet stay on the ground (with an unknown tilt the body jumped 11 cm at the plant). Numbers beside the body: elbow (3D, ±26° = the
-largest RMSE of any camera; hidden within 0.05 s of the release, where single values were up to 44° off); front knee (2D, ±14°, glove side only); foot plant to release
+largest RMSE of any camera; hidden within 0.05 s of the release, where the median was up to 44° off and single values up to 111°; not from behind, 30–55° off at the foot plant); front knee (2D, ±14°, glove side only); foot plant to release
 (side views only; ±0.10 s: 90 % of the foot plants of 17 real clips from the arm side within 0.093 s, mostly early, so the time tends to read long; from the glove side one throw at 360 fps and five people at 50 fps, see "Glove side, five people" under Foot plant;
-+0.04 s without the ball).
+without the ball + the error of the release from the wrist: 0.04 s, below 100 fps 0.10 s). Trunk tilt: ±24° at the foot plant, ±12° at the release (90 % of the 40 runs of the 8 cameras; at most 33 / 35°).
 
 ### The ball (`--ball`, `ball.py`)
 ```bash

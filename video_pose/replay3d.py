@@ -27,7 +27,7 @@ import world3d
 THREE_URL = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
 THREE_SHA256 = "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2"
 ELBOW_SPAN = (-0.49, 0.34)      # s around the release: the part of the throw that was checked
-ELBOW_BLIND = 0.05              # s around the release left out: single values were up to 44 deg off there
+ELBOW_BLIND = 0.05              # s around the release left out: the median was up to 44 deg off there, single values up to 111
 MESH_FPS = 100                  # surface positions kept per second; the page interpolates
 TEMPLATE = Path(__file__).with_name("replay3d.html")
 
@@ -69,9 +69,11 @@ def shown_angles(J, K, fps, arm, lead, end, view):
     the throwing-arm side the 2D knee was 20 deg off and the 3D one 8, on one development camera, so neither is shown."""
     t = (np.arange(len(J)) - end) / fps
     e = body3d.angles3d(J, np.array([0.0, -1, 0]))[f"elbow_flexion_3d_{arm}"].copy()
+    if view == "behind":  # 30-55 deg off at the foot plant
+        e[:] = np.nan
     e[(t < ELBOW_SPAN[0]) | (t > ELBOW_SPAN[1]) | (np.abs(t) <= ELBOW_BLIND)] = np.nan
     whole = lambda x: [None if not np.isfinite(v) else round(float(v)) for v in x]
-    out = {"elbow": {"deg": whole(e), "err": facts.ELBOW_ERR}, "knee": None}
+    out = {"elbow": {"deg": whole(e), "err": facts.ELBOW_ERR} if np.isfinite(e).any() else None, "knee": None}
     if view == "side-glove":
         k = vp.angles(K)[f"knee_flexion_{lead}"].copy()
         k[(t < ELBOW_SPAN[0]) | (t > ELBOW_SPAN[1])] = np.nan
@@ -142,15 +144,17 @@ def build(J, up, K, summary, height_m=None, title="", flown=None, surface=None, 
     for e in events:
         a = at.get({"plant": "foot_plant", "end": "release_or_contact"}.get(e["key"]), {})
         e["trunk"] = a.get(trunk) if summary["body3d"]["camera_tilt_deg"] is not None else None  # without the tilt it was 30 deg off
+        e["trunk_err"] = facts.TRUNK_ERR.get(e["key"]) if pitch else None
         if e["key"] == "plant":
             e["stride_m"] = round(m["stride_m"], 3) if height_m else None
             e["stride_leg"] = round(m["stride_m"] / m["leg_m"], 2)
-            e["elbow"] = a.get(f"elbow_flexion_3d_{arm}") if arm else None
+            e["elbow"] = a.get(f"elbow_flexion_3d_{arm}") if arm and summary.get("view") != "behind" and (end - plant) / fps <= -ELBOW_SPAN[0] else None  # only where it was checked
+            e["elbow_err"] = facts.ELBOW_ERR
         e["err"] = facts.event_err(e["key"], summary.get("view"), fps, flown is not None, pitch)
     K = smooth(K, fps)
     angles = shown_angles(J, K, fps, arm, lead, end, summary.get("view")) if pitch else None
     rough = bool(pitch and summary.get("view") == "side-glove" and flown is None and fps < facts.WRIST_FPS)
-    landing = {"s": round((end - plant) / fps, 2), "err": round(facts.LANDING_ERR[summary["view"]] + (0 if flown is not None else facts.WRIST_ERR), 2)} \
+    landing = {"s": round((end - plant) / fps, 2), "err": round(facts.LANDING_ERR[summary["view"]] + (0 if flown is not None else facts.event_err("end", summary["view"], fps, False)), 2)} \
         if pitch and summary.get("view") in facts.LANDING_ERR and not rough else None
     mesh = None if surface is None else mesh3d.pack(V, [e["row"] for e in events], max(1, round(fps / MESH_FPS)))
     if mesh:
@@ -160,7 +164,7 @@ def build(J, up, K, summary, height_m=None, title="", flown=None, surface=None, 
             "tilt": summary["body3d"]["camera_tilt_deg"], "height_m": height_m, "scale": round(scale, 3),
             "ball": None if flown is None else ball_path(flown, J, W, scale, np.asarray(up, float), summary), "ball_seen": flown is not None,
             "joints": r(W, 3), "keypoints": r(K, 0), "angles": angles, "landing": landing, "release_rough": rough, "mesh": mesh,
-            "phases": phases(events, pitch, len(W)), "trunk_err": facts.TRUNK_ERR, "stride_err": facts.STRIDE_ERR,
+            "phases": phases(events, pitch, len(W)), "stride_err": facts.STRIDE_ERR,
             "parts": facts.parts(pitch, arm, lead, summary.get("view"), summary["body3d"]["camera_tilt_deg"], height_m, events),
             "proof": facts.proof(pitch, flown is not None, "peak_from" in summary)}
 
