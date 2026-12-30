@@ -50,7 +50,8 @@ function pose(r){const a=Math.min(T-1,Math.floor(r)),b=Math.min(a+1,T-1),f=r-a,A
 const mid=(a,b,t=.5)=>J[a].clone().lerp(J[b],t),lin=c=>new THREE.Color(c).convertSRGBToLinear();
 // ---------- scene: 0 = back tip of home plate (its place comes from the force plates, see bat_path.py) ----------
 const box=$("#view"),scene=new THREE.Scene();scene.background=new THREE.Color(0x0c1720);scene.fog=new THREE.Fog(0x0c1720,7,22);
-const ren=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));
+let ren;try{ren=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})}catch(e){document.body.innerHTML='<p id="nogl" style="padding:24px;max-width:34em;line-height:1.8">このブラウザでは3Dの表示（WebGL）が使えないため、バットの軌道を出せません。別のブラウザで開くか、ブラウザの設定で「ハードウェア アクセラレーション」をオンにしてください。</p>';throw e}
+ren.setPixelRatio(Math.min(devicePixelRatio,2));
 ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.outputEncoding=THREE.sRGBEncoding;box.prepend(ren.domElement);
 const cam=new THREE.PerspectiveCamera(34,1,.05,80);scene.add(new THREE.HemisphereLight(0xdcecff,0x4a5a64,.8));
 const sun=new THREE.DirectionalLight(0xffffff,.8);sun.position.set(-1,6,3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-3,right:3,top:3,bottom:-3});sun.shadow.radius=4;scene.add(sun);
