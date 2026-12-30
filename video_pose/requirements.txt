@@ -1,0 +1,6 @@
+# video_pose.py, replay3d.py, easy.py
+rtmlib==0.0.16
+onnxruntime==1.20.1
+opencv-python>=4.8
+numpy>=1.21
+scipy>=1.7
