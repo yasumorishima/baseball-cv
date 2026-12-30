@@ -312,6 +312,8 @@ The scripts and images stay in the repository because published articles link to
 
 上は、公開データの iPhone 動画（OpenBiomechanics Project）1 本だけから作ったものです。体の表面は平均的な体形で、本人の姿は出ません（骨の長さは動画からの推定）。
 
+動作を確かめた環境: Chromium、Firefox、WebKit（Safari の土台）と、スマホ設定の Chromium（指の操作、縦と横）。本物のスマホと Safari では、まだ確かめていません。3D 表示（WebGL）が使えない環境では、その旨の文が出ます。
+
 - 身長を入れると、**歩幅は正解との差が 15 cm 以内**でした（正解 1.03〜1.05 m、8 方向で 0.89〜1.08 m。1 人・1 球）。
 - **ひじの角度**は ±26° が目安です。これは平均的な誤差で、一瞬だけ見るともっとずれます。特にずれやすいリリース前後 0.05 秒と、真後ろから撮った動画では表示しません。
 - **着地からリリースまでの秒数**は横から撮った投球だけに出します。目安は ±0.10 秒（投げる腕の側から撮った実際の動画 17 本で、
@@ -476,6 +478,9 @@ and camera tilt (`validate_world3d_obp.py`, [numbers](data/output/video_pose/wor
 position off by 0.08–0.23 m on average. Peak hip speed (1.3–6.1 m/s against 1.7) and hand height at release (0.4–0.9 m against 0.7) did not hold up and
 are not shown. The foot lock was chosen on this same throw. The page assumes the back foot is on the rubber; its drag before the plant is not shown. Batters: works, not checked.
 The iPhone example uses 183 cm, the height implied by the same pitcher's Theia leg length; its camera tilt is unknown.
+
+Browsers: run in Chromium, Firefox 162 and WebKitGTK 2.52, and with touch in Chromium's phone settings (iPhone SE, iPhone 15 upright and sideways, Pixel 7). Not run on a real phone or in Safari itself; drawing speed was not measured.
+Without WebGL the page says so.
 
 The bar is cut into phases at the front leg's highest point, the foot plant and the release; pressing a phase plays it alone and slowly, and the hatching shows how far an edge
 may be off. Pressing a body part shows its number with a rough error, or why there is none. 「この数値の根拠」 lists how every number was checked, failed tests included. The texts are in
