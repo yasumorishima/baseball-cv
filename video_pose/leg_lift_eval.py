@@ -9,6 +9,9 @@ MEASURED AS FOLLOWS (committed before any result was seen; not a pass / fail tes
   Shown in the page: the 90th percentile of |error| over all views of set 1 (nearest rank), rounded up to 0.05 s; if that is above 0.2 s, no number is given
   and the page says that this edge is rough. Set 2 is one throw from 8 sides and is only reported.
 
+RESULT (run once, rules c91864f): 90 % of set 1 within 0.26 s, so no number was given. The rule in replay3d.leg_lift was then repaired (leg_lift_new_people.py): `score` run today uses the
+new rule and would overwrite the result; the old one is at commit b2350d3.
+
 usage: python video_pose/leg_lift_eval.py run --data <ASPset-510 folder> --study ../pitching-pose-one-camera --work W
        python video_pose/leg_lift_eval.py score (same arguments)
 """

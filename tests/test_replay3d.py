@@ -340,10 +340,21 @@ def test_batter_proof_covers_every_card_and_event():
     assert f"{v['pitcher (front)']['contact_error_ms']['median'] / 1000:.3f}秒" in text(facts.proof(False, False, False), "インパクトの瞬間")
 
 
-def test_leg_lift_edge_has_no_number_because_its_measured_error_is_above_the_limit():
-    d, t = result("leg_lift_eval"), facts.LIFT_ROW["how"] + facts.LIFT_ROW["result"]
-    p = d["five_people"]
-    assert p["p90_abs_ms"] > 200 and facts.LIFT_ERR is None
-    assert f"{p['p90_abs_ms'] / 1000:.2f}秒" in t and f"{p['views']}本中{p['within_50ms']}本" in t
-    e = sorted(abs(c["error_ms"]) for c in d["cameras"] if c["error_ms"] is not None)
-    assert len(e) == 7 and e[4] <= 20 and f"{e[5] / 1000:.2f}秒" in t and f"{e[6] / 1000:.2f}秒" in t
+def test_leg_lift_error_is_the_registered_one():
+    t = facts.LIFT_ROW["how"] + facts.LIFT_ROW["result"]
+    first, d = result("leg_lift_eval")["five_people"], result("leg_lift_new_people")
+    new, p = d["new"], d["new"]["p90_abs_ms"] / 1000
+    assert d["passed"] and facts.LIFT_ERR == pytest.approx(np.ceil(p / .05 - 1e-9) * .05)
+    assert f"9割が{p:.2f}秒以内、{new['views']}本中{new['within_50ms']}本" in t and f"9割の幅が{first['p90_abs_ms'] / 1000:.2f}秒" in t
+    assert f"最初の方法も9割が{d['old']['p90_abs_ms'] / 1000:.2f}秒以内" in t
+    assert facts.event_err("lift", "behind", 60, False) is None and facts.event_err("lift", "side-arm", 60, False) == facts.LIFT_ERR
+
+
+def test_leg_lift_is_the_middle_of_the_time_the_knee_is_up():
+    W = np.zeros((60, 17, 3))
+    W[:, [11, 12], 1], W[:, [13, 14], 1], W[:, [15, 16], 1] = 1.0, 0.5, 0.0
+    W[20:41, 13, 1] = 1.0           # held up from 20 to 40 ...
+    W[38, 13, 1] = 1.02             # ... with its highest single row near the end
+    assert rp.leg_lift(W, "left", 50) == 30
+    W[:, 13, 1] = np.nan
+    assert rp.leg_lift(W, "left", 50) is None

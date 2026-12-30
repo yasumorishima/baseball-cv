@@ -19,6 +19,9 @@ RULES (committed before any video of the test set was opened or run)
   Passed: the page shows the 90th percentile of |error| rounded up to 0.05 s, taken over these views and never less than 0.05 s. Failed: no number, as now, and the marks are not moved.
   Run once.
 
+RESULT (run once, rules c7ce32a): PASSED. 90 % within 0.12 s (19 of 22 within 50 ms, none beyond 0.2 s).
+  Not shown by it: that the repair is better. The old rule had 90 % within 0.06 s and 18 of 22 on these clips; all three misses of the new rule are one throw (7b5d-0062: leg held up, sinking slowly).
+
 usage: python video_pose/leg_lift_new_people.py run|score --data <ASPset-510 folder> --work W [--jobs 4]
 """
 import argparse
