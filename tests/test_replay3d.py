@@ -340,21 +340,28 @@ def test_batter_proof_covers_every_card_and_event():
     assert f"{v['pitcher (front)']['contact_error_ms']['median'] / 1000:.3f}秒" in text(facts.proof(False, False, False), "インパクトの瞬間")
 
 
-def test_leg_lift_error_is_the_registered_one():
-    t = facts.LIFT_ROW["how"] + facts.LIFT_ROW["result"]
-    first, d = result("leg_lift_eval")["five_people"], result("leg_lift_new_people")
-    new, p = d["new"], d["new"]["p90_abs_ms"] / 1000
-    assert d["passed"] and facts.LIFT_ERR == pytest.approx(np.ceil(p / .05 - 1e-9) * .05)
-    assert f"9割が{p:.2f}秒以内、{new['views']}本中{new['within_50ms']}本" in t and f"9割の幅が{first['p90_abs_ms'] / 1000:.2f}秒" in t
-    assert f"最初の方法も9割が{d['old']['p90_abs_ms'] / 1000:.2f}秒以内" in t
+def test_leg_lift_text_says_what_the_failed_test_showed():
+    t, d = facts.LIFT_ROW["how"] + facts.LIFT_ROW["result"], result("leg_lift_slow")
+    old, new = d["videos"]["in_use"], d["videos"]["weighted"]
+    both = [r for r in d["views"] if r["weighted_ms"] is not None]
+    most = lambda key: max(abs(r[key]) for r in both) / 1000
+    assert not d["passed"] and facts.LIFT_ROW["kind"] == "fail" and [k for k, v in d["marks"].items() if not v] == ["3_videos_p90_within_200ms"]
+    assert f"{len(d['views'])}本中{new['none_or_wrong_leg']}本" in t and f"残り{len(both)}本" in t and f"投手{d['mocap']['pitchers']}人" in t
+    assert f"平均{new['mean_abs_ms_where_both'] / 1000:.3f}秒、最大{most('weighted_ms'):.2f}秒" in t and f"{old['mean_abs_ms_where_both'] / 1000:.3f}秒と{most('in_use_ms'):.2f}秒" in t
+    before = result("leg_lift_new_people")
+    assert before["passed"] and f"{before['new']['views']}本で合格" in t and facts.LIFT_ERR == pytest.approx(np.ceil(before["new"]["p90_abs_ms"] / 50) * .05)
+    assert most("weighted_ms") < facts.LIFT_ERR
     assert facts.event_err("lift", "behind", 60, False) is None and facts.event_err("lift", "side-arm", 60, False) == facts.LIFT_ERR
 
 
-def test_leg_lift_is_the_middle_of_the_time_the_knee_is_up():
-    W = np.zeros((60, 17, 3))
+def test_leg_lift_is_near_the_top_even_if_the_leg_sinks_slowly():
+    up, y = np.array([0.0, 1, 0]), np.interp(np.arange(60), [0, 10, 20, 40, 46, 59], [0, 0, .5, .42, 0, 0])  # up in 10 rows, sinks in 20
+    W = np.zeros((60, 23, 3))
     W[:, [11, 12], 1], W[:, [13, 14], 1], W[:, [15, 16], 1] = 1.0, 0.5, 0.0
-    W[20:41, 13, 1] = 1.0           # held up from 20 to 40 ...
-    W[38, 13, 1] = 1.02             # ... with its highest single row near the end
-    assert rp.leg_lift(W, "left", 50) == 30
+    W[:, 13, 1] += y
+    K = -W[:, :17, :2] * 300
+    assert 20 <= rp.leg_lift(W, W, up, K, "left", 50) <= 26
+    K[:, 13] = np.nan  # the knee is not seen in the picture
+    assert 20 <= rp.leg_lift(W, W, up, K, "left", 50) <= 26
     W[:, 13, 1] = np.nan
-    assert rp.leg_lift(W, "left", 50) is None
+    assert rp.leg_lift(W, W, up, K, "left", 50) is None
