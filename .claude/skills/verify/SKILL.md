@@ -10,5 +10,7 @@ description: Check the 3D replay pages (video_pose/replay3d.html, bat_path/bat_p
    Firefox and WebKit (nearest to Safari in the cloud; never `playwright install`): `apt-get install webkit2gtk-driver` (WebKitWebDriver + MiniBrowser with `--automation`), Firefox from download.mozilla.org + `cargo install geckodriver`,
    both driven with selenium under `xvfb-run` (Firefox `-headless` without a display has no WebGL), `LIBGL_ALWAYS_SOFTWARE=1`, `WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1`. Phone width: the page in an iframe of 390 px. Page variables: `window.eval("row")`.
    Look at the pictures too: the floor was patchy in WebKit while every press passed. Also chromium with `--disable-3d-apis`: a sentence instead of an empty page.
+   Phone (Playwright `devices`: iPhone SE, iPhone 15 upright and sideways, Pixel 7, 852x393) with REAL touches: CDP `Input.dispatchTouchEvent` (it scrolls the page; mouse clicks do not show touch faults). Swipe sideways = turns, up = page scrolls, two fingers = zoom,
+   `touchscreen.tap` on EVERY ring opens its own card and leaves it open, play button on the first screen when upright. Wait until `lifted` / `aside` rest before reading a ring's place; one phone at a time per browser.
 4. Pass: no page error; no label over another or over the numbers; feet on the ground; hands on the bat; batter in the box; no jump between neighbouring rows.
 5. Screenshots stay in the session's temporary folder. Never commit video pixels of a person.
