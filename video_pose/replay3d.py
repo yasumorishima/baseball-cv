@@ -28,6 +28,7 @@ THREE_URL = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
 THREE_SHA256 = "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2"
 ELBOW_SPAN = (-0.49, 0.34)      # s around the release: the part of the throw that was checked
 ELBOW_BLIND = 0.05              # s around the release left out: the median was up to 44 deg off there, single values up to 111
+LIFT_NEAR = 0.1                 # leg lengths: how near to its top the front knee counts as "up"
 MESH_FPS = 100                  # surface positions kept per second; the page interpolates
 TEMPLATE = Path(__file__).with_name("replay3d.html")
 
@@ -58,9 +59,19 @@ def smooth(X, fps, whole=False):
 
 
 def leg_lift(W, lead, plant):
-    """Row where the front knee is highest before the foot plant."""
+    """Row where the front knee is highest before the foot plant: the middle of the time it stays within LIFT_NEAR leg lengths of its top.
+    A leg held high has no clear top, so the highest single row jumps about by 0.1-0.2 s. W: before settle(), whose rise at the plant
+    was taken for the leg lift in 2 of 15 views (leg_lift_new_people.py)."""
     y = W[:plant + 1, 13 if lead == "left" else 14, 1]
-    return int(np.nanargmax(y)) if np.isfinite(y).any() else None
+    if not np.isfinite(y).any():
+        return None
+    a = b = top = int(np.nanargmax(y))
+    near = y >= y[top] - LIFT_NEAR * world3d.leg_length(W)
+    while a > 0 and near[a - 1]:
+        a -= 1
+    while b < plant and near[b + 1]:
+        b += 1
+    return (a + b) // 2
 
 
 def shown_angles(J, K, fps, arm, lead, end, view):
@@ -134,12 +145,13 @@ def build(J, up, K, summary, height_m=None, title="", flown=None, surface=None, 
         raise SystemExit("the feet were not seen; no direction toward the target")
     W, V = W[:, :n], W[:, n:]
     m, at = world3d.measures(W, fps, lead, plant, end), summary["at_events"]
+    lift = leg_lift(W, lead, plant) if pitch else None
     W, V = settle(W, V, lead, plant, fps)
     arm = summary["active_arm"] if pitch else None
     events = [{"key": "plant", "row": plant, "name": "前の足が着く"},
               {"key": "end", "row": end, "name": ("リリース（ボールから）" if flown is not None else "リリース（手の速さから推定）") if pitch else "インパクト（手の速さから推定）"}]
-    if pitch and (i := leg_lift(W, lead, plant)) is not None and i < plant:
-        events.insert(0, {"key": "lift", "row": i, "name": "前の脚がいちばん高い"})
+    if lift is not None and lift < plant:
+        events.insert(0, {"key": "lift", "row": lift, "name": "前の脚がいちばん高い"})
     trunk = "trunk_forward_tilt_3d" if pitch else "trunk_lean_3d"
     for e in events:
         a = at.get({"plant": "foot_plant", "end": "release_or_contact"}.get(e["key"]), {})

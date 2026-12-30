@@ -1,0 +1,229 @@
+{
+ "what": "Second look at \"front leg highest\" (replay3d.leg_lift) with a repaired rule, on people not used before for the leg lift.",
+ "error": "estimate - truth, ms",
+ "source": "ASPset-510 (CC0)",
+ "passed": true,
+ "marks": {
+  "1_p90_within_200ms": true,
+  "2_more_within_50ms": true,
+  "3_not_more_beyond_200ms": true
+ },
+ "old": {
+  "views": 22,
+  "median_ms": -20.0,
+  "median_abs_ms": 20.0,
+  "p90_abs_ms": 60.0,
+  "within_50ms": 18,
+  "none_or_wrong_leg": 0,
+  "beyond_200ms": 0
+ },
+ "new": {
+  "views": 22,
+  "median_ms": 20.0,
+  "median_abs_ms": 20.0,
+  "p90_abs_ms": 120.0,
+  "within_50ms": 19,
+  "none_or_wrong_leg": 0,
+  "beyond_200ms": 0
+ },
+ "views": [
+  {
+   "clip": "4448-0040-left",
+   "view": "home",
+   "true_row": 56,
+   "plant": 83,
+   "leg_right": true,
+   "old_ms": -20,
+   "new_ms": -20
+  },
+  {
+   "clip": "4448-0040-mid",
+   "view": "home45-arm",
+   "true_row": 56,
+   "plant": 81,
+   "leg_right": true,
+   "old_ms": -20,
+   "new_ms": -20
+  },
+  {
+   "clip": "4448-0040-right",
+   "view": "home45-arm",
+   "true_row": 56,
+   "plant": 86,
+   "leg_right": true,
+   "old_ms": -20,
+   "new_ms": -20
+  },
+  {
+   "clip": "7b5d-0062-left",
+   "view": "behind45-arm",
+   "true_row": 23,
+   "plant": 95,
+   "leg_right": true,
+   "old_ms": -20,
+   "new_ms": 120
+  },
+  {
+   "clip": "7b5d-0062-mid",
+   "view": "side-arm",
+   "true_row": 23,
+   "plant": 94,
+   "leg_right": true,
+   "old_ms": -60,
+   "new_ms": 120
+  },
+  {
+   "clip": "7b5d-0062-right",
+   "view": "home45-arm",
+   "true_row": 23,
+   "plant": 94,
+   "leg_right": true,
+   "old_ms": -40,
+   "new_ms": 120
+  },
+  {
+   "clip": "14ce-0058-left",
+   "view": "behind45-arm",
+   "true_row": 47,
+   "plant": 70,
+   "leg_right": true,
+   "old_ms": 0,
+   "new_ms": 0
+  },
+  {
+   "clip": "14ce-0058-mid",
+   "view": "side-arm",
+   "true_row": 47,
+   "plant": 71,
+   "leg_right": true,
+   "old_ms": -20,
+   "new_ms": 20
+  },
+  {
+   "clip": "14ce-0058-right",
+   "view": "side-arm",
+   "true_row": 47,
+   "plant": 69,
+   "leg_right": true,
+   "old_ms": -40,
+   "new_ms": 0
+  },
+  {
+   "clip": "b3c1-0046-left",
+   "view": "behind45-arm",
+   "true_row": 51,
+   "plant": 71,
+   "leg_right": true,
+   "old_ms": 0,
+   "new_ms": -20
+  },
+  {
+   "clip": "b3c1-0046-mid",
+   "view": "side-arm",
+   "true_row": 51,
+   "plant": 70,
+   "leg_right": true,
+   "old_ms": 0,
+   "new_ms": -20
+  },
+  {
+   "clip": "b3c1-0046-right",
+   "view": "home45-arm",
+   "true_row": 51,
+   "plant": 70,
+   "leg_right": true,
+   "old_ms": -20,
+   "new_ms": -20
+  },
+  {
+   "clip": "b3c1-0066-left",
+   "view": "home45-glove",
+   "true_row": 75,
+   "plant": 92,
+   "leg_right": true,
+   "old_ms": -40,
+   "new_ms": 20
+  },
+  {
+   "clip": "b3c1-0066-mid",
+   "view": "side-glove",
+   "true_row": 75,
+   "plant": 92,
+   "leg_right": true,
+   "old_ms": 40,
+   "new_ms": 20
+  },
+  {
+   "clip": "b3c1-0066-right",
+   "view": "behind45-glove",
+   "true_row": 75,
+   "plant": 89,
+   "leg_right": true,
+   "old_ms": -20,
+   "new_ms": 20
+  },
+  {
+   "clip": "bae6-0053-left",
+   "view": "home45-glove",
+   "true_row": 75,
+   "plant": 93,
+   "leg_right": true,
+   "old_ms": -20,
+   "new_ms": 0
+  },
+  {
+   "clip": "bae6-0053-mid",
+   "view": "home45-glove",
+   "true_row": 75,
+   "plant": 93,
+   "leg_right": true,
+   "old_ms": 0,
+   "new_ms": 40
+  },
+  {
+   "clip": "bae6-0053-right",
+   "view": "side-glove",
+   "true_row": 75,
+   "plant": 94,
+   "leg_right": true,
+   "old_ms": 0,
+   "new_ms": 40
+  },
+  {
+   "clip": "bae6-0073-left",
+   "view": "side-arm",
+   "true_row": 58,
+   "plant": 85,
+   "leg_right": true,
+   "old_ms": 80,
+   "new_ms": 20
+  },
+  {
+   "clip": "bae6-0073-mid",
+   "view": "home45-arm",
+   "true_row": 58,
+   "plant": 85,
+   "leg_right": true,
+   "old_ms": -140,
+   "new_ms": 40
+  },
+  {
+   "clip": "bae6-0073-right",
+   "view": "home45-arm",
+   "true_row": 58,
+   "plant": 84,
+   "leg_right": true,
+   "old_ms": -40,
+   "new_ms": 40
+  },
+  {
+   "clip": "8a59-0053-left",
+   "view": "side-arm",
+   "true_row": 52,
+   "plant": 76,
+   "leg_right": true,
+   "old_ms": -60,
+   "new_ms": 40
+  }
+ ]
+}
