@@ -17,31 +17,57 @@ button{font:inherit;color:var(--ink);background:#1a2f3e;border:1px solid var(--l
 button:hover{background:#234054}button[aria-pressed=true]{background:var(--go);border-color:var(--go);color:#06231a}
 button:focus-visible,input:focus-visible{outline:2px solid var(--go);outline-offset:2px}
 #play{min-width:76px}#track{position:relative;flex:1 1 220px;height:40px}
-#seek{width:100%;height:40px;margin:0;accent-color:var(--go);position:relative;z-index:1;background:none}
+#seek{width:100%;height:40px;margin:0;position:relative;z-index:1;background:none}
 #now{font-variant-numeric:tabular-nums;color:var(--dim);min-width:76px;text-align:right}
 #log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 #log button{width:100%;text-align:left;display:grid;grid-template-columns:1fr auto;gap:2px 10px;border-left:3px solid var(--line)}
 #log button.done{border-left-color:var(--go)}#log button.on{background:#234054}
-#log time{color:var(--dim);font-variant-numeric:tabular-nums}#log small{grid-column:1/-1;color:var(--dim);font-size:13px}
-.tag{position:absolute;left:0;top:0;padding:4px 9px;border-radius:5px;background:#081018e6;border:1px solid #ffffff40;font-weight:650;white-space:nowrap;pointer-events:none}
+#log small span{display:inline-block;margin-right:10px}#log time{color:var(--dim);font-variant-numeric:tabular-nums}#log small{grid-column:1/-1;color:var(--dim);font-size:13px}
+.tag{z-index:1;position:absolute;left:0;top:0;padding:4px 9px;border-radius:5px;background:#081018e6;border:1px solid #ffffff40;font-weight:650;white-space:nowrap;pointer-events:none}
 #lead{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#lead line{stroke:#ff8a3d;stroke-width:1.5}#lead circle{fill:#ff8a3d}
 .tag.live{border-color:#ff8a3d;font-variant-numeric:tabular-nums}
-#hud{position:absolute;right:18px;top:16px;text-align:right;pointer-events:none;display:flex;flex-direction:column;gap:12px}
+#hud{z-index:1;position:absolute;right:18px;top:16px;text-align:right;pointer-events:none;display:flex;flex-direction:column;gap:12px}
 #hud div{padding:7px 11px;border-radius:6px;background:#081018b3;opacity:0;transition:opacity .2s}#hud div.on{opacity:1}#hud b{display:block;font-size:42px;line-height:1.05;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 #hud b i{font-style:normal;font-size:20px;margin-left:4px;letter-spacing:0}#hud span{font-size:13px;color:var(--go)}#hud small{display:block;font-size:12px;color:var(--dim)}
 .tag small{font-weight:400;color:var(--dim);margin-left:6px}
 #views{position:absolute;left:14px;top:14px;display:flex;gap:6px;flex-wrap:wrap;z-index:2}#views button,#speed button{padding:5px 11px;min-height:36px;font-size:14px}
-#speed{display:flex;gap:4px}p{margin:0;color:var(--dim);font-size:13px}
-@media(max-width:820px){html,body{height:auto}body{display:block;overflow:auto}#view{height:58vh}#hud{top:62px;right:12px;gap:6px}#hud b{font-size:28px}#hud b i{font-size:15px}.tag.live small{display:none}#side{border-left:0;border-top:1px solid var(--line);padding:16px}#bar{padding:10px 16px}}
+#speed{display:flex;gap:4px}
+#note h2{color:var(--ink);margin:10px 0 2px}#note ul{margin:0;padding-left:18px;color:var(--dim);font-size:13px}#note li+li{margin-top:3px}
+#phases{flex:1 0 100%;display:grid;grid-template-columns:auto;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}#phases button{word-break:keep-all;padding:4px 8px;min-height:40px;font-size:14px;line-height:1.25;border-bottom:4px solid var(--c);border-radius:6px 6px 3px 3px}
+#phases #whole{--c:var(--ink);min-width:48px}#phases button.on{box-shadow:inset 0 -5px var(--c)}#phases button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#06131c}
+#strip{position:absolute;left:8px;right:8px;top:11px;height:19px;border-radius:5px;overflow:hidden;pointer-events:none}#strip i{position:absolute;top:0;height:11px}
+#strip i.err{background:repeating-linear-gradient(115deg,#fff 0 2px,#0c1720 2px 5px);opacity:.75;top:13px!important;height:6px!important}#strip i.cut{width:2px;height:19px;margin-left:-1px;background:#fff}
+#seek::-webkit-slider-runnable-track{background:none}#seek::-moz-range-track{background:none}#seek::-moz-range-progress{background:none}
+#seek{appearance:none;-webkit-appearance:none}#seek::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:26px;border-radius:5px;background:var(--ink);border:2px solid #06131c;cursor:grab}
+#seek::-moz-range-thumb{width:12px;height:22px;border-radius:5px;background:var(--ink);border:2px solid #06131c}
+#key{flex:1 0 100%;font-size:12.5px}
+.mark{position:absolute;left:0;top:0;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:2px solid #ffffffb0;background:#0c172066;pointer-events:none;z-index:0}.mark.on{border-color:var(--go);background:var(--go)}
+#info{position:relative;flex:none;padding:11px 13px;border-radius:8px;background:#0c1a25;border:1px solid var(--go)}#info[hidden]{display:none}
+#info h3{margin:0 44px 2px 0;font-size:14px;font-weight:600;color:var(--go)}#info .val{font-size:22px;font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums}#info .val small{font-size:13px;font-weight:400;color:var(--dim);margin-right:8px;display:inline-block}
+#info p{margin:3px 0 8px}#info .x{position:absolute;right:5px;top:5px;width:40px;min-height:40px;padding:0;background:none;border:0;font-size:20px}#info .more{min-height:36px;padding:4px 10px;font-size:13px}
+#parts,#none{display:flex;flex-wrap:wrap;gap:6px}#parts button,#none button{padding:4px 10px;font-size:14px}#noneT{margin-top:12px}#none button:not([aria-pressed=true]){background:none;border-style:dashed;color:var(--dim)}.mark.no:not(.on){width:12px;height:12px;margin:-6px 0 0 -6px;border:1.5px dashed #ffffff70;background:none}
+#proof{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}#proof::backdrop{background:#040a0fc0}
+#proof header{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line)}#proof header h2{font-size:17px;color:var(--ink);margin:0}
+#proof .body{padding:12px 16px 18px;display:flex;flex-direction:column;gap:10px}#proof article{padding:10px 12px;border:1px solid var(--line);border-radius:8px}#proof article.hit{border-color:var(--go);box-shadow:0 0 0 1px var(--go)}
+#proof section{display:flex;flex-direction:column;gap:10px}#proof section h2{margin:6px 0 0}#proof summary{cursor:pointer;color:var(--dim);font-size:13px;padding:9px 0 5px}#proof h3{margin:0 0 4px;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}#proof h3 span{font-size:12.5px;font-weight:600;padding:1px 9px;border-radius:99px;border:1px solid currentColor}
+#proof .pass span{color:#4fd1a5}#proof .fail span{color:#ff9d7a}#proof .none span{color:#a9bac5}#proof article p{color:var(--ink)}#proof article p+p{margin-top:3px}#proof article p.how{color:var(--dim)}p{margin:0;color:var(--dim);font-size:13px}
+@media(max-width:820px){html,body{height:auto}body{display:block;overflow:auto}#top{padding:12px 16px}#view{height:58vh;touch-action:pan-y}#phases button{padding:4px;font-size:13px}#hud{top:62px;right:12px;gap:6px}#hud b{font-size:28px}#hud b i{font-size:15px}#side{border-left:0;border-top:1px solid var(--line);padding:16px}#bar{padding:10px 16px}
+button,#views button,#speed button,#info .more,#phases button,#parts button,#none button{min-height:44px;min-width:44px}#views,#speed,#parts,#none{gap:8px}#proof summary{padding:12px 0}
+#info{position:absolute;left:8px;right:8px;bottom:8px;margin:0;z-index:3;padding:8px 12px;background:#0c1a25f2}#info h3{display:inline;margin:0 8px 0 0}#info .val{display:inline;font-size:18px;margin-right:36px}#info p{margin:2px 0 6px;line-height:1.4}#info .x{width:44px;min-height:44px;top:0;right:2px}}
 </style></head><body>
+<header id="top"><h1 id="title"></h1><p id="hint"></p></header>
 <div id="view"><div id="views"><button data-v="side">横</button><button data-v="front">正面</button><button data-v="back">後ろ</button><button data-v="top">上</button></div><svg id="lead" aria-hidden="true"></svg>
 <div id="hud"><div id="hTime"><b></b><span></span><small></small></div><div id="hStride"><b></b><span></span><small></small></div></div></div>
-<div id="bar"><button id="play">再生</button><div id="track"><input id="seek" type="range" min="0" step="any" aria-label="時刻"></div><span id="now"></span>
-<div id="speed" role="group" aria-label="速さ"><button data-s="1">等速</button><button data-s="0.25">1/4</button><button data-s="0.1">1/10</button></div></div>
-<aside id="side"><h1 id="title"></h1>
+<div id="bar"><div id="phases" role="group" aria-label="動きの区切り"></div><button id="play">再生</button><div id="track"><div id="strip"></div><input id="seek" type="range" min="0" step="any" aria-label="時刻"></div><span id="now"></span>
+<div id="speed" role="group" aria-label="速さ"><button data-s="1">等速</button><button data-s="0.25">1/4</button><button data-s="0.1">1/10</button></div><p id="key"></p></div>
+<aside id="side">
+<section><h2>体の部位（押すと数値と誤差の目安）</h2><div id="parts"></div><h2 id="noneT">この動画では数値を出せない部位（押すと理由）</h2><div id="none"></div></section>
+<section id="info" hidden></section>
 <section><h2>出来事と計測</h2><ul id="log"></ul></section>
+<button id="why">この数値の根拠</button>
 <section><h2>カメラから見た骨格（映像は保存していません）</h2><canvas id="cam"></canvas></section>
-<p id="note"></p><p id="credit"></p></aside>
+<section id="note"></section><p id="credit"></p></aside>
+<dialog id="proof" aria-labelledby="proofT"><header><h2 id="proofT">この数値の根拠</h2><button id="proofX">閉じる</button></header><div class="body"><section id="p_here"><h2>この動画で出しているもの</h2></section><section id="p_not"><h2>この動画では出していないもの</h2></section><section id="p_never"><h2>どの動画でも出していないもの</h2></section></div></dialog>
 <script>/*THREE*/</script>
 <script>
 "use strict";
@@ -143,14 +169,14 @@ function drawBall(r){if(!D.ball)return;const B=D.ball,out=r>=B.release;bl.visibl
 const marks=new THREE.Group();scene.add(marks);const tags=[];
 function seg(a,b,c,r=.008){const d=b.clone().sub(a),o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),8),new THREE.MeshBasicMaterial({color:lin(c),depthTest:false,transparent:true}));
   o.renderOrder=5;o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(Y,d.normalize());marks.add(o)}
-function tag(p,t,s,dx,dy){const e=document.createElement("div");e.className="tag";e.textContent=t;if(s){const m=document.createElement("small");m.textContent=s;e.append(m)}box.append(e);tags.push([e,p,dx,dy])}
+function tag(p,t,s,dx,dy,beside){const e=document.createElement("div");e.className="tag";e.textContent=t;if(s){const m=document.createElement("small");m.textContent=s;e.append(m)}box.append(e);tags.push([e,p,dx,dy,beside])}
 let shown=null;
 function measure(e){if(shown===e)return;shown=e;marks.children.forEach(o=>o.geometry.dispose());marks.clear();tags.splice(0).forEach(t=>t[0].remove());if(!e||!seen)return;
   const h=mid(11,12),s=mid(5,6);
   if(e.trunk!=null){const top=h.clone().add(V(0,s.distanceTo(h)*1.15,0));seg(h,top,0xffffff,.004);seg(h,h.clone().lerp(s,1.15),0x4fd1a5);
-    tag(h.clone().lerp(s,1.15).lerp(top,.5),(D.pitch?"体の前への傾き ":"体の傾き ")+Math.round(e.trunk)+"°",D.pitch?"±11° 目安":"未検証",0,-1)}
+    tag(h.clone().lerp(s,1.15).lerp(top,.5),(D.pitch?"体の前への傾き ":"体の傾き ")+Math.round(e.trunk)+"°",D.pitch?"±"+e.trunk_err+"° 目安":"未検証",0,-1,h)}
   if(e.key==="plant"){const[b,f]=D.lead==="left"?[16,15]:[15,16],p=J[b].clone().setY(.02),q=J[f].clone().setY(.02);seg(p,q,0xffd166);
-    tag(p.lerp(q,.5),"歩幅 "+(e.stride_m!=null?e.stride_m.toFixed(2)+" m":"脚の長さの "+e.stride_leg+" 倍"),e.stride_m!=null?D.pitch?"±0.15 m 目安":"未検証":"",0,1);
+    tag(p.lerp(q,.5),"歩幅 "+(e.stride_m!=null?e.stride_m.toFixed(2)+" m":"脚の長さの "+e.stride_leg+" 倍"),e.stride_m!=null?D.pitch?"±"+D.stride_err+" m 目安":"未検証":"誤差は未確認",0,1);
     }}
 // ---------- elbow angle beside the arm while it moves, with a line to the joint; big numbers for the time since the landing and the stride ----------
 const live=document.createElement("div"),svg=$("#lead"),NS="http://www.w3.org/2000/svg",ln=document.createElementNS(NS,"line"),dot=document.createElementNS(NS,"circle");
@@ -160,28 +186,52 @@ let liveSide=0,liveAt=null,jump=true; // the tag changes sides only when the elb
 const at=(q,r)=>{const v=q?q.deg[Math.round(r)]:null;return v==null?null:v};
 function liveTag(r,used){const v=at(D.angles&&D.angles.elbow,r),on=v!==null&&seen;live.hidden=!on;svg.style.display=on?"":"none";if(!on){jump=true;return}
   if(live.dataset.v!==String(v)){live.dataset.v=v;live.textContent="ひじ "+v+"°";const s=document.createElement("small");s.textContent="±"+D.angles.elbow.err+"° 目安";live.append(s)}
-  const w=box.clientWidth,h=box.clientHeight,p=J[wr-2].clone().project(cam),c=mid(11,12).project(cam),x=(p.x+1)/2*w,y=(1-p.y)/2*h,mx=(c.x+1)/2*w,s=Math.abs(x-mx)>40||!liveSide?(liveSide=x<mx?-1:1):liveSide,a=live.offsetWidth,b=live.offsetHeight,g=Math.min(70,w*.08);
+  const w=box.clientWidth,H=box.clientHeight,h=H-covered(),p=J[wr-2].clone().project(cam),c=mid(11,12).project(cam),x=(p.x+1)/2*w,y=(1-p.y)/2*H,mx=(c.x+1)/2*w,s=Math.abs(x-mx)>40||!liveSide?(liveSide=x<mx?-1:1):liveSide,a=live.offsetWidth,b=live.offsetHeight,g=Math.min(70,w*.08);
   const Y=Math.min(Math.max(y-34-b/2,58),h-b-6),X=Math.max(6,Math.min(x+(s<0?-g-a:g),room(w,Y)-a));if(!liveAt||jump)liveAt=[X,Y];else{liveAt[0]+=(X-liveAt[0])*.18;liveAt[1]+=(Y-liveAt[1])*.3}jump=false;const[lx,ly]=liveAt;
-  live.style.transform=`translate(${lx}px,${ly}px)`;used.push([lx,ly,a]);
+  live.style.transform=`translate(${lx}px,${ly}px)`;used.push([lx,ly,a,b]);
   ln.setAttribute("x1",x);ln.setAttribute("y1",y);ln.setAttribute("x2",Math.min(Math.max(x,lx),lx+a));ln.setAttribute("y2",Math.min(Math.max(y,ly),ly+b));dot.setAttribute("cx",x);dot.setAttribute("cy",y)}
 function big(id,on,n,u,t,s){const e=$(id);e.classList.toggle("on",on);if(!on)return;const b=e.children[0],k=n+u+t+s;if(e.dataset.k===k)return;e.dataset.k=k;b.textContent=n;const i=document.createElement("i");i.textContent=u;b.append(i);e.children[1].textContent=t;e.children[2].textContent=s}
 const pl=D.events.find(e=>e.key==="plant");
 function hud(r){const L=D.landing,on=r>=pl.row-.01,done=r>=end-.01;if(L)big("#hTime",on,(done?L.s:Math.max(0,(r-pl.row)/D.fps)).toFixed(2),"秒",done?"着地からリリースまで":"着地から","±"+L.err.toFixed(2)+" 秒 目安");
-  if(pl.stride_m!=null)big("#hStride",on,pl.stride_m.toFixed(2),"m","歩幅",D.pitch?"±0.15 m 目安":"未検証");else big("#hStride",on,pl.stride_leg.toFixed(2),"倍","歩幅（脚の長さの）","")}
-function placeTags(r){const w=box.clientWidth,h=box.clientHeight,used=[];liveTag(r,used);for(const[e,p,dx,dy]of tags){const q=p.clone().project(cam),a=e.offsetWidth,b=e.offsetHeight;
-  let y=Math.min(Math.max((1-q.y)/2*h-b/2+dy*(b/2+14),58),h-b-6);const x=Math.max(6,Math.min((q.x+1)/2*w-a/2+dx*(a/2+18),room(w,y)-a));
-  for(const u of used)if(x<u[0]+u[2]&&x+a>u[0]&&y<u[1]+b+4&&y+b+4>u[1])y=u[1]-b-6>=52?u[1]-b-6:u[1]+b+6;used.push([x,y,a]);e.style.transform=`translate(${x}px,${y}px)`}}
+  if(pl.stride_m!=null)big("#hStride",on&&held!==pl,pl.stride_m.toFixed(2),"m","歩幅",D.pitch?"±"+D.stride_err+" m 目安":"未検証");else big("#hStride",on&&held!==pl,pl.stride_leg.toFixed(2),"倍","歩幅（脚の長さの）","誤差は未確認")}
+function placeTags(r){const w=box.clientWidth,h=box.clientHeight-covered(),used=[];liveTag(r,used);for(const[e,p,dx0,dy0,q0]of tags){const beside=q0&&small.matches,q=(beside?q0:p).clone().project(cam),dx=beside?-(liveSide||1):dx0,dy=beside?0:dy0,a=e.offsetWidth,b=e.offsetHeight;
+  let y=Math.min(Math.max((1-q.y)/2*box.clientHeight-b/2+dy*(b/2+14),58),h-b-6);const x=Math.max(6,Math.min((q.x+1)/2*w-a/2+dx*(a/2+18),room(w,y)-a));
+  for(const u of used)if(x<u[0]+u[2]&&x+a>u[0]&&y<u[1]+u[3]+4&&y+b+4>u[1])y=u[1]-b-6>=52?u[1]-b-6:u[1]+u[3]+6;used.push([x,y,a,b]);e.style.transform=`translate(${x}px,${y}px)`}}
 // ---------- orbit ----------
+// on a phone the open card covers the lower part of the picture: the picture moves up by about as much
+const covered=()=>small.matches&&!info.hidden?info.offsetHeight+8:0;let lifted=0;
 const C=V(.45,.85,0),view={side:[Math.PI/2,.12],front:[0,.12],back:[Math.PI,.16],top:[Math.PI/2,1.45]};let az=1.05,el=.16,dist=5,goal=null;
 if(D.arm==="left")view.side[0]=-Math.PI/2,az=-1.05; // from the side the chest opens to
-function camera(){const fit=Math.max(1,1.25/cam.aspect);cam.position.set(Math.cos(az)*Math.cos(el),Math.sin(el),Math.sin(az)*Math.cos(el)).multiplyScalar(dist*fit).add(C);cam.lookAt(C)}
-const pts=new Map();let pinch=0;
-box.addEventListener("pointerdown",e=>{if(e.target.tagName==="BUTTON")return;pts.set(e.pointerId,[e.clientX,e.clientY]);box.setPointerCapture(e.pointerId);goal=null});
+function camera(){const fit=Math.max(1,1.25/cam.aspect)*(1+1.3*lifted/box.clientHeight);cam.position.set(Math.cos(az)*Math.cos(el),Math.sin(el),Math.sin(az)*Math.cos(el)).multiplyScalar(dist*fit).add(C);cam.lookAt(C);lifted+=(covered()*.55-lifted)*.2;if(jump)lifted=covered()*.55;const w=box.clientWidth,h=box.clientHeight;if(lifted>.5)cam.setViewOffset(w,h,0,lifted,w,h);else cam.clearViewOffset()}
+const pts=new Map();let pinch=0,tap=null;
+box.addEventListener("pointerdown",e=>{if(e.target.closest("button,#info"))return;tap=pts.size?null:[e.clientX,e.clientY,e.pointerType==="mouse"?24:36];pts.set(e.pointerId,[e.clientX,e.clientY]);box.setPointerCapture(e.pointerId);goal=null});
 box.addEventListener("pointermove",e=>{const p=pts.get(e.pointerId);if(!p)return;if(pts.size===1){az+=(e.clientX-p[0])*.008;el=Math.min(1.5,Math.max(.02,el+(e.clientY-p[1])*.006))}
   pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)dist=Math.min(14,Math.max(2,dist*pinch/d));pinch=d}});
+box.addEventListener("pointerup",e=>{if(!tap||Math.hypot(e.clientX-tap[0],e.clientY-tap[1])>8)return;const b=box.getBoundingClientRect(),near=marksAt().map(([p,x,y])=>[Math.hypot(x+b.left-tap[0],y+b.top-tap[1]),p]).sort((a,b)=>a[0]-b[0])[0];if(near&&near[0]<=tap[2])pick(near[1])});
 for(const k of["pointerup","pointercancel"])box.addEventListener(k,e=>{pts.delete(e.pointerId);pinch=0});
 box.addEventListener("wheel",e=>{e.preventDefault();dist=Math.min(14,Math.max(2,dist*Math.exp(e.deltaY*.001)))},{passive:false});
 document.querySelectorAll("#views button").forEach(b=>b.onclick=()=>goal=view[b.dataset.v]);
+// ---------- body parts that can be pressed: a ring on the body and a button in the list open the same card ----------
+const info=$("#info"),el2=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};let picked=null,cardKey="";
+// on a phone the card sits right under the picture, on a wide screen in the side panel
+const small=matchMedia("(max-width:820px)"),dock=()=>{if(small.matches){box.append(info);box.before($("#top"))}else{$("#none").parentElement.after(info);$("#side").prepend($("#top"))}
+  $("#hint").textContent=small.matches?"横になぞると回転、丸い印を押すと数値":"ドラッグで体が回り、ホイールで大きさが変わります。丸い印を押すと、数値と誤差の目安が出ます。"};small.addEventListener("change",dock);dock();
+const rowsOf=p=>p.live&&D.angles[p.live]?D.angles[p.live].deg.flatMap((v,i)=>v===null?[]:[i]):[],some=p=>rowsOf(p).length>0||!!(p.rows&&p.rows.length);
+const rings=D.parts.map(p=>{const m=el2("div","mark"+(some(p)?"":" no"));box.append(m);const b=el2("button","",p.name);b.setAttribute("aria-pressed","false");b.onclick=()=>pick(picked===p?null:p,true);$(some(p)?"#parts":"#none").append(b);return[p,m,b]});if(!$("#none").children.length)$("#noneT").remove();
+const spot=p=>p.joints.reduce((s,j)=>s.add(J[j]),V(0,0,0)).multiplyScalar(1/p.joints.length).project(cam);
+const marksAt=()=>seen?rings.map(([p])=>{const q=spot(p);return[p,(q.x+1)/2*box.clientWidth,(1-q.y)/2*box.clientHeight]}):[];
+function drawMarks(){for(const[,m]of rings)m.hidden=!seen;marksAt().forEach(([p,x,y],i)=>{const m=rings[i][1];m.style.transform=`translate(${x}px,${y}px)`;m.classList.toggle("on",p===picked)})}
+function pick(p,list){picked=p;cardKey="";for(const[q,,b]of rings)b.setAttribute("aria-pressed",q===p);card();if(p&&list)(small.matches?box:info).scrollIntoView({block:small.matches?"start":"nearest"})}
+function card(){info.hidden=!picked;if(!picked)return;const p=picked,v=p.live?at(D.angles[p.live],row):null,has=p.live?v!==null:!!(p.rows&&p.rows.length),
+  no=has?"":p.off[p.off.length>1&&Math.abs(row-end)>.0501*D.fps?1:0],k=p.key+(p.live?v:"")+no;if(k===cardKey)return;cardKey=k;info.replaceChildren(el2("h3","",p.name));
+  const w=el2("div","val",has?(p.live?v+"°":p.rows.map(r=>r.join(" ")).join("　"))+" ":some(p)?"この時刻は数値なし":"数値なし");if(has)w.append(el2("small","",p.err?p.err+" 目安":"誤差は未確認"));info.append(w,el2("p","",has?p.why:no));if(!has&&some(p)){const g=el2("button","more","数値が出る時刻へ");g.onclick=()=>{const q=rowsOf(p).reduce((a,b)=>Math.abs(b-row)<Math.abs(a-row)?b:a);go(false);set(q)};info.append(g," ")}
+  const m=el2("button","more","根拠を見る"),x=el2("button","x","×");x.setAttribute("aria-label","閉じる");x.onclick=()=>pick(null);m.onclick=()=>proof(p.key);info.append(m,x)}
+// ---------- how the numbers were checked ----------
+const dlg=$("#proof");for(const r of D.proof){const a=el2("article",r.kind),h=el2("h3","",r.name);a.dataset.key=r.key;h.append(el2("span","",(r.kind==="none"?"":"テスト ")+r.label));const de=el2("details");de.append(el2("summary","","調べ方と結果"),el2("p","how",r.how),el2("p","",r.result));a.append(h,el2("p","",r.use));if(r.how)a.append(de);dlg.querySelector("#p_"+r.where).append(a)}
+for(const s of dlg.querySelectorAll("section"))if(!s.querySelector("article"))s.remove();
+{const p=el2("p","","「合格」は、先に決めた線を超えたという意味で、数値が正確という意味ではありません。「使用中」は、不合格でも前の方法より良かったので使っているものです。正解を付けたAIはClaudeで、人の確認は受けていません。");dlg.querySelector(".body").prepend(p)}
+function proof(key){if(key==="hand")key="hip";if(!D.pitch&&["elbow","knee","trunk"].includes(key))key="stride";go(false);dlg.showModal();let first=null;dlg.querySelectorAll("article").forEach(a=>{const on=a.dataset.key===key;a.classList.toggle("hit",on);const de=a.querySelector("details");if(de)de.open=on;if(on&&!first)first=a});if(first)first.scrollIntoView({block:"center"});else dlg.scrollTop=0}
+$("#why").onclick=()=>proof(null);$("#proofX").onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
 // ---------- 2D panel ----------
 const c2=$("#cam"),x2=c2.getContext("2d"),E2=[[5,7],[7,9],[6,8],[8,10],[5,6],[11,12],[5,11],[6,12],[11,13],[13,15],[12,14],[14,16],[0,5],[0,6]];
 // the panel shows the part of the picture where the person moves
@@ -197,24 +247,41 @@ function draw2(r){const a=D.keypoints[Math.round(r)].map((v,i)=>v===null?null:v*
 let row=0,playing=false,speed=.25,hold=0,held=null,last=0;const seek=$("#seek");seek.max=T-1;
 const end=D.events.find(e=>e.key==="end").row,sec=r=>((r-end)/D.fps);const fmt=s=>(s<-.0005?"−":s>.0005?"+":"")+Math.abs(s).toFixed(2)+" 秒";
 $("#title").textContent=D.title;document.title=D.title;$("#credit").textContent=D.credit;
-$("#note").textContent="時刻は"+(D.pitch?"リリース":"インパクト")+"を0秒とした目安です。"+(D.release_rough?"グラブ側から撮った100コマ/秒未満の動画では、投げる手が体に隠れるため、リリースの位置が0.2秒ほどずれることがあります。":"")+(D.mesh?"体の表面は平均的な体形で、本人の肉づきや顔ではありません（骨の長さは動画からの推定）。":"人形は関節の位置から描いた共通の形で、本人の体つきではありません。")+(D.angles&&D.angles.knee?"前のひざの角度は、横から撮った2Dの骨格から出しています（±"+D.angles.knee.err+"° 目安）。":"")+"3Dの体のひざは20度以上ずれることがあります。"
- +(D.angles?"ひじの角度は±"+D.angles.elbow.err+"°が目安で、特にずれやすいリリース前後の0.05秒は出していません。":"")+(D.landing?"着地は早めに出やすいので、着地からリリースまでの時間は長めに出ることがあります。":"")+(D.pitch?"軸足がプレートにある前提で置いています。"+(D.ball?"ボールはカメラに写った所まで描き、その先は描いていません（向きは8度ほどずれることがあります）。離れた直後の0.03秒は、手から自然につながるように描いています（この間の向きと速さは実際と違います）。球速は合わなかったので出しません。ホームベースは球の向きに置いています。":D.ball_seen?"ボールは写りましたが、飛ぶ向きを1台では決められないので描いていません。":"ボールは追跡していません。"):"打者の3Dの角度は、正解と比べた検証をしていません。")
- +(D.tilt===null?"カメラの傾きが未入力なので、体の傾きは出していません。":"")+(D.height_m?"":"身長が未入力なので、大きさは実際より約1割小さめです。");
-const rows=D.events.map(e=>{const li=document.createElement("li"),b=document.createElement("button"),t=document.createElement("time"),n=document.createElement("span");n.textContent=e.name;t.textContent=fmt(sec(e.row));b.append(n,t);
-  const m=[];if(e.stride_m!=null)m.push("歩幅 "+e.stride_m.toFixed(2)+" m");else if(e.stride_leg)m.push("歩幅 脚の長さの"+e.stride_leg+"倍");if(e.trunk!=null)m.push("体の傾き "+Math.round(e.trunk)+"°");if(e.elbow!=null)m.push("ひじ "+Math.round(e.elbow)+"°");
-  if(m.length){const s=document.createElement("small");s.textContent=m.join("　");b.append(s)}b.onclick=()=>{go(false);set(e.row)};li.append(b);$("#log").append(li);return[e,b]});
-function set(r){row=Math.min(T-1,Math.max(0,r));held=D.events.find(e=>Math.abs(e.row-row)<.51)||null}
+{const L=[["体の形",[D.mesh?"体の表面は平均的な体形で、本人の肉づきや顔ではありません（骨の長さは動画からの推定）。":"人形は関節の位置から描いた共通の形で、本人の体つきではありません。","3Dの体のひざは20度以上ずれることがあります。"+(D.angles&&D.angles.knee?"数値で出している前のひざは、横から撮った2Dの骨格から出しています。":""),
+   !D.pitch&&"打者の3Dの体は、正解と比べた確認をしていません。",!D.height_m&&"身長が未入力なので、大きさは実際より約1割小さめです。"]],
+  ["時刻",[(D.pitch?"リリース":"インパクト")+"を0秒とした目安です。",D.landing&&"着地は早めに出やすいので、着地からリリースまでの時間は長めに出ることがあります。",D.release_rough&&"グラブ側から撮った100コマ/秒未満の動画では、投げる手が体に隠れるため、リリースの位置が0.2秒ほどずれることがあります。"]],
+  ["ボールとマウンド",D.pitch?[D.ball?"ボールはカメラに写った所までで、その先は描いていません（向きは8度ほどずれることがあります）。":D.ball_seen?"ボールは写りましたが、飛ぶ向きを1台では決められないので描いていません。":"ボールは追跡していません。",D.ball&&"離れた直後の0.03秒は、手から自然につながるように描いています。この間の向きと速さは実際と違います。","軸足がプレートにある前提で置いています。"+(D.ball?"ホームベースは球の向きに置いています。":"")]:[]]];
+ for(const[t,x]of L){const v=x.filter(Boolean);if(!v.length)continue;const u=el2("ul");for(const i of v)u.append(el2("li","",i));$("#note").append(el2("h2","",t),u)}}
+// ---------- the bar coloured by phase; hatched = how far the edge may be off ----------
+const COL=["#4c86c6","#2f9e8f","#e08a3c","#8a78c9"].slice(-D.phases.length),strip=$("#strip"),bits=[];
+let zoom=null,done=false,span=[0,T-1]; // the part pressed: played slowly, and the bar shows it alone with a little on both sides
+const bit=(c,a,b,k,p)=>{const s=el2("i",c);if(k)s.style.background=k;strip.append(s);bits.push([s,a,b,p])},pct=r=>(r-span[0])/(span[1]-span[0])*100;
+function lay(){const m=zoom?.25*(zoom.to-zoom.from):0;span=zoom?[Math.max(0,zoom.from-m),Math.min(T-1,zoom.to+m)]:[0,T-1];seek.min=span[0];seek.max=span[1];
+  for(const[s,a,b,p]of bits){s.style.opacity=zoom&&p&&p!==zoom?.3:"";s.style.left=pct(a)+"%";if(b!==null)s.style.width=pct(b)-pct(a)+"%"}}
+function pace(v){speed=v;document.querySelectorAll("#speed button").forEach(o=>o.setAttribute("aria-pressed",+o.dataset.s===v));keyText()}
+function part(p){if(!zoom&&p)pace0=speed;if(!p&&zoom)pace(pace0);zoom=p;if(p)pace((p.to-p.from)/D.fps<.5?.1:.25);lay();keyText()}
+let pace0=.25;const whole=el2("button","","全体");whole.id="whole";whole.onclick=()=>{part(null);set(0);held=null;go(true)};$("#phases").append(whole);
+const chips=D.phases.map((p,i)=>{bit("",p.from,p.to,COL[i],p);const b=el2("button","",p.name.replace(/から|足を|振り|踏み/,"$&\u200b"));b.style.setProperty("--c",["#6ea3e0","#45b5a5","#e9984e","#a694e0"].slice(-D.phases.length)[i]);b.onclick=()=>{part(p);set(p.from);hold=.8;go(true)};$("#phases").append(b);return[p,b]});
+for(const e of D.events){if(e.err)bit("err",Math.max(0,e.row-e.err*D.fps),Math.min(T-1,e.row+e.err*D.fps));bit("cut",e.row,null)}
+lay();
+function keyText(){if(zoom){$("#key").textContent="「"+zoom.name+"」だけを"+(speed===1?"等速":speed===.25?"1/4の速さ":"1/10の速さ")+"で再生します。「全体」で戻ります。"+(D.events.some(e=>e.err)?"しま模様は、ずれの目安です。":"");return}
+  const none=D.events.filter(e=>!e.err),far=none.filter(e=>e.key==="lift").map(e=>e.name),no=none.filter(e=>e.key!=="lift").map(e=>e.name.replace(/（.*/,""));$("#key").textContent="区切りは推定です。"+(D.events.some(e=>e.err)?"しま模様は、ずれの目安です。":"")+(far.length?"「"+far[0]+"」は、大きくずれることがあります。":"")+(!no.length?"":"「"+no.join("」「")+"」は、"+(D.pitch?"ずれの目安がありません。":"真横から撮ったときだけの目安があります（「この数値の根拠」にあります）。"))}
+keyText();
+const pm=x=>D.pitch?"（±"+x+"）":"（誤差は未確認）",rows=D.events.map(e=>{const li=document.createElement("li"),b=document.createElement("button"),t=document.createElement("time"),n=document.createElement("span");n.textContent=e.name;t.textContent=fmt(sec(e.row));b.append(n,t);
+  const m=[];if(e.stride_m!=null)m.push("歩幅 "+e.stride_m.toFixed(2)+" m"+pm(D.stride_err+" m"));else if(e.stride_leg)m.push("歩幅 脚の長さの"+e.stride_leg+"倍（誤差は未確認）");if(e.trunk!=null)m.push("体の傾き "+Math.round(e.trunk)+"°"+pm(e.trunk_err+"°"));if(e.elbow!=null)m.push("ひじ "+Math.round(e.elbow)+"°"+pm(e.elbow_err+"°"));if(e.err)m.push("時刻 ±"+e.err.toFixed(2)+" 秒 目安");
+  if(m.length){const s=document.createElement("small");for(const x of m){const i=el2("span","",x);s.append(i," ")}b.append(s)}b.onclick=()=>{go(false);set(e.row)};li.append(b);$("#log").append(li);return[e,b]});
+function set(r){row=Math.min(T-1,Math.max(0,r));hold=0;done=false;if(zoom&&(row<span[0]-.01||row>span[1]+.01))part(null);held=D.events.find(e=>Math.abs(e.row-row)<.51)||null}
 function go(p){playing=p;$("#play").textContent=p?"停止":"再生"}
-$("#play").onclick=()=>{if(!playing&&row>=T-1.01){set(0);held=null}go(!playing)};
+$("#play").onclick=()=>{if(!playing&&zoom&&done){set(zoom.from);hold=.8}else if(!playing&&zoom&&(row>=zoom.to-.01||row<zoom.from)){part(null)}else if(!playing&&row>=T-1.01){set(0);held=null}go(!playing)};
 seek.oninput=()=>{go(false);set(+seek.value)};
-document.querySelectorAll("#speed button").forEach(b=>b.onclick=()=>{speed=+b.dataset.s;document.querySelectorAll("#speed button").forEach(o=>o.setAttribute("aria-pressed",o===b))});
-$('#speed [data-s="0.25"]').setAttribute("aria-pressed","true");
-addEventListener("keydown",e=>{if(e.target.tagName==="BUTTON"&&e.key===" ")return;if(e.key===" "){e.preventDefault();$("#play").click()}
+document.querySelectorAll("#speed button").forEach(b=>b.onclick=()=>pace(pace0=+b.dataset.s));
+pace(.25);
+addEventListener("keydown",e=>{if(dlg.open)return;if(e.target.tagName==="BUTTON"&&e.key===" ")return;if(e.key===" "){e.preventDefault();$("#play").click()}
   if(e.target!==seek&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){go(false);set(Math.round(row)+(e.key==="ArrowRight"?1:-1))}});
 function step(dt){if(!playing)return;if(hold>0){hold-=dt;return}const n=row+dt*D.fps*speed,e=D.events.find(e=>e.row>row+1e-6&&e.row<=n);
-  if(e){row=e.row;held=e;hold=1.6}else{row=n;held=null}if(row>=T-1){row=T-1;go(false)}}
+  if(e){row=e.row;held=e;hold=1.6;jump=true}else{row=n;held=null}const stop=zoom?zoom.to:T-1;if(row>=stop-1e-6){row=stop;held=D.events.find(e=>e.row===stop)||null;hold=0;go(false);done=!!zoom}}
 function render(){pose(row);drawBody();drawMesh(row);hud(row);drawTail(row);drawBall(row);measure(held);if(goal){const w=Math.atan2(Math.sin(goal[0]-az),Math.cos(goal[0]-az));az+=w*.14;el+=(goal[1]-el)*.14;if(Math.abs(w)+Math.abs(goal[1]-el)<.003)goal=null}
-  camera();ren.render(scene,cam);placeTags(row);draw2(row);seek.value=row;$("#now").textContent=fmt(sec(row));
+  camera();ren.render(scene,cam);drawMarks();card();placeTags(row);for(const[p,b]of chips){b.classList.toggle("on",!zoom&&row<=p.to+.01&&(row>p.from+.01||!p.from));b.setAttribute("aria-pressed",zoom===p)}whole.setAttribute("aria-pressed",!zoom);draw2(row);seek.value=row;$("#now").textContent=fmt(sec(row));
   for(const[e,b]of rows){b.classList.toggle("done",row>=e.row-.01);b.classList.toggle("on",held===e)}}
 function size(){ren.setSize(box.clientWidth,box.clientHeight);cam.aspect=box.clientWidth/box.clientHeight;cam.updateProjectionMatrix()}
 new ResizeObserver(size).observe(box);size();

@@ -1,0 +1,193 @@
+{
+ "what": "How far off is the moment the 3D replay calls \"front leg highest\" (replay3d.leg_lift)? It is an edge of the coloured playback bar.",
+ "error": "estimate - truth, ms",
+ "source": "ASPset-510 (CC0); OpenBiomechanics Project, CC BY-NC-SA 4.0",
+ "five_people": {
+  "views": 15,
+  "median_ms": -20.0,
+  "median_abs_ms": 60.0,
+  "p90_abs_ms": 260.0,
+  "within_50ms": 7,
+  "none_or_wrong_leg": 0
+ },
+ "obp_throw": {
+  "views": 8,
+  "median_ms": -1.4,
+  "median_abs_ms": 18.1,
+  "p90_abs_ms": null,
+  "within_50ms": 5,
+  "none_or_wrong_leg": 1
+ },
+ "views": [
+  {
+   "clip": "4d9e-0083-left",
+   "view": "home45-glove",
+   "true_row": 47,
+   "row": 46,
+   "plant": 91,
+   "error_ms": -20.0
+  },
+  {
+   "clip": "4d9e-0083-mid",
+   "view": "home45-glove",
+   "true_row": 47,
+   "row": 45,
+   "plant": 92,
+   "error_ms": -40.0
+  },
+  {
+   "clip": "4d9e-0083-right",
+   "view": "side-glove",
+   "true_row": 47,
+   "row": 57,
+   "plant": 93,
+   "error_ms": 200.0
+  },
+  {
+   "clip": "5ff4-0066-left",
+   "view": "home",
+   "true_row": 18,
+   "row": 31,
+   "plant": 33,
+   "error_ms": 260.0
+  },
+  {
+   "clip": "5ff4-0066-mid",
+   "view": "home45-glove",
+   "true_row": 18,
+   "row": 31,
+   "plant": 33,
+   "error_ms": 260.0
+  },
+  {
+   "clip": "5ff4-0066-right",
+   "view": "side-glove",
+   "true_row": 18,
+   "row": 16,
+   "plant": 34,
+   "error_ms": -40.0
+  },
+  {
+   "clip": "b8e1-0053-left",
+   "view": "home45-glove",
+   "true_row": 54,
+   "row": 60,
+   "plant": 94,
+   "error_ms": 120.0
+  },
+  {
+   "clip": "b8e1-0053-mid",
+   "view": "side-glove",
+   "true_row": 54,
+   "row": 61,
+   "plant": 95,
+   "error_ms": 140.0
+  },
+  {
+   "clip": "b8e1-0053-right",
+   "view": "side-glove",
+   "true_row": 54,
+   "row": 51,
+   "plant": 94,
+   "error_ms": -60.0
+  },
+  {
+   "clip": "c9f8-0065-left",
+   "view": "home",
+   "true_row": 60,
+   "row": 59,
+   "plant": 92,
+   "error_ms": -20.0
+  },
+  {
+   "clip": "c9f8-0065-mid",
+   "view": "home45-glove",
+   "true_row": 60,
+   "row": 59,
+   "plant": 92,
+   "error_ms": -20.0
+  },
+  {
+   "clip": "c9f8-0065-right",
+   "view": "side-glove",
+   "true_row": 60,
+   "row": 61,
+   "plant": 93,
+   "error_ms": 20.0
+  },
+  {
+   "clip": "d26c-0054-left",
+   "view": "home45-glove",
+   "true_row": 44,
+   "row": 34,
+   "plant": 67,
+   "error_ms": -200.0
+  },
+  {
+   "clip": "d26c-0054-mid",
+   "view": "home45-glove",
+   "true_row": 44,
+   "row": 42,
+   "plant": 67,
+   "error_ms": -40.0
+  },
+  {
+   "clip": "d26c-0054-right",
+   "view": "side-glove",
+   "true_row": 44,
+   "row": 33,
+   "plant": 67,
+   "error_ms": -220.0
+  }
+ ],
+ "cameras": [
+  {
+   "camera": 15,
+   "view": "behind45-glove",
+   "true_frame": 615,
+   "error_ms": null
+  },
+  {
+   "camera": 16,
+   "view": "behind",
+   "true_frame": 615,
+   "error_ms": 831.9
+  },
+  {
+   "camera": 17,
+   "view": "behind45-arm",
+   "true_frame": 615,
+   "error_ms": -18.1
+  },
+  {
+   "camera": 18,
+   "view": "side-glove",
+   "true_frame": 615,
+   "error_ms": -18.1
+  },
+  {
+   "camera": 19,
+   "view": "home45-arm",
+   "true_frame": 615,
+   "error_ms": -18.1
+  },
+  {
+   "camera": 20,
+   "view": "behind45-arm",
+   "true_frame": 615,
+   "error_ms": -1.4
+  },
+  {
+   "camera": 21,
+   "view": "side-arm",
+   "true_frame": 615,
+   "error_ms": -1.4
+  },
+  {
+   "camera": 22,
+   "view": "side-glove",
+   "true_frame": 615,
+   "error_ms": 148.6
+  }
+ ]
+}

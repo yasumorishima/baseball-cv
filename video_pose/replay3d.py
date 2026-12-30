@@ -1,4 +1,5 @@
-"""One clip -> an interactive 3D replay page (replay.html): a wire-mesh body on the ground, an event log, freeze-and-measure.
+"""One clip -> an interactive 3D replay page (replay.html): a wire-mesh body on the ground, an event log, freeze-and-measure,
+a bar coloured by phase, body parts that can be pressed, and a list of how every number was checked (replay_facts.py).
 
 Input is the output folder of `video_pose.py --body3d`. The page holds joint and body-surface positions only (no pixel of the
 video); the surface is an average body in the person's pose, not the person's shape (mesh3d.py). A body3d.npz made before 2026-12-24 has no
@@ -19,18 +20,14 @@ import numpy as np
 import ball
 import body3d
 import mesh3d
+import replay_facts as facts
 import video_pose as vp
 import world3d
 
 THREE_URL = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
 THREE_SHA256 = "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2"
-ELBOW_ERR = 25                  # deg, largest RMSE of the 3D elbow over cameras and settings (10-25, body3d_obp_validation.json)
 ELBOW_SPAN = (-0.49, 0.34)      # s around the release: the part of the throw that was checked
-ELBOW_BLIND = 0.05              # s around the release left out: single values were up to 44 deg off there
-KNEE_ERR = 14                   # deg, largest RMSE of the 2D front knee from the glove side (4-14)
-LANDING_ERR = {"side-arm": 0.10, "side-glove": 0.10}  # s, 90 % of 17 real clips from the arm side within 0.093 (plant_eval.py, mostly early); motion capture 0.03-0.06; glove side: one real throw only (OBP cameras 18 / 22, 360 fps: -0.006 / -0.008 s, -0.04 with a stricter landing) and five people at 50 fps (7 of 8 views within 0.05 s, glove_side_eval.py), so the same
-WRIST_FPS = 100                 # below this the release from the wrist is not usable from the glove side (hidden hand put on the other one, up to 0.2 s early: glove_side_eval.py)
-WRIST_ERR = 0.04                # s more when the release is taken from the wrist and not from the ball
+ELBOW_BLIND = 0.05              # s around the release left out: the median was up to 44 deg off there, single values up to 111
 MESH_FPS = 100                  # surface positions kept per second; the page interpolates
 TEMPLATE = Path(__file__).with_name("replay3d.html")
 
@@ -72,13 +69,15 @@ def shown_angles(J, K, fps, arm, lead, end, view):
     the throwing-arm side the 2D knee was 20 deg off and the 3D one 8, on one development camera, so neither is shown."""
     t = (np.arange(len(J)) - end) / fps
     e = body3d.angles3d(J, np.array([0.0, -1, 0]))[f"elbow_flexion_3d_{arm}"].copy()
+    if view == "behind":  # 30-55 deg off at the foot plant
+        e[:] = np.nan
     e[(t < ELBOW_SPAN[0]) | (t > ELBOW_SPAN[1]) | (np.abs(t) <= ELBOW_BLIND)] = np.nan
     whole = lambda x: [None if not np.isfinite(v) else round(float(v)) for v in x]
-    out = {"elbow": {"deg": whole(e), "err": ELBOW_ERR}, "knee": None}
+    out = {"elbow": {"deg": whole(e), "err": facts.ELBOW_ERR} if np.isfinite(e).any() else None, "knee": None}
     if view == "side-glove":
         k = vp.angles(K)[f"knee_flexion_{lead}"].copy()
         k[(t < ELBOW_SPAN[0]) | (t > ELBOW_SPAN[1])] = np.nan
-        out["knee"] = {"deg": whole(k), "err": KNEE_ERR}
+        out["knee"] = {"deg": whole(k), "err": facts.KNEE_ERR}
     return out
 
 
@@ -112,6 +111,15 @@ def ball_path(b, J, W, scale, up, summary):
     return {"start": r(start), "velocity": r(A @ f["velocity"]), "release": round(float(b["release"]), 2), "last": int(b["rows"][-1])}
 
 
+def phases(events, pitch, rows):
+    """The movement cut at the events: name, first row, last row (the edge belongs to both)."""
+    at = {e["key"]: e["row"] for e in events}
+    cuts = ([("足を上げる", 0), ("踏み出す", at["lift"])] if "lift" in at else [("踏み出しまで", 0)]) + \
+        [("着地からリリース" if pitch else "着地からインパクト", at["plant"]), ("振り終わり", at["end"])]
+    ends = [r for _, r in cuts[1:]] + [rows - 1]
+    return [{"name": n, "from": int(r), "to": int(e)} for (n, r), e in zip(cuts, ends)]
+
+
 def build(J, up, K, summary, height_m=None, title="", flown=None, surface=None, pose=None):
     """Everything the page needs, as plain lists. J: (T, 23, 3) unsmoothed camera joints, K: (T, 17, 2) image keypoints.
     surface: mesh3d.Surface, pose: (T, 207) for the wire-mesh body."""
@@ -136,23 +144,31 @@ def build(J, up, K, summary, height_m=None, title="", flown=None, surface=None, 
     for e in events:
         a = at.get({"plant": "foot_plant", "end": "release_or_contact"}.get(e["key"]), {})
         e["trunk"] = a.get(trunk) if summary["body3d"]["camera_tilt_deg"] is not None else None  # without the tilt it was 30 deg off
+        e["trunk_err"] = facts.TRUNK_ERR.get(e["key"]) if pitch else None
         if e["key"] == "plant":
             e["stride_m"] = round(m["stride_m"], 3) if height_m else None
             e["stride_leg"] = round(m["stride_m"] / m["leg_m"], 2)
-            e["elbow"] = a.get(f"elbow_flexion_3d_{arm}") if arm else None
+            e["elbow"] = a.get(f"elbow_flexion_3d_{arm}") if arm and summary.get("view") != "behind" and (end - plant) / fps <= -ELBOW_SPAN[0] else None  # only where it was checked
+            e["elbow_err"] = facts.ELBOW_ERR
+        e["err"] = facts.event_err(e["key"], summary.get("view"), fps, flown is not None, pitch)
     K = smooth(K, fps)
     angles = shown_angles(J, K, fps, arm, lead, end, summary.get("view")) if pitch else None
-    rough = bool(pitch and summary.get("view") == "side-glove" and flown is None and fps < WRIST_FPS)
-    landing = {"s": round((end - plant) / fps, 2), "err": round(LANDING_ERR[summary["view"]] + (0 if flown is not None else WRIST_ERR), 2)} \
-        if pitch and summary.get("view") in LANDING_ERR and not rough else None
+    rough = bool(pitch and summary.get("view") == "side-glove" and flown is None and fps < facts.WRIST_FPS)
+    landing = {"s": round((end - plant) / fps, 2), "err": round(facts.LANDING_ERR[summary["view"]] + (0 if flown is not None else facts.event_err("end", summary["view"], fps, False)), 2)} \
+        if pitch and summary.get("view") in facts.LANDING_ERR and not rough else None
     mesh = None if surface is None else mesh3d.pack(V, [e["row"] for e in events], max(1, round(fps / MESH_FPS)))
     if mesh:
         mesh |= {"faces": surface.faces.ravel().tolist(), "arm": np.flatnonzero(surface.arm).tolist()}
     r = lambda X, n: [[None if not np.isfinite(v) else round(float(v), n) for v in x.ravel()] for x in X]
+    parts = facts.parts(pitch, arm, lead, summary.get("view"), summary["body3d"]["camera_tilt_deg"], height_m, events)
+    without = [p["key"] for p in parts if not p.get("rows") and not (p.get("live") and any(v is not None for v in (angles[p["live"]] or {"deg": []})["deg"]))]
     return {"title": title, "pitch": pitch, "arm": arm, "lead": lead, "fps": fps, "size": summary["size"], "events": events,
             "tilt": summary["body3d"]["camera_tilt_deg"], "height_m": height_m, "scale": round(scale, 3),
             "ball": None if flown is None else ball_path(flown, J, W, scale, np.asarray(up, float), summary), "ball_seen": flown is not None,
-            "joints": r(W, 3), "keypoints": r(K, 0), "angles": angles, "landing": landing, "release_rough": rough, "mesh": mesh}
+            "joints": r(W, 3), "keypoints": r(K, 0), "angles": angles, "landing": landing, "release_rough": rough, "mesh": mesh,
+            "phases": phases(events, pitch, len(W)), "stride_err": facts.STRIDE_ERR,
+            "parts": parts,
+            "proof": facts.proof(pitch, flown is not None, "peak_from" in summary, summary.get("view"), without)}
 
 
 def page(data, credit="", template=TEMPLATE):

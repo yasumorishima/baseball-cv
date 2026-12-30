@@ -144,6 +144,16 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   clips (release within one frame 47.3 -> 46.7 %; both Penn JSONs re-made) and in the owner's throw03 (right -> left: a stride without an arm throw, so nothing to find; still a wrong answer). I had recommended it BEFORE running the owner's clips with it (only the 4 Hz rule
   had been run on them): run every stored clip with the final rule before recommending. New: `arm_doubtful` + warning where old and new choice differ. video-pose-eval outputs not re-made.
 
+- 2026-12-30 (cloud, owner: "add all three and merge", then two design rounds): the 3D replay got a bar coloured by phase (press = that part alone, slowly, bar enlarged), body parts to press, and 「この数値の根拠」
+  (every check, failed ones included). Texts and rough errors live in `video_pose/replay_facts.py`; `tests/test_replay3d.py` compares their numbers with the result files: change them together.
+  Found wrong by that and by an independent subagent, all fixed: elbow ±25 -> ±26 deg; trunk ±11 (a mean) -> ±24 at the landing, ±12 at the release; the 44 deg of the elbow at the release was a median (single runs up to 111);
+  landing-to-release below 100 fps without the ball needs both ends' errors (0.20 s); elbow from straight behind (camera 16) 30-55 deg off at the landing: not shown. Lesson: before writing "up to X" look at ALL cameras and
+  at the moment shown, not at `summary` (6 scored cameras, RMSE over the throw).
+  Leg-lift moment (`leg_lift_eval.py`, rule c91864f, run once): 90 % of 15 views within 0.26 s, above the 0.2 s fixed beforehand, so the page gives no number there. Do not call it checked.
+  Duet (another Claude app, the owner relays or it messages this session) reviewed the design too. Not checked: a real phone, Safari / Firefox, a real batter clip.
+  The container was replaced mid-run and 24 GB + 18 finished clips were lost: material and results now go to video-pose-eval `materials/` (its README says how to resume); push each result as it comes.
+  Traps: archive.org can leave one connection at 70 KB/s: fetch in small resumable pieces; stop the old `xargs` before restarting a download into the same file; check the official md5.
+
 ## What this is
 Scripts are grouped by analysis (since 2026-12-06; README "Folders"): `core/` (shared C3D code; `statcast_correlation.py` downloads C3D trials and builds `data/output/core/features_*.csv`; `paths.py` holds the data paths), `body_efficiency/` (`speed_model.py` = the current ball speed analysis, its README lists the withdrawn scripts), `lead_leg_block/` (`llb_*.py`), `head_stability/`, `bat_path/` (`bat_path.py`), `video_pose/` (`video_pose.py`, its validation and Claude-label checks, `skeleton_video.py` MediaPipe demo). Each writes into `data/output/<its folder>/`. Run from the repository root (`python video_pose/video_pose.py ...`); tests find `video_pose/` through `tests/conftest.py`; video-pose-eval `analyze.py` looks in `video_pose/` first.
 
