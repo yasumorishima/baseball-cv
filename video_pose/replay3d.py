@@ -160,7 +160,7 @@ def build(J, up, K, summary, height_m=None, title="", flown=None, surface=None, 
             "tilt": summary["body3d"]["camera_tilt_deg"], "height_m": height_m, "scale": round(scale, 3),
             "ball": None if flown is None else ball_path(flown, J, W, scale, np.asarray(up, float), summary), "ball_seen": flown is not None,
             "joints": r(W, 3), "keypoints": r(K, 0), "angles": angles, "landing": landing, "release_rough": rough, "mesh": mesh,
-            "phases": phases(events, pitch, len(W)), "trunk_err": facts.TRUNK_ERR,
+            "phases": phases(events, pitch, len(W)), "trunk_err": facts.TRUNK_ERR, "stride_err": facts.STRIDE_ERR,
             "parts": facts.parts(pitch, arm, lead, summary.get("view"), summary["body3d"]["camera_tilt_deg"], height_m, events),
             "proof": facts.proof(pitch, flown is not None, "peak_from" in summary)}
 

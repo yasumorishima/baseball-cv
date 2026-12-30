@@ -41,7 +41,7 @@ def parts(pitch, arm, lead, view, tilt, height, events):
         return [{"key": "elbow", "name": "ひじ", "joints": [7 + k], "off": [no]},
                 {"key": "knee", "name": "前のひざ", "joints": [13 + k], "off": [no]},
                 {"key": "trunk", "name": "体の傾き", "joints": [5, 6], "rows": trunk, "why": "打者では正解と比べていないので、誤差は分かりません。",
-                 "off": ["カメラの傾き（--tilt）が未入力なので出していません。"]},
+                 "off": ["カメラの傾きが未入力なので出していません。"]},
                 {"key": "stride", "name": "歩幅", "joints": [15 + k], "rows": stride, "why": "打者では正解と比べていないので、誤差は分かりません。"}]
     if view == "side-glove":
         knee = {"live": "knee", "err": f"±{KNEE_ERR}°", "why": "2Dの骨格から出しています。グラブ側の2台のカメラで4〜14°の誤差でした（1人・1球）。",
@@ -58,28 +58,50 @@ def parts(pitch, arm, lead, view, tilt, height, events):
             {"key": "knee", "name": "前のひざ", "joints": [13 + k], **knee},
             {"key": "trunk", "name": "体の前への傾き", "joints": [5, 6], "rows": trunk, "err": f"±{TRUNK_ERR}°",
              "why": "カメラの傾きが正しいとき、8台のカメラで3〜16°の誤差でした（1人・1球）。",
-             "off": ["カメラの傾き（--tilt）が未入力なので出していません。入れないと30°ほどずれた例があります。"]},
+             "off": ["撮影したときのカメラの傾きが未入力なので出していません。分からないまま計算すると、30°ほどずれた例があります。"]},
             {"key": "stride", "name": "歩幅", "joints": [15 + k], "rows": stride, "err": f"±{STRIDE_ERR} m" if height else None,
              "why": "身長が正しいとき、8台のカメラで正解との差は最大0.14 m でした（1人・1球）。" if height else "身長が未入力なので、脚の長さとの比で出しています。比の誤差は確かめていません。"},
             {"key": "hand", "name": "投げる手", "joints": [9 + a], "off": ["手の速さと高さは出していません。高さは、正解0.7 m に対し、カメラによって0.4〜0.9 m とばらつきました。"]},
             {"key": "hip", "name": "腰", "joints": [11, 12], "off": ["腰の速さは出していません。正解1.7 m/s に対し、カメラによって1.3〜6.1 m/s とばらつきました。"]}]
 
 
+USE = {  # by name, or by (name, wrists_3d): what the number can be used for, before the verdict, because "pass" is not "exact"
+    "インパクトの瞬間": "撮り方がよければ1コマほどのずれです。実際の動画では、もっとずれることがあります。",
+    "3Dの体・歩幅・体の傾き": "動きの形を見るためのものです。数値の比較には使えません。",
+    "歩幅": f"{STRIDE_ERR:.2f} m ほどずれることがあります。大きな違いを見る目安です。",
+    "ひじ": f"{ELBOW_ERR}°ほどずれることがあります。細かい比較には向きません。",
+    "体の前への傾き": f"{TRUNK_ERR}°ほどずれることがあります。カメラの傾きを正しく入れたときの値です。",
+    "前のひざ": f"グラブ側から撮ったときだけ出します。{KNEE_ERR}°ほどずれることがあります。",
+    "着地（実際の動画）": f"{LANDING_ERR['side-arm']:.1f}秒ほどずれることがあり、早めに出やすいです。",
+    "着地（グラブ側から）": f"{LANDING_ERR['side-glove']:.1f}秒ほどずれることがあります。",
+    "リリース（ボールから）": f"{BALL_ERR:.2f}秒ほどのずれです。画面の時刻の中では、いちばん確かです。",
+    "ボールの向き": "飛び始めた向きの目安です。コースや変化量は分かりません。",
+    "球速": "使えないので、出していません。",
+    "リリース（手の速さから）": f"撮り方で変わります。100コマ/秒以上で{WRIST_ERR:.2f}秒、それより少ないと{WRIST_ERR_SLOW:.1f}〜{WRIST_ERR_HIDDEN:.1f}秒ほどずれることがあります。",
+    "投げる腕の左右": "まれに間違えます。オレンジの腕が、実際に投げた腕か確かめてください。",
+    "腰の速さ・手の高さ": "使えないので、出していません。",
+}
+
+
 def proof(pitch, ball, wrists_3d):
-    """Rows of the "how was this checked" list: name, verdict (pass / fail / none), its label, how, result."""
+    return [{**r, "use": r.get("use") or USE[r["name"]], "shown": r["name"] not in ("球速", "腰の速さ・手の高さ")} for r in checks(pitch, ball, wrists_3d)]
+
+
+def checks(pitch, ball, wrists_3d):
+    """Rows of the "how was this checked" list: name, verdict (pass / fail / none), its label, how, result, use (what the number is good for, shown first), shown (in this page or left out)."""
     if not pitch:
         return [{"key": "contact", "name": "インパクトの瞬間", "kind": "none", "label": "参考",
                  "how": "モーションキャプチャの326スイング（49人）を、仮想のカメラで見た場合の誤差です。関節の位置は正解を使っています。",
                  "result": "真横から60コマ/秒で、8割が0.014秒早い〜0.006秒遅いの間でした。実際の動画では、もっとずれます。"},
                 {"key": "stride", "name": "3Dの体・歩幅・体の傾き", "kind": "none", "label": "未検証", "how": "打者では、3Dの正解と比べた確認をしていません。", "result": "動きの形を見るためのもので、数値は目安になりません。"}]
-    one = "実際の投球1球（1人）を8台のカメラで撮り、1台ずつの結果を計測用の3D（Theia3D）と比べました。"
+    one = "実際の投球1球（1人）を8台のカメラで撮り、1台ずつの結果を8台すべてから作った計測用の3Dと比べました。"
     rows = [
         {"key": "stride", "name": "歩幅", "kind": "none", "label": "参考", "how": one + "着地の時刻・カメラの傾き・身長は正解を使っています。",
          "result": "正解1.03〜1.05 m に対し0.89〜1.08 m（差は最大0.14 m）。合格の線は決めていませんでした。"},
         {"key": "elbow", "name": "ひじ", "kind": "pass", "label": "合格", "how": one + "基準は「2Dの骨格より誤差が小さいカメラが、6台中5台以上」。",
-         "result": "3設定で6台・5台・6台が2Dより良く、基準は満たしました。ただし誤差は10〜26°あり、リリースの瞬間は44°ずれた例があります。"},
+         "result": "コマ数とぶれを変えた3通りで、6台・5台・6台が2Dより良く、基準は満たしました。ただし誤差は10〜26°あり、リリースの瞬間は44°ずれた例があります。"},
         {"key": "trunk", "name": "体の前への傾き", "kind": "pass", "label": "合格（やり直し後）", "how": one + "基準はひじと同じ。カメラの傾きは正解を使っています。",
-         "result": "3設定とも6台で2Dより良く、誤差は3〜16°。最初の結果を見てから計算を直しているので、初見のテストではありません。"},
+         "result": "コマ数とぶれを変えた3通りとも、6台で2Dより良く、誤差は3〜16°。最初の結果を見てから計算を直しているので、初見のテストではありません。"},
         {"key": "knee", "name": "前のひざ", "kind": "fail", "label": "3Dは不合格", "how": one + "基準はひじと同じ。",
          "result": "3Dが2Dより良かったのは6台中4台で、基準の5台に届きませんでした。そのため3Dは使わず、グラブ側からの2Dだけ出しています（誤差4〜14°）。"},
         {"key": "plant", "name": "着地（実際の動画）", "kind": "fail", "label": "不合格・使用中", "how": "投げる腕の側などから撮った24本で、AIが画像を見て付けた正解と比べました。基準は「80%以上が0.05秒以内」。",
@@ -99,9 +121,9 @@ def proof(pitch, ball, wrists_3d):
         rows += [{"key": "end", "name": "リリース（手の速さから）", "kind": "fail", "label": "不合格・使用中", "how": "手首を2Dの骨格から取っています。9人が投げる動きを50コマ/秒で撮った60本で、3Dの計測と比べました。",
                   "result": "0.05秒以内は33本、17本が0.1秒を超えました。直す計算も基準に届きませんでした。"}]
     rows += [{"key": "arm", "name": "投げる腕の左右", "kind": "none", "label": "参考", "how": "9人が投げる動きの78本で、3Dの計測と比べました。間違えると、着地・リリース・ひじがすべてずれます。",
-              "result": "腕を間違えたか決められなかったのは3本でした。" if wrists_3d else "腕を間違えたか決められなかったのは10本でした。画面のオレンジの腕が、実際に投げた腕か確かめてください。"},
+              "result": "腕を間違えたか決められなかったのは3本でした。" if wrists_3d else "腕を間違えたか決められなかったのは10本でした。"},
              {"key": "hip", "name": "腰の速さ・手の高さ", "kind": "none", "label": "表示なし", "how": one, "result": "腰の速さは正解1.7 m/s に対し1.3〜6.1、手の高さは正解0.7 m に対し0.4〜0.9 とばらつき、出していません。"}]
     return rows
 
 
-LIFT_ROW = {"key": "lift", "name": "前の脚がいちばん高い瞬間", "kind": "none", "label": "参考", "how": "", "result": ""}
+LIFT_ROW = {"key": "lift", "name": "前の脚がいちばん高い瞬間", "kind": "none", "label": "参考", "how": "", "result": "", "use": "ずれの目安はまだ測っていません。"}

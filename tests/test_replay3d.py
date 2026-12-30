@@ -293,3 +293,16 @@ def test_numbers_in_the_proof_are_those_of_the_result_files():
     assert f"{w['all_throws']['all_sides']['old']['wrong_arm_or_none']}本" in text(old, "投げる腕の左右")
     slow = np.sort([np.inf if r["new_ms"] is None else abs(r["new_ms"]) for r in w["views"] if 22 <= r["azimuth_deg"] <= 158 and r["clear"]])
     assert slow[int(np.ceil(.9 * len(slow))) - 1] / 1000 <= facts.WRIST_ERR_SLOW
+
+
+def test_every_row_says_first_what_the_number_is_good_for_and_every_number_has_its_error_beside_it():
+    for pitch, ball, new in ((True, True, True), (True, False, True), (True, False, False), (False, False, False)):
+        P = facts.proof(pitch, ball, new)
+        assert all(r["use"] for r in P) and {r["name"] for r in P if not r["shown"]} <= {"球速", "腰の速さ・手の高さ"}
+        assert not any("--" in r[k] or "Theia" in r[k] for r in P for k in ("use", "how", "result"))
+    ev = [{"key": "plant", "row": 1, "stride_m": None, "stride_leg": 1.1}, {"key": "end", "row": 2}]
+    assert "--" not in json.dumps([facts.parts(p, "left", "right", "side-arm", None, None, ev) for p in (True, False)], ensure_ascii=False)
+    html = rp.TEMPLATE.read_text(encoding="utf-8")
+    assert ".tag.live small{display:none}" not in html
+    for name in ("D.stride_err", "D.trunk_err", "D.angles.elbow.err"):  # the event list, not only the picture
+        assert f"pm({name}" in html
