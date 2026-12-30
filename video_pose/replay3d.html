@@ -81,17 +81,20 @@ function pose(r){const a=Math.floor(r),b=Math.min(a+1,T-1),f=r-a,A=D.joints[a],B
 const mid=(a,b,t=.5)=>J[a].clone().lerp(J[b],t);
 // ---------- scene ----------
 const box=$("#view"),scene=new THREE.Scene();scene.background=new THREE.Color(0x0c1720);const lin=c=>new THREE.Color(c).convertSRGBToLinear();scene.fog=new THREE.Fog(0x0c1720,7,24);
-const ren=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));
+let ren;try{ren=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})}catch(e){document.body.innerHTML='<p id="nogl" style="padding:24px;max-width:34em;line-height:1.8">このブラウザでは3Dの表示（WebGL）が使えないため、リプレイを出せません。別のブラウザで開くか、ブラウザの設定で「ハードウェア アクセラレーション」をオンにしてください。</p>';throw e}
+ren.setPixelRatio(Math.min(devicePixelRatio,2));
 ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.outputEncoding=THREE.sRGBEncoding;box.prepend(ren.domElement);
 const cam=new THREE.PerspectiveCamera(34,1,.05,80);
 scene.add(new THREE.HemisphereLight(0xdcecff,0x4a5a64,.8));
 const sun=new THREE.DirectionalLight(0xffffff,.85);sun.position.set(-2,6,4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-3,right:3,top:3,bottom:-3});sun.shadow.radius=4;scene.add(sun);
-const flat=(g,c,y,x=0,z=0)=>{const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:lin(c),roughness:1}));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.receiveShadow=true;scene.add(m);return m};
+// the flat things lie millimetres apart, too close for a coarse depth buffer (patches in WebKit): drawn from the lowest up, only the ground hides what is below it
+const layer=(m,y)=>{m.renderOrder=y*1000;m.material.depthTest=m.material.depthWrite=y===-.012;m.position.y=y;scene.add(m);return m};
+const flat=(g,c,y,x=0,z=0)=>{const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:lin(c),roughness:1}));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.receiveShadow=true;return layer(m,y)};
 flat(new THREE.PlaneGeometry(90,90),0x1d4550,-.012,6);
-{const p=[];for(let i=-6;i<=26;i++)p.push(i,0,-8,i,0,8);for(let k=-8;k<=8;k++)p.push(-6,0,k,26,0,k);
+{const p=[];for(let i=-6;i<=26;i++)for(let k=-8;k<=8;k++){if(k<8)p.push(i,0,k,i,0,k+1);if(i<26)p.push(i,0,k,i+1,0,k)} // 1 m pieces: WebKit filled triangles beside long lines that pass the camera
  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(p,3));
- const l=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:lin(0x3a6070)}));l.position.y=-.009;scene.add(l);}
+ const l=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:lin(0x3a6070)}));layer(l,-.009);}
 if(D.pitch){ // the back foot is taken to be on the rubber; home plate 18.44 m away
   // with a ball the field is turned to where it flies; without one, to the stride
   const turn=D.ball?Math.atan2(D.ball.velocity[2],D.ball.velocity[0]):0,put=(g,c,y,x)=>{flat(g,c,y,x*Math.cos(turn),x*Math.sin(turn)).rotation.z=-turn};

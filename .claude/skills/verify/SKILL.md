@@ -7,5 +7,8 @@ description: Check the 3D replay pages (video_pose/replay3d.html, bat_path/bat_p
 3. Look at 1100x640 and 390x844: start, contact / release, last row; the four view buttons; then press 再生 and see that it stops at the event and goes on.
    For replay3d also, at 390x664 too: press a phase (plays that part alone, stops at its end; 再生 repeats it; 全体 goes back), tap a ring (card opens, play button still on the screen),
    open every card's 根拠を見る (a row is highlighted), swipe up on the picture (the page scrolls, the body does not turn). Without a real clip, build synthetic pages from `throw()` in `tests/test_replay3d.py`.
+   Firefox and WebKit (nearest to Safari in the cloud; never `playwright install`): `apt-get install webkit2gtk-driver` (WebKitWebDriver + MiniBrowser with `--automation`), Firefox from download.mozilla.org + `cargo install geckodriver`,
+   both driven with selenium under `xvfb-run` (Firefox `-headless` without a display has no WebGL), `LIBGL_ALWAYS_SOFTWARE=1`, `WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1`. Phone width: the page in an iframe of 390 px. Page variables: `window.eval("row")`.
+   Look at the pictures too: the floor was patchy in WebKit while every press passed. Also chromium with `--disable-3d-apis`: a sentence instead of an empty page.
 4. Pass: no page error; no label over another or over the numbers; feet on the ground; hands on the bat; batter in the box; no jump between neighbouring rows.
 5. Screenshots stay in the session's temporary folder. Never commit video pixels of a person.
