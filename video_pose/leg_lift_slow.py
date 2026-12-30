@@ -24,6 +24,13 @@ RULES (committed before the test half of the pitchers was loaded and before any 
   Otherwise the rule in use stays and the marks are not moved. The number on the page (0.15 s) stays unless the 90 % value of B is above it; then that value rounded up to 0.05 s.
   Run once.
 
+RESULT (run once, rules d8bd2bf): FAILED on mark 3. NOT in use, never call it passed. In use -> candidate:
+  A, 192 pitches of 50 pitchers: 90 % within 46 -> 22 ms; sinking in 0.15 s, mean 74 -> 38 ms, 90 % 127 -> 73; in 0.30 s, 147 -> 89 and 281 -> 148. Marks 1 and 2 hold.
+  B, 14 views: 2 without a row (both rules alike), so 90 % is not within 0.2 s; in the 12 others mean 68 -> 28 ms, largest 120 -> 60. Mark 4 holds.
+AFTER THE RUN (changes nothing above): 14ce-0020 is no throw at all but a person juggling and kicking a football, and 1e28-0048 a swing of a racket; both came into the test because the clips were chosen from the 3D
+  joints without looking at a picture. In 14ce-0020 there is no arm throw, so foot plant and "release" fall on one row. The 10 views of real throws: all within 60 ms (in use: 120).
+  The 8 clips of leg_lift_new_people.py were then looked at too: all are throws or cricket bowling.
+
 usage: python video_pose/leg_lift_slow.py run   --data <ASPset-510 folder> --work W                       # the 14 views
        python video_pose/leg_lift_slow.py score --data <ASPset-510 folder> --work W --known K1 K2 --cache <folder>  # K1, K2: work folders of the 37 views
 """
