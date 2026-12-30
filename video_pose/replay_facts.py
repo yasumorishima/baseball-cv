@@ -85,12 +85,17 @@ USE = {  # by name, or by (name, wrists_3d): what the number can be used for, be
 }
 
 
-def proof(pitch, ball, wrists_3d):
-    return [{**r, "use": r.get("use") or USE[r["name"]], "shown": r["name"] not in ("球速", "腰の速さ・手の高さ")} for r in checks(pitch, ball, wrists_3d)]
+def proof(pitch, ball, wrists_3d, view=None, without=()):
+    """Rows of checks() with what the number is good for (use) and where it is: here, not (in this clip) or never. without: keys of the parts that have no number in this clip."""
+    def where(r):
+        if r["name"] in ("球速", "腰の速さ・手の高さ"):
+            return "never"
+        return "not" if pitch and r["key"] in without or r["name"] == "着地（グラブ側から）" and view != "side-glove" else "here"
+    return [{**r, "use": r.get("use") or USE[r["name"]], "where": where(r)} for r in checks(pitch, ball, wrists_3d)]
 
 
 def checks(pitch, ball, wrists_3d):
-    """Rows of the "how was this checked" list: name, verdict (pass / fail / none), its label, how, result, use (what the number is good for, shown first), shown (in this page or left out)."""
+    """Rows of the "how was this checked" list: name, verdict (pass / fail / none), its label, how, result."""
     if not pitch:
         return [{"key": "contact", "name": "インパクトの瞬間", "kind": "none", "label": "参考",
                  "how": "モーションキャプチャの326スイング（49人）を、仮想のカメラで見た場合の誤差です。関節の位置は正解を使っています。",

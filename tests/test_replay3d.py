@@ -308,7 +308,7 @@ def test_numbers_in_the_proof_are_those_of_the_result_files():
 def test_every_row_says_first_what_the_number_is_good_for_and_every_number_has_its_error_beside_it():
     for pitch, ball, new in ((True, True, True), (True, False, True), (True, False, False), (False, False, False)):
         P = facts.proof(pitch, ball, new)
-        assert all(r["use"] for r in P) and {r["name"] for r in P if not r["shown"]} <= {"球速", "腰の速さ・手の高さ"}
+        assert all(r["use"] for r in P) and {r["name"] for r in P if r["where"] == "never"} <= {"球速", "腰の速さ・手の高さ"}
         assert not any("--" in r[k] or "Theia" in r[k] for r in P for k in ("use", "how", "result"))
     ev = [{"key": "plant", "row": 1, "stride_m": None, "stride_leg": 1.1}, {"key": "end", "row": 2}]
     assert "--" not in json.dumps([facts.parts(p, "left", "right", "side-arm", None, None, ev) for p in (True, False)], ensure_ascii=False)
@@ -320,8 +320,11 @@ def test_every_row_says_first_what_the_number_is_good_for_and_every_number_has_i
 
 def test_landing_to_release_carries_the_error_of_both_ends_and_no_elbow_from_behind():
     J, K, s = throw(b3.up_vector(), np.array([1.0, 0, 0])), np.full((T, 17, 2), 100.0), summary()
+    J[:, 7], J[:, 9] = J[:, 5] + [0.3, 0, 0], J[:, 5] + [0.3, 0.25, 0]
     s |= {"view": "side-arm", "fps": 50.0}
     assert rp.build(J, b3.up_vector(), K, s)["landing"]["err"] == pytest.approx(facts.LANDING_ERR["side-arm"] + facts.WRIST_ERR_SLOW)
+    at = {r["name"]: r["where"] for r in rp.build(J, b3.up_vector(), K, s)["proof"]}
+    assert at["ひじ"] == "here" and {at["前のひざ"], at["体の前への傾き"], at["着地（グラブ側から）"]} == {"not"} and at["腰の速さ・手の高さ"] == "never"
     s["view"] = "behind"
     D = rp.build(J, b3.up_vector(), K, s)
     assert D["angles"]["elbow"] is None and all(e.get("elbow") is None for e in D["events"]) and "live" not in D["parts"][0]

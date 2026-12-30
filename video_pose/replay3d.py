@@ -160,13 +160,15 @@ def build(J, up, K, summary, height_m=None, title="", flown=None, surface=None, 
     if mesh:
         mesh |= {"faces": surface.faces.ravel().tolist(), "arm": np.flatnonzero(surface.arm).tolist()}
     r = lambda X, n: [[None if not np.isfinite(v) else round(float(v), n) for v in x.ravel()] for x in X]
+    parts = facts.parts(pitch, arm, lead, summary.get("view"), summary["body3d"]["camera_tilt_deg"], height_m, events)
+    without = [p["key"] for p in parts if not p.get("rows") and not (p.get("live") and any(v is not None for v in (angles[p["live"]] or {"deg": []})["deg"]))]
     return {"title": title, "pitch": pitch, "arm": arm, "lead": lead, "fps": fps, "size": summary["size"], "events": events,
             "tilt": summary["body3d"]["camera_tilt_deg"], "height_m": height_m, "scale": round(scale, 3),
             "ball": None if flown is None else ball_path(flown, J, W, scale, np.asarray(up, float), summary), "ball_seen": flown is not None,
             "joints": r(W, 3), "keypoints": r(K, 0), "angles": angles, "landing": landing, "release_rough": rough, "mesh": mesh,
             "phases": phases(events, pitch, len(W)), "stride_err": facts.STRIDE_ERR,
-            "parts": facts.parts(pitch, arm, lead, summary.get("view"), summary["body3d"]["camera_tilt_deg"], height_m, events),
-            "proof": facts.proof(pitch, flown is not None, "peak_from" in summary)}
+            "parts": parts,
+            "proof": facts.proof(pitch, flown is not None, "peak_from" in summary, summary.get("view"), without)}
 
 
 def page(data, credit="", template=TEMPLATE):
