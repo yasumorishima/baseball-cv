@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "video_pose"))
 import body3d as b3  # noqa: E402
 import mesh3d as m3  # noqa: E402
 import replay3d as rp  # noqa: E402
+import replay_facts as facts  # noqa: E402
 import world3d as w3  # noqa: E402
 
 T, PLANT, END = 60, 30, 45
@@ -208,3 +209,87 @@ def test_landing_to_release_time_only_from_the_side():
     s["fps"] = 120.0
     d = rp.build(J, b3.up_vector(), K, s)
     assert d["landing"] is not None and not d["release_rough"]
+
+
+# ---------------- phases, body parts, how the numbers were checked (2026-12-30) ----------------
+def result(name):
+    return json.loads((Path(__file__).resolve().parents[1] / "data/output/video_pose" / f"{name}.json").read_text())
+
+
+def text(rows, name):
+    r = next(r for r in rows if r["name"] == name)
+    return r["how"] + r["result"]
+
+
+def test_phases_cover_the_clip_without_a_gap():
+    J, K, s = throw(b3.up_vector(), np.array([1.0, 0, 0])), np.zeros((T, 17, 2)), summary()
+    D = rp.build(J, b3.up_vector(), K, s)
+    p, lift = D["phases"], D["events"][0]["row"]
+    assert [(x["from"], x["to"]) for x in p] == [(0, lift), (lift, PLANT), (PLANT, END), (END, T - 1)]
+    s["mode"] = "swing"
+    p = rp.build(J, b3.up_vector(), K, s)["phases"]
+    assert [x["name"] for x in p] == ["踏み出しまで", "着地からインパクト", "振り終わり"] and p[0]["to"] == PLANT
+
+
+def test_event_errors_only_where_they_were_checked():
+    e = facts.event_err
+    assert e("plant", "side-arm", 240, False) == 0.10 and e("plant", "behind", 240, True) is None and e("end", None, 240, True) is None
+    assert [e("end", "side-arm", 240, True), e("end", "side-arm", 240, False), e("end", "side-arm", 30, False), e("end", "side-glove", 50, False)] == [0.02, 0.04, 0.10, 0.20]
+    assert e("plant", "side-arm", 240, True, pitch=False) is None
+
+
+@pytest.mark.parametrize("arm, lead", [("left", "right"), ("right", "left")])
+def test_parts_sit_on_the_right_joints_and_say_why_there_is_no_number(arm, lead):
+    ev = [{"key": "plant", "row": 1, "stride_m": 1.0, "stride_leg": 1.1, "trunk": None}, {"key": "end", "row": 2, "trunk": None}]
+    a, k = (0, 1) if arm == "left" else (1, 0)
+    for view in ("side-glove", "side-arm", "behind", "home", None):
+        p = {x["key"]: x for x in facts.parts(True, arm, lead, view, None, 1.8, ev)}
+        assert (p["elbow"]["joints"], p["hand"]["joints"], p["knee"]["joints"], p["stride"]["joints"]) == ([7 + a], [9 + a], [13 + k], [15 + k])
+        assert ("live" in p["knee"]) == (view == "side-glove") and p["trunk"]["rows"] == []
+    for pitch in (True, False):
+        for x in facts.parts(pitch, arm if pitch else None, lead, "side-arm", None, None, ev):
+            assert x.get("rows") or x["off"]
+
+
+def test_every_part_has_its_proof():
+    ev = [{"key": "plant", "row": 1, "stride_m": 1.0, "stride_leg": 1.1, "trunk": 5}, {"key": "end", "row": 2, "trunk": 9}]
+    for ball in (True, False):
+        keys = {r["key"] for r in facts.proof(True, ball, True)}
+        assert {"hip" if p["key"] == "hand" else p["key"] for p in facts.parts(True, "left", "right", "side-arm", 5, 1.8, ev)} <= keys
+        assert {"lift", "plant", "end", "arm"} <= keys and ("ball" in keys) == ball
+
+
+def test_numbers_in_the_proof_are_those_of_the_result_files():
+    P, Q = facts.proof(True, True, True), facts.proof(True, False, True)
+    runs = result("world3d_obp_validation")["runs"].values()
+    of = lambda k: [c[k] for r in runs for n, c in r.items() if n != "theia"]
+    off = max(abs(c["stride_m"] - r["theia"]["stride_m"]) for r in runs for n, c in r.items() if n != "theia")
+    assert f"{min(of('stride_m')):.2f}〜{max(of('stride_m')):.2f} m" in text(P, "歩幅") and f"{off:.2f} m" in text(P, "歩幅") and off <= facts.STRIDE_ERR
+    v, h = of("hip_speed_max_m_s"), of("wrist_height_m")
+    assert f"{min(v):.1f}〜{max(v):.1f}" in text(P, "腰の速さ・手の高さ") and f"{min(h):.1f}〜{max(h):.1f}" in text(P, "腰の速さ・手の高さ")
+    S = result("body3d_obp_validation")["summary"].values()
+    rm = lambda m, d="3d": [x for s in S for x in s[m][f"rmse_{d}"].values()]
+    assert f"{min(rm('elbow')):.0f}〜{max(rm('elbow')):.0f}°" in text(P, "ひじ") and max(rm("elbow")) <= facts.ELBOW_ERR + .5
+    assert "・".join(f"{s['elbow']['3d_lower_on']}台" for s in S) in text(P, "ひじ") and f"{max(s['elbow']['median_abs_error_at_release_3d'] for s in S):.0f}°" in text(P, "ひじ")
+    assert f"{min(rm('trunk')):.0f}〜{max(rm('trunk')):.0f}°" in text(P, "体の前への傾き") and max(rm("trunk")) <= facts.TRUNK_ERR + .5
+    assert {s["trunk"]["3d_lower_on"] for s in S} == {6} and {s["knee"]["3d_lower_on"] for s in S} == {4}
+    glove = [s["knee"]["rmse_2d"][c] for s in S for c in ("18", "22")]
+    assert f"{min(glove):.0f}〜{max(glove):.0f}°" in text(P, "前のひざ") and max(glove) <= facts.KNEE_ERR
+    real, new = result("plant_eval")["real"], text(P, "着地（実際の動画）")
+    assert f"{real['new']['n']}本中{round(real['new']['within_50ms'] * real['new']['n'])}本（{real['new']['within_50ms']:.1%}）" in new
+    assert all(abs(r["new_ms"]) < abs(r["old_ms"]) for r in real["rows"])
+    assert f"{result('foot_plant_eval')['ankle_rule']['240fps']['within_50ms']:.1%}" in new and "62本" in new
+    g = result("glove_side_eval")["landing"]
+    assert f"{g['judged']}本中{round(g['within_50ms'] * g['judged'])}本" in text(P, "着地（グラブ側から）")
+    b = result("ball_eval")["tud_test"]
+    assert f"{b['found']}本" in text(P, "リリース（ボールから）") and f"{b['ball_release']['max_abs_ms'] / 1000}秒" in text(P, "リリース（ボールから）")
+    w = result("model_wrist_eval")
+    c = w["clear_throws"]
+    assert not w["passed"] and f"{c['glove_side']['views']}本中{c['glove_side']['new']['within_50_ms']}本" in text(Q, "リリース（手の速さから）")
+    assert f"{c['all_sides']['new']['within_50_ms']}本が0.05秒以内、{c['all_sides']['new']['over_100_ms']}本が0.1秒" in text(Q, "リリース（手の速さから）")
+    assert f"{w['all_throws']['all_sides']['new']['wrong_arm_or_none']}本" in text(P, "投げる腕の左右")
+    old = facts.proof(True, False, False)
+    assert f"{c['all_sides']['old']['within_50_ms']}本、{c['all_sides']['old']['over_100_ms']}本" in text(old, "リリース（手の速さから）")
+    assert f"{w['all_throws']['all_sides']['old']['wrong_arm_or_none']}本" in text(old, "投げる腕の左右")
+    slow = np.sort([np.inf if r["new_ms"] is None else abs(r["new_ms"]) for r in w["views"] if 22 <= r["azimuth_deg"] <= 158 and r["clear"]])
+    assert slow[int(np.ceil(.9 * len(slow))) - 1] / 1000 <= facts.WRIST_ERR_SLOW

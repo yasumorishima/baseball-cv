@@ -307,7 +307,7 @@ The scripts and images stay in the repository because published articles link to
 上は、公開データの iPhone 動画（OpenBiomechanics Project）1 本だけから作ったものです。体の表面は平均的な体形で、本人の姿は出ません（骨の長さは動画からの推定）。
 
 - 身長を入れると、**歩幅は正解との差が 15 cm 以内**でした（正解 1.03〜1.05 m、8 方向で 0.89〜1.08 m。1 人・1 球）。
-- **ひじの角度**は ±25° が目安です。特にずれやすいリリース前後 0.05 秒は表示しません。
+- **ひじの角度**は ±26° が目安です。特にずれやすいリリース前後 0.05 秒は表示しません。
 - **着地からリリースまでの秒数**は横から撮った投球だけに出します。目安は ±0.10 秒（投げる腕の側から撮った実際の動画 17 本で、
   着地の誤差の 9 割が入る幅）。グラブ側からの実際の映像は、別の 1 球を 2 台のカメラ（360 コマ/秒）で撮ったもので確かめ、
   着地は 0.01 秒未満早いだけでした（着地の基準を厳しく取ると約 0.04 秒早い）。ほかに一般の 5 人（野球の投げ方、50 コマ/秒、8 本）では、
@@ -467,12 +467,12 @@ python video_pose/replay3d.py data/private/my_pitch --height 178     # -> data/p
 Raw 3D joints from one camera float (planted foot 0.2–0.9 m) and are about 10 % small. `world3d.py` holds the standing foot still (back foot until
 foot plant, front foot after) and sets the size from `--height`. Against Theia3D on the one OBP throw, 8 cameras, 30–360 fps, with the true events
 and camera tilt (`validate_world3d_obp.py`, [numbers](data/output/video_pose/world3d_obp_validation.json)): stride 0.89–1.08 m (Theia 1.03–1.05), hip
-position off by 0.08–0.23 m on average. Peak hip speed (1.4–6.2 m/s against 1.7) and hand height at release (0.4–0.9 m against 0.7) did not hold up and
+position off by 0.08–0.23 m on average. Peak hip speed (1.3–6.1 m/s against 1.7) and hand height at release (0.4–0.9 m against 0.7) did not hold up and
 are not shown. The foot lock was chosen on this same throw. The page assumes the back foot is on the rubber; its drag before the plant is not shown. Batters: works, not checked.
 The iPhone example uses 183 cm, the height implied by the same pitcher's Theia leg length; its camera tilt is unknown.
 
 The body is a wire mesh (`mesh3d.py`: 2,600 evenly spaced points of the body model's surface, average shape, the person's pose and bone lengths). For the picture only,
-the height is adjusted so that the feet stay on the ground (with an unknown tilt the body jumped 11 cm at the plant). Numbers beside the body: elbow (3D, ±25° = the
+the height is adjusted so that the feet stay on the ground (with an unknown tilt the body jumped 11 cm at the plant). Numbers beside the body: elbow (3D, ±26° = the
 largest RMSE of any camera; hidden within 0.05 s of the release, where single values were up to 44° off); front knee (2D, ±14°, glove side only); foot plant to release
 (side views only; ±0.10 s: 90 % of the foot plants of 17 real clips from the arm side within 0.093 s, mostly early, so the time tends to read long; from the glove side one throw at 360 fps and five people at 50 fps, see "Glove side, five people" under Foot plant;
 +0.04 s without the ball).
