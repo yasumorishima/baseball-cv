@@ -304,7 +304,9 @@ The scripts and images stay in the repository because published articles link to
 - 1 人・1 球での確認です。打者では確かめていません。
 
 #### 3D リプレイ画面（`replay3d.py`、2026-12-22 追加）
-<p align="center"><img src="data/output/video_pose/replay3d.gif" alt="iPhone 1台の動画から作った投球の3Dリプレイ。網目の体が動き、ひじの角度、着地からの秒数、歩幅が画面に出る。区切りのボタンを押すと、着地からリリースまでだけをゆっくり見られる" width="820"></p>
+<p align="center"><a href="https://yasumorishima.github.io/baseball-cv/replay.html"><img src="data/output/video_pose/replay3d.gif" alt="iPhone 1台の動画から作った投球の3Dリプレイ。網目の体が動き、ひじの角度、着地からの秒数、歩幅が画面に出る。区切りのボタンを押すと、着地からリリースまでだけをゆっくり見られる" width="820"></a></p>
+
+**→ [この見本を、自分で回して見る](https://yasumorishima.github.io/baseball-cv/replay.html)**（約 7 MB。ブラウザで開きます）
 
 動画 1 本から、好きな向きに回せる 3D の画面を作ります。足が着いた瞬間とリリースで自動で止まり、ひじの角度、着地からの秒数、歩幅を体の横に表示します。
 画面でできること（2026-12-30 追加）：
@@ -472,6 +474,8 @@ Checked with the tool's own detection, events and smoothing on 30 / 60 fps clips
 - One throw, one left-handed pitcher, lab light; batters never checked.
 
 ### 3D replay (`replay3d.py`)
+
+[Open the sample replay](https://yasumorishima.github.io/baseball-cv/replay.html) (runs in the browser, about 7 MB; page text in Japanese).
 ```bash
 python video_pose/video_pose.py --input my_pitch.mp4 --mode pitch --view side-glove --body3d --tilt 5
 python video_pose/replay3d.py data/private/my_pitch --height 178     # -> data/private/my_pitch/replay.html (one self-contained file)
