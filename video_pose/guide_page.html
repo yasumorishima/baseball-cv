@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>投球を3Dで見る</title>
+<meta name="claude:search" content="スマホで撮った投球の動画から3Dリプレイを作る手順のページ。利き腕と見たい所を選ぶと、スマホを置く場所の図と入力する答えが変わる。3Dリプレイの見本をその場で回せる。土の色とオレンジの図解。使い方、撮り方ガイド。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191f);--ink:light-dark(#14222c,#edf2f4);--dim:light-dark(#51616c,#a5b4bd);--clay:light-dark(#f3dfd0,#33251d);--line:light-dark(#d9c3b2,#4d3a2f);--hot:light-dark(#9a3209,#ff9a57);--mound:#c08a66;--field:#2f5c69}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.75 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+.band{padding:clamp(34px,5vw,68px) max(5vw,16px)}.band>*{max-width:1080px;margin-inline:auto}.clay{background:var(--clay)}
+h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0}h2{font-size:clamp(28px,4.4vw,42px);font-weight:900;line-height:1.2;margin-bottom:22px}h3{font-size:20px;line-height:1.4;font-weight:700;margin-bottom:6px}
+p{max-width:44em}a{color:var(--hot)}.dim{color:var(--dim)}b{font-weight:700}
+header{background:#0d1a22;color:#f2f6f7;overflow:hidden}
+header img{display:block;width:100%;height:min(46vh,380px);object-fit:cover;object-position:44% 55%;-webkit-mask:linear-gradient(#000 78%,#0000);mask:linear-gradient(#000 78%,#0000)}
+header>div{padding:6px max(5vw,16px) 34px}
+@media(min-width:760px){header{display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);align-items:center;min-height:min(560px,84vh)}header>div{order:-1;padding:34px 0 34px max(5vw,calc(50vw - 540px))}header img{height:100%;max-height:640px;-webkit-mask:linear-gradient(90deg,#0000,#000 26%);mask:linear-gradient(90deg,#0000,#000 26%)}}
+h1{font-size:clamp(32px,3.9vw,48px);font-weight:900;line-height:1.12;margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+button,.btn{font:inherit;font-weight:700;min-height:48px;padding:9px 20px;border-radius:10px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;line-height:1.3}
+.btn.go,button.go{background:#ff8a3d;border-color:#ff8a3d;color:#1b1008}
+:focus-visible{outline:3px solid #ff8a3d;outline-offset:3px}
+#demo{background:#0c1720;color:#f2f6f7}#demo div{padding:10px 16px}#demo button{width:auto}iframe{display:block;width:100%;height:min(860px,82vh);border:0;background:#0c1720}
+.set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px;margin-bottom:26px}
+fieldset{border:0;margin:0;padding:0}legend{font-weight:700;padding:0;margin-bottom:8px}
+.pick{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.pick label{display:flex;align-items:center;justify-content:center;text-align:center;min-height:50px;padding:6px 8px;cursor:pointer;font-weight:700;line-height:1.3}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}.pick label:has(:checked){background:var(--ink);color:var(--bg)}.pick label:has(:focus-visible){outline:3px solid #ff8a3d;outline-offset:-5px}
+.maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:12px}svg{display:block;width:100%;height:auto;border-radius:14px}svg text{font-family:inherit;font-weight:700}
+.say{font-size:19px;font-weight:700;margin:14px 0 30px;max-width:none}
+.steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 36px}.steps li{border-top:3px solid var(--mound);padding-top:12px}
+.colab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px 44px}.colab ol{padding-left:1.4em}.colab li{margin:8px 0;padding-left:4px}
+.card{background:var(--bg);border-radius:14px;padding:20px 22px;align-self:start}.card dl{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px 14px;align-items:center;margin-top:10px}.card dt{color:var(--dim)}.card dd{word-break:keep-all;overflow-wrap:anywhere;font-size:19px;font-weight:900}
+input[type=number]{font:inherit;font-weight:900;font-size:21px;width:5em;max-width:100%;min-height:44px;border:2px solid var(--dim);border-radius:8px;background:var(--bg);color:var(--ink);padding:2px 10px}
+details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:48px}details>*:not(summary){margin-bottom:16px}
+pre{background:#0f1c24;color:#eaf1f3;border-radius:10px;padding:14px 16px;overflow-x:auto;font:14px/1.7 ui-monospace,Menlo,Consolas,monospace;max-width:none}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}.big{font-size:clamp(28px,4vw,42px);font-weight:900;line-height:1.15;display:block}
+.check{border:3px solid #ff8a3d;border-radius:14px;padding:16px 20px;margin-top:28px}
+@media(max-width:860px){.colab{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.set,.steps,.colab,.three{grid-template-columns:minmax(0,1fr)}.maps{grid-template-columns:minmax(0,1fr)}.btn,button{width:100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header><img src="hero.webp" alt="スマホ動画から作った、投げている投手の網目の3Dの体"><div><h1>スマホの投球動画を<br>3Dで見る</h1><p>1球撮って、動画を入れるだけ。好きな向きに回して見られます。無料です。</p><div class="row"><a class="btn go" href="#film">撮り方を見る</a><button id="try">見本を触ってみる</button></div></div></header>
+<div id="demo" hidden></div>
+<section class="band" id="film"><h2>撮る</h2>
+<div class="set"><fieldset><legend>投げる腕</legend><div class="pick"><label><input type="radio" name="arm" id="arm-r" value="right" checked>右投げ</label><label><input type="radio" name="arm" id="arm-l" value="left">左投げ</label></div></fieldset>
+<fieldset><legend>いちばん見たいのは</legend><div class="pick"><label><input type="radio" name="see" id="see-c" value="chest" checked><span>全体<br><small>（おすすめ）</small></span></label><label><input type="radio" name="see" id="see-b" value="back">前のひざ</label></div></fieldset></div>
+<div class="maps"><svg id="top" viewBox="0 0 400 300" role="img" aria-label="上から見た、スマホを置く場所"></svg><svg id="cam" viewBox="0 0 400 300" role="img" aria-label="スマホの画面にどう写ればよいか"></svg></div>
+<p class="say" id="say" aria-live="polite"></p>
+<ol class="steps">
+<li><h3>カメラを「スロー」にする</h3><p>240コマで撮ります。iPhoneは「設定」→「カメラ」→「スローモーション撮影」で選べます。無ければ120で大丈夫です。</p></li>
+<li><h3>腰の高さで、まっすぐ前に向ける</h3><p>三脚で固定します。立った投手のベルトが画面の上下の真ん中に写れば、ほぼ水平です。</p></li>
+<li><h3>1球ごとに1本撮る</h3><p>投げる2〜3秒前から、投げ終わりまで。後から切らずに、そのまま使います。</p></li>
+<li><h3>明るい場所で、了解を取ってから</h3><p>暗いと腕がぶれて、タイミングを大きく外すことがあります。未成年を写すときは、保護者の了解も取ってください。</p></li></ol></section>
+<section class="band clay" id="send"><h2>動画を入れる</h2><div class="colab"><div><p>Googleのアカウントがあれば、何も入れずにブラウザでできます。</p><ol><li>下のボタンを押して、ログインする</li><li>▶を上から順に押す（準備、動画を選ぶ、質問に答える、見る）。答え方は、このページの表のとおりです</li><li>開いたまま待つ。スローの動画で10分ほどの見込みです</li><li>残したいときは、いちばん下の「受け取る」の▶で保存する。保存しないと、後で消えます</li></ol>
+<div class="row"><a class="btn go" href="https://colab.research.google.com/github/yasumorishima/baseball-cv/blob/master/video_pose/phone_replay.ipynb" target="_blank" rel="noopener">ブラウザで始める</a></div>
+<p class="dim" style="margin-top:14px">「Googleが作ったものではない」と出たら「このまま実行」を押します。スマホだけでうまくいかないときは、パソコンで開いてください。動画はGoogleの一時的なパソコンに送られます。</p></div>
+<div class="card"><h3>3番目の▶では、こう答えます</h3><dl><dt>動き</dt><dd>投球</dd><dt>投げる腕</dt><dd id="q-arm"></dd><dt>構えたときカメラから見えるのは</dt><dd id="q-see"></dd><dt>身長cm</dt><dd>自分の身長</dd><dt>撮ったときのコマ数</dt><dd>0のまま</dd><dt>カメラは水平</dt><dd>水平なら<wbr>チェック</dd><dt>見たい球の時刻</dt><dd>0のまま</dd></dl></div></div>
+<div style="margin-top:30px"><details><summary>動画をGoogleに送りたくないとき（自分のパソコンで）</summary><p><a href="https://www.python.org/downloads/">Python</a> 3.12か3.13と<a href="https://git-scm.com/downloads">Git</a>を入れて、最初の1回だけ実行します。</p><pre>git clone --depth 1 https://github.com/yasumorishima/baseball-cv.git
+cd baseball-cv
+pip install -r video_pose/requirements.txt</pre><p><label for="cm">身長（cm）</label> <input type="number" id="cm" min="100" max="230" value="175" inputmode="numeric"> <span id="bad" role="status"></span></p><p>動画を <b>baseball-cv</b> のフォルダに置いて、次の1行を実行します。<b>my_pitch.mov</b> は動画の名前に変えてください。</p><pre id="cmd" tabindex="0"></pre><button id="copy">1行をコピー</button><p class="dim">スローの動画で約4〜5分かかり、終わると3Dのページが開きます。</p></details></div></section>
+<section class="band" id="look"><h2>見る</h2><div class="three"><div><h3>なぞって回す</h3><p>横になぞると回り、2本指で大きくなります。</p></div><div><h3>区切りを押す</h3><p>「踏み出す」「着地からリリース」などの区間だけを、ゆっくり見られます。</p></div><div><h3>丸い印を押す</h3><p>ひじや足の数値と、どれくらいずれるかの目安が出ます。</p></div></div>
+<div class="check"><h3>最初に、オレンジ色の腕を確かめる</h3><p>実際に投げた腕と違っていたら、その結果の数値は使えません。まず、入力した腕が正しいかを確かめます。正しければ、真横から、明るい場所で撮り直してください。</p></div></section>
+<section class="band clay" id="trust"><h2>数値は、目安として見る</h2><div class="three"><div><span class="big">約±26°</span><p>ひじの角度のずれ。平均なので、一瞬だけ見るともっとずれます。</p></div><div><span class="big">±0.10秒</span><p>着地からリリースまでの秒数のずれ。ボールが見つからないときは±0.14〜0.20秒です。</p></div><div><span class="big">球速は出しません</span><p>試した結果、正しく測れなかったためです。</p></div></div>
+<p style="margin-top:22px">確かめ方と不合格だったテストは、3Dの画面の「この数値の根拠」と<a href="https://github.com/yasumorishima/baseball-cv#your-own-video-pitcher-or-batter">GitHubの説明</a>にあります。営利目的では使えません。</p></section>
+<section class="band" id="help"><h2>うまくいかないとき</h2>
+<details><summary>スローで撮ったのに「1秒30コマ」と出た</summary><p>送る途中で、普通の動画に変わっています。パソコンとケーブルでつなぐなどして元のまま送り直すか、「撮ったときのコマ数」に240を入れてください（パソコンでは <code>--fps 240</code>）。「着地からリリースまでが長すぎます」と出たときも同じです。</p></details>
+<details><summary>別の人や、違う動きが出た</summary><p>1球だけの動画にするか、「見たい球の時刻」に秒を入れてください（パソコンでは <code>--at 12.5</code>）。</p></details>
+<details><summary>人が見つからない</summary><p>頭から足の先までを、画面の高さの半分以上に写してください。</p></details>
+<details><summary>スローで撮れない</summary><p>普通の動画でも作れます。ボールは出ず、リリースの瞬間は大まかになります。背中側から撮ると、着地からリリースまでの秒数は出ません。</p></details>
+<details><summary>スイングでも使える？</summary><p>使えます。真横から同じように撮り、「動き」でスイングを選びます。見られるのは動きの形だけで、ひじとひざの角度は出ません。</p></details>
+<details><summary>3D表示が使えないと出る</summary><p>別のブラウザで開いてください。iPhoneの「ファイル」で開くと動かないことがあります。</p></details>
+<p class="dim" style="margin-top:26px;font-size:14px">見本の動画: OpenBiomechanics Project（CC BY-NC-SA 4.0）。体の表面は平均的な体形で、本人の姿ではありません。</p></section>
+<script>
+{
+const $=i=>document.getElementById(i),val=n=>document.querySelector(`[name=${n}]:checked`).value,KEY='pitch-guide';
+const T=(x,y,t,s=16,c='#fff',a='middle')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${c}" text-anchor="${a}">${t}</text>`;
+const L=(p,c,w=9)=>`<polyline points="${p}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+function draw(){
+  const arm=val('arm'),see=val('see'),third=(arm==='right')===(see==='chest'),x=third?338:62,s=third?1:-1; // home plate at the top: third base is on the right
+  $('top').innerHTML=`<rect width="400" height="300" fill="#2f5c69"/><path d="M0 300V205Q200 120 400 205V300Z" fill="#3a6d7b"/>`+T(200,30,'ホーム',17)+`<path d="M190 42h20v9l-10 8-10-8z" fill="#fff"/><path d="M200 124V74m-8 11 8-12 8 12" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="200" cy="170" r="42" fill="#c08a66"/><rect x="186" y="167" width="28" height="6" fill="#fff"/>`+T(200,196,'投手',15,'#1b1008')
+   +`<path d="M${x-s*18} 170H${200+s*48}" stroke="#ff8a3d" stroke-width="3.5" stroke-dasharray="8 7"/>`+T((x+200+s*30)/2,159,'約5m',15)
+   +`<rect x="${x-11}" y="146" width="22" height="48" rx="5" fill="#ff8a3d" stroke="#1b1008" stroke-width="2.5"/>`+T(x,222,'スマホ',16,'#ffd2b0')+T(62,265,'一塁側',17,third?'#d3e2e7':'#fff')+T(338,265,'三塁側',17,third?'#fff':'#d3e2e7');
+  const body='#e8f0f2',far=see==='back',A=L('176,108 146,100 156,70','#ff8a3d'),B=L('176,108 206,126 196,152',body);
+  $('cam').innerHTML=`<rect width="400" height="300" fill="#c08a66"/><rect x="26" y="34" width="348" height="198" rx="20" fill="#14222c"/><rect x="40" y="44" width="320" height="178" rx="9" fill="#2f5c69"/><path d="M40 200H360V213a9 9 0 0 1-9 9H49a9 9 0 0 1-9-9Z" fill="#a9754f"/>`
+   +`<g transform="${third?'':'translate(400 0) scale(-1 1)'}">${far?A:B}${L('160,155 110,204',body)}${L('176,108 160,155',body,17)}${L('160,155 208,166 216,204',body)}<circle cx="186" cy="84" r="14" fill="${body}"/>${far?B:A}<path d="M168 66L322 84" stroke="#fff" stroke-width="2" stroke-dasharray="3 6"/><circle cx="328" cy="85" r="6" fill="#fff"/></g>`
+   +T(200,263,'スマホは横向き。頭から足の先まで',16,'#1b1008')+T(200,286,'投げる方向を広く空ける',16,'#1b1008');
+  $('say').textContent=`${third?'三塁':'一塁'}側の真横に置きます。構えたとき、${see==='chest'?'胸':'背中'}が見える向きです。`+(see==='back'?'前のひざの角度は、こちら側からだけ出ます。':'');
+  $('q-arm').textContent=arm==='right'?'右':'左';$('q-see').textContent=see==='chest'?'胸':'背中';
+  const h=+$('cm').value;$('bad').textContent=h>=100&&h<=230?'':'100〜230で入れてください';$('cmd').textContent=`python video_pose/easy.py my_pitch.mov --arm ${arm} --see ${see}`+(h>=100&&h<=230?` --height ${h}`:'');
+  try{localStorage.setItem(KEY,JSON.stringify({arm,see,h}))}catch{}
+}
+try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');for(const n of['arm','see']){const e=[...document.querySelectorAll(`[name=${n}]`)].find(e=>e.value===o[n]);if(e)e.checked=true}if(o.h>=100&&o.h<=230)$('cm').value=o.h}catch{}
+document.addEventListener('input',draw);draw();
+$('try').onclick=()=>{const d=$('demo');d.innerHTML='<div><button id="shut">見本を閉じる</button></div><iframe src="replay.html" title="3Dリプレイの見本"></iframe>';d.hidden=false;d.scrollIntoView();$('shut').onclick=()=>{d.hidden=true;d.innerHTML='';$('try').focus()}};
+$('copy').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText($('cmd').textContent)}catch{ok=false;getSelection().selectAllChildren($('cmd'))}$('copy').textContent=ok?'コピーしました':'上の行を選びました。コピーしてください';setTimeout(()=>$('copy').textContent='1行をコピー',2500)};
+}
+</script></body></html>
