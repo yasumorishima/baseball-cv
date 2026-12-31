@@ -76,4 +76,4 @@ pre- and post-processing), weights under the SAM License, medium model non-comme
 
 `video_pose/replay3d.py` builds three.js r128 (MIT, https://threejs.org) into the pages it writes. The wire-mesh body in those pages is
 computed at run time from `mhr-body.onnx` (InstantHMR download, SAM License), which holds Meta's Momentum Human Rig body model (MHR, Apache-2.0,
-https://github.com/facebookresearch/MHR); no model file or mesh is committed. `data/output/video_pose/replay3d.gif`: made from the OpenBiomechanics Project iPhone video (computer_vision media), CC BY-NC-SA 4.0.
+https://github.com/facebookresearch/MHR); no model file is committed; the only committed mesh is the average-shape body moving in the sample replay `data/output/video_pose/guide_replay.html` (same source and licence as the GIF below; body surface: MHR, Apache-2.0). `data/output/video_pose/replay3d.gif`: made from the OpenBiomechanics Project iPhone video (computer_vision media), CC BY-NC-SA 4.0.

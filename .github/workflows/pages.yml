@@ -1,0 +1,39 @@
+name: Publish the guide page
+
+# https://yasumorishima.github.io/baseball-cv/ : only the three files copied below are published.
+# Needs Settings > Pages > Source = "GitHub Actions" (set once, by the owner).
+on:
+  push:
+    branches: [master]
+    paths:
+      - video_pose/guide_page.html
+      - data/output/video_pose/guide_hero.webp
+      - data/output/video_pose/guide_replay.html
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect the page
+        run: |
+          mkdir _site
+          cp video_pose/guide_page.html _site/index.html
+          cp data/output/video_pose/guide_hero.webp _site/hero.webp
+          cp data/output/video_pose/guide_replay.html _site/replay.html
+      - uses: actions/upload-pages-artifact@v3
+      - id: deploy
+        uses: actions/deploy-pages@v4

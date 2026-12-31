@@ -30,7 +30,7 @@
 > **訂正（2026-12-22）:** 以前ここにあった「腕の速さが同じでも体の使い方で 10 mph 違う」「バットの速さより体重移動が大事」という結論は、計算の誤りがあったため取り下げました。[何が間違っていたか](#what-was-withdrawn-2026-12-22)。Zenn と DEV.to（英語版）の投球・打撃の記事は、2026-12-24 に今の結果へ書き換えました。
 
 **自分の動画でも:** スマホで撮った投球の動画 1 本から、好きな向きに回せる 3D リプレイを作れます（元の映像は保存しません）。
-**→ [スマホでの撮り方と使い方](docs/phone-guide.md)**（ブラウザだけでも試せます）。どこまで信頼できるかは下の [Your own video](#your-own-video-pitcher-or-batter) にあります。
+**→ [スマホでの撮り方と使い方（見本の3Dも触れます）](https://yasumorishima.github.io/baseball-cv/)**（ブラウザだけでも試せます。[文章だけの版](docs/phone-guide.md)）。どこまで信頼できるかは下の [Your own video](#your-own-video-pitcher-or-batter) にあります。
 
 <p align="center"><img src="data/output/video_pose/video_pose_demo.gif" alt="投球動画から作った棒人間と、手首の速さのグラフ。着地とリリースは、推定を点線、実際を実線で示す" width="420"></p>
 <p align="center"><sub>点線＝プログラムの推定、実線＝実際（AI が画像を見て付けた正解）。この動画は、着地の推定が約 0.12 秒早く外れた例です。</sub></p>
@@ -263,7 +263,7 @@ The scripts and images stay in the repository because published articles link to
 
 ## Your own video (pitcher or batter)
 
-**はじめての方は [スマホでの撮り方と使い方](docs/phone-guide.md) へ。** 動画を入れるだけの手順です。ここから下は、詳しい説明と検証の結果です。
+**はじめての方は [スマホでの撮り方と使い方](https://yasumorishima.github.io/baseball-cv/) へ。** 動画を入れるだけの手順です。ここから下は、詳しい説明と検証の結果です。
 
 ### かんたんに言うと
 動画 1 本（スマホでも可）から、次の 3 つを作ります。元の映像は保存せず、線だけを残します。
