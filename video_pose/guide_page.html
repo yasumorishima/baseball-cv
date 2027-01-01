@@ -25,28 +25,26 @@ h1{font-size:clamp(32px,3.9vw,48px);font-weight:900;line-height:1.12;margin-bott
 button,.btn{font:inherit;font-weight:700;min-height:48px;padding:9px 20px;border-radius:10px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;line-height:1.3}
 .btn.go,button.go{background:#ff8a3d;border-color:#ff8a3d;color:#1b1008}
 :focus-visible{outline:3px solid #ff8a3d;outline-offset:3px}
-#demo{background:#0c1720;color:#f2f6f7}#demo div{padding:10px 16px}#demo button{width:auto}iframe{display:block;width:100%;height:min(860px,82vh);border:0;background:#0c1720}
 .set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px;margin-bottom:26px}
 fieldset{border:0;margin:0;padding:0}legend{font-weight:700;padding:0;margin-bottom:8px}
 .pick{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
 .pick label{display:flex;align-items:center;justify-content:center;text-align:center;min-height:50px;padding:6px 8px;cursor:pointer;font-weight:700;line-height:1.3}
 .pick input{position:absolute;opacity:0;width:1px;height:1px}.pick label:has(:checked){background:var(--ink);color:var(--bg)}.pick label:has(:focus-visible){outline:3px solid #ff8a3d;outline-offset:-5px}
 .maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:12px}svg{display:block;width:100%;height:auto;border-radius:14px}svg text{font-family:inherit;font-weight:700}
-.say{font-size:19px;font-weight:700;margin:14px 0 30px;max-width:none}
+.say{font-size:19px;font-weight:700;margin-block:14px 30px}
 .steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 36px}.steps li{border-top:3px solid var(--mound);padding-top:12px}
-.colab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px 44px}.colab ol{padding-left:1.4em}.colab li{margin:8px 0;padding-left:4px}
-.card{background:var(--bg);border-radius:14px;padding:20px 22px;align-self:start}.card dl{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px 14px;align-items:center;margin-top:10px}.card dt{color:var(--dim)}.card dd{word-break:keep-all;overflow-wrap:anywhere;font-size:19px;font-weight:900}
+.colab{display:grid;grid-template:auto 1fr/minmax(0,1fr) minmax(0,1fr);grid-template-areas:"a c" "b c";gap:0 44px}.colab>p{grid-area:a}.colab>.card{grid-area:c}.colab ol{padding-left:1.4em}.colab li{margin:8px 0;padding-left:4px}
+.card{background:var(--bg);border-radius:14px;padding:20px 22px;align-self:start}.card p{color:var(--dim);font-size:15px;line-height:1.6}.card dl{margin:10px 0 0}.card dl div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.card dt{color:var(--dim)}.card dd{font-size:19px;font-weight:900;text-align:right}.card dl+p{padding-top:10px;border-top:1px solid var(--line)}
 input[type=number]{font:inherit;font-weight:900;font-size:21px;width:5em;max-width:100%;min-height:44px;border:2px solid var(--dim);border-radius:8px;background:var(--bg);color:var(--ink);padding:2px 10px}
 details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:48px}details>*:not(summary){margin-bottom:16px}
 pre{background:#0f1c24;color:#eaf1f3;border-radius:10px;padding:14px 16px;overflow-x:auto;font:14px/1.7 ui-monospace,Menlo,Consolas,monospace;max-width:none}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}.big{font-size:clamp(28px,4vw,42px);font-weight:900;line-height:1.15;display:block}
 .check{border:3px solid #ff8a3d;border-radius:14px;padding:16px 20px;margin-top:28px}
-@media(max-width:860px){.colab{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:640px){.set,.steps,.colab,.three{grid-template-columns:minmax(0,1fr)}.maps{grid-template-columns:minmax(0,1fr)}.btn,button{width:100%}}
+@media(max-width:860px){.colab{grid-template:none/minmax(0,1fr);grid-template-areas:"a" "c" "b";gap:16px}.card{align-self:auto}}
+@media(max-width:640px){.set,.steps,.three{grid-template-columns:minmax(0,1fr)}.maps{grid-template-columns:minmax(0,1fr)}.btn,button{width:100%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
-<header><img src="hero.webp" alt="スマホ動画から作った、投げている投手の網目の3Dの体"><div><h1>スマホの投球動画を<br>3Dで見る</h1><p>1球撮って、動画を入れるだけ。好きな向きに回して見られます。無料です。</p><div class="row"><a class="btn go" href="#film">撮り方を見る</a><button id="try">見本を触ってみる</button></div></div></header>
-<div id="demo" hidden></div>
+<header><img src="hero.webp" alt="スマホ動画から作った、投げている投手の網目の3Dの体"><div><h1>スマホの投球動画を<br>3Dで見る</h1><p>1球撮って、動画を入れるだけ。好きな向きに回して見られます。無料です。</p><div class="row"><a class="btn go" href="#film">撮り方を見る</a><a class="btn" href="replay.html">見本を触ってみる</a></div></div></header>
 <section class="band" id="film"><h2>撮る</h2>
 <div class="set"><fieldset><legend>投げる腕</legend><div class="pick"><label><input type="radio" name="arm" id="arm-r" value="right" checked>右投げ</label><label><input type="radio" name="arm" id="arm-l" value="left">左投げ</label></div></fieldset>
 <fieldset><legend>いちばん見たいのは</legend><div class="pick"><label><input type="radio" name="see" id="see-c" value="chest" checked><span>全体<br><small>（おすすめ）</small></span></label><label><input type="radio" name="see" id="see-b" value="back">前のひざ</label></div></fieldset></div>
@@ -57,10 +55,11 @@ pre{background:#0f1c24;color:#eaf1f3;border-radius:10px;padding:14px 16px;overfl
 <li><h3>腰の高さで、まっすぐ前に向ける</h3><p>三脚で固定します。立った投手のベルトが画面の上下の真ん中に写れば、ほぼ水平です。</p></li>
 <li><h3>1球ごとに1本撮る</h3><p>投げる2〜3秒前から、投げ終わりまで。後から切らずに、そのまま使います。</p></li>
 <li><h3>明るい場所で、了解を取ってから</h3><p>暗いと腕がぶれて、タイミングを大きく外すことがあります。未成年を写すときは、保護者の了解も取ってください。</p></li></ol></section>
-<section class="band clay" id="send"><h2>動画を入れる</h2><div class="colab"><div><p>Googleのアカウントがあれば、何も入れずにブラウザでできます。</p><ol><li>下のボタンを押して、ログインする</li><li>▶を上から順に押す（準備、動画を選ぶ、質問に答える、見る）。答え方は、このページの表のとおりです</li><li>開いたまま待つ。スローの動画で10分ほどの見込みです</li><li>残したいときは、いちばん下の「受け取る」の▶で保存する。保存しないと、後で消えます</li></ol>
+<section class="band clay" id="send"><h2>動画を入れる</h2><div class="colab"><p>Googleのアカウントがあれば、何も入れずにブラウザでできます。</p>
+<div class="card"><h3>先に見ておく、4つの答え</h3><p>始めると別のページに移ります。3番目の▶を押す前に、次の4つを入れます。</p><dl><div><dt>投げる腕</dt><dd id="q-arm"></dd></div><div><dt>構えたときカメラから見えるのは</dt><dd id="q-see"></dd></div><div><dt>身長cm</dt><dd>投げる人の身長</dd></div><div><dt>カメラは水平</dt><dd>水平ならチェック</dd></div></dl><p>「動き」と、0と入っている2つの欄は、そのままで大丈夫です。</p></div>
+<div><ol><li>下のボタンを押して、ログインする</li><li>▶を上から順に押す（準備、動画を選ぶ、質問に答える、見る）</li><li>開いたまま待つ。スローの動画で10分ほどの見込みです</li><li>残したいときは、いちばん下の「受け取る」の▶で保存する。保存しないと、後で消えます</li></ol>
 <div class="row"><a class="btn go" href="https://colab.research.google.com/github/yasumorishima/baseball-cv/blob/master/video_pose/phone_replay.ipynb" target="_blank" rel="noopener">ブラウザで始める</a></div>
-<p class="dim" style="margin-top:14px">「Googleが作ったものではない」と出たら「このまま実行」を押します。スマホだけでうまくいかないときは、パソコンで開いてください。動画はGoogleの一時的なパソコンに送られます。</p></div>
-<div class="card"><h3>3番目の▶では、こう答えます</h3><dl><dt>動き</dt><dd>投球</dd><dt>投げる腕</dt><dd id="q-arm"></dd><dt>構えたときカメラから見えるのは</dt><dd id="q-see"></dd><dt>身長cm</dt><dd>自分の身長</dd><dt>撮ったときのコマ数</dt><dd>0のまま</dd><dt>カメラは水平</dt><dd>水平なら<wbr>チェック</dd><dt>見たい球の時刻</dt><dd>0のまま</dd></dl></div></div>
+<p class="dim" style="margin-top:14px">「Googleが作ったものではない」と出たら「このまま実行」を押します。スマホだけでうまくいかないときは、パソコンで開いてください。動画はGoogleの一時的なパソコンに送られます。</p></div></div>
 <div style="margin-top:30px"><details><summary>動画をGoogleに送りたくないとき（自分のパソコンで）</summary><p><a href="https://www.python.org/downloads/">Python</a> 3.12か3.13と<a href="https://git-scm.com/downloads">Git</a>を入れて、最初の1回だけ実行します。</p><pre>git clone --depth 1 https://github.com/yasumorishima/baseball-cv.git
 cd baseball-cv
 pip install -r video_pose/requirements.txt</pre><p><label for="cm">身長（cm）</label> <input type="number" id="cm" min="100" max="230" value="175" inputmode="numeric"> <span id="bad" role="status"></span></p><p>動画を <b>baseball-cv</b> のフォルダに置いて、次の1行を実行します。<b>my_pitch.mov</b> は動画の名前に変えてください。</p><pre id="cmd" tabindex="0"></pre><button id="copy">1行をコピー</button><p class="dim">スローの動画で約4〜5分かかり、終わると3Dのページが開きます。</p></details></div></section>
@@ -97,7 +96,6 @@ function draw(){
 }
 try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');for(const n of['arm','see']){const e=[...document.querySelectorAll(`[name=${n}]`)].find(e=>e.value===o[n]);if(e)e.checked=true}if(o.h>=100&&o.h<=230)$('cm').value=o.h}catch{}
 document.addEventListener('input',draw);draw();
-$('try').onclick=()=>{const d=$('demo');d.innerHTML='<div><button id="shut">見本を閉じる</button></div><iframe src="replay.html" title="3Dリプレイの見本"></iframe>';d.hidden=false;d.scrollIntoView();$('shut').onclick=()=>{d.hidden=true;d.innerHTML='';$('try').focus()}};
 $('copy').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText($('cmd').textContent)}catch{ok=false;getSelection().selectAllChildren($('cmd'))}$('copy').textContent=ok?'コピーしました':'上の行を選びました。コピーしてください';setTimeout(()=>$('copy').textContent='1行をコピー',2500)};
 }
 </script></body></html>

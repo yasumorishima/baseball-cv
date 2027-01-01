@@ -197,9 +197,9 @@ def build(J, up, K, summary, height_m=None, title="", flown=None, surface=None, 
             "proof": facts.proof(pitch, flown is not None, "peak_from" in summary, summary.get("view"), without)}
 
 
-def page(data, credit="", template=TEMPLATE):
+def page(data, credit="", template=TEMPLATE, back=None):
     html = template.read_text(encoding="utf-8")
-    text = json.dumps({**data, "credit": credit}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    text = json.dumps({**data, "credit": credit, "back": back}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     return html.replace("/*DATA*/null", text).replace("/*THREE*/", three_js().replace("</script", "<\\/script"))
 
 
@@ -210,6 +210,7 @@ def main():
                     "and the stride is given in leg lengths")
     ap.add_argument("--title", default="")
     ap.add_argument("--credit", default="", help="data source line shown in the page")
+    ap.add_argument("--back", default=None, help="address of a how-to page; puts a link 使い方に戻る on the page")
     ap.add_argument("--out", type=Path, default=None, help="default <folder>/replay.html")
     a = ap.parse_args()
     if a.height is not None and not 100 <= a.height <= 230:
@@ -229,7 +230,7 @@ def main():
     if pose is None:
         print("body3d.npz has no pose (made before 2026-12-24): a mannequin is drawn; run video_pose.py --body3d again for the wire mesh")
     out = a.out or a.folder / "replay.html"
-    out.write_text(page(data, a.credit), encoding="utf-8")
+    out.write_text(page(data, a.credit, back=a.back), encoding="utf-8")
     print("written:", out, f"({out.stat().st_size / 1e6:.1f} MB)")
     for e in data["events"]:
         print({**e, "time_s": round(e["row"] / data["fps"], 3)})
