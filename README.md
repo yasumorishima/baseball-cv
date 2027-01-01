@@ -308,7 +308,7 @@ The scripts and images stay in the repository because published articles link to
 
 **→ [この見本を、自分で回して見る](https://yasumorishima.github.io/baseball-cv/replay.html)**（約 7 MB。ブラウザで開きます）
 
-動画 1 本から、好きな向きに回せる 3D の画面を作ります。足が着いた瞬間とリリースで自動で止まり、ひじの曲がり、着地からの秒数、歩幅を体の横に表示します。
+動画 1 本から、好きな向きに回せる 3D の画面を作ります。足が着いた瞬間とリリースで自動で止まり、ひじの曲がり、着地からの秒数、歩幅を表示します。
 画面でできること（2026-12-30 追加）：
 
 - **区切りごとに見る**：再生バーを「足を上げる・踏み出す・着地からリリース・振り終わり」で色分けしました。ボタンを押すと、その区間だけをゆっくり再生します。区切りの位置は推定なので、ずれの目安をしま模様で示します。「前の脚がいちばん高い」瞬間の目安は ±0.15 秒です。いまの方法はテストに**不合格**でしたが（4 つの基準のうち 1 つ：14 本中 2 本で時刻が出ず、「9 割が 0.2 秒以内」に届かず。この 2 本は投球ではない動画の選び間違い）、残り 12 本のずれが平均 0.028 秒と、前の方法の 0.068 秒より小さかったので使っています。真後ろからの動画では目安を出しません。
@@ -488,7 +488,7 @@ are not shown. The foot lock was chosen on this same throw. The page assumes the
 The iPhone example uses 183 cm, the height implied by the same pitcher's Theia leg length; its camera tilt is unknown.
 
 Browsers: run in Chromium, Firefox 162 and WebKitGTK 2.52, and with touch in Chromium's phone settings (iPhone SE, iPhone 15 upright and sideways, Pixel 7). Not run on a real phone or in Safari itself; drawing speed was not measured.
-The phone layout of 2027-01-01 (numbers in one row above the picture, controls beside it when the phone is held sideways) was run in Chromium only.
+The phone layout of 2027-01-01 (numbers in one row above the picture, controls beside it when the phone is held sideways) was run in Chromium, Firefox 162 and WebKitGTK 2.52; with touch in Chromium only.
 Without WebGL the page says so.
 
 The bar is cut into phases at the front leg's highest point, the foot plant and the release; pressing a phase plays it alone and slowly, and the hatching shows how far an edge
