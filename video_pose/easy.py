@@ -8,6 +8,7 @@ import argparse
 import contextlib
 import io
 import json
+import os
 import subprocess
 import sys
 import webbrowser
@@ -89,6 +90,10 @@ def notes(summary, arm=None):
     a, b = ev.get("foot_plant"), ev.get("release_or_contact")
     if pitch and a is not None and b is not None and (b - a) / summary["fps"] > SLOW_LANDING_S:
         out.append("着地からリリースまでが長すぎます。スローの動画が普通の動画として保存された可能性があります。撮ったときの設定が 240 コマなら、「撮ったときのコマ数」に 240 を入れて（コマンドでは --fps 240）やり直してください。")
+    if pitch and ev.get("plant_at_wrist_peak"):
+        out.append("手がいちばん速い瞬間にも前の足が動いていたので、着地の時刻と歩幅は当てになりません。投げる動きの途中で切れていないか、1 球だけが写っているかを確かめてください。")
+    if pitch and not arm and summary.get("arm_doubtful"):
+        out.append(f"投げる腕を{jp[summary['active_arm']]}としましたが、はっきりしません。違うときは、この結果の着地・リリース・ひじの数値は使えません。")
     if summary["frames_without_person"] > 0.1 * summary["frames"]:
         out.append("人が見つからないコマが 1 割を超えました。全身が入っているか、暗すぎないかを確かめてください。")
     if pitch and summary["fps"] < ball.MIN_FPS:
@@ -105,7 +110,7 @@ def notes(summary, arm=None):
 
 
 def run(*cmd, hint=""):
-    r = subprocess.run([sys.executable, *map(str, cmd)], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, *map(str, cmd)], capture_output=True, text=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONUTF8": "1"})  # Windows: not its own code page
     if "needs a foot plant" in r.stderr or "the feet were not seen" in r.stderr:
         raise SystemExit("足の着地が読み取れませんでした。足の先まで写っている、1 球だけの動画で試してください。" + hint)
     if r.returncode:
@@ -129,12 +134,18 @@ def main():
         ap.error(f"動画が見つかりません: {a.video}")
     if a.height is not None and not 100 <= a.height <= 230:
         ap.error("--height は cm で入れてください（例 178）")
+    if a.fps is not None and not 1 <= a.fps <= 2000:
+        ap.error("--fps は撮ったときの 1 秒のコマ数です（例 240）")
+    if a.tilt is not None and not -90 < a.tilt < 90:
+        ap.error("--tilt は -90 から 90 の間の角度で入れてください（水平なら 0）")
     import cv2
     cap = cv2.VideoCapture(str(a.video))
-    file_fps, ok = cap.get(cv2.CAP_PROP_FPS), cap.read()[0]
+    file_fps, count, ok = cap.get(cv2.CAP_PROP_FPS), cap.get(cv2.CAP_PROP_FRAME_COUNT), cap.read()[0]
     cap.release()
     if not ok or not file_fps:
         raise SystemExit("この動画は開けませんでした。.mov か .mp4 で保存し直してください。")
+    if a.at is not None and not 0 <= a.at <= (count / file_fps if count > 0 else 1e9):
+        raise SystemExit(f"--at（見たい球の時刻）が動画の外です。この動画は {count / file_fps:.1f} 秒です。")
     fps = a.fps or file_fps
     slow = fps / file_fps
     print(f"動画: 1 秒 {fps:.0f} コマ", flush=True)
