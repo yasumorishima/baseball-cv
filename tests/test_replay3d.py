@@ -365,3 +365,22 @@ def test_leg_lift_is_near_the_top_even_if_the_leg_sinks_slowly():
     assert 20 <= rp.leg_lift(W, W, up, K, "left", 50) <= 26
     W[:, 13, 1] = np.nan
     assert rp.leg_lift(W, W, up, K, "left", 50) is None
+
+
+def test_bend_is_named_and_the_way_back_is_only_there_when_asked(monkeypatch):
+    monkeypatch.setattr(rp, "three_js", lambda: "/*three*/")
+    events = [{"key": k, "stride_m": 1.0, "stride_leg": 1.1} for k in ("plant", "end")]
+    by = {p["key"]: p for p in facts.parts(True, "left", "right", "side-glove", None, 1.8, events)}
+    for k in ("elbow", "knee"):  # a bare "7 deg" does not say whether the arm is bent or straight
+        assert by[k]["label"].endswith("の曲がり") and "まっすぐ伸ばすと0°" in by[k]["means"]
+    data = lambda **k: json.loads(re.search(r"const D=(.*);\n", rp.page({"title": "x"}, **k)).group(1))
+    assert data()["back"] is None and data(back="./")["back"] == "./"
+    assert "#back[hidden]{display:none}" in rp.TEMPLATE.read_text(encoding="utf-8")
+
+
+def test_published_sample_has_the_current_page_around_its_data():
+    """data/output/video_pose/guide_replay.html is made from replay3d.html: make it again when the page changes."""
+    html = (Path(__file__).resolve().parents[1] / "data/output/video_pose/guide_replay.html").read_text(encoding="utf-8")
+    start, rest = rp.TEMPLATE.read_text(encoding="utf-8").split("/*THREE*/")
+    before, after = rest.split("/*DATA*/null")
+    assert html.startswith(start) and before in html and html.endswith(after)

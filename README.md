@@ -488,6 +488,7 @@ are not shown. The foot lock was chosen on this same throw. The page assumes the
 The iPhone example uses 183 cm, the height implied by the same pitcher's Theia leg length; its camera tilt is unknown.
 
 Browsers: run in Chromium, Firefox 162 and WebKitGTK 2.52, and with touch in Chromium's phone settings (iPhone SE, iPhone 15 upright and sideways, Pixel 7). Not run on a real phone or in Safari itself; drawing speed was not measured.
+The phone layout of 2027-01-01 (numbers in one row above the picture, controls beside it when the phone is held sideways) was run in Chromium only.
 Without WebGL the page says so.
 
 The bar is cut into phases at the front leg's highest point, the foot plant and the release; pressing a phase plays it alone and slowly, and the hatching shows how far an edge

@@ -12,5 +12,7 @@ description: Check the 3D replay pages (video_pose/replay3d.html, bat_path/bat_p
    Look at the pictures too: the floor was patchy in WebKit while every press passed. Also chromium with `--disable-3d-apis`: a sentence instead of an empty page.
    Phone (Playwright `devices`: iPhone SE, iPhone 15 upright and sideways, Pixel 7, 852x393) with REAL touches: CDP `Input.dispatchTouchEvent` (it scrolls the page; mouse clicks do not show touch faults). Swipe sideways = turns, up = page scrolls, two fingers = zoom,
    `touchscreen.tap` on EVERY ring opens its own card and leaves it open, play button on the first screen when upright. Wait until `lifted` / `aside` rest before reading a ring's place; one phone at a time per browser.
+   Sideways (667x331, 734x343, 863x360): the numbers, 再生, the bar and the speed buttons are all on the first screen; turn the phone (setViewportSize) with the page open and with a card open. Labels in the number row are not cut off (scrollWidth <= clientWidth), at 320 px too.
+   The public sample: make `guide_replay.html` again after a change (CLAUDE.md, 2027-01-01), open it from `guide_page.html` and come back with 使い方に戻る, upright, sideways and on a PC.
 4. Pass: no page error; no label over another or over the numbers; feet on the ground; hands on the bat; batter in the box; no jump between neighbouring rows.
 5. Screenshots stay in the session's temporary folder. Never commit video pixels of a person.
