@@ -194,12 +194,22 @@ function measure(e){if(shown===e)return;shown=e;marks.children.forEach(o=>o.geom
 const live=document.createElement("div"),svg=$("#lead"),NS="http://www.w3.org/2000/svg",ln=document.createElementNS(NS,"line"),dot=document.createElementNS(NS,"circle");
 live.className="tag live";live.hidden=true;box.append(live);svg.append(ln,dot);dot.setAttribute("r",4);
 const hudEl=$("#hud"),room=(w,y)=>hudEl.parentElement===box&&hudEl.querySelector(".on")&&y<hudEl.offsetTop+hudEl.offsetHeight+6?hudEl.offsetLeft-8:w-6; // right end free for a tag at height y
-let liveSide=0,liveAt=null,jump=true; // the tag changes sides only when the elbow is clearly past the hips, and glides there
+// the elbow tag stands right or left of the elbow, a little higher or lower, or above the arm: where it covers least of the throwing arm (counts most), then of the body.
+// It stays at its place until another one is clearly better, and then goes there at once: gliding would take it across the arm.
+let liveSide=-1,liveAt=null,jump=true;
+const xy=(q,w,H)=>{const p=q.clone().project(cam);return[(p.x+1)/2*w,(1-p.y)/2*H]},hit=(X,Y,a,b,pts,m)=>pts.reduce((n,[x,y])=>n+(x>X-m&&x<X+a+m&&y>Y-m&&y<Y+b+m),0);
+function places(w,H,h,a,b){const sh=J[wr-4],e=J[wr-2],k=J[wr],tip=k.clone().lerp(e,-.75),arm=[],body=[]; // tip: a little past the fingers, where the ball is
+  for(let i=0;i<=12;i++){arm.push(xy(e.clone().lerp(tip,i/12),w,H));if(i<9)arm.push(xy(sh.clone().lerp(e,i/9),w,H))}
+  for(const[i,j]of[[5,6],[5,11],[6,12],[11,13],[13,15],[12,14],[14,16],[0,5],[0,6],[0,0]])for(const t of[0,.25,.5,.75])body.push(xy(J[i].clone().lerp(J[j],t),w,H));
+  const[x,y]=xy(e,w,H),mx=xy(mid(11,12),w,H)[0],g=Math.min(70,w*.08),top=Math.min(...arm.map(q=>q[1]));
+  return[[x+g,y-34-b/2],[x-g-a,y-34-b/2],[x+g,y+34-b/2],[x-g-a,y+34-b/2],[x-a/2,top-b-16]].map(([X,Y],i)=>{Y=Math.min(Math.max(Y,58),h-b-6);X=Math.max(6,Math.min(X,room(w,Y)-a));
+    const on=hit(X,Y,a,b,arm,7);return{X,Y,on,cost:on*10+hit(X,Y,a,b,body,4)*2+(i>1?2:0)+(i<4&&(i%2===0)!==(x>=mx)?1:0)}})}
 const at=(q,r)=>{const v=q?q.deg[Math.round(r)]:null;return v==null?null:v};
 function liveTag(r,used){const v=at(D.angles&&D.angles.elbow,r),on=v!==null&&seen&&!small.matches;live.hidden=!on;svg.style.display=on?"":"none";if(!on){jump=true;return}
   if(live.dataset.v!==String(v)){live.dataset.v=v;live.textContent="ひじの曲がり "+v+"°";const s=document.createElement("small");s.textContent="±"+D.angles.elbow.err+"° 目安";live.append(s)}
-  const w=box.clientWidth,H=box.clientHeight,h=H-covered(),p=J[wr-2].clone().project(cam),c=mid(11,12).project(cam),x=(p.x+1)/2*w,y=(1-p.y)/2*H,mx=(c.x+1)/2*w,s=Math.abs(x-mx)>40||!liveSide?(liveSide=x<mx?-1:1):liveSide,a=live.offsetWidth,b=live.offsetHeight,g=Math.min(70,w*.08);
-  const Y=Math.min(Math.max(y-34-b/2,58),h-b-6),R=room(w,Y)-a,X=Math.max(6,s>0&&R<x+12?x-g-a:Math.min(x+(s<0?-g-a:g),R));if(!liveAt||jump)liveAt=[X,Y];else{liveAt[0]+=(X-liveAt[0])*.18;liveAt[1]+=(Y-liveAt[1])*.3}jump=false;const[lx,ly]=liveAt;
+  const w=box.clientWidth,H=box.clientHeight,a=live.offsetWidth,b=live.offsetHeight,[x,y]=xy(J[wr-2],w,H),all=places(w,H,H-covered(),a,b),best=all.reduce((m,q,i)=>q.cost<all[m].cost?i:m,0);
+  if(jump||liveSide<0||all[liveSide].on&&all[best].cost<all[liveSide].cost-5||all[best].cost<all[liveSide].cost-20){liveSide=best;liveAt=null}const{X,Y}=all[liveSide];if(!liveAt)liveAt=[X,Y];else{liveAt[0]+=(X-liveAt[0])*.3;liveAt[1]+=(Y-liveAt[1])*.3}
+  jump=false;const[lx,ly]=liveAt;
   live.style.transform=`translate(${lx}px,${ly}px)`;used.push([lx,ly,a,b]);
   ln.setAttribute("x1",x);ln.setAttribute("y1",y);ln.setAttribute("x2",Math.min(Math.max(x,lx),lx+a));ln.setAttribute("y2",Math.min(Math.max(y,ly),ly+b));dot.setAttribute("cx",x);dot.setAttribute("cy",y)}
 function big(id,on,n,u,t,s){const e=$(id);e.classList.toggle("on",on);if(!on)return;const b=e.children[0],k=n+u+t+s;if(e.dataset.k===k)return;e.dataset.k=k;b.textContent=n;const i=document.createElement("i");i.textContent=u;b.append(i);e.children[1].textContent=t;e.children[2].textContent=s}
@@ -309,7 +319,7 @@ function render(){pose(row);drawBody();drawMesh(row);hud(row);drawTail(row);draw
   for(const[e,b]of rows){b.classList.toggle("done",row>=e.row-.01);b.classList.toggle("on",held===e)}}
 function size(){ren.setSize(box.clientWidth,box.clientHeight);cam.aspect=box.clientWidth/box.clientHeight;cam.updateProjectionMatrix()}
 size();new ResizeObserver(()=>{size();render()}).observe(box); // a new size empties the picture: draw it again at once
-window.replay={set:(r,a,e)=>{go(false);set(r);jump=true;liveSide=0;if(a!==undefined){az=a;el=e;goal=null}render()},events:D.events,rows:T};
+window.replay={set:(r,a,e)=>{go(false);set(r);jump=true;if(a!==undefined){az=a;el=e;goal=null}render()},events:D.events,rows:T};
 if(!location.hash.includes("still")){go(!matchMedia("(prefers-reduced-motion:reduce)").matches);set(Math.max(0,D.events[0].row-.35*D.fps));held=null;
   requestAnimationFrame(function f(t){step(Math.min(.05,(t-last)/1000||0));last=t;render();requestAnimationFrame(f)})}
 </script></body></html>
