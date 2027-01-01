@@ -38,7 +38,9 @@ def three_js(cache=Path.home() / ".cache" / "video_pose"):
     f = cache / "three-r128.min.js"
     if not f.exists():
         cache.mkdir(parents=True, exist_ok=True)
-        urllib.request.urlretrieve(THREE_URL, f)
+        part = f.with_suffix(".part")  # a download that breaks off must not stay as the file
+        urllib.request.urlretrieve(THREE_URL, part)
+        part.replace(f)
     if hashlib.sha256(f.read_bytes()).hexdigest() != THREE_SHA256:
         raise SystemExit(f"{f}: sha256 differs from the pinned value; delete it and retry")
     return f.read_text(encoding="utf-8")
@@ -84,8 +86,10 @@ def high_centre(y):
 
 
 def leg_lift(W, J, up, K, lead, plant):
-    """Row where the front leg is highest before the foot plant."""
-    return high_centre(knee_height(W, J, up, K, lead, plant)) if np.isfinite(W[:plant + 1, 13 if lead == "left" else 14, 1]).any() else None
+    """Row where the front leg is highest before the foot plant; None if it only comes down in the clip (cut after the leg lift)."""
+    seen = np.flatnonzero(np.isfinite(W[:plant + 1, 13 if lead == "left" else 14, 1]))
+    y = knee_height(W, J, up, K, lead, plant) if len(seen) else None
+    return None if y is None or int(np.nanargmax(y)) <= seen[0] else high_centre(y)
 
 
 def shown_angles(J, K, fps, arm, lead, end, view):
@@ -168,6 +172,7 @@ def build(J, up, K, summary, height_m=None, title="", flown=None, surface=None, 
     if lift is not None and lift < plant:
         events.insert(0, {"key": "lift", "row": lift, "name": "前の脚がいちばん高い"})
     trunk = "trunk_forward_tilt_3d" if pitch else "trunk_lean_3d"
+    unsure = bool(pitch and ev.get("plant_at_wrist_peak"))  # the front foot still moved at the wrist peak: video_pose.py calls both moments unreliable
     for e in events:
         a = at.get({"plant": "foot_plant", "end": "release_or_contact"}.get(e["key"]), {})
         e["trunk"] = a.get(trunk) if summary["body3d"]["camera_tilt_deg"] is not None else None  # without the tilt it was 30 deg off
@@ -175,23 +180,26 @@ def build(J, up, K, summary, height_m=None, title="", flown=None, surface=None, 
         if e["key"] == "plant":
             e["stride_m"] = round(m["stride_m"], 3) if height_m else None
             e["stride_leg"] = round(m["stride_m"] / m["leg_m"], 2)
-            e["elbow"] = a.get(f"elbow_flexion_3d_{arm}") if arm and summary.get("view") != "behind" and (end - plant) / fps <= -ELBOW_SPAN[0] else None  # only where it was checked
+            e["elbow"] = a.get(f"elbow_flexion_3d_{arm}") if arm and summary.get("view") != "behind" and (end - plant) / fps <= -ELBOW_SPAN[0] and not unsure else None  # only where it was checked
             e["elbow_err"] = facts.ELBOW_ERR
-        e["err"] = facts.event_err(e["key"], summary.get("view"), fps, flown is not None, pitch)
+        e["err"] = None if unsure and (e["key"] == "plant" or e["key"] == "end" and flown is None) else facts.event_err(e["key"], summary.get("view"), fps, flown is not None, pitch)
     angles = shown_angles(J, K, fps, arm, lead, end, summary.get("view")) if pitch else None
     rough = bool(pitch and summary.get("view") == "side-glove" and flown is None and fps < facts.WRIST_FPS)
     landing = {"s": round((end - plant) / fps, 2), "err": round(facts.LANDING_ERR[summary["view"]] + (0 if flown is not None else facts.event_err("end", summary["view"], fps, False)), 2)} \
-        if pitch and summary.get("view") in facts.LANDING_ERR and not rough else None
+        if pitch and summary.get("view") in facts.LANDING_ERR and not rough and not unsure else None
     mesh = None if surface is None else mesh3d.pack(V, [e["row"] for e in events], max(1, round(fps / MESH_FPS)))
     if mesh:
         mesh |= {"faces": surface.faces.ravel().tolist(), "arm": np.flatnonzero(surface.arm).tolist()}
     r = lambda X, n: [[None if not np.isfinite(v) else round(float(v), n) for v in x.ravel()] for x in X]
     parts = facts.parts(pitch, arm, lead, summary.get("view"), summary["body3d"]["camera_tilt_deg"], height_m, events)
+    for p in parts:
+        if unsure and p["key"] == "stride":
+            p["err"], p["why"] = None, "手がいちばん速い瞬間にも前の足が動いていて、着地の判定が不確かです。この歩幅は当てになりません。"
     without = [p["key"] for p in parts if not p.get("rows") and not (p.get("live") and any(v is not None for v in (angles[p["live"]] or {"deg": []})["deg"]))]
     return {"title": title, "pitch": pitch, "arm": arm, "lead": lead, "fps": fps, "size": summary["size"], "events": events,
             "tilt": summary["body3d"]["camera_tilt_deg"], "height_m": height_m, "scale": round(scale, 3),
             "ball": None if flown is None else ball_path(flown, J, W, scale, np.asarray(up, float), summary), "ball_seen": flown is not None,
-            "joints": r(W, 3), "keypoints": r(K, 0), "angles": angles, "landing": landing, "release_rough": rough, "mesh": mesh,
+            "joints": r(W, 3), "keypoints": r(K, 0), "angles": angles, "landing": landing, "release_rough": rough, "unsure": unsure, "arm_doubtful": bool(pitch and summary.get("arm_doubtful")), "mesh": mesh,
             "phases": phases(events, pitch, len(W)), "stride_err": facts.STRIDE_ERR,
             "parts": parts,
             "proof": facts.proof(pitch, flown is not None, "peak_from" in summary, summary.get("view"), without)}
@@ -200,7 +208,7 @@ def build(J, up, K, summary, height_m=None, title="", flown=None, surface=None, 
 def page(data, credit="", template=TEMPLATE, back=None):
     html = template.read_text(encoding="utf-8")
     text = json.dumps({**data, "credit": credit, "back": back}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    return html.replace("/*DATA*/null", text).replace("/*THREE*/", three_js().replace("</script", "<\\/script"))
+    return html.replace("/*THREE*/", three_js().replace("</script", "<\\/script")).replace("/*DATA*/null", text)  # the data last: a title is never searched
 
 
 def main():

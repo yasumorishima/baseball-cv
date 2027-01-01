@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 import easy
 
@@ -51,3 +52,24 @@ def test_notebook_uses_options_that_exist():
     source = Path(easy.__file__).read_text(encoding="utf-8")
     for o in ("--no-open", "--out", "--height", "--swing", "--arm", "--see", "--fps", "--tilt", "--at"):
         assert f'"{o}"' in code and f'"{o}"' in source
+
+
+def test_notes_pass_on_what_video_pose_calls_unreliable():
+    s = {"mode": "pitch", "fps": 240.0, "view": "side-arm", "active_arm": "right", "frames": 100, "frames_without_person": 0, "ball": {"found": True},
+         "body3d": {"camera_tilt_deg": 0.0}, "events": {"foot_plant": 40, "release_or_contact": 80}}
+    assert easy.notes(s, "right") == []
+    assert "着地の時刻" in easy.notes({**s, "events": {**s["events"], "plant_at_wrist_peak": True}}, "right")[0]
+    assert "はっきりしません" in easy.notes({**s, "arm_doubtful": True})[0]
+
+
+def test_wrong_inputs_are_refused_in_plain_words(tmp_path, monkeypatch, capsys):
+    cv2, clip = pytest.importorskip("cv2"), tmp_path / "a.mp4"
+    w = cv2.VideoWriter(str(clip), cv2.VideoWriter_fourcc(*"mp4v"), 30, (64, 48))
+    for _ in range(30):
+        w.write(np.zeros((48, 64, 3), np.uint8))
+    w.release()
+    for extra, word in ((["--fps", "-5"], "--fps は"), (["--tilt", "120"], "--tilt は"), (["--at", "999"], "動画の外")):
+        monkeypatch.setattr("sys.argv", ["easy.py", str(clip), *extra])
+        with pytest.raises(SystemExit) as e:
+            easy.main()
+        assert word in capsys.readouterr().err + str(e.value)

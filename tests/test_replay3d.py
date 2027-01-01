@@ -212,6 +212,16 @@ def test_landing_to_release_time_only_from_the_side():
     assert d["landing"] is not None and not d["release_rough"]
 
 
+def test_no_error_is_promised_where_video_pose_calls_the_landing_unreliable():
+    J, K, s = throw(b3.up_vector(), np.array([1.0, 0, 0])), np.zeros((T, 17, 2)), {**summary(), "view": "side-arm", "fps": 120.0}
+    d = rp.build(J, b3.up_vector(), K, s)
+    assert not d["unsure"] and all(e["err"] for e in d["events"] if e["key"] != "lift")
+    s["events"] = {**s["events"], "plant_at_wrist_peak": True}
+    d = rp.build(J, b3.up_vector(), K, s)
+    assert next(p for p in d["parts"] if p["key"] == "stride")["err"] is None
+    assert d["unsure"] and d["landing"] is None and not any(e["err"] for e in d["events"] if e["key"] != "lift")
+
+
 # ---------------- phases, body parts, how the numbers were checked (2026-12-30) ----------------
 def result(name):
     return json.loads((Path(__file__).resolve().parents[1] / "data/output/video_pose" / f"{name}.json").read_text())
@@ -363,6 +373,7 @@ def test_leg_lift_is_near_the_top_even_if_the_leg_sinks_slowly():
     assert 20 <= rp.leg_lift(W, W, up, K, "left", 50) <= 26
     K[:, 13] = np.nan  # the knee is not seen in the picture
     assert 20 <= rp.leg_lift(W, W, up, K, "left", 50) <= 26
+    assert rp.leg_lift(W[27:], W[27:], up, K[27:], "left", 23) is None  # the clip starts after the top: where the leg is only coming down is no leg lift
     W[:, 13, 1] = np.nan
     assert rp.leg_lift(W, W, up, K, "left", 50) is None
 

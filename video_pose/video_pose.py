@@ -156,7 +156,9 @@ class BatDetector:
         f = cache / "yolox_m.onnx"
         if not f.exists():
             cache.mkdir(parents=True, exist_ok=True)
-            urllib.request.urlretrieve(BAT_MODEL_URL, f)
+            part = f.with_suffix(".part")  # a download that breaks off must not stay as the file
+            urllib.request.urlretrieve(BAT_MODEL_URL, part)
+            part.replace(f)
         if hashlib.sha256(f.read_bytes()).hexdigest() != BAT_MODEL_SHA256:
             raise SystemExit(f"{f}: sha256 differs from BAT_MODEL_SHA256; delete it and retry")
         self.s = ort.InferenceSession(str(f), providers=["CPUExecutionProvider"])
