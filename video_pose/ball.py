@@ -12,7 +12,7 @@ import numpy as np
 BALL_OF_HEIGHT = 0.041       # 74 mm / 1.8 m
 THICK = (0.35, 2.6)          # blob thickness, in ball diameters
 LONG = 14.0                  # longest blur streak, in ball diameters
-DIFF_MIN = 18                # grey levels
+DIFF_MIN = (18, 12)          # grey levels: the second only when the first finds no ball (a white ball before a white wall)
 LAG_S = 0.010                # frame distance of the difference (at least one frame)
 WINDOW_S = (-0.08, 0.30)     # searched, around the wrist-speed peak
 V_MIN, V_MAX = 3.0, 27.0     # slowest / fastest ball in the picture, body heights per second (27 = 48 m/s for 1.8 m)
@@ -25,6 +25,8 @@ MIN_FPS = 100                # below this the ball is seen in 2-4 frames and oth
 SPEED_CHANGE = 0.5           # largest change of the speed in the picture along the path (perspective, gravity), share of its mean
 AWAY = 0.35                  # the last point is at least this far from the wrist, body heights
 HOLES = 0.5                  # share of the frames of the path in which the blob is found
+OUT_WAY, OUT_HOLES, OUT_V, OUT_LATE_S, OUT_AWAY = 0.20, 0.75, 6.0, 0.015, 0.25  # a ball that leaves the picture: see leaves_picture
+FEW, FEW_EARLY_S = 3, 0.010    # so few frames are believed only if the ball does not leave the hand earlier than this before the wrist-speed peak
 RELEASE_GAP = 0.17           # wrist to ball centre when the ball is seen to leave the fingers, body heights
 
 
@@ -36,11 +38,11 @@ def body_height_px(K):
     return float(np.nanpercentile(trunk, 90) + np.nanpercentile(leg, 90)) / 0.78
 
 
-def blobs(prev, img, nxt, height_px):
+def blobs(prev, img, nxt, height_px, diff=DIFF_MIN[0]):
     """[(x, y, thickness, length, angle)] of ball-sized moving blobs in `img` (BGR frames)."""
     import cv2
     d = np.minimum(cv2.absdiff(img, prev).max(2), cv2.absdiff(img, nxt).max(2))
-    m = cv2.morphologyEx((cv2.GaussianBlur(d, (3, 3), 0) > DIFF_MIN).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+    m = cv2.morphologyEx((cv2.GaussianBlur(d, (3, 3), 0) > diff).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
     b, out = BALL_OF_HEIGHT * height_px, []
     n, lab, st, cen = cv2.connectedComponentsWithStats(m)
     for i in range(1, n):
@@ -55,10 +57,10 @@ def blobs(prev, img, nxt, height_px):
     return out
 
 
-def candidates(frames, first, height_px, fps):
+def candidates(frames, first, height_px, fps, diff=DIFF_MIN[0]):
     """frames: list of consecutive BGR images, first = row of frames[0]. -> {row: (n, 4) array}"""
     k = max(1, int(round(LAG_S * fps)))
-    return {first + i: np.array(blobs(frames[i - k], frames[i], frames[i + k], height_px), float).reshape(-1, 4)
+    return {first + i: np.array(blobs(frames[i - k], frames[i], frames[i + k], height_px, diff), float).reshape(-1, 4)
             for i in range(k, len(frames) - k)}
 
 
@@ -69,6 +71,23 @@ def fit(t, P):
 
 def at(c, t):
     return np.stack([np.polyval(c[:, 0], t), np.polyval(c[:, 1], t)], -1)
+
+
+def leaves_picture(rows, P, wrist, peak, H, fps, size):
+    """A ball that flies out of the picture soon after the hand: a short path, but at its end the next frame is outside, it starts at the hand, has hardly a hole and goes the way the hand goes."""
+    if size is None or len(rows) < MIN_FRAMES:
+        return False
+    t = rows / fps
+    v = np.polyfit(t, P, 1)[0]
+    n, (x, y) = np.linalg.norm(v), P[-1] + 1.5 * v / fps
+    k = max(1, int(round(0.02 * fps)))
+    i = int(np.clip(rows[0], k, len(wrist) - 1))
+    hand = wrist[i] - wrist[i - k]
+    rel = release_time({"rows": rows, "points": P}, wrist, peak, H, fps)
+    return bool((x < 0 or y < 0 or x >= size[0] or y >= size[1]) and OUT_V * H <= n <= V_MAX * H and (np.diff(P @ v) > 0).all()
+                and len(rows) >= OUT_HOLES * (rows[-1] - rows[0] + 1) and np.linalg.norm(P[-1] - P[0]) >= OUT_WAY * H
+                and v @ hand > 0.5 * n * np.linalg.norm(hand) and rel is not None and rows[0] - rel <= OUT_LATE_S * fps + 1
+                and not np.linalg.norm(P[-1] - wrist[min(rows[-1], len(wrist) - 1)]) < OUT_AWAY * H)
 
 
 def one_run(m, rows, fps):
@@ -90,7 +109,7 @@ def is_ball(rows, P, wrist, H, fps):
                 and np.linalg.norm(P[-1] - P[0]) >= MIN_WAY * H and not np.linalg.norm(P[-1] - w) < AWAY * H)
 
 
-def track(cands, wrist, peak, height_px, fps):
+def track(cands, wrist, peak, height_px, fps, size=None):
     """The ball's path or None. wrist: (T, 2) smoothed throwing wrist, peak: row of its speed peak."""
     H, rows = height_px, sorted(cands)
     pts = [(r, *p[:2]) for r in rows for p in cands[r]]
@@ -126,9 +145,10 @@ def track(cands, wrist, peak, height_px, fps):
                     break
                 m = m2
             m = one_run(m, A[:, 0].astype(int), fps)
-            if len(m) < MIN_FRAMES or not is_ball(A[m, 0].astype(int), P[m], wrist, H, fps):
+            if len(m) < MIN_FRAMES or not (is_ball(A[m, 0].astype(int), P[m], wrist, H, fps) or leaves_picture(A[m, 0].astype(int), P[m], wrist, peak, H, fps, size)):
                 continue
-            if release_time({"rows": A[m, 0], "points": P[m]}, wrist, peak, H, fps) is None:
+            rel = release_time({"rows": A[m, 0], "points": P[m]}, wrist, peak, H, fps)
+            if rel is None or len(m) <= FEW and rel < peak - FEW_EARLY_S * fps:
                 continue
             s = float(np.linalg.norm(P[m[-1]] - P[m[0]])) * len(m) / (A[m[-1], 0] - A[m[0], 0] + 1)
             if best is None or s > best[0]:
@@ -152,6 +172,15 @@ def release_time(tr, wrist, peak, height_px, fps, gap=RELEASE_GAP):
     return float(x[far[-1]]) if len(far) else None
 
 
+def search(frames, first, wrist, peak, height_px, fps):
+    """`track` on the pictures (frames[0] = row `first`), with the lower difference if the usual one finds nothing."""
+    for diff in DIFF_MIN:
+        tr = track(candidates(frames, first, height_px, fps, diff), wrist, peak, height_px, fps, frames[0].shape[1::-1])
+        if tr is not None:
+            return tr
+    return None
+
+
 def find(video, first, Kf, arm, peak, fps):
     """The ball in a clip analysed by video_pose: Kf (T, 17, 2) smoothed keypoints from file frame `first`, throwing arm, row of the
     wrist-speed peak. -> {"rows", "points", "release"} (rows count from `first`) or None."""
@@ -167,7 +196,7 @@ def find(video, first, Kf, arm, peak, fps):
     frames = list(vp.read_frames(cap, first + a, first + b))
     cap.release()
     H, wrist = body_height_px(Kf), Kf[:, 9 if arm == "left" else 10]
-    tr = track(candidates(frames, a, H, fps), wrist, peak, H, fps)
+    tr = search(frames, a, wrist, peak, H, fps)
     if tr is None:
         return None
     return {"rows": tr["rows"], "points": tr["points"], "release": release_time(tr, wrist, peak, H, fps)}
