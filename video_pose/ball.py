@@ -3,7 +3,7 @@
 1. Moving blobs: pixels that differ from the frame a few ms before AND from the one a few ms after (so what the ball uncovers is not
    counted), joined into blobs, kept if as thick as a ball can be next to the person's height in the picture.
 2. The ball = the blobs, one per frame, on the path of near-constant velocity that is fast, passes the throwing hand around the
-   wrist-speed peak and goes away from it (a ball that leaves the picture: also two blobs, if they look like a fast ball); first those that go the way the hand goes, then the one that travels furthest. Without such a path nothing is reported.
+   wrist-speed peak and goes away from it (a ball that leaves the picture: also two blobs, if they look like a fast ball) and does not end on the thrower's skeleton; first those that go the way the hand goes, then the one that travels furthest. Without such a path nothing is reported.
 3. Release = the moment that path is RELEASE_GAP body heights from the wrist (a fitted time between frames).
 The camera must stand still. Constants were chosen on the development clips named in ball_eval.py.
 """

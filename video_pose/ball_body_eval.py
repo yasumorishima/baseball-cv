@@ -16,6 +16,9 @@ RULES (committed before the test; run once):
   PASS if all hold: 1. false answers at most a quarter of those before; 2. false in at most 3 % of the scenes; 3. at most 2 % of the scenes right before and not now. Fewer than 20 false before = "not done".
   Passed: stays in use. Failed: ball.py goes back to f0a360b.
 
+RESULT (run once, 2027-01-02): PASS. 330 scenes of 55 clips (pp04_video_fb_08 left out, no ball at 240 fps): false 80 -> 5 (1.5 %; 50 of the 80 were within 20 ms by luck), right 163 -> 166, lost 0, no answer 87 -> 159 (there the ball is mostly seen in one picture).
+  120 fps: ball in one picture 56 -> 4 false of 110, in two 9 -> 1 false and 95 -> 96 right of 110. All five left are of pitcher pp02.
+
 usage: python video_pose/ball_body_eval.py --work W [W2 ...]     # folders of release_eval.py and ball_wall_eval.py (v/, out/); pictures of people: never commit
 Output: data/output/video_pose/ball_body_eval.json
 """
