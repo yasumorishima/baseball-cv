@@ -13,6 +13,7 @@ import body3d as b3  # noqa: E402
 import mesh3d as m3  # noqa: E402
 import replay3d as rp  # noqa: E402
 import replay_facts as facts  # noqa: E402
+import video_pose as vp  # noqa: E402
 import world3d as w3  # noqa: E402
 
 T, PLANT, END = 60, 30, 45
@@ -308,6 +309,8 @@ def test_numbers_in_the_proof_are_those_of_the_result_files():
     assert hi["result"] == lo["result"] == "pass" and f"別の{e['judged']}本" in text(P, "リリース（ボールから）")
     assert f"240コマ/秒で{hi['found']}本、ずれは最大{hi['ball']['max_abs_ms'] / 1000}秒" in text(P, "リリース（ボールから）") and f"120コマ/秒では{lo['found']}本" in text(P, "リリース（ボールから）")
     assert all(x["views"]["side-arm"]["shown_without_ball"]["max_abs_ms"] / 1000 <= facts.WRIST_ERR for x in (hi, lo))
+    assert result("release_offset_eval")["result"] == "fail" and vp.RELEASE_OFFSET_MS[60]["side-arm"] == -8.4  # so the tried offset is not in use
+    assert max(x["old"]["max_abs_ms"] for x in (result("release_offset_eval")[f] for f in ("240fps", "120fps"))) / 1000 <= facts.WRIST_ERR
     w = result("model_wrist_eval")
     c = w["clear_throws"]
     assert not w["passed"] and f"{c['glove_side']['views']}本中{c['glove_side']['new']['within_50_ms']}本" in text(Q, "リリース（手の速さから）")

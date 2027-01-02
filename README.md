@@ -537,7 +537,17 @@ Truth: first frame with a gap between ball and fingers, by two Claude labellers 
 
 All misses at 240 fps and both early ones at 120 fps are one pitcher in front of white panels. Seven clips were left out: in six (one pitcher, bright ceiling) only one labeller could judge, in one the hand is hidden and the wrist peak
 comes after the throw (counted as not found it would be 51 and 53 of 56, same verdicts). Limits: lab video from the throwing-arm side, people already used in earlier checks, labels by Claude, sharp pictures; a phone at 120 fps may blur more.
-Seen afterwards: when no ball is found, the release shown from diagonally in front (`home45-arm`) is 33–50 ms early at 240 fps, farther off than the bare wrist peak (12–29 ms), because of the camera-direction offset learnt from motion capture.
+Corrected the same day: seven of the ten pitchers had been given the view `home45-arm`; measured, all clips are 75–103° from the throw, so `side-arm`. The table does not depend on it. Without a ball the release shown was a median 12.5 ms early (not 40, as first written here).
+
+**Release without a ball, a larger correction for this direction: failed, not used.** On those 55 clips the release comes 20.8 ms after the wrist's fastest moment, on motion capture 8.4 ms, and the tool uses 8.4. Trying 20.8 on an eleventh pitcher
+never tested before (pp01, 13 clips, 240 fps, filmed from the throwing-arm side; rules committed first, 78e2abc, run once; `release_offset_eval.py`, [numbers](data/output/video_pose/release_offset_eval.json)):
+
+| median absolute error (largest) | 8.4 ms, in use | 20.8 ms | mark | |
+|---|---|---|---|---|
+| 240 fps | 8.3 ms (8.3) | 4.2 ms (8.3) | smaller | met |
+| 120 fps | 4.2 ms (12.5) | 4.2 ms (8.3) | smaller | **not met** |
+
+Either way every clip of this pitcher is within 12.5 ms, well inside the ±0.04 s stated on the replay page.
 
 On that throw the ball was found by 5 of the 6 cameras and the release was 9–19 ms off on four of them and 48 ms on the one behind the pitcher, so film from the side.
 At 60 and 30 fps other movements were taken for the ball (development clips), so it does not run there. A ball in front of a white wall or lamps is lost (1 of 19 development clips).
@@ -797,9 +807,11 @@ clips not used before, same 10 pitchers, truth = two Claude labellers per clip, 
 | within 50 ms of | frames per second | ankle rule (in use) | toe and heel | mark | |
 |---|---|---|---|---|---|
 | whole sole down | 240 | 56.5 % | 90.3 % (median error 11 ms) | 80 % | pass |
-| whole sole down, each view | 240 | 83 % side-on, 50 % front | 100 % side-on, 88 % front | 75 % | pass |
+| whole sole down, each lab (both side-on*) | 240 | 83 % / 50 % | 100 % / 88 % | 75 % | pass |
 | whole sole down | 60 | 50.0 % | 77.4 % | 80 % | **fail** |
 | sole down **and foot stopped** (59 clips) | 240 | 89.8 % | 62.7 % | none | |
+
+\* The second lab (pp05–11) was called "front three-quarter" until 2027-01-02; measured, it is 76–103° from the throw, so side-on as well. Nothing here was tested from diagonally in front.
 
 The last row matters: on these indoor mats the foot slides on for a median of 25 ms after the sole is down, for four in ten at least 40 ms. The ankle rule finds the end of that slide, the new one its start, so neither is simply better.
 Seen afterwards: at 60 fps the tool took the wrong throwing arm, and so the wrong foot, in 5 of the 62 clips (120 fps: 2; 240 and 30 fps: none). With the right arm given the new rule has 85.5 % there.
@@ -948,7 +960,7 @@ clips, Claude labels, foot plant not scorable: a smoke test, not an accuracy fig
 
 **Real 240 Hz lab video with a ball, 10 pitchers** (`tudelft_release_eval.py`, pre-registered in its docstring, commit
 01d298f): TU Delft fastball dataset (DOI 10.4121/17021966, CC BY-NC 4.0; fixed camera, whole body; pp02-04 side-on,
-pp05-11 front three-quarter with other people in the room). 20 clips drawn with a seed (2 per pitcher); release labelled
+pp05-11 in another lab, also about side-on (76–103°, measured 2027-01-02; called "front three-quarter" before), with other people in the room). 20 clips drawn with a seed (2 per pitcher); release labelled
 by Claude (Opus 5.5) without seeing `video_pose`; `video_pose --fps 240`, no `--view`, on 2 s around the throw
 ([result](data/output/video_pose/tudelft_release_eval.json), API $4.36).
 | | clips |
