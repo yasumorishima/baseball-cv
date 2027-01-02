@@ -578,6 +578,10 @@ point must also be 0.25 body heights from both ankles. On the clips used to make
 50 fps; rules committed first, c19459b; `ball_foot_eval.py`, [numbers](data/output/video_pose/ball_foot_eval.json)): no ball lost in 13 whole and 26 cut views, but answers in 11 of 90 scenes meant to be without a flying ball (12 %, mark 5 %), with and without the repair.
 Looked at afterwards, one throw was sorted wrongly: a ball does fly there and 7 of the 11 are that ball; 4 are wrong (a shadow on the grass, an out-of-focus camera). The result stays failed. It is used because it lost no right answer in any of these checks; that it helps is shown only on the clips it was made from.
 
+**The shadow on the grass: repair failed its test, not used.** Two wrong answers in the test above went from the body down to the thrower's shadow. Repair tried: a path is refused if, within 0.15 s of the fastest hand, it falls steeper than 45 degrees and ends at the feet, well below the hand. On the clips used to make it
+(not a test) both shadows went and no right answer changed (129 + 292 + 4761 scenes). Test on 103 other movements of 16 people (ASPset-510, CC0, 50 fps, 287 views in 10 cut versions each; rules committed first, efbd0db; only changed answers count, judged by two AI agents who did not know which was which;
+`ball_shadow_eval.py`, [numbers](data/output/video_pose/ball_shadow_eval.json)): no ball lost, but wrong answers gone in 4 views only (mark 5) and one of them replaced by another wrong one (mark: a fifth at most).
+
 The replay no longer draws a ball seen in fewer than four pictures or for less than 0.04 s: its direction is not usable (made-up throws: with two pictures 10 % are off by more than 22-29 deg). The release still uses it.
 
 **Release without a ball, a larger correction for this direction: failed, not used.** On those 55 clips the release comes 20.8 ms after the wrist's fastest moment, on motion capture 8.4 ms, and the tool uses 8.4. Trying 20.8 on an eleventh pitcher
