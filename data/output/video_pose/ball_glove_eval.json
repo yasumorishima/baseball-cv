@@ -1,0 +1,425 @@
+{
+ "what": "Release from the ball when the camera stands on the glove side: does the closest-point rule (ball.py: `release`) come nearer than the fixed distance (`release_time`)?",
+ "source": "ASPset-510, CC0, 50 fps",
+ "error": "ms outside the two pictures between which the ball left the hand, + = late",
+ "movements": 37,
+ "movements_judged": 28,
+ "views_with_an_answer": 51,
+ "glove": {
+  "views": 29,
+  "old": {
+   "mean_ms": 13.4,
+   "late_over_20_ms": 6,
+   "early_over_20_ms": 1,
+   "between_the_pictures": 7
+  },
+  "new": {
+   "mean_ms": 12.9,
+   "late_over_20_ms": 5,
+   "early_over_20_ms": 1,
+   "between_the_pictures": 9
+  },
+  "nearer": 6,
+  "further": 1
+ },
+ "arm": {
+  "views": 22,
+  "old": {
+   "mean_ms": 6.1,
+   "late_over_20_ms": 0,
+   "early_over_20_ms": 1,
+   "between_the_pictures": 10
+  },
+  "new": {
+   "mean_ms": 4.8,
+   "late_over_20_ms": 0,
+   "early_over_20_ms": 1,
+   "between_the_pictures": 15
+  },
+  "nearer": 5,
+  "further": 0
+ },
+ "all": {
+  "views": 51,
+  "old": {
+   "mean_ms": 10.3,
+   "late_over_20_ms": 6,
+   "early_over_20_ms": 2,
+   "between_the_pictures": 17
+  },
+  "new": {
+   "mean_ms": 9.4,
+   "late_over_20_ms": 5,
+   "early_over_20_ms": 2,
+   "between_the_pictures": 24
+  },
+  "nearer": 11,
+  "further": 1
+ },
+ "marks": {
+  "1_nearer": true,
+  "2_further": true,
+  "3_glove_side": true,
+  "4_early": true
+ },
+ "result": "pass",
+ "each_view": [
+  {
+   "view": "04ac-0041-left",
+   "side": "arm",
+   "arm_right": true,
+   "old": -12.0,
+   "new": -12.0
+  },
+  {
+   "view": "11ac-0053-right",
+   "side": "arm",
+   "arm_right": true,
+   "old": 10.0,
+   "new": 10.0
+  },
+  {
+   "view": "14ce-0053-left",
+   "side": "arm",
+   "arm_right": true,
+   "old": 10.0,
+   "new": 0.0
+  },
+  {
+   "view": "1e28-0065-left",
+   "side": "arm",
+   "arm_right": true,
+   "old": 2.0,
+   "new": 0.0
+  },
+  {
+   "view": "4d9e-0065-left",
+   "side": "glove",
+   "arm_right": true,
+   "old": 0.0,
+   "new": 0.0
+  },
+  {
+   "view": "4d9e-0065-mid",
+   "side": "glove",
+   "arm_right": true,
+   "old": 0.0,
+   "new": 0.0
+  },
+  {
+   "view": "4d9e-0065-right",
+   "side": "glove",
+   "arm_right": true,
+   "old": 7.0,
+   "new": 7.0
+  },
+  {
+   "view": "4d9e-0073-right",
+   "side": "glove",
+   "arm_right": true,
+   "old": 0.0,
+   "new": 0.0
+  },
+  {
+   "view": "7b5d-0059-mid",
+   "side": "arm",
+   "arm_right": true,
+   "old": 0.0,
+   "new": 0.0
+  },
+  {
+   "view": "7b5d-0088-mid",
+   "side": "glove",
+   "arm_right": true,
+   "old": 39.0,
+   "new": 39.0
+  },
+  {
+   "view": "7b5d-0088-right",
+   "side": "glove",
+   "arm_right": true,
+   "old": 12.0,
+   "new": 12.0
+  },
+  {
+   "view": "8a59-0044-left",
+   "side": "arm",
+   "arm_right": true,
+   "old": 0.0,
+   "new": 0.0
+  },
+  {
+   "view": "a779-0048-left",
+   "side": "glove",
+   "arm_right": true,
+   "old": 43.0,
+   "new": 43.0
+  },
+  {
+   "view": "a779-0077-left",
+   "side": "arm",
+   "arm_right": true,
+   "old": 6.0,
+   "new": 0.0
+  },
+  {
+   "view": "a779-0077-mid",
+   "side": "arm",
+   "arm_right": true,
+   "old": 1.0,
+   "new": 1.0
+  },
+  {
+   "view": "a779-0077-right",
+   "side": "arm",
+   "arm_right": true,
+   "old": 11.0,
+   "new": 11.0
+  },
+  {
+   "view": "a779-0079-left",
+   "side": "glove",
+   "arm_right": true,
+   "old": 0.0,
+   "new": 0.0
+  },
+  {
+   "view": "a779-0079-mid",
+   "side": "glove",
+   "arm_right": true,
+   "old": 2.0,
+   "new": 0.0
+  },
+  {
+   "view": "a779-0079-right",
+   "side": "glove",
+   "arm_right": true,
+   "old": 27.0,
+   "new": 19.0
+  },
+  {
+   "view": "a779-0080-left",
+   "side": "arm",
+   "arm_right": true,
+   "old": 3.0,
+   "new": 0.0
+  },
+  {
+   "view": "a779-0080-mid",
+   "side": "arm",
+   "arm_right": true,
+   "old": 0.0,
+   "new": 0.0
+  },
+  {
+   "view": "a779-0080-right",
+   "side": "glove",
+   "arm_right": true,
+   "old": 23.0,
+   "new": 23.0
+  },
+  {
+   "view": "a779-0083-mid",
+   "side": "arm",
+   "arm_right": true,
+   "old": 0.0,
+   "new": 0.0
+  },
+  {
+   "view": "a779-0083-right",
+   "side": "arm",
+   "arm_right": true,
+   "old": 4.0,
+   "new": 4.0
+  },
+  {
+   "view": "a779-0085-mid",
+   "side": "arm",
+   "arm_right": true,
+   "old": 0.0,
+   "new": 0.0
+  },
+  {
+   "view": "b3c1-0073-left",
+   "side": "arm",
+   "arm_right": true,
+   "old": 6.0,
+   "new": 6.0
+  },
+  {
+   "view": "b3c1-0073-mid",
+   "side": "arm",
+   "arm_right": true,
+   "old": 0.0,
+   "new": 0.0
+  },
+  {
+   "view": "b3c1-0080-left",
+   "side": "glove",
+   "arm_right": false,
+   "old": -9.0,
+   "new": -15.0
+  },
+  {
+   "view": "b3c1-0080-mid",
+   "side": "glove",
+   "arm_right": false,
+   "old": -1.0,
+   "new": -1.0
+  },
+  {
+   "view": "b3c1-0080-right",
+   "side": "glove",
+   "arm_right": false,
+   "old": 20.0,
+   "new": 20.0
+  },
+  {
+   "view": "b8e1-0020-mid",
+   "side": "glove",
+   "arm_right": true,
+   "old": 0.0,
+   "new": 0.0
+  },
+  {
+   "view": "b8e1-0020-right",
+   "side": "glove",
+   "arm_right": true,
+   "old": 7.0,
+   "new": 7.0
+  },
+  {
+   "view": "b8e1-0025-mid",
+   "side": "glove",
+   "arm_right": false,
+   "old": 0.0,
+   "new": 0.0
+  },
+  {
+   "view": "bae6-0068-left",
+   "side": "glove",
+   "arm_right": true,
+   "old": 10.0,
+   "new": 10.0
+  },
+  {
+   "view": "bae6-0068-mid",
+   "side": "glove",
+   "arm_right": true,
+   "old": 15.0,
+   "new": 15.0
+  },
+  {
+   "view": "bae6-0068-right",
+   "side": "glove",
+   "arm_right": true,
+   "old": 34.0,
+   "new": 34.0
+  },
+  {
+   "view": "bae6-0088-mid",
+   "side": "arm",
+   "arm_right": true,
+   "old": 0.0,
+   "new": 0.0
+  },
+  {
+   "view": "bae6-0088-right",
+   "side": "arm",
+   "arm_right": true,
+   "old": 0.0,
+   "new": 0.0
+  },
+  {
+   "view": "c9f8-0046-left",
+   "side": "arm",
+   "arm_right": true,
+   "old": 0.0,
+   "new": 0.0
+  },
+  {
+   "view": "c9f8-0046-mid",
+   "side": "arm",
+   "arm_right": true,
+   "old": 0.0,
+   "new": 0.0
+  },
+  {
+   "view": "c9f8-0046-right",
+   "side": "arm",
+   "arm_right": true,
+   "old": 8.0,
+   "new": 0.0
+  },
+  {
+   "view": "c9f8-0078-left",
+   "side": "arm",
+   "arm_right": true,
+   "old": -61.0,
+   "new": -61.0
+  },
+  {
+   "view": "d26c-0053-left",
+   "side": "glove",
+   "arm_right": true,
+   "old": 17.0,
+   "new": 13.0
+  },
+  {
+   "view": "eb61-0038-left",
+   "side": "glove",
+   "arm_right": true,
+   "old": -41.0,
+   "new": -41.0
+  },
+  {
+   "view": "eb61-0038-mid",
+   "side": "glove",
+   "arm_right": true,
+   "old": 0.0,
+   "new": 0.0
+  },
+  {
+   "view": "eb61-0038-right",
+   "side": "glove",
+   "arm_right": true,
+   "old": 27.0,
+   "new": 22.0
+  },
+  {
+   "view": "eb61-0046-left",
+   "side": "glove",
+   "arm_right": true,
+   "old": 20.0,
+   "new": 20.0
+  },
+  {
+   "view": "eb61-0046-mid",
+   "side": "glove",
+   "arm_right": true,
+   "old": 3.0,
+   "new": 0.0
+  },
+  {
+   "view": "eb61-0046-right",
+   "side": "glove",
+   "arm_right": true,
+   "old": -1.0,
+   "new": -1.0
+  },
+  {
+   "view": "eb61-0052-right",
+   "side": "glove",
+   "arm_right": true,
+   "old": 20.0,
+   "new": 19.0
+  },
+  {
+   "view": "eb61-0077-left",
+   "side": "glove",
+   "arm_right": true,
+   "old": -12.0,
+   "new": -12.0
+  }
+ ]
+}
