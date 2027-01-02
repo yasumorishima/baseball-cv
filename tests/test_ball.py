@@ -49,6 +49,14 @@ def test_three_frames_that_left_the_hand_long_before_the_wrist_peak_are_not_a_ba
     assert ball.track(c, w, 45, 400.0, 120.0) is not None and ball.track(c, w, 50, 400.0, 120.0) is None
 
 
+def test_a_path_the_hands_way_comes_before_a_longer_one_that_swings_back():
+    leg = {r: np.array([[420 - 14.0 * (r - 42), 320 + 22.0 * (r - 42), 30, 60]]) for r in range(43, 70)}
+    w = wrist()
+    assert ball.track(leg, w, PEAK, H, FPS)["hands_way"] is False  # alone it is still taken
+    tr = ball.track({r: np.vstack([x[r] for x in (flying(v=5000.0, first=48, last=60), leg) if r in x]) for r in range(43, 70)}, w, PEAK, H, FPS)
+    assert tr["hands_way"] and np.allclose(tr["points"][:, 1], 300)
+
+
 def test_the_ball_is_chosen_among_body_blobs():
     c = {r: np.vstack([p, [[430 + 3 * (r - 48), 380 + 4 * (r - 48), 25, 60]]]) for r, p in flying().items()}
     assert np.allclose(ball.track(c, wrist(), PEAK, H, FPS)["points"][:, 1], 300)
