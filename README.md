@@ -518,7 +518,7 @@ without the ball + the error of the release from the wrist: 0.04 s, below 100 fp
 python video_pose/video_pose.py --input my_pitch_240fps.mp4 --mode pitch --view side-glove --body3d --ball --tilt 5
 ```
 Fixed camera, 100+ real frames per second. No trained model: small moving blobs, and among them the fast, steady path that leaves the throwing hand;
-the release is where that path is 0.17 body heights from the wrist. Without such a path nothing is reported and the release stays the wrist-speed estimate.
+the release is where that path is 0.17 body heights from the wrist, or 0.07 beyond its closest point to the wrist if that comes earlier (since 2027-01-02). Without such a path nothing is reported and the release stays the wrist-speed estimate.
 Rules and pass marks were committed (4581160) before the test was run once (`ball_eval.py`, [numbers](data/output/video_pose/ball_eval.json)):
 
 | test | result | pass mark | |
@@ -585,6 +585,11 @@ Looked at afterwards, one throw was sorted wrongly: a ball does fly there and 7 
 **A first point on the body: the repair failed its test and is in use all the same (owner's decision, 2027-01-02).** Some paths start with a point of the shirt or a leg and then follow the real ball; the release, found by following the path back, moves. Repair tried: a path that does not start within 0.10 body heights of the skeleton (forearms left out) comes first. On TU Delft clips with known ball
 (not a test; 120 fps) 20 of 586 answers changed and their release error fell from 8.5 to 1.5 ms on average. Test on the 287 views of the last paragraph (rules committed first, bd1d9fd; judged by AI agents who did not know which was which; `ball_first_point_eval.py`, [numbers](data/output/video_pose/ball_first_point_eval.json)):
 first point put right in 6 views (mark 8), made worse in 1, no ball lost. Found on the way: from the glove side (8-camera throw, cameras 18 and 22, 120 fps) paths with the ball's points only still give the release 6-19 ms late; with the repair two of the starts on camera 22 therefore go from 8 and 5 ms early to 16 and 12 ms late (the earlier values were luck).
+
+**Late release from the glove side: repair passed its test, in use (2027-01-02).** The distance of 0.17 body heights comes from cameras on the arm side; from the glove side the ball starts close to the wrist in the picture and reaches that distance late. Now the release is taken 0.07 body heights beyond the point where ball and wrist are closest, if that is earlier.
+Development (not a test): on the 8-camera throw (120 fps) the glove-side cameras go from 6-12 to 2-3 ms late (18) and from 12-19 to 4-11 ms late (22); the two starts on camera 22 named above are now 8 and 4 ms late; on TU Delft (240 fps) the mean error goes from 1.6 to 2.0 ms.
+Test on 28 judged movements of ASPset-510 (51 views, 50 fps; rules committed first, 139e3b9, run once; pictures judged by two AI agents; `ball_glove_eval.py`, [numbers](data/output/video_pose/ball_glove_eval.json)): nearer in 11 views, further in 1. The gain there is small: on the glove side the mean error goes from 13.4 to 12.9 ms,
+and 5 of 29 views are still more than 20 ms late. Pictures 20 ms apart show the direction of the change, not its exact size. Still wrong: camera 22 at 360 fps, 19 ms early with either rule.
 
 The replay no longer draws a ball seen in fewer than four pictures or for less than 0.04 s: its direction is not usable (made-up throws: with two pictures 10 % are off by more than 22-29 deg). The release still uses it.
 
