@@ -34,7 +34,8 @@ FOOT, FOOT_S = 0.25, 0.06    # the same round each ankle (the skeleton ends ther
 FROM_BODY = 0.10             # a path that starts this close to the lines of the skeleton, the forearms left out (body heights), has a point of the shirt or the leg before the ball's own: any other path comes first
 BONES = ((5, 7), (7, 9), (6, 8), (8, 10), (5, 6), (11, 12), (5, 11), (6, 12), (11, 13), (13, 15), (12, 14), (14, 16), (0, 5), (0, 6))
 RELEASE_GAP = 0.17           # wrist to ball centre when the ball is seen to leave the fingers, body heights
-NEAR_GAP, NEAR_S = 0.07, 0.05  # release(): body heights beyond the closest point of ball and wrist, seconds of path back at most
+NEAR_GAP, NEAR_S = 0.07, 0.05  # leaves(): body heights beyond the closest point of ball and wrist, seconds of path back at most
+HELD_S, HELD_TOL, HELD_NEAR = 0.05, 0.02, 0.13  # last_held(): start of the path looked at (s), still as close as the closest (body heights), closer than this to the wrist
 
 
 def body_height_px(K):
@@ -287,8 +288,25 @@ def find(video, first, Kf, arm, peak, fps):
     return {"rows": tr["rows"], "points": tr["points"], "release": release(tr, wrist, peak, H, fps)}
 
 
+def last_held(tr, wrist, height_px, fps):
+    """Last row at which the ball is seen as close to the wrist as it ever is at the start of the path, i.e. still in the hand. None = no such row after the first one."""
+    rows = np.asarray(tr["rows"]).astype(int)
+    d = np.linalg.norm(tr["points"] - wrist[np.clip(rows, 0, len(wrist) - 1)], axis=1) / height_px
+    head = (rows <= rows[0] + HELD_S * fps) & np.isfinite(d)
+    if head.sum() < 2:
+        return None
+    k = np.flatnonzero(head & (d <= d[head].min() + HELD_TOL) & (d < HELD_NEAR))
+    return float(rows[k[-1]]) if len(k) and k[-1] > 0 else None
+
+
 def release(tr, wrist, peak, height_px, fps):
-    """Row of the release as it is given out. release_time waits for RELEASE_GAP, which fits a camera at the side of the arm. From the glove side the ball starts close to the wrist in the picture and the hand follows it, so that distance is reached too late:
+    """Row of the release as it is given out: `leaves`, but not before the last picture in which the ball is still in the hand. A path that starts with pictures of the ball in the hand bends there, and the line through its first 50 ms then gives a release too early."""
+    r, held = leaves(tr, wrist, peak, height_px, fps), last_held(tr, wrist, height_px, fps)
+    return r if r is None or held is None else max(r, held)
+
+
+def leaves(tr, wrist, peak, height_px, fps):
+    """Row where the path, followed back as a line, leaves the wrist. release_time waits for RELEASE_GAP, which fits a camera at the side of the arm. From the glove side the ball starts close to the wrist in the picture and the hand follows it, so that distance is reached too late:
     there, NEAR_GAP more than where the path back comes closest to the wrist. Only if the ball was seen within NEAR_S of that moment (a longer way back is not exact enough)."""
     late = release_time(tr, wrist, peak, height_px, fps)
     first = float(tr["rows"][0])

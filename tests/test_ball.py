@@ -158,3 +158,16 @@ def test_a_ball_that_leaves_close_to_the_wrist_is_not_given_late():
     assert ball.release(far, w, 18, H, fps) == ball.release_time(far, w, 18, H, fps)
     late = {"rows": rows + 7, "points": tr["points"] + [210.0, 0]}                                    # first seen 0.075 s after the closest point: as before
     assert ball.release(late, w, 18, H, fps) == ball.release_time(late, w, 18, H, fps)
+
+
+def test_release_is_not_before_the_last_picture_with_the_ball_in_the_hand():
+    fps, H = 240, 400.0
+    rows = np.arange(10, 40)
+    w = np.stack([300.0 + 8 * np.minimum(np.arange(60), 20), np.full(60, 300.0)], -1)                # the hand moves up to row 20
+    P = np.stack([w[rows, 0] + 20 + 25.0 * np.clip(rows - 20, 0, None), np.full(30, 300.0)], -1)       # in the hand up to row 20, then away
+    tr = {"rows": rows, "points": P}
+    assert ball.last_held(tr, w, H, fps) == 20
+    assert ball.leaves(tr, w, 15, H, fps) < 19 and ball.release(tr, w, 15, H, fps) == 20
+    flying = {"rows": rows[12:], "points": P[12:]}                                                    # first seen after the release: nothing changes
+    assert ball.last_held(flying, w, H, fps) is None
+    assert ball.release(flying, w, 15, H, fps) == ball.leaves(flying, w, 15, H, fps)
