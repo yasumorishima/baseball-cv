@@ -335,7 +335,8 @@ The scripts and images stay in the repository because published articles link to
   試していない動画 20 本のうち 18 本で見つかり、ラベルとの差は中央値 0 ミリ秒、最大 12.5 ミリ秒でした（手の速さから決める方法は約 21 ミリ秒早い）。
   2027-01-02 に同じ 10 人の別の 55 本でも試し、合格しました。240 コマ/秒は 51 本で見つかり、差は最大 5 ミリ秒。120 コマ/秒は 53 本で見つかり、51 本が 20 ミリ秒以内、白い壁の前の 2 本は 50〜60 ミリ秒ほど早く出ました。
   そこを直し、まだ使っていない 50 本で試して合格しました。20 ミリ秒以内は 240 コマ/秒で 50 本中 49 本、120 コマ/秒で 50 本中 47 本です。
-  さらに、後ろへ振れる体の一部をボールと取り違えないように直しました。同じ投球の別のコマ 97 本で試すと、120 コマ/秒で正しいものが 93 本から 95 本に増え、誤りは 2 本から 0 本になりました。新しい投手ではまだ確かめていません。白い壁の前では、120 コマ/秒だとまだ見つからないことがあります。
+  さらに、後ろへ振れる体の一部をボールと取り違えないように直しました。同じ投球の別のコマ 97 本で試すと、120 コマ/秒で正しいものが 93 本から 95 本に増え、誤りは 2 本から 0 本になりました。新しい投手ではまだ確かめていません。
+  ボールが 2 コマしか写らずに画面の外へ出る場合も、答えを出せるようにしました。動画の端を切って作った 110 場面（調整に使っていない 6 人の投手）で試すと、20 ミリ秒以内が 58 から 99 に増え、誤りは 16 から 5 に減りました。ボールが 1 コマしか写らないと、まだ体の一部と取り違えることがあります。
   どれも投げる腕の側から撮った動画で、正解は AI 2 つが別々に付けたものです。スマホの動画とグラブ側では、まだ同じように確かめていません。
 - **球速は表示しません。** 正解 28 m/s に対し、カメラの位置によって 22〜35 m/s とばらつき、先に決めた合格の基準を外れました。
 - 腰や手の速さ、手の高さも正解と合わなかったので表示しません。
@@ -555,6 +556,11 @@ pitcher's seven are still not found. If another thing moves like a ball and the 
 **At 120 fps a leg or the trunk was sometimes taken for the ball: fourth test, passed, in use.** The ball was among the spots, but a part of the body that swings back and down after the release travelled further in the picture. Now a path that goes the way
 the hand goes comes first. Made on the 105 clips above at 240 fps and at 120 fps from the first picture on; tested once at 120 fps from the second picture on (97 clips, rules committed first, e809c9f; `ball_way_eval.py`, [numbers](data/output/video_pose/ball_way_eval.json)):
 within 20 ms 93 → 95 of 97, wrong answers 2 → 0, largest error 77 → 10 ms, two clips without an answer before and after (white panels, the ball is seen in two pictures only). These are other pictures of the **same throws**, so it is not shown on new pitchers.
+
+**A ball seen in two pictures only: fifth test, passed, in use.** At 120 fps the ball can be out of the picture after two pictures; three were needed before. Two are now enough if both blobs look like a fast ball (as thick as one, the streak along the path, ahead of the
+hand, outside in the next picture). No unused clips are left, so the scenes were made: the side of the picture was cut off so that the ball is inside in two pictures (110 scenes, 55 clips of six pitchers not used for this rule; rules committed first, 89cdac7; `ball_two_eval.py`,
+[numbers](data/output/video_pose/ball_two_eval.json)): within 20 ms 58 → 99, wrong 16 → 5 (4.5 %, mark 5 %), no answer 36 → 6; one left-handed pitcher (pp10) only 14 of 22. Whole pictures of the same clips: 110 of 110 before and after.
+On the 49 clips used to make the rule (not a test), whole pictures at 120 fps go from 91 to 97 of 98; that is the white-panel pitcher. When the ball is seen in one picture only, a part of the body is still taken for it in 18 of 110 scenes.
 
 **Release without a ball, a larger correction for this direction: failed, not used.** On those 55 clips the release comes 20.8 ms after the wrist's fastest moment, on motion capture 8.4 ms, and the tool uses 8.4. Trying 20.8 on an eleventh pitcher
 never tested before (pp01, 13 clips, 240 fps, filmed from the throwing-arm side; rules committed first, 78e2abc, run once; `release_offset_eval.py`, [numbers](data/output/video_pose/release_offset_eval.json)):

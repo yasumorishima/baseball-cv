@@ -49,6 +49,24 @@ def test_three_frames_that_left_the_hand_long_before_the_wrist_peak_are_not_a_ba
     assert ball.track(c, w, 45, 400.0, 120.0) is not None and ball.track(c, w, 50, 400.0, 120.0) is None
 
 
+def two(dx=100.0, angle=0.0, thick=1.0, first=(470, 300)):
+    b = ball.BALL_OF_HEIGHT * H
+    return {42 + i: np.array([[first[0] + i * dx, first[1], thick * b, 2 * b, angle]]) for i in range(2)}
+
+
+def test_a_ball_seen_in_two_pictures_only_must_look_like_one():
+    w, fps = wrist(), 120.0
+    see = lambda c, s: ball.two_pictures(c, w, PEAK, H, fps, s)
+    w0 = w[42]
+    at = (w0[0] + 0.15 * H, w0[1])
+    size = (int(at[0] + 140), 720)
+    assert see(two(first=at), size) is not None
+    assert see(two(first=at), (1280, 720)) is None            # does not leave the picture
+    assert see(two(first=at, thick=2.5), size) is None        # too thick
+    assert see(two(first=at, angle=np.pi / 2), size) is None  # streak across the path
+    assert see(two(first=(w0[0] - 0.1 * H, w0[1])), (int(w0[0] + 40), 720)) is None  # starts behind the hand
+
+
 def test_a_path_the_hands_way_comes_before_a_longer_one_that_swings_back():
     leg = {r: np.array([[420 - 14.0 * (r - 42), 320 + 22.0 * (r - 42), 30, 60]]) for r in range(43, 70)}
     w = wrist()

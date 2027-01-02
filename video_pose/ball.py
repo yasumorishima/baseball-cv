@@ -3,7 +3,7 @@
 1. Moving blobs: pixels that differ from the frame a few ms before AND from the one a few ms after (so what the ball uncovers is not
    counted), joined into blobs, kept if as thick as a ball can be next to the person's height in the picture.
 2. The ball = the blobs, one per frame, on the path of near-constant velocity that is fast, passes the throwing hand around the
-   wrist-speed peak and goes away from it; first those that go the way the hand goes, then the one that travels furthest. Without such a path nothing is reported.
+   wrist-speed peak and goes away from it (a ball that leaves the picture: also two blobs, if they look like a fast ball); first those that go the way the hand goes, then the one that travels furthest. Without such a path nothing is reported.
 3. Release = the moment that path is RELEASE_GAP body heights from the wrist (a fitted time between frames).
 The camera must stand still. Constants were chosen on the development clips named in ball_eval.py.
 """
@@ -28,6 +28,7 @@ HOLES = 0.5                  # share of the frames of the path in which the blob
 OUT_WAY, OUT_HOLES, OUT_V, OUT_LATE_S, OUT_AWAY = 0.20, 0.75, 6.0, 0.015, 0.25  # a ball that leaves the picture: see leaves_picture
 FEW, FEW_EARLY_S = 3, 0.010    # so few frames are believed only if the ball does not leave the hand earlier than this before the wrist-speed peak
 SAME_WAY, SAME_WAY_S = 0.3, 0.02  # a path counts as going the hand's way if the cosine to the hand's movement, this long before to after its speed peak, is larger
+TWO_V, TWO_THICK, TWO_ANGLE, TWO_BLUR, TWO_AHEAD = (8.0, 24.0), (0.6, 1.9), 20.0, 1.15, 0.03  # a ball seen in two pictures only: see two_pictures
 RELEASE_GAP = 0.17           # wrist to ball centre when the ball is seen to leave the fingers, body heights
 
 
@@ -40,7 +41,7 @@ def body_height_px(K):
 
 
 def blobs(prev, img, nxt, height_px, diff=DIFF_MIN[0]):
-    """[(x, y, thickness, length, angle)] of ball-sized moving blobs in `img` (BGR frames)."""
+    """[(x, y, thickness, length, angle of the long side)] of ball-sized moving blobs in `img` (BGR frames)."""
     import cv2
     d = np.minimum(cv2.absdiff(img, prev).max(2), cv2.absdiff(img, nxt).max(2))
     m = cv2.morphologyEx((cv2.GaussianBlur(d, (3, 3), 0) > diff).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
@@ -51,17 +52,17 @@ def blobs(prev, img, nxt, height_px, diff=DIFF_MIN[0]):
         if area < 0.4 * (THICK[0] * b) ** 2 or max(w, h) > LONG * b:
             continue
         pts = np.argwhere(lab[y:y + h, x:x + w] == i)[:, ::-1].astype(np.float32)
-        (_, (p, q), _) = cv2.minAreaRect(pts)
+        (_, (p, q), deg) = cv2.minAreaRect(pts)
         t, l = min(p, q) + 1, max(p, q) + 1
         if THICK[0] * b <= t <= THICK[1] * b and area > 0.45 * t * l:
-            out.append((cen[i][0], cen[i][1], t, l))
+            out.append((cen[i][0], cen[i][1], t, l, np.radians(deg if p >= q else deg + 90) % np.pi))
     return out
 
 
 def candidates(frames, first, height_px, fps, diff=DIFF_MIN[0]):
-    """frames: list of consecutive BGR images, first = row of frames[0]. -> {row: (n, 4) array}"""
+    """frames: list of consecutive BGR images, first = row of frames[0]. -> {row: (n, 5) array}"""
     k = max(1, int(round(LAG_S * fps)))
-    return {first + i: np.array(blobs(frames[i - k], frames[i], frames[i + k], height_px, diff), float).reshape(-1, 4)
+    return {first + i: np.array(blobs(frames[i - k], frames[i], frames[i + k], height_px, diff), float).reshape(-1, 5)
             for i in range(k, len(frames) - k)}
 
 
@@ -89,6 +90,40 @@ def leaves_picture(rows, P, wrist, peak, H, fps, size):
                 and len(rows) >= OUT_HOLES * (rows[-1] - rows[0] + 1) and np.linalg.norm(P[-1] - P[0]) >= OUT_WAY * H
                 and v @ hand > 0.5 * n * np.linalg.norm(hand) and rel is not None and rows[0] - rel <= OUT_LATE_S * fps + 1
                 and not np.linalg.norm(P[-1] - wrist[min(rows[-1], len(wrist) - 1)]) < OUT_AWAY * H)
+
+
+def two_pictures(cands, wrist, peak, H, fps, size):
+    """A ball that is out of the picture after two pictures. Two points always lie on a line, so the blobs themselves must look like a fast ball: both as thick as one, the streak along the path
+    and not longer than the way it can make while the shutter is open; it is ahead of the hand from the first one on; otherwise as leaves_picture."""
+    b, k, best = BALL_OF_HEIGHT * H, max(1, int(round(0.02 * fps))), None
+    for r in sorted(cands):
+        if r + 1 not in cands or not peak - FEW_EARLY_S * fps <= r <= peak + HAND_S[1] * fps:
+            continue
+        i = int(np.clip(r, k, len(wrist) - 1))
+        hand = wrist[i] - wrist[i - k]
+        for p in cands[r]:
+            for q in cands[r + 1]:
+                d = q[:2] - p[:2]
+                n, out = np.linalg.norm(d), q[:2] + 1.5 * d
+                inside = (out >= 0).all() and (out < np.array(size)).all()
+                if inside or not TWO_V[0] * H <= n * fps <= TWO_V[1] * H or not d @ hand > 0.5 * n * np.linalg.norm(hand):
+                    continue
+                if not (p[:2] - wrist[min(r, len(wrist) - 1)]) @ d >= TWO_AHEAD * H * n:  # also when the wrist is not known there
+                    continue
+                cut = (np.minimum(q[:2], np.array(size) - q[:2]) < q[3] / 2 + 2).any()  # the edge cuts the second one: its shape says nothing
+                whole = [p] if cut else [p, q]
+                if not all(TWO_THICK[0] * b <= x[2] <= TWO_THICK[1] * b and x[3] - x[2] <= TWO_BLUR * n for x in whole):
+                    continue
+                turn = [abs((x[4] - np.arctan2(d[1], d[0]) + np.pi / 2) % np.pi - np.pi / 2) for x in whole if x[3] > 1.4 * x[2]]
+                if turn and np.degrees(max(turn)) > TWO_ANGLE:
+                    continue
+                tr = {"rows": np.array([r, r + 1]), "points": np.array([p[:2], q[:2]]), "hands_way": True}
+                rel = release_time(tr, wrist, peak, H, fps)
+                if rel is None or not -FEW_EARLY_S * fps <= rel - peak or r - rel > OUT_LATE_S * fps + 1:
+                    continue
+                if best is None or n > best[0]:
+                    best = n, {**tr, "path": fit(tr["rows"] / fps, tr["points"])}
+    return best and best[1]
 
 
 def same_way(P, wrist, peak, fps):
@@ -189,13 +224,18 @@ def release_time(tr, wrist, peak, height_px, fps, gap=RELEASE_GAP):
 
 
 def search(frames, first, wrist, peak, height_px, fps):
-    """`track` on the pictures (frames[0] = row `first`). If the usual difference finds no path that goes the hand's way, the lower one is tried before any other path is taken."""
-    other = None
+    """`track` on the pictures (frames[0] = row `first`). If the usual difference finds no path that goes the hand's way, the lower one is tried, then a ball seen in two pictures only, before any other path is taken."""
+    other, size, seen = None, frames[0].shape[1::-1], []
     for diff in DIFF_MIN:
-        tr = track(candidates(frames, first, height_px, fps, diff), wrist, peak, height_px, fps, frames[0].shape[1::-1], out_only=diff != DIFF_MIN[0])
+        seen.append(candidates(frames, first, height_px, fps, diff))
+        tr = track(seen[-1], wrist, peak, height_px, fps, size, out_only=diff != DIFF_MIN[0])
         if tr is not None and tr["hands_way"]:
             return tr
         other = other or tr
+    for c in seen:
+        tr = two_pictures(c, wrist, peak, height_px, fps, size)
+        if tr is not None:
+            return tr
     return other
 
 
