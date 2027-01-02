@@ -201,3 +201,20 @@ def test_release_is_looked_for_at_the_finger_tips():
     tr = {"rows": rows, "points": np.stack([500 + 24.0 * (rows - 20), 250 + 12.0 * (rows - 20)], -1)}
     assert ball.release(tr, w, 20, H, fps, e) == pytest.approx(20 + 24 / np.hypot(24, 12), abs=0.1)
     assert ball.release(tr, w, 20, H, fps) > 21
+
+
+def test_pictures_of_the_ball_in_the_hand_are_left_out_of_the_path():
+    """The ball moves slowly with the finger tips until row 20 and then flies off another way."""
+    fps, H = 240, 400.0
+    rows = np.arange(0, 40)
+    t = np.arange(60)
+    w = np.stack([500 + 6.0 * (np.minimum(t, 20) - 20), np.full(60, 300.0)], -1)
+    e = w + [0, 100]                                                                  # finger tips 50 px above the wrist
+    tip = w + [0, -50]
+    P = np.array([tip[r] if r <= 20 else tip[20] + [20.0 * (r - 20), -20.0 * (r - 20)] for r in rows])
+    carried = {"rows": rows[9:], "points": P[9:]}                                     # first seen 46 ms before the release
+    clean = {"rows": rows[21:], "points": P[21:]}
+    full = ball.release(clean, w, 20, H, fps, e)
+    assert abs(full - 20) < 1.5
+    assert ball.release(carried, w, 20, H, fps, e) == pytest.approx(full, abs=0.5)
+    assert ball.release(clean, w, 20, H, fps, e) == ball.leaves(clean, w, 20, H, fps, e)       # no ball in the hand: as before
