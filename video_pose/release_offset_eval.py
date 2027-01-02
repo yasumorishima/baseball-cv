@@ -17,6 +17,10 @@ RULES (committed before any of the test clips was opened; run once):
   Fewer than 8 judged clips = not done. Passed: in use for side-arm at 100+ fps, nothing else changes (other views and lower rates have no such real video).
 Limits fixed beforehand: one throwing direction (arm side); labels by Claude; people of two labs; at 120 fps the pictures are thinned, not filmed.
 
+RESULT (run once, 2027-01-02): FAIL, so the offset stays -8.4 ms. 13 clips, both labellers judged all (12 the same frame, one a frame apart).
+  240 fps: median absolute error 8.3 -> 4.2 ms, all marks hold. 120 fps: 4.2 and 4.2 ms, mark 1 (smaller) not met. Largest error with either, at either rate: 12.5 ms.
+  This pitcher lets go 12.5-16.7 ms after the wrist peak at 240 fps, the other ten a median 17-25: -20.8 is too much for him and -8.4 too little. pp01 is used up now.
+
 usage: python video_pose/release_offset_eval.py detect|sheets|score --work W       # W/v/<clip>.mp4, W/landing.json {clip: frame}; W holds pictures of people: never commit
 Output: data/output/video_pose/release_offset_eval.json
 """

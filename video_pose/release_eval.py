@@ -23,7 +23,9 @@ RESULT (run once, 2027-01-02): test 1 (240 fps) PASS, test 2 (120 fps) PASS. 55 
   240 fps: found 51 of 55, median absolute error 1.0 ms, largest 5.0 (wrist peak 20.8 and 25.0). 120 fps: found 53, median 0.8, 51 within 20 ms, two 48 and 60 ms early.
   By the rule on crops, pp07_video_fb_13 (wrist peak after the throw, hand hidden, ball not found) counts as not found; `score` leaves it out instead. With it 51 and 53 of 56: same verdicts.
   The misses and both early ones belong to one pitcher (pp08, white panels behind the hand: 3 of 7 found at 240 fps). Six clips of pp11 (bright ceiling) were judged by one labeller only.
-  Seen afterwards: without the ball, the release shown (wrist peak - RELEASE_OFFSET_MS) is 33-50 ms early from home45-arm at 240 fps, farther off than the peak itself (12-29); side-arm 4-17 ms.
+CORRECTION (2027-01-02): the clips of pp05-11 were run and first scored with the view home45-arm. Measured afterwards (InstantHMR, stride against the camera, at the landing) all 62 clips are filmed
+  from 75-103 deg, i.e. side-arm. `view` now says so and `score` was run again: everything about the ball, the wrist peak and the marks is identical (none uses the view); only the release shown
+  without a ball changed, from a median 40 ms early to 12.5 ms early. The sentence "33-50 ms early from diagonally in front" published for an hour was this mistake, not a fault of the offset.
 
 usage: python video_pose/release_eval.py detect|sheets|score --work W     # W holds pictures of people: never commit
   W/v/<clip>.mp4; labels W/labels_A.csv, _B.csv (case,release_frame,confidence,note)
@@ -154,7 +156,7 @@ def score(work):
         t["marks"] = marks = {"1_found": t["found"] >= need * len(rows), "2_within_20ms": b.get("within_20ms", 0) >= .9, "3_far_off": b.get("over_50ms", 99) <= 1,
                               "4_better_than_wrist": bool(b["n"]) and b["median_abs_ms"] < t["wrist_peak"]["median_abs_ms"]}
         t["result"] = "not done" if len(rows) < 40 else "pass" if all(marks.values()) else "fail"
-        t["views"] = {v: part([r for r in rows if r["view"] == v]) for v in ("side-arm", "home45-arm")}
+        t["views"] = {v: part([r for r in rows if r["view"] == v]) for v in sorted({r["view"] for r in rows})}
         t["pitchers"] = {p: part([r for r in rows if r["clip"][:4] == p]) for p in sorted({r["clip"][:4] for r in rows})}
         res[name] = t
     res["rows"] = rows

@@ -191,8 +191,10 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   Traps: run such sweeps with `nice -n 19` beside a pose run (a clip took 263 instead of 90 s); work in a git worktree while a registered test reads the scripts of the main folder.
 - 2027-01-02 (cloud, owner: "go on with free samples"): release from the ball on 62 more TU Delft clips (`release_eval.py`, rules ba38eb5, run once): PASS at 240 fps (55 judged, found 51, largest 5 ms) and at 120 fps (found 53, two 48 / 60 ms
   early). Say with it: same 10 pitchers, arm side only, labels by two Claude subagents, not a phone. Weak spot: white panels behind the hand (pp08, 3 of 7 found at 240 fps). These clips are used up for ball and release.
-  Found on the way: `RELEASE_OFFSET_MS` makes the release WITHOUT a ball worse at 240 fps from home45-arm (33-50 ms early; bare wrist peak 12-29 early, in all 10 pitchers). Next: a registered try of a real-video offset at 100+ fps, tuned on
-  these rows, checked on the clips of ball_eval.py / tudelft_release_eval.py and on the stored blur and Penn keypoints before adopting.
+  Same day (owner: yes, a new offset for the release without a ball; merge if it passes): first found that my "33-50 ms early from diagonally in front" was MY mistake: pp05-11 are filmed from the side too (76-103 deg, measured with InstantHMR at the landing), called
+  "front three-quarter" in this repo since 2026-12-03. Corrected everywhere, `score` rerun (ball results identical). So no real video from diagonally in front has been tested, except OBP camera 19. Lesson: measure the camera angle before giving a `--view` to a data set.
+  Then `release_offset_eval.py` (side-arm, 100+ fps, -20.8 instead of -8.4 ms; rules 78e2abc, run once on pp01, 13 clips, a new person): FAILED (240 fps 8.3 -> 4.2 ms, 120 fps 4.2 = 4.2). NOT used. pp01 is sharp except fb_01 (the old note "out of focus" held for
+  that one only). All TU Delft people are used up for the release now.
   Traps: `score` takes 12 min (it reads every clip twice); `guide_replay.html` also holds the texts of `replay_facts.py`: make its `proof` again, not only the template.
 
 ## What this is

@@ -29,6 +29,8 @@ AFTER THE RUN (not a rule; `after_the_run` in the JSON): at 60 fps video_pose.py
   given the new rule has 85.5 % at 60 fps. The misses at 240 fps are 3 of pp07 (soft landing, 71-90 ms early) and 2 of pp10, 1 of pp11 (feet that slide on, 71-83 ms late).
 Limits fixed beforehand: the same 10 pitchers as in development, so a pass says nothing about other people; one laboratory; arm side only; labels by Claude.
 
+Seen on 2027-01-02: pp05-11 are not filmed from the front three-quarter side but from the side too (76-103 deg, release_eval.py, CORRECTION). "home45-arm" here and in the JSON means "the second lab"; the verdicts
+  use no angle, but nothing is known about a real front three-quarter view.
 usage: python video_pose/foot_plant_eval.py sheets|score --work W      # W holds pictures of people: never commit
   W/v/<clip>.mp4, W/out/<clip>/raw_keypoints.npz, W/feet/<clip>.npz; labels W/test_labels_A.csv, _B.csv (case,touch_frame,sole_frame,plant_frame,note)
 Output: data/output/video_pose/foot_plant_eval.json (numbers only).

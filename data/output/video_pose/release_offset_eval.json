@@ -1,0 +1,385 @@
+{
+ "what": "Release from the wrist speed, seen from the throwing-arm side at 100+ fps: -20.8 ms instead of the motion-capture offset -8.4 ms (RELEASE_OFFSET_MS, \"side-arm\")?",
+ "error": "release shown without a ball - first frame with a gap between ball and fingers, ms",
+ "source": "TU Delft fastball videos, CC BY-NC 4.0",
+ "judged": 13,
+ "left_out": [],
+ "240fps": {
+  "old": {
+   "n": 13,
+   "median_ms": -8.3,
+   "median_abs_ms": 8.3,
+   "p90_abs_ms": 8.3,
+   "max_abs_ms": 8.3,
+   "within_20ms": 1.0,
+   "over_50ms": 0
+  },
+  "new": {
+   "n": 13,
+   "median_ms": 4.2,
+   "median_abs_ms": 4.2,
+   "p90_abs_ms": 8.3,
+   "max_abs_ms": 8.3,
+   "within_20ms": 1.0,
+   "over_50ms": 0
+  },
+  "marks": {
+   "1_better": true,
+   "2_within_20ms": true,
+   "3_far_off": true
+  }
+ },
+ "120fps": {
+  "old": {
+   "n": 26,
+   "median_ms": -4.2,
+   "median_abs_ms": 4.2,
+   "p90_abs_ms": 8.3,
+   "max_abs_ms": 12.5,
+   "within_20ms": 1.0,
+   "over_50ms": 0
+  },
+  "new": {
+   "n": 26,
+   "median_ms": 4.2,
+   "median_abs_ms": 4.2,
+   "p90_abs_ms": 5.2,
+   "max_abs_ms": 8.3,
+   "within_20ms": 1.0,
+   "over_50ms": 0
+  },
+  "marks": {
+   "1_better": false,
+   "2_within_20ms": true,
+   "3_far_off": true
+  }
+ },
+ "result": "fail",
+ "rows": [
+  {
+   "clip": "pp01_video_fb_02_fc",
+   "labels": [
+    1168.0,
+    1168.0
+   ],
+   "240fps": {
+    "old": [
+     -4.2
+    ],
+    "new": [
+     8.3
+    ]
+   },
+   "120fps": {
+    "old": [
+     -4.2,
+     0.0
+    ],
+    "new": [
+     4.2,
+     8.3
+    ]
+   }
+  },
+  {
+   "clip": "pp01_video_fb_03_fc",
+   "labels": [
+    1048.0,
+    1049.0
+   ],
+   "240fps": {
+    "old": [
+     -6.2
+    ],
+    "new": [
+     6.2
+    ]
+   },
+   "120fps": {
+    "old": [
+     -2.1,
+     -6.2
+    ],
+    "new": [
+     6.2,
+     2.1
+    ]
+   }
+  },
+  {
+   "clip": "pp01_video_fb_04_fc",
+   "labels": [
+    1038.0,
+    1038.0
+   ],
+   "240fps": {
+    "old": [
+     -8.3
+    ],
+    "new": [
+     4.2
+    ]
+   },
+   "120fps": {
+    "old": [
+     -4.2,
+     -8.3
+    ],
+    "new": [
+     4.2,
+     0.0
+    ]
+   }
+  },
+  {
+   "clip": "pp01_video_fb_05_fc",
+   "labels": [
+    1068.0,
+    1068.0
+   ],
+   "240fps": {
+    "old": [
+     -8.3
+    ],
+    "new": [
+     4.2
+    ]
+   },
+   "120fps": {
+    "old": [
+     -8.3,
+     -4.2
+    ],
+    "new": [
+     0.0,
+     4.2
+    ]
+   }
+  },
+  {
+   "clip": "pp01_video_fb_06_fc",
+   "labels": [
+    1042.0,
+    1042.0
+   ],
+   "240fps": {
+    "old": [
+     -4.2
+    ],
+    "new": [
+     8.3
+    ]
+   },
+   "120fps": {
+    "old": [
+     0.0,
+     -4.2
+    ],
+    "new": [
+     8.3,
+     4.2
+    ]
+   }
+  },
+  {
+   "clip": "pp01_video_fb_07_fc",
+   "labels": [
+    1084.0,
+    1084.0
+   ],
+   "240fps": {
+    "old": [
+     -8.3
+    ],
+    "new": [
+     4.2
+    ]
+   },
+   "120fps": {
+    "old": [
+     -4.2,
+     -8.3
+    ],
+    "new": [
+     4.2,
+     0.0
+    ]
+   }
+  },
+  {
+   "clip": "pp01_video_fb_08_fc",
+   "labels": [
+    1023.0,
+    1023.0
+   ],
+   "240fps": {
+    "old": [
+     -8.3
+    ],
+    "new": [
+     4.2
+    ]
+   },
+   "120fps": {
+    "old": [
+     -8.3,
+     -4.2
+    ],
+    "new": [
+     0.0,
+     4.2
+    ]
+   }
+  },
+  {
+   "clip": "pp01_video_fb_09_fc",
+   "labels": [
+    1027.0,
+    1027.0
+   ],
+   "240fps": {
+    "old": [
+     -4.2
+    ],
+    "new": [
+     8.3
+    ]
+   },
+   "120fps": {
+    "old": [
+     -4.2,
+     -8.3
+    ],
+    "new": [
+     4.2,
+     0.0
+    ]
+   }
+  },
+  {
+   "clip": "pp01_video_fb_10_fc",
+   "labels": [
+    1064.0,
+    1064.0
+   ],
+   "240fps": {
+    "old": [
+     -8.3
+    ],
+    "new": [
+     4.2
+    ]
+   },
+   "120fps": {
+    "old": [
+     -8.3,
+     -12.5
+    ],
+    "new": [
+     0.0,
+     -4.2
+    ]
+   }
+  },
+  {
+   "clip": "pp01_video_fb_11_fc",
+   "labels": [
+    1088.0,
+    1088.0
+   ],
+   "240fps": {
+    "old": [
+     -8.3
+    ],
+    "new": [
+     4.2
+    ]
+   },
+   "120fps": {
+    "old": [
+     -4.2,
+     -8.3
+    ],
+    "new": [
+     4.2,
+     0.0
+    ]
+   }
+  },
+  {
+   "clip": "pp01_video_fb_12_fc",
+   "labels": [
+    1061.0,
+    1061.0
+   ],
+   "240fps": {
+    "old": [
+     -8.3
+    ],
+    "new": [
+     4.2
+    ]
+   },
+   "120fps": {
+    "old": [
+     -4.2,
+     -8.3
+    ],
+    "new": [
+     4.2,
+     0.0
+    ]
+   }
+  },
+  {
+   "clip": "pp01_video_fb_13_fc",
+   "labels": [
+    1019.0,
+    1019.0
+   ],
+   "240fps": {
+    "old": [
+     -8.3
+    ],
+    "new": [
+     4.2
+    ]
+   },
+   "120fps": {
+    "old": [
+     -4.2,
+     -8.3
+    ],
+    "new": [
+     4.2,
+     0.0
+    ]
+   }
+  },
+  {
+   "clip": "pp01_video_fb_14_fc",
+   "labels": [
+    1062.0,
+    1062.0
+   ],
+   "240fps": {
+    "old": [
+     -8.3
+    ],
+    "new": [
+     4.2
+    ]
+   },
+   "120fps": {
+    "old": [
+     -4.2,
+     -8.3
+    ],
+    "new": [
+     4.2,
+     0.0
+    ]
+   }
+  }
+ ]
+}
