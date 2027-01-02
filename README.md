@@ -612,6 +612,10 @@ Test on **made** ball paths over real motion-capture arms (173 pitches of 50 pit
 Worse on the glove side from behind: 3.2 ms more at the worst angle (the mark, 4 ms, was set after seeing 3.0 in the development). An early and a late error had cancelled each other there; the late one is left, 8-9 ms at 101 and 124 degrees from home plate. In front on the throwing-arm side 8 ms late are left at 34 degrees.
 Real video (development, not a test): hardly any change. TU Delft 2.10 to 1.98 ms at 240 fps; ASPset-510 one view nearer, none further; on camera 20 of the 8-camera throw two of three paths get 4 and 7 ms worse. Paths that start so early are rare there (one of 726), so the gain itself is not shown on real video.
 
+**A fixed correction for each camera direction does not help on real video, so there is none (2027-01-02, development data).** On the made paths a steady 7-8 ms late is left in some directions. Taking it off on 80 judged views of ASPset-510 (50 fps) brings 14 nearer and 24 further (with 3 ms kept for the difference below; 21 and 14 without it, but TU Delft, now about 1 ms early, would then be about 4 ms early).
+Part of the lateness on made paths is not an error of the release on video: from the throwing-arm side they come out 3 ms late where TU Delft comes out 1 ms early. The motion-capture release and the first visible gap are not the same moment, and the wrist seen in a picture is not the joint centre; the two causes are not separated.
+What counts on real video is when the ball is first seen: on those 80 views the mean error is 1.7 ms if it is seen within 20 ms after the release, 5.9 ms at 20-40 and 21.8 ms later than that.
+
 The replay no longer draws a ball seen in fewer than four pictures or for less than 0.04 s: its direction is not usable (made-up throws: with two pictures 10 % are off by more than 22-29 deg). The release still uses it.
 
 **Release without a ball, a larger correction for this direction: failed, not used.** On those 55 clips the release comes 20.8 ms after the wrist's fastest moment, on motion capture 8.4 ms, and the tool uses 8.4. Trying 20.8 on an eleventh pitcher
