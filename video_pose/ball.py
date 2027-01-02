@@ -30,6 +30,7 @@ FEW, FEW_EARLY_S = 3, 0.010    # so few frames are believed only if the ball doe
 SAME_WAY, SAME_WAY_S = 0.3, 0.02  # a path counts as going the hand's way if the cosine to the hand's movement, this long before to after its speed peak, is larger
 TWO_V, TWO_THICK, TWO_ANGLE, TWO_BLUR, TWO_AHEAD = (8.0, 24.0), (0.6, 1.9), 20.0, 1.15, 0.03  # a ball seen in two pictures only: see two_pictures
 OFF_BODY = 0.15              # the last point is at least this far from the lines of the skeleton, body heights (an arm or a leg that swings past the hand stays on them)
+FOOT, FOOT_S = 0.25, 0.06    # the same round each ankle (the skeleton ends there, the shoe does not), but only this long after the wrist-speed peak: the back leg swings through 0.09-0.13 s after it, a ball thrown from below passes the foot within 0.03
 BONES = ((5, 7), (7, 9), (6, 8), (8, 10), (5, 6), (11, 12), (5, 11), (6, 12), (11, 13), (13, 15), (12, 14), (14, 16), (0, 5), (0, 6))
 RELEASE_GAP = 0.17           # wrist to ball centre when the ball is seen to leave the fingers, body heights
 
@@ -123,19 +124,19 @@ def two_pictures(cands, wrist, peak, H, fps, size, body=None):
                 rel = release_time(tr, wrist, peak, H, fps)
                 if rel is None or not -FEW_EARLY_S * fps <= rel - peak or r - rel > OUT_LATE_S * fps + 1:
                     continue
-                if (best is None or n > best[0]) and not on_body(r + 1, q[:2], body, H):
+                if (best is None or n > best[0]) and not on_body(r + 1, q[:2], body, H, r + 1 > peak + FOOT_S * fps):
                     best = n, {**tr, "path": fit(tr["rows"] / fps, tr["points"])}
     return best and best[1]
 
 
-def on_body(row, p, body, H):
-    """Is the point on the thrower's own skeleton in that picture? body: (T, 17, 2) or None (not checked); joints that are not known are left out."""
+def on_body(row, p, body, H, late=False):
+    """Is the point on the thrower's own skeleton in that picture? body: (T, 17, 2) or None (not checked); joints that are not known are left out. late: the leg is swinging through, so the shoes count too."""
     if body is None:
         return False
     K = body[min(int(row), len(body) - 1)]
     a, d = K[[i for i, _ in BONES]], K[[j for _, j in BONES]] - K[[i for i, _ in BONES]]
     s = np.clip(((p - a) * d).sum(1) / np.maximum((d ** 2).sum(1), 1e-9), 0, 1)
-    return bool((np.linalg.norm(p - a - s[:, None] * d, axis=1) < OFF_BODY * H).any())
+    return bool((np.linalg.norm(p - a - s[:, None] * d, axis=1) < OFF_BODY * H).any() or late and (np.linalg.norm(K[[15, 16]] - p, axis=1) < FOOT * H).any())
 
 
 def same_way(P, wrist, peak, fps):
@@ -214,7 +215,7 @@ def track(cands, wrist, peak, height_px, fps, size=None, out_only=False, body=No
                 continue
             # a path that goes the hand's way (leaves_picture asks for that too) comes first, then the one that travels furthest
             s = out or same_way(P[m], wrist, peak, fps), float(np.linalg.norm(P[m[-1]] - P[m[0]])) * len(m) / (A[m[-1], 0] - A[m[0], 0] + 1)
-            if (best is None or s > best[0]) and not on_body(A[m[-1], 0], P[m[-1]], body, H):
+            if (best is None or s > best[0]) and not on_body(A[m[-1], 0], P[m[-1]], body, H, A[m[-1], 0] > peak + FOOT_S * fps):
                 best = (s, m)
     if best is None:
         return None
