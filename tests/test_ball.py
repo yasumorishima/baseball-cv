@@ -116,13 +116,3 @@ def test_flight_recovers_speed_and_direction_from_one_camera(v):
 
 def test_no_ball_is_looked_for_below_100_fps():
     assert ball.find("missing.mp4", 0, None, "left", 10, 60.0) is None
-
-
-def test_the_shoe_beyond_the_ankle_is_on_the_body():
-    """The skeleton ends at the ankle: the toe of the leg that swings through is 0.15-0.16 body heights from it."""
-    K = np.full((1, 17, 2), np.nan)
-    K[0, 14], K[0, 16] = (0, 0), (0, 100)
-    for dy, on in ((0.16, True), (0.24, True), (0.26, False)):
-        assert ball.on_body(0, np.array([0, 100 + dy * H]), K, H, late=True) is on
-    assert not ball.on_body(0, np.array([0, 100 + 0.16 * H]), K, H)  # a ball thrown from below passes the foot right after the release
-    assert not ball.on_body(0, np.array([0, -0.16 * H]), K, H, late=True)  # at the knee the usual width holds

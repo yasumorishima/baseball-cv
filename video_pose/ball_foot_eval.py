@@ -17,6 +17,10 @@ RULES (committed before the test; run once):
   A change for the better is not asked for, because nobody knows whether the old rule takes the leg here at all; if it does not, the test shows only that nothing is harmed, and the report has to say so.
   Passed: stays in use. Failed: ball.py goes back to 8970efd.
 
+RESULT (run once, 2027-01-02): FAILED mark 4 (11 of 90 HELD scenes, 12.2 %). Old and new rule answer the same there (11 and 11). ball.py is back to 8970efd: to run this again take commit c19459b.
+  Looked at afterwards: b3c1-0046r was put into HELD by mistake, a white ball IS thrown there; 7 of the 11 are that ball, found rightly. The other 4 are wrong: a shadow on the grass (5ff4) and three from an out-of-focus camera (d26c mid). Two of the "wrong" answers in
+  whole THROWN views are the ball as well (followed for 0.2 s, beyond the line through the marks). Not counted again: the result stays failed.
+
 usage: python video_pose/ball_foot_eval.py --material ../video-pose-eval/materials/aspset-510 --work W     # W gets the cut videos (people: never commit)
 Output: data/output/video_pose/ball_foot_eval.json
 """
