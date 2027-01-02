@@ -13,6 +13,9 @@ Test, on MADE ball paths, because no other real clip at 100+ fps has such a path
 PASS if all hold (mean of |error|, both frame rates together): 1. glove side (90 degrees), first seen 30 and 45 ms before: at most half of before; 2. all 8 cameras, first seen 30 and 45 ms before: at most 0.8 of before; 3. first seen 15 ms before or 5 ms after: all cameras together at most 0.5 ms worse, no single camera more than 1.5 ms worse.
   Passed: used. Failed: ball.py goes back, the result is written down either way. Run once.
 
+RESULT (run once, 2027-01-02): PASSED. 100 pitches of 50 pitchers: glove side 14.5 -> 2.0 ms, all cameras 14.7 -> 8.8 ms, paths without the hand 6.8 -> 6.9 ms (worst camera +0.7).
+  Left: first seen 45 ms before the release, home plate 22 -> 21, behind 22 -> 20, behind45-arm 22 -> 20, home45-glove 22 -> 16 ms.
+
 usage: python video_pose/ball_hand_eval.py --half test --cache DIR [--out FILE]   # DIR holds or gets OBP's pitching_landmarks.zip
 """
 import argparse

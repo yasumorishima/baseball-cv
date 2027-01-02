@@ -1,0 +1,400 @@
+{
+ "what": "Release when the ball's path starts with pictures of the ball still in the hand: does the lower bound (ball.py: `last_held`) help?",
+ "source": "OpenBiomechanics Project, CC BY-NC-SA 4.0; the ball is made by calculation",
+ "half": "test",
+ "pitches": 100,
+ "pitchers": 50,
+ "values": "mean |error| of the release in ms, [before, with the bound]",
+ "glove_side_in_hand": [
+  14.5,
+  2.0
+ ],
+ "all_cameras_in_hand": [
+  14.7,
+  8.8
+ ],
+ "all_cameras_clean": [
+  6.8,
+  6.9
+ ],
+ "worst_camera_clean": [
+  "behind45-glove",
+  0.7
+ ],
+ "marks": {
+  "1_glove_side": true,
+  "2_all_cameras": true,
+  "3_not_worse": true
+ },
+ "result": "pass",
+ "by_camera": {
+  "home": {
+   "first seen -45 ms": {
+    "mean_abs": [
+     22.2,
+     21.4
+    ],
+    "median": [
+     -22.4,
+     -21.7
+    ],
+    "n": 200
+   },
+   "first seen -30 ms": {
+    "mean_abs": [
+     7.1,
+     7.1
+    ],
+    "median": [
+     -7.4,
+     -7.4
+    ],
+    "n": 200
+   },
+   "first seen -15 ms": {
+    "mean_abs": [
+     3.9,
+     3.9
+    ],
+    "median": [
+     4.0,
+     4.0
+    ],
+    "n": 200
+   },
+   "first seen 5 ms": {
+    "mean_abs": [
+     3.6,
+     3.6
+    ],
+    "median": [
+     3.5,
+     3.5
+    ],
+    "n": 200
+   }
+  },
+  "home45-arm": {
+   "first seen -45 ms": {
+    "mean_abs": [
+     22.4,
+     5.9
+    ],
+    "median": [
+     -22.7,
+     -0.2
+    ],
+    "n": 200
+   },
+   "first seen -30 ms": {
+    "mean_abs": [
+     7.3,
+     2.5
+    ],
+    "median": [
+     -7.5,
+     0.6
+    ],
+    "n": 200
+   },
+   "first seen -15 ms": {
+    "mean_abs": [
+     5.7,
+     5.8
+    ],
+    "median": [
+     5.5,
+     5.5
+    ],
+    "n": 200
+   },
+   "first seen 5 ms": {
+    "mean_abs": [
+     10.3,
+     10.3
+    ],
+    "median": [
+     10.0,
+     10.0
+    ],
+    "n": 200
+   }
+  },
+  "side-arm": {
+   "first seen -45 ms": {
+    "mean_abs": [
+     22.1,
+     7.1
+    ],
+    "median": [
+     -22.4,
+     -6.8
+    ],
+    "n": 200
+   },
+   "first seen -30 ms": {
+    "mean_abs": [
+     7.0,
+     4.9
+    ],
+    "median": [
+     -7.1,
+     -4.9
+    ],
+    "n": 200
+   },
+   "first seen -15 ms": {
+    "mean_abs": [
+     2.3,
+     2.3
+    ],
+    "median": [
+     2.1,
+     2.1
+    ],
+    "n": 200
+   },
+   "first seen 5 ms": {
+    "mean_abs": [
+     3.1,
+     3.1
+    ],
+    "median": [
+     3.1,
+     3.1
+    ],
+    "n": 200
+   }
+  },
+  "behind45-arm": {
+   "first seen -45 ms": {
+    "mean_abs": [
+     22.3,
+     20.1
+    ],
+    "median": [
+     -22.7,
+     -20.4
+    ],
+    "n": 200
+   },
+   "first seen -30 ms": {
+    "mean_abs": [
+     7.2,
+     7.2
+    ],
+    "median": [
+     -7.5,
+     -7.5
+    ],
+    "n": 200
+   },
+   "first seen -15 ms": {
+    "mean_abs": [
+     5.1,
+     5.1
+    ],
+    "median": [
+     5.1,
+     5.1
+    ],
+    "n": 200
+   },
+   "first seen 5 ms": {
+    "mean_abs": [
+     5.3,
+     5.3
+    ],
+    "median": [
+     5.2,
+     5.2
+    ],
+    "n": 200
+   }
+  },
+  "behind": {
+   "first seen -45 ms": {
+    "mean_abs": [
+     22.3,
+     20.2
+    ],
+    "median": [
+     -22.6,
+     -22.0
+    ],
+    "n": 200
+   },
+   "first seen -30 ms": {
+    "mean_abs": [
+     7.1,
+     5.6
+    ],
+    "median": [
+     -7.5,
+     -5.9
+    ],
+    "n": 200
+   },
+   "first seen -15 ms": {
+    "mean_abs": [
+     7.8,
+     8.2
+    ],
+    "median": [
+     7.4,
+     7.8
+    ],
+    "n": 200
+   },
+   "first seen 5 ms": {
+    "mean_abs": [
+     15.8,
+     15.9
+    ],
+    "median": [
+     15.4,
+     15.4
+    ],
+    "n": 200
+   }
+  },
+  "behind45-glove": {
+   "first seen -45 ms": {
+    "mean_abs": [
+     22.3,
+     5.4
+    ],
+    "median": [
+     -22.5,
+     5.2
+    ],
+    "n": 200
+   },
+   "first seen -30 ms": {
+    "mean_abs": [
+     7.2,
+     6.5
+    ],
+    "median": [
+     -7.4,
+     6.1
+    ],
+    "n": 200
+   },
+   "first seen -15 ms": {
+    "mean_abs": [
+     7.8,
+     9.1
+    ],
+    "median": [
+     7.6,
+     8.6
+    ],
+    "n": 200
+   },
+   "first seen 5 ms": {
+    "mean_abs": [
+     18.1,
+     18.1
+    ],
+    "median": [
+     17.5,
+     17.5
+    ],
+    "n": 200
+   }
+  },
+  "side-glove": {
+   "first seen -45 ms": {
+    "mean_abs": [
+     21.9,
+     2.2
+    ],
+    "median": [
+     -22.1,
+     -0.7
+    ],
+    "n": 200
+   },
+   "first seen -30 ms": {
+    "mean_abs": [
+     7.1,
+     1.9
+    ],
+    "median": [
+     -7.4,
+     -0.4
+    ],
+    "n": 200
+   },
+   "first seen -15 ms": {
+    "mean_abs": [
+     5.7,
+     5.7
+    ],
+    "median": [
+     5.7,
+     5.7
+    ],
+    "n": 200
+   },
+   "first seen 5 ms": {
+    "mean_abs": [
+     7.0,
+     7.0
+    ],
+    "median": [
+     6.9,
+     6.9
+    ],
+    "n": 200
+   }
+  },
+  "home45-glove": {
+   "first seen -45 ms": {
+    "mean_abs": [
+     22.2,
+     15.9
+    ],
+    "median": [
+     -22.4,
+     -15.8
+    ],
+    "n": 200
+   },
+   "first seen -30 ms": {
+    "mean_abs": [
+     7.3,
+     7.3
+    ],
+    "median": [
+     -7.5,
+     -7.4
+    ],
+    "n": 200
+   },
+   "first seen -15 ms": {
+    "mean_abs": [
+     1.3,
+     1.3
+    ],
+    "median": [
+     0.2,
+     0.2
+    ],
+    "n": 200
+   },
+   "first seen 5 ms": {
+    "mean_abs": [
+     5.3,
+     5.3
+    ],
+    "median": [
+     5.3,
+     5.3
+    ],
+    "n": 200
+   }
+  }
+ }
+}
