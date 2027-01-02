@@ -333,6 +333,8 @@ The scripts and images stay in the repository because published articles link to
 - 体の傾きは、カメラの傾き（`--tilt`）を入れたときだけ表示します。目安は着地で ±24°、リリースで ±12° です（8 台 × 5 通りの 9 割が入る幅。最大では 33° と 35°）。上の動画は傾きが不明なので出していません。
 - **ボール（`--ball`、スローモーション専用）:** 手を離れた後のボールを見つけ、リリースの瞬間をボールから決めます。
   試していない動画 20 本のうち 18 本で見つかり、ラベルとの差は中央値 0 ミリ秒、最大 12.5 ミリ秒でした（手の速さから決める方法は約 21 ミリ秒早い）。
+  2027-01-02 に同じ 10 人の別の 55 本でも試し、合格しました。240 コマ/秒は 51 本で見つかり、差は最大 5 ミリ秒。120 コマ/秒は 53 本で見つかり、51 本が 20 ミリ秒以内、白い壁の前の 2 本は 50〜60 ミリ秒ほど早く出ました。
+  どれも投げる腕の側から撮った動画で、正解は AI 2 つが別々に付けたものです。スマホの動画とグラブ側では、まだ同じように確かめていません。
 - **球速は表示しません。** 正解 28 m/s に対し、カメラの位置によって 22〜35 m/s とばらつき、先に決めた合格の基準を外れました。
 - 腰や手の速さ、手の高さも正解と合わなかったので表示しません。
 - ボールが手首から 30 cm ほど離れた時をリリースとしているため、その瞬間のボールは手より少し先にあります（上の動画で約 20 cm）。見やすさのため、離れてから 0.03 秒は、手から計算した軌道へつなげて描いています。この間の向きと速さは実際と違います。
@@ -521,6 +523,21 @@ Rules and pass marks were committed (4581160) before the test was run once (`bal
 | release against Claude's labels, those 18 | median 0 ms, largest error 12.5 ms (wrist speed: 21 ms early, largest 29) | better than wrist speed | pass |
 | direction in 3D, OBP 8-camera throw, 4 of 6 unseen cameras with a stable solution | 3–8° off | 15° | pass |
 | ball speed, same 4 cameras | 21.6–34.6 m/s against 28.0 | within 15 % | **fail, not shown** |
+
+**Second test, 62 more clips of the same 10 pitchers, also at 120 fps** (`release_eval.py`, rules committed first, ba38eb5, run once; [numbers](data/output/video_pose/release_eval.json)).
+Truth: first frame with a gap between ball and fingers, by two Claude labellers working alone without seeing any estimate; 55 clips judged by both (45 the same frame, 10 one frame apart).
+
+| 55 clips | 240 fps | 120 fps (every second frame) | pass mark |
+|---|---|---|---|
+| ball found | 51 (93 %) | 53 (96 %) | 80 % / 70 % |
+| within 20 ms | 51 of 51 | 51 of 53 | 90 % |
+| more than 50 ms off | 0 | 1 (60 ms; another 48 ms) | at most 1 |
+| median absolute error, ball / wrist peak | 1.0 / 20.8 ms | 0.8 / 20.8 ms | ball smaller |
+| verdict | pass | pass | |
+
+All misses at 240 fps and both early ones at 120 fps are one pitcher in front of white panels. Seven clips were left out: in six (one pitcher, bright ceiling) only one labeller could judge, in one the hand is hidden and the wrist peak
+comes after the throw (counted as not found it would be 51 and 53 of 56, same verdicts). Limits: lab video from the throwing-arm side, people already used in earlier checks, labels by Claude, sharp pictures; a phone at 120 fps may blur more.
+Seen afterwards: when no ball is found, the release shown from diagonally in front (`home45-arm`) is 33–50 ms early at 240 fps, farther off than the bare wrist peak (12–29 ms), because of the camera-direction offset learnt from motion capture.
 
 On that throw the ball was found by 5 of the 6 cameras and the release was 9–19 ms off on four of them and 48 ms on the one behind the pitcher, so film from the side.
 At 60 and 30 fps other movements were taken for the ball (development clips), so it does not run there. A ball in front of a white wall or lamps is lost (1 of 19 development clips).
