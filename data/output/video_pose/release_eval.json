@@ -1,0 +1,1670 @@
+{
+ "what": "Is the release taken from the ball (ball.py, --ball) within the 0.02 s the replay page states, on clips it has never seen?",
+ "error": "estimate - first frame with a gap between ball and fingers, ms",
+ "source": "TU Delft fastball videos, CC BY-NC 4.0",
+ "judged": 55,
+ "left_out": [
+  {
+   "clip": "pp07_video_fb_13_fc",
+   "why": "not judged by both",
+   "notes": [
+    "crop shows back and leg; throwing hand and ball not visible",
+    "throwing hand hidden behind body and no ball in any of the 48 frames"
+   ]
+  },
+  {
+   "clip": "pp11_video_fb_06_fc",
+   "why": "not judged by both",
+   "notes": [
+    "ball very faint against ceiling beams",
+    "ball invisible against bright ceiling and lamp around release"
+   ]
+  },
+  {
+   "clip": "pp11_video_fb_07_fc",
+   "why": "not judged by both",
+   "notes": [
+    "ball very faint against ceiling beams",
+    "ball invisible against bright ceiling and lamp around release"
+   ]
+  },
+  {
+   "clip": "pp11_video_fb_08_fc",
+   "why": "not judged by both",
+   "notes": [
+    "ball very faint against ceiling beams",
+    "ball invisible against bright ceiling and lamp around release"
+   ]
+  },
+  {
+   "clip": "pp11_video_fb_09_fc",
+   "why": "not judged by both",
+   "notes": [
+    "ball very faint against ceiling beams",
+    "ball invisible against bright ceiling and lamp around release"
+   ]
+  },
+  {
+   "clip": "pp11_video_fb_12_fc",
+   "why": "not judged by both",
+   "notes": [
+    "ball very faint against ceiling beams and lamp",
+    "ball invisible against bright ceiling and lamp around release"
+   ]
+  },
+  {
+   "clip": "pp11_video_fb_14_fc",
+   "why": "not judged by both",
+   "notes": [
+    "ball faint against ceiling beams",
+    "ball invisible against bright ceiling and lamp around release"
+   ]
+  }
+ ],
+ "labels_apart_frames": {
+  "0": 45,
+  "1": 10,
+  "2": 0,
+  "3": 0
+ },
+ "test_1_240fps": {
+  "clips": 55,
+  "found": 51,
+  "ball": {
+   "n": 51,
+   "median_ms": -0.6,
+   "median_abs_ms": 1.0,
+   "p90_abs_ms": 3.3,
+   "max_abs_ms": 5.0,
+   "within_20ms": 1.0,
+   "over_50ms": 0
+  },
+  "wrist_peak": {
+   "n": 51,
+   "median_ms": -20.8,
+   "median_abs_ms": 20.8,
+   "p90_abs_ms": 25.0,
+   "max_abs_ms": 25.0,
+   "within_20ms": 0.373,
+   "over_50ms": 0
+  },
+  "shown_without_ball": {
+   "n": 51,
+   "median_ms": -39.6,
+   "median_abs_ms": 39.6,
+   "p90_abs_ms": 45.8,
+   "max_abs_ms": 45.8,
+   "within_20ms": 0.235,
+   "over_50ms": 0
+  },
+  "marks": {
+   "1_found": true,
+   "2_within_20ms": true,
+   "3_far_off": true,
+   "4_better_than_wrist": true
+  },
+  "result": "pass",
+  "views": {
+   "side-arm": {
+    "clips": 12,
+    "found": 12,
+    "ball": {
+     "n": 12,
+     "median_ms": 0.0,
+     "median_abs_ms": 0.4,
+     "p90_abs_ms": 0.8,
+     "max_abs_ms": 1.0,
+     "within_20ms": 1.0,
+     "over_50ms": 0
+    },
+    "wrist_peak": {
+     "n": 12,
+     "median_ms": -20.8,
+     "median_abs_ms": 20.8,
+     "p90_abs_ms": 25.0,
+     "max_abs_ms": 25.0,
+     "within_20ms": 0.083,
+     "over_50ms": 0
+    },
+    "shown_without_ball": {
+     "n": 12,
+     "median_ms": -12.5,
+     "median_abs_ms": 12.5,
+     "p90_abs_ms": 16.7,
+     "max_abs_ms": 16.7,
+     "within_20ms": 1.0,
+     "over_50ms": 0
+    }
+   },
+   "home45-arm": {
+    "clips": 43,
+    "found": 39,
+    "ball": {
+     "n": 39,
+     "median_ms": -0.8,
+     "median_abs_ms": 1.3,
+     "p90_abs_ms": 3.6,
+     "max_abs_ms": 5.0,
+     "within_20ms": 1.0,
+     "over_50ms": 0
+    },
+    "wrist_peak": {
+     "n": 39,
+     "median_ms": -20.8,
+     "median_abs_ms": 20.8,
+     "p90_abs_ms": 25.0,
+     "max_abs_ms": 25.0,
+     "within_20ms": 0.462,
+     "over_50ms": 0
+    },
+    "shown_without_ball": {
+     "n": 39,
+     "median_ms": -41.7,
+     "median_abs_ms": 41.7,
+     "p90_abs_ms": 45.8,
+     "max_abs_ms": 45.8,
+     "within_20ms": 0.0,
+     "over_50ms": 0
+    }
+   }
+  },
+  "pitchers": {
+   "pp02": {
+    "clips": 4,
+    "found": 4,
+    "ball": {
+     "n": 4,
+     "median_ms": -0.1,
+     "median_abs_ms": 0.6,
+     "p90_abs_ms": 0.8,
+     "max_abs_ms": 0.8,
+     "within_20ms": 1.0,
+     "over_50ms": 0
+    },
+    "wrist_peak": {
+     "n": 4,
+     "median_ms": -22.9,
+     "median_abs_ms": 22.9,
+     "p90_abs_ms": 25.0,
+     "max_abs_ms": 25.0,
+     "within_20ms": 0.25,
+     "over_50ms": 0
+    },
+    "shown_without_ball": {
+     "n": 4,
+     "median_ms": -14.6,
+     "median_abs_ms": 14.6,
+     "p90_abs_ms": 16.7,
+     "max_abs_ms": 16.7,
+     "within_20ms": 1.0,
+     "over_50ms": 0
+    }
+   },
+   "pp03": {
+    "clips": 5,
+    "found": 5,
+    "ball": {
+     "n": 5,
+     "median_ms": 0.0,
+     "median_abs_ms": 0.4,
+     "p90_abs_ms": 0.5,
+     "max_abs_ms": 0.6,
+     "within_20ms": 1.0,
+     "over_50ms": 0
+    },
+    "wrist_peak": {
+     "n": 5,
+     "median_ms": -20.8,
+     "median_abs_ms": 20.8,
+     "p90_abs_ms": 20.8,
+     "max_abs_ms": 20.8,
+     "within_20ms": 0.0,
+     "over_50ms": 0
+    },
+    "shown_without_ball": {
+     "n": 5,
+     "median_ms": -12.5,
+     "median_abs_ms": 12.5,
+     "p90_abs_ms": 12.5,
+     "max_abs_ms": 12.5,
+     "within_20ms": 1.0,
+     "over_50ms": 0
+    }
+   },
+   "pp04": {
+    "clips": 3,
+    "found": 3,
+    "ball": {
+     "n": 3,
+     "median_ms": 0.0,
+     "median_abs_ms": 0.2,
+     "p90_abs_ms": 0.8,
+     "max_abs_ms": 1.0,
+     "within_20ms": 1.0,
+     "over_50ms": 0
+    },
+    "wrist_peak": {
+     "n": 3,
+     "median_ms": -25.0,
+     "median_abs_ms": 25.0,
+     "p90_abs_ms": 25.0,
+     "max_abs_ms": 25.0,
+     "within_20ms": 0.0,
+     "over_50ms": 0
+    },
+    "shown_without_ball": {
+     "n": 3,
+     "median_ms": -16.7,
+     "median_abs_ms": 16.7,
+     "p90_abs_ms": 16.7,
+     "max_abs_ms": 16.7,
+     "within_20ms": 1.0,
+     "over_50ms": 0
+    }
+   },
+   "pp05": {
+    "clips": 7,
+    "found": 7,
+    "ball": {
+     "n": 7,
+     "median_ms": -1.9,
+     "median_abs_ms": 1.9,
+     "p90_abs_ms": 4.2,
+     "max_abs_ms": 4.2,
+     "within_20ms": 1.0,
+     "over_50ms": 0
+    },
+    "wrist_peak": {
+     "n": 7,
+     "median_ms": -18.8,
+     "median_abs_ms": 18.8,
+     "p90_abs_ms": 20.8,
+     "max_abs_ms": 20.8,
+     "within_20ms": 0.571,
+     "over_50ms": 0
+    },
+    "shown_without_ball": {
+     "n": 7,
+     "median_ms": -39.6,
+     "median_abs_ms": 39.6,
+     "p90_abs_ms": 41.7,
+     "max_abs_ms": 41.7,
+     "within_20ms": 0.0,
+     "over_50ms": 0
+    }
+   },
+   "pp06": {
+    "clips": 6,
+    "found": 6,
+    "ball": {
+     "n": 6,
+     "median_ms": -1.4,
+     "median_abs_ms": 1.4,
+     "p90_abs_ms": 2.1,
+     "max_abs_ms": 2.1,
+     "within_20ms": 1.0,
+     "over_50ms": 0
+    },
+    "wrist_peak": {
+     "n": 6,
+     "median_ms": -18.8,
+     "median_abs_ms": 18.8,
+     "p90_abs_ms": 20.8,
+     "max_abs_ms": 20.8,
+     "within_20ms": 0.5,
+     "over_50ms": 0
+    },
+    "shown_without_ball": {
+     "n": 6,
+     "median_ms": -39.6,
+     "median_abs_ms": 39.6,
+     "p90_abs_ms": 41.7,
+     "max_abs_ms": 41.7,
+     "within_20ms": 0.0,
+     "over_50ms": 0
+    }
+   },
+   "pp07": {
+    "clips": 7,
+    "found": 7,
+    "ball": {
+     "n": 7,
+     "median_ms": -0.2,
+     "median_abs_ms": 0.8,
+     "p90_abs_ms": 3.0,
+     "max_abs_ms": 5.0,
+     "within_20ms": 1.0,
+     "over_50ms": 0
+    },
+    "wrist_peak": {
+     "n": 7,
+     "median_ms": -25.0,
+     "median_abs_ms": 25.0,
+     "p90_abs_ms": 25.0,
+     "max_abs_ms": 25.0,
+     "within_20ms": 0.0,
+     "over_50ms": 0
+    },
+    "shown_without_ball": {
+     "n": 7,
+     "median_ms": -45.8,
+     "median_abs_ms": 45.8,
+     "p90_abs_ms": 45.8,
+     "max_abs_ms": 45.8,
+     "within_20ms": 0.0,
+     "over_50ms": 0
+    }
+   },
+   "pp08": {
+    "clips": 7,
+    "found": 3,
+    "ball": {
+     "n": 3,
+     "median_ms": -3.3,
+     "median_abs_ms": 3.3,
+     "p90_abs_ms": 3.5,
+     "max_abs_ms": 3.5,
+     "within_20ms": 1.0,
+     "over_50ms": 0
+    },
+    "wrist_peak": {
+     "n": 3,
+     "median_ms": -22.9,
+     "median_abs_ms": 22.9,
+     "p90_abs_ms": 24.6,
+     "max_abs_ms": 25.0,
+     "within_20ms": 0.0,
+     "over_50ms": 0
+    },
+    "shown_without_ball": {
+     "n": 3,
+     "median_ms": -43.8,
+     "median_abs_ms": 43.8,
+     "p90_abs_ms": 45.4,
+     "max_abs_ms": 45.8,
+     "within_20ms": 0.0,
+     "over_50ms": 0
+    }
+   },
+   "pp09": {
+    "clips": 6,
+    "found": 6,
+    "ball": {
+     "n": 6,
+     "median_ms": 1.4,
+     "median_abs_ms": 1.9,
+     "p90_abs_ms": 3.4,
+     "max_abs_ms": 4.4,
+     "within_20ms": 1.0,
+     "over_50ms": 0
+    },
+    "wrist_peak": {
+     "n": 6,
+     "median_ms": -16.7,
+     "median_abs_ms": 16.7,
+     "p90_abs_ms": 21.9,
+     "max_abs_ms": 22.9,
+     "within_20ms": 0.667,
+     "over_50ms": 0
+    },
+    "shown_without_ball": {
+     "n": 6,
+     "median_ms": -37.5,
+     "median_abs_ms": 37.5,
+     "p90_abs_ms": 42.8,
+     "max_abs_ms": 43.8,
+     "within_20ms": 0.0,
+     "over_50ms": 0
+    }
+   },
+   "pp10": {
+    "clips": 8,
+    "found": 8,
+    "ball": {
+     "n": 8,
+     "median_ms": -1.2,
+     "median_abs_ms": 1.2,
+     "p90_abs_ms": 1.9,
+     "max_abs_ms": 1.9,
+     "within_20ms": 1.0,
+     "over_50ms": 0
+    },
+    "wrist_peak": {
+     "n": 8,
+     "median_ms": -18.8,
+     "median_abs_ms": 18.8,
+     "p90_abs_ms": 20.8,
+     "max_abs_ms": 20.8,
+     "within_20ms": 0.75,
+     "over_50ms": 0
+    },
+    "shown_without_ball": {
+     "n": 8,
+     "median_ms": -39.6,
+     "median_abs_ms": 39.6,
+     "p90_abs_ms": 41.7,
+     "max_abs_ms": 41.7,
+     "within_20ms": 0.0,
+     "over_50ms": 0
+    }
+   },
+   "pp11": {
+    "clips": 2,
+    "found": 2,
+    "ball": {
+     "n": 2,
+     "median_ms": 0.1,
+     "median_abs_ms": 1.2,
+     "p90_abs_ms": 1.3,
+     "max_abs_ms": 1.3,
+     "within_20ms": 1.0,
+     "over_50ms": 0
+    },
+    "wrist_peak": {
+     "n": 2,
+     "median_ms": -18.8,
+     "median_abs_ms": 18.8,
+     "p90_abs_ms": 20.4,
+     "max_abs_ms": 20.8,
+     "within_20ms": 0.5,
+     "over_50ms": 0
+    },
+    "shown_without_ball": {
+     "n": 2,
+     "median_ms": -39.6,
+     "median_abs_ms": 39.6,
+     "p90_abs_ms": 41.3,
+     "max_abs_ms": 41.7,
+     "within_20ms": 0.0,
+     "over_50ms": 0
+    }
+   }
+  }
+ },
+ "test_2_120fps": {
+  "clips": 55,
+  "found": 53,
+  "ball": {
+   "n": 53,
+   "median_ms": -0.4,
+   "median_abs_ms": 0.8,
+   "p90_abs_ms": 6.8,
+   "max_abs_ms": 59.6,
+   "within_20ms": 0.962,
+   "over_50ms": 1
+  },
+  "wrist_peak": {
+   "n": 53,
+   "median_ms": -20.8,
+   "median_abs_ms": 20.8,
+   "p90_abs_ms": 25.0,
+   "max_abs_ms": 29.2,
+   "within_20ms": 0.472,
+   "over_50ms": 0
+  },
+  "shown_without_ball": {
+   "n": 53,
+   "median_ms": -33.3,
+   "median_abs_ms": 33.3,
+   "p90_abs_ms": 39.2,
+   "max_abs_ms": 45.8,
+   "within_20ms": 0.226,
+   "over_50ms": 0
+  },
+  "marks": {
+   "1_found": true,
+   "2_within_20ms": true,
+   "3_far_off": true,
+   "4_better_than_wrist": true
+  },
+  "result": "pass",
+  "views": {
+   "side-arm": {
+    "clips": 12,
+    "found": 12,
+    "ball": {
+     "n": 12,
+     "median_ms": 0.0,
+     "median_abs_ms": 0.8,
+     "p90_abs_ms": 2.7,
+     "max_abs_ms": 12.5,
+     "within_20ms": 1.0,
+     "over_50ms": 0
+    },
+    "wrist_peak": {
+     "n": 12,
+     "median_ms": -20.8,
+     "median_abs_ms": 20.8,
+     "p90_abs_ms": 25.0,
+     "max_abs_ms": 25.0,
+     "within_20ms": 0.083,
+     "over_50ms": 0
+    },
+    "shown_without_ball": {
+     "n": 12,
+     "median_ms": -12.5,
+     "median_abs_ms": 12.5,
+     "p90_abs_ms": 16.7,
+     "max_abs_ms": 16.7,
+     "within_20ms": 1.0,
+     "over_50ms": 0
+    }
+   },
+   "home45-arm": {
+    "clips": 43,
+    "found": 41,
+    "ball": {
+     "n": 41,
+     "median_ms": -0.4,
+     "median_abs_ms": 1.7,
+     "p90_abs_ms": 7.1,
+     "max_abs_ms": 59.6,
+     "within_20ms": 0.951,
+     "over_50ms": 1
+    },
+    "wrist_peak": {
+     "n": 41,
+     "median_ms": -16.7,
+     "median_abs_ms": 16.7,
+     "p90_abs_ms": 22.9,
+     "max_abs_ms": 29.2,
+     "within_20ms": 0.585,
+     "over_50ms": 0
+    },
+    "shown_without_ball": {
+     "n": 41,
+     "median_ms": -33.3,
+     "median_abs_ms": 33.3,
+     "p90_abs_ms": 39.6,
+     "max_abs_ms": 45.8,
+     "within_20ms": 0.0,
+     "over_50ms": 0
+    }
+   }
+  },
+  "pitchers": {
+   "pp02": {
+    "clips": 4,
+    "found": 4,
+    "ball": {
+     "n": 4,
+     "median_ms": -0.8,
+     "median_abs_ms": 0.8,
+     "p90_abs_ms": 2.3,
+     "max_abs_ms": 2.9,
+     "within_20ms": 1.0,
+     "over_50ms": 0
+    },
+    "wrist_peak": {
+     "n": 4,
+     "median_ms": -20.8,
+     "median_abs_ms": 20.8,
+     "p90_abs_ms": 23.7,
+     "max_abs_ms": 25.0,
+     "within_20ms": 0.25,
+     "over_50ms": 0
+    },
+    "shown_without_ball": {
+     "n": 4,
+     "median_ms": -12.5,
+     "median_abs_ms": 12.5,
+     "p90_abs_ms": 15.4,
+     "max_abs_ms": 16.7,
+     "within_20ms": 1.0,
+     "over_50ms": 0
+    }
+   },
+   "pp03": {
+    "clips": 5,
+    "found": 5,
+    "ball": {
+     "n": 5,
+     "median_ms": 0.0,
+     "median_abs_ms": 0.0,
+     "p90_abs_ms": 8.0,
+     "max_abs_ms": 12.5,
+     "within_20ms": 1.0,
+     "over_50ms": 0
+    },
+    "wrist_peak": {
+     "n": 5,
+     "median_ms": -20.8,
+     "median_abs_ms": 20.8,
+     "p90_abs_ms": 23.3,
+     "max_abs_ms": 25.0,
+     "within_20ms": 0.0,
+     "over_50ms": 0
+    },
+    "shown_without_ball": {
+     "n": 5,
+     "median_ms": -12.5,
+     "median_abs_ms": 12.5,
+     "p90_abs_ms": 15.0,
+     "max_abs_ms": 16.7,
+     "within_20ms": 1.0,
+     "over_50ms": 0
+    }
+   },
+   "pp04": {
+    "clips": 3,
+    "found": 3,
+    "ball": {
+     "n": 3,
+     "median_ms": 0.0,
+     "median_abs_ms": 0.8,
+     "p90_abs_ms": 0.8,
+     "max_abs_ms": 0.8,
+     "within_20ms": 1.0,
+     "over_50ms": 0
+    },
+    "wrist_peak": {
+     "n": 3,
+     "median_ms": -20.8,
+     "median_abs_ms": 20.8,
+     "p90_abs_ms": 24.2,
+     "max_abs_ms": 25.0,
+     "within_20ms": 0.0,
+     "over_50ms": 0
+    },
+    "shown_without_ball": {
+     "n": 3,
+     "median_ms": -12.5,
+     "median_abs_ms": 12.5,
+     "p90_abs_ms": 15.9,
+     "max_abs_ms": 16.7,
+     "within_20ms": 1.0,
+     "over_50ms": 0
+    }
+   },
+   "pp05": {
+    "clips": 7,
+    "found": 7,
+    "ball": {
+     "n": 7,
+     "median_ms": 0.4,
+     "median_abs_ms": 1.3,
+     "p90_abs_ms": 7.9,
+     "max_abs_ms": 11.7,
+     "within_20ms": 1.0,
+     "over_50ms": 0
+    },
+    "wrist_peak": {
+     "n": 7,
+     "median_ms": -14.6,
+     "median_abs_ms": 14.6,
+     "p90_abs_ms": 18.3,
+     "max_abs_ms": 20.8,
+     "within_20ms": 0.857,
+     "over_50ms": 0
+    },
+    "shown_without_ball": {
+     "n": 7,
+     "median_ms": -31.2,
+     "median_abs_ms": 31.2,
+     "p90_abs_ms": 35.0,
+     "max_abs_ms": 37.5,
+     "within_20ms": 0.0,
+     "over_50ms": 0
+    }
+   },
+   "pp06": {
+    "clips": 6,
+    "found": 6,
+    "ball": {
+     "n": 6,
+     "median_ms": -0.9,
+     "median_abs_ms": 1.5,
+     "p90_abs_ms": 5.0,
+     "max_abs_ms": 7.1,
+     "within_20ms": 1.0,
+     "over_50ms": 0
+    },
+    "wrist_peak": {
+     "n": 6,
+     "median_ms": -16.7,
+     "median_abs_ms": 16.7,
+     "p90_abs_ms": 18.8,
+     "max_abs_ms": 20.8,
+     "within_20ms": 0.833,
+     "over_50ms": 0
+    },
+    "shown_without_ball": {
+     "n": 6,
+     "median_ms": -33.3,
+     "median_abs_ms": 33.3,
+     "p90_abs_ms": 35.4,
+     "max_abs_ms": 37.5,
+     "within_20ms": 0.0,
+     "over_50ms": 0
+    }
+   },
+   "pp07": {
+    "clips": 7,
+    "found": 7,
+    "ball": {
+     "n": 7,
+     "median_ms": -0.8,
+     "median_abs_ms": 0.8,
+     "p90_abs_ms": 2.5,
+     "max_abs_ms": 5.0,
+     "within_20ms": 1.0,
+     "over_50ms": 0
+    },
+    "wrist_peak": {
+     "n": 7,
+     "median_ms": -20.8,
+     "median_abs_ms": 20.8,
+     "p90_abs_ms": 25.0,
+     "max_abs_ms": 25.0,
+     "within_20ms": 0.0,
+     "over_50ms": 0
+    },
+    "shown_without_ball": {
+     "n": 7,
+     "median_ms": -37.5,
+     "median_abs_ms": 37.5,
+     "p90_abs_ms": 41.7,
+     "max_abs_ms": 41.7,
+     "within_20ms": 0.0,
+     "over_50ms": 0
+    }
+   },
+   "pp08": {
+    "clips": 7,
+    "found": 5,
+    "ball": {
+     "n": 5,
+     "median_ms": -3.8,
+     "median_abs_ms": 3.8,
+     "p90_abs_ms": 54.8,
+     "max_abs_ms": 59.6,
+     "within_20ms": 0.6,
+     "over_50ms": 1
+    },
+    "wrist_peak": {
+     "n": 5,
+     "median_ms": -22.9,
+     "median_abs_ms": 22.9,
+     "p90_abs_ms": 27.5,
+     "max_abs_ms": 29.2,
+     "within_20ms": 0.0,
+     "over_50ms": 0
+    },
+    "shown_without_ball": {
+     "n": 5,
+     "median_ms": -39.6,
+     "median_abs_ms": 39.6,
+     "p90_abs_ms": 44.2,
+     "max_abs_ms": 45.8,
+     "within_20ms": 0.0,
+     "over_50ms": 0
+    }
+   },
+   "pp09": {
+    "clips": 6,
+    "found": 6,
+    "ball": {
+     "n": 6,
+     "median_ms": 1.5,
+     "median_abs_ms": 2.5,
+     "p90_abs_ms": 4.4,
+     "max_abs_ms": 4.6,
+     "within_20ms": 1.0,
+     "over_50ms": 0
+    },
+    "wrist_peak": {
+     "n": 6,
+     "median_ms": -14.6,
+     "median_abs_ms": 14.6,
+     "p90_abs_ms": 19.8,
+     "max_abs_ms": 22.9,
+     "within_20ms": 0.833,
+     "over_50ms": 0
+    },
+    "shown_without_ball": {
+     "n": 6,
+     "median_ms": -31.2,
+     "median_abs_ms": 31.2,
+     "p90_abs_ms": 36.5,
+     "max_abs_ms": 39.6,
+     "within_20ms": 0.0,
+     "over_50ms": 0
+    }
+   },
+   "pp10": {
+    "clips": 8,
+    "found": 8,
+    "ball": {
+     "n": 8,
+     "median_ms": -2.1,
+     "median_abs_ms": 2.1,
+     "p90_abs_ms": 2.9,
+     "max_abs_ms": 2.9,
+     "within_20ms": 1.0,
+     "over_50ms": 0
+    },
+    "wrist_peak": {
+     "n": 8,
+     "median_ms": -14.6,
+     "median_abs_ms": 14.6,
+     "p90_abs_ms": 19.4,
+     "max_abs_ms": 20.8,
+     "within_20ms": 0.875,
+     "over_50ms": 0
+    },
+    "shown_without_ball": {
+     "n": 8,
+     "median_ms": -31.2,
+     "median_abs_ms": 31.2,
+     "p90_abs_ms": 36.0,
+     "max_abs_ms": 37.5,
+     "within_20ms": 0.0,
+     "over_50ms": 0
+    }
+   },
+   "pp11": {
+    "clips": 2,
+    "found": 2,
+    "ball": {
+     "n": 2,
+     "median_ms": 4.6,
+     "median_abs_ms": 5.0,
+     "p90_abs_ms": 8.7,
+     "max_abs_ms": 9.6,
+     "within_20ms": 1.0,
+     "over_50ms": 0
+    },
+    "wrist_peak": {
+     "n": 2,
+     "median_ms": -18.8,
+     "median_abs_ms": 18.8,
+     "p90_abs_ms": 20.4,
+     "max_abs_ms": 20.8,
+     "within_20ms": 0.5,
+     "over_50ms": 0
+    },
+    "shown_without_ball": {
+     "n": 2,
+     "median_ms": -35.4,
+     "median_abs_ms": 35.4,
+     "p90_abs_ms": 37.1,
+     "max_abs_ms": 37.5,
+     "within_20ms": 0.0,
+     "over_50ms": 0
+    }
+   }
+  }
+ },
+ "rows": [
+  {
+   "clip": "pp02_video_fb_01_fc",
+   "view": "side-arm",
+   "labels": [
+    856.0,
+    856.0
+   ],
+   "ball_240fps_ms": -0.8,
+   "wrist_peak_240fps_ms": -25.0,
+   "shown_without_ball_240fps_ms": -16.7,
+   "ball_120fps_ms": -2.9,
+   "wrist_peak_120fps_ms": -20.8,
+   "shown_without_ball_120fps_ms": -12.5
+  },
+  {
+   "clip": "pp02_video_fb_03_fc",
+   "view": "side-arm",
+   "labels": [
+    961.0,
+    961.0
+   ],
+   "ball_240fps_ms": 0.8,
+   "wrist_peak_240fps_ms": -25.0,
+   "shown_without_ball_240fps_ms": -16.7,
+   "ball_120fps_ms": 0.8,
+   "wrist_peak_120fps_ms": -25.0,
+   "shown_without_ball_120fps_ms": -16.7
+  },
+  {
+   "clip": "pp02_video_fb_08_fc",
+   "view": "side-arm",
+   "labels": [
+    960.0,
+    960.0
+   ],
+   "ball_240fps_ms": 0.2,
+   "wrist_peak_240fps_ms": -12.5,
+   "shown_without_ball_240fps_ms": -4.2,
+   "ball_120fps_ms": -0.8,
+   "wrist_peak_120fps_ms": -8.3,
+   "shown_without_ball_120fps_ms": 0.0
+  },
+  {
+   "clip": "pp02_video_fb_15_fc",
+   "view": "side-arm",
+   "labels": [
+    1137.0,
+    1137.0
+   ],
+   "ball_240fps_ms": -0.4,
+   "wrist_peak_240fps_ms": -20.8,
+   "shown_without_ball_240fps_ms": -12.5,
+   "ball_120fps_ms": -0.8,
+   "wrist_peak_120fps_ms": -20.8,
+   "shown_without_ball_120fps_ms": -12.5
+  },
+  {
+   "clip": "pp03_video_fb_01_fc",
+   "view": "side-arm",
+   "labels": [
+    1065.0,
+    1065.0
+   ],
+   "ball_240fps_ms": -0.4,
+   "wrist_peak_240fps_ms": -20.8,
+   "shown_without_ball_240fps_ms": -12.5,
+   "ball_120fps_ms": -1.3,
+   "wrist_peak_120fps_ms": -20.8,
+   "shown_without_ball_120fps_ms": -12.5
+  },
+  {
+   "clip": "pp03_video_fb_02_fc",
+   "view": "side-arm",
+   "labels": [
+    955.0,
+    955.0
+   ],
+   "ball_240fps_ms": 0.4,
+   "wrist_peak_240fps_ms": -20.8,
+   "shown_without_ball_240fps_ms": -12.5,
+   "ball_120fps_ms": -0.0,
+   "wrist_peak_120fps_ms": -20.8,
+   "shown_without_ball_120fps_ms": -12.5
+  },
+  {
+   "clip": "pp03_video_fb_03_fc",
+   "view": "side-arm",
+   "labels": [
+    945.0,
+    945.0
+   ],
+   "ball_240fps_ms": 0.0,
+   "wrist_peak_240fps_ms": -20.8,
+   "shown_without_ball_240fps_ms": -12.5,
+   "ball_120fps_ms": -0.0,
+   "wrist_peak_120fps_ms": -20.8,
+   "shown_without_ball_120fps_ms": -12.5
+  },
+  {
+   "clip": "pp03_video_fb_12_fc",
+   "view": "side-arm",
+   "labels": [
+    936.0,
+    936.0
+   ],
+   "ball_240fps_ms": 0.0,
+   "wrist_peak_240fps_ms": -20.8,
+   "shown_without_ball_240fps_ms": -12.5,
+   "ball_120fps_ms": 12.5,
+   "wrist_peak_120fps_ms": -25.0,
+   "shown_without_ball_120fps_ms": -16.7
+  },
+  {
+   "clip": "pp03_video_fb_14_fc",
+   "view": "side-arm",
+   "labels": [
+    931.0,
+    931.0
+   ],
+   "ball_240fps_ms": -0.6,
+   "wrist_peak_240fps_ms": -20.8,
+   "shown_without_ball_240fps_ms": -12.5,
+   "ball_120fps_ms": -0.0,
+   "wrist_peak_120fps_ms": -20.8,
+   "shown_without_ball_120fps_ms": -12.5
+  },
+  {
+   "clip": "pp04_video_fb_03_fc",
+   "view": "side-arm",
+   "labels": [
+    1183.0,
+    1183.0
+   ],
+   "ball_240fps_ms": 1.0,
+   "wrist_peak_240fps_ms": -25.0,
+   "shown_without_ball_240fps_ms": -16.7,
+   "ball_120fps_ms": 0.8,
+   "wrist_peak_120fps_ms": -20.8,
+   "shown_without_ball_120fps_ms": -12.5
+  },
+  {
+   "clip": "pp04_video_fb_07_fc",
+   "view": "side-arm",
+   "labels": [
+    1231.0,
+    1231.0
+   ],
+   "ball_240fps_ms": -0.2,
+   "wrist_peak_240fps_ms": -25.0,
+   "shown_without_ball_240fps_ms": -16.7,
+   "ball_120fps_ms": -0.0,
+   "wrist_peak_120fps_ms": -20.8,
+   "shown_without_ball_120fps_ms": -12.5
+  },
+  {
+   "clip": "pp04_video_fb_13_fc",
+   "view": "side-arm",
+   "labels": [
+    1059.0,
+    1059.0
+   ],
+   "ball_240fps_ms": 0.0,
+   "wrist_peak_240fps_ms": -25.0,
+   "shown_without_ball_240fps_ms": -16.7,
+   "ball_120fps_ms": -0.8,
+   "wrist_peak_120fps_ms": -25.0,
+   "shown_without_ball_120fps_ms": -16.7
+  },
+  {
+   "clip": "pp05_video_fb_01_fc",
+   "view": "home45-arm",
+   "labels": [
+    897.0,
+    897.0
+   ],
+   "ball_240fps_ms": 0.4,
+   "wrist_peak_240fps_ms": -16.7,
+   "shown_without_ball_240fps_ms": -37.5,
+   "ball_120fps_ms": -1.3,
+   "wrist_peak_120fps_ms": -12.5,
+   "shown_without_ball_120fps_ms": -29.2
+  },
+  {
+   "clip": "pp05_video_fb_03_fc",
+   "view": "home45-arm",
+   "labels": [
+    816.0,
+    816.0
+   ],
+   "ball_240fps_ms": -1.9,
+   "wrist_peak_240fps_ms": -20.8,
+   "shown_without_ball_240fps_ms": -41.7,
+   "ball_120fps_ms": 11.7,
+   "wrist_peak_120fps_ms": -16.7,
+   "shown_without_ball_120fps_ms": -33.3
+  },
+  {
+   "clip": "pp05_video_fb_06_fc",
+   "view": "home45-arm",
+   "labels": [
+    730.0,
+    731.0
+   ],
+   "ball_240fps_ms": -2.5,
+   "wrist_peak_240fps_ms": -18.8,
+   "shown_without_ball_240fps_ms": -39.6,
+   "ball_120fps_ms": -3.3,
+   "wrist_peak_120fps_ms": -14.6,
+   "shown_without_ball_120fps_ms": -31.2
+  },
+  {
+   "clip": "pp05_video_fb_08_fc",
+   "view": "home45-arm",
+   "labels": [
+    865.0,
+    866.0
+   ],
+   "ball_240fps_ms": -4.2,
+   "wrist_peak_240fps_ms": -18.8,
+   "shown_without_ball_240fps_ms": -39.6,
+   "ball_120fps_ms": 5.4,
+   "wrist_peak_120fps_ms": -14.6,
+   "shown_without_ball_120fps_ms": -31.2
+  },
+  {
+   "clip": "pp05_video_fb_09_fc",
+   "view": "home45-arm",
+   "labels": [
+    845.0,
+    845.0
+   ],
+   "ball_240fps_ms": -0.2,
+   "wrist_peak_240fps_ms": -16.7,
+   "shown_without_ball_240fps_ms": -37.5,
+   "ball_120fps_ms": 0.4,
+   "wrist_peak_120fps_ms": -12.5,
+   "shown_without_ball_120fps_ms": -29.2
+  },
+  {
+   "clip": "pp05_video_fb_10_fc",
+   "view": "home45-arm",
+   "labels": [
+    815.0,
+    815.0
+   ],
+   "ball_240fps_ms": -4.2,
+   "wrist_peak_240fps_ms": -20.8,
+   "shown_without_ball_240fps_ms": -41.7,
+   "ball_120fps_ms": -0.0,
+   "wrist_peak_120fps_ms": -20.8,
+   "shown_without_ball_120fps_ms": -37.5
+  },
+  {
+   "clip": "pp05_video_fb_14_fc",
+   "view": "home45-arm",
+   "labels": [
+    751.0,
+    751.0
+   ],
+   "ball_240fps_ms": -1.0,
+   "wrist_peak_240fps_ms": -20.8,
+   "shown_without_ball_240fps_ms": -41.7,
+   "ball_120fps_ms": 0.4,
+   "wrist_peak_120fps_ms": -16.7,
+   "shown_without_ball_120fps_ms": -33.3
+  },
+  {
+   "clip": "pp06_video_fb_02_fc",
+   "view": "home45-arm",
+   "labels": [
+    960.0,
+    960.0
+   ],
+   "ball_240fps_ms": -0.8,
+   "wrist_peak_240fps_ms": -20.8,
+   "shown_without_ball_240fps_ms": -41.7,
+   "ball_120fps_ms": -7.1,
+   "wrist_peak_120fps_ms": -16.7,
+   "shown_without_ball_120fps_ms": -33.3
+  },
+  {
+   "clip": "pp06_video_fb_04_fc",
+   "view": "home45-arm",
+   "labels": [
+    747.0,
+    747.0
+   ],
+   "ball_240fps_ms": -1.9,
+   "wrist_peak_240fps_ms": -16.7,
+   "shown_without_ball_240fps_ms": -37.5,
+   "ball_120fps_ms": -1.3,
+   "wrist_peak_120fps_ms": -20.8,
+   "shown_without_ball_120fps_ms": -37.5
+  },
+  {
+   "clip": "pp06_video_fb_07_fc",
+   "view": "home45-arm",
+   "labels": [
+    1026.0,
+    1026.0
+   ],
+   "ball_240fps_ms": -2.1,
+   "wrist_peak_240fps_ms": -20.8,
+   "shown_without_ball_240fps_ms": -41.7,
+   "ball_120fps_ms": -2.9,
+   "wrist_peak_120fps_ms": -16.7,
+   "shown_without_ball_120fps_ms": -33.3
+  },
+  {
+   "clip": "pp06_video_fb_10_fc",
+   "view": "home45-arm",
+   "labels": [
+    917.0,
+    917.0
+   ],
+   "ball_240fps_ms": -2.1,
+   "wrist_peak_240fps_ms": -12.5,
+   "shown_without_ball_240fps_ms": -33.3,
+   "ball_120fps_ms": -0.4,
+   "wrist_peak_120fps_ms": -16.7,
+   "shown_without_ball_120fps_ms": -33.3
+  },
+  {
+   "clip": "pp06_video_fb_11_fc",
+   "view": "home45-arm",
+   "labels": [
+    968.0,
+    968.0
+   ],
+   "ball_240fps_ms": 0.2,
+   "wrist_peak_240fps_ms": -16.7,
+   "shown_without_ball_240fps_ms": -37.5,
+   "ball_120fps_ms": 1.7,
+   "wrist_peak_120fps_ms": -16.7,
+   "shown_without_ball_120fps_ms": -33.3
+  },
+  {
+   "clip": "pp06_video_fb_15_fc",
+   "view": "home45-arm",
+   "labels": [
+    974.0,
+    974.0
+   ],
+   "ball_240fps_ms": -0.8,
+   "wrist_peak_240fps_ms": -20.8,
+   "shown_without_ball_240fps_ms": -41.7,
+   "ball_120fps_ms": 0.4,
+   "wrist_peak_120fps_ms": -16.7,
+   "shown_without_ball_120fps_ms": -33.3
+  },
+  {
+   "clip": "pp07_video_fb_01_fc",
+   "view": "home45-arm",
+   "labels": [
+    1255.0,
+    1255.0
+   ],
+   "ball_240fps_ms": -0.8,
+   "wrist_peak_240fps_ms": -25.0,
+   "shown_without_ball_240fps_ms": -45.8,
+   "ball_120fps_ms": -0.8,
+   "wrist_peak_120fps_ms": -20.8,
+   "shown_without_ball_120fps_ms": -37.5
+  },
+  {
+   "clip": "pp07_video_fb_03_fc",
+   "view": "home45-arm",
+   "labels": [
+    844.0,
+    844.0
+   ],
+   "ball_240fps_ms": 1.3,
+   "wrist_peak_240fps_ms": -25.0,
+   "shown_without_ball_240fps_ms": -45.8,
+   "ball_120fps_ms": -0.0,
+   "wrist_peak_120fps_ms": -20.8,
+   "shown_without_ball_120fps_ms": -37.5
+  },
+  {
+   "clip": "pp07_video_fb_06_fc",
+   "view": "home45-arm",
+   "labels": [
+    1122.0,
+    1122.0
+   ],
+   "ball_240fps_ms": 0.4,
+   "wrist_peak_240fps_ms": -25.0,
+   "shown_without_ball_240fps_ms": -45.8,
+   "ball_120fps_ms": 0.8,
+   "wrist_peak_120fps_ms": -25.0,
+   "shown_without_ball_120fps_ms": -41.7
+  },
+  {
+   "clip": "pp07_video_fb_09_fc",
+   "view": "home45-arm",
+   "labels": [
+    1293.0,
+    1293.0
+   ],
+   "ball_240fps_ms": -5.0,
+   "wrist_peak_240fps_ms": -25.0,
+   "shown_without_ball_240fps_ms": -45.8,
+   "ball_120fps_ms": -5.0,
+   "wrist_peak_120fps_ms": -25.0,
+   "shown_without_ball_120fps_ms": -41.7
+  },
+  {
+   "clip": "pp07_video_fb_10_fc",
+   "view": "home45-arm",
+   "labels": [
+    977.0,
+    977.0
+   ],
+   "ball_240fps_ms": -1.7,
+   "wrist_peak_240fps_ms": -25.0,
+   "shown_without_ball_240fps_ms": -45.8,
+   "ball_120fps_ms": -0.8,
+   "wrist_peak_120fps_ms": -20.8,
+   "shown_without_ball_120fps_ms": -37.5
+  },
+  {
+   "clip": "pp07_video_fb_11_fc",
+   "view": "home45-arm",
+   "labels": [
+    937.0,
+    937.0
+   ],
+   "ball_240fps_ms": 0.8,
+   "wrist_peak_240fps_ms": -25.0,
+   "shown_without_ball_240fps_ms": -45.8,
+   "ball_120fps_ms": -0.0,
+   "wrist_peak_120fps_ms": -20.8,
+   "shown_without_ball_120fps_ms": -37.5
+  },
+  {
+   "clip": "pp07_video_fb_14_fc",
+   "view": "home45-arm",
+   "labels": [
+    1179.0,
+    1179.0
+   ],
+   "ball_240fps_ms": -0.2,
+   "wrist_peak_240fps_ms": -20.8,
+   "shown_without_ball_240fps_ms": -41.7,
+   "ball_120fps_ms": -0.8,
+   "wrist_peak_120fps_ms": -20.8,
+   "shown_without_ball_120fps_ms": -37.5
+  },
+  {
+   "clip": "pp08_video_fb_01_fc",
+   "view": "home45-arm",
+   "labels": [
+    1096.0,
+    1096.0
+   ],
+   "ball_240fps_ms": null,
+   "wrist_peak_240fps_ms": -29.2,
+   "shown_without_ball_240fps_ms": -50.0,
+   "ball_120fps_ms": -59.6,
+   "wrist_peak_120fps_ms": -25.0,
+   "shown_without_ball_120fps_ms": -41.7
+  },
+  {
+   "clip": "pp08_video_fb_05_fc",
+   "view": "home45-arm",
+   "labels": [
+    1018.0,
+    1018.0
+   ],
+   "ball_240fps_ms": null,
+   "wrist_peak_240fps_ms": -20.8,
+   "shown_without_ball_240fps_ms": -41.7,
+   "ball_120fps_ms": null,
+   "wrist_peak_120fps_ms": -25.0,
+   "shown_without_ball_120fps_ms": -41.7
+  },
+  {
+   "clip": "pp08_video_fb_10_fc",
+   "view": "home45-arm",
+   "labels": [
+    1141.0,
+    1142.0
+   ],
+   "ball_240fps_ms": -3.3,
+   "wrist_peak_240fps_ms": -22.9,
+   "shown_without_ball_240fps_ms": -43.8,
+   "ball_120fps_ms": -2.5,
+   "wrist_peak_120fps_ms": -22.9,
+   "shown_without_ball_120fps_ms": -39.6
+  },
+  {
+   "clip": "pp08_video_fb_11_fc",
+   "view": "home45-arm",
+   "labels": [
+    794.0,
+    794.0
+   ],
+   "ball_240fps_ms": null,
+   "wrist_peak_240fps_ms": -25.0,
+   "shown_without_ball_240fps_ms": -45.8,
+   "ball_120fps_ms": null,
+   "wrist_peak_120fps_ms": -20.8,
+   "shown_without_ball_120fps_ms": -37.5
+  },
+  {
+   "clip": "pp08_video_fb_14_fc",
+   "view": "home45-arm",
+   "labels": [
+    1049.0,
+    1049.0
+   ],
+   "ball_240fps_ms": -1.2,
+   "wrist_peak_240fps_ms": -20.8,
+   "shown_without_ball_240fps_ms": -41.7,
+   "ball_120fps_ms": -47.5,
+   "wrist_peak_120fps_ms": -20.8,
+   "shown_without_ball_120fps_ms": -37.5
+  },
+  {
+   "clip": "pp08_video_fb_15_fc",
+   "view": "home45-arm",
+   "labels": [
+    1223.0,
+    1223.0
+   ],
+   "ball_240fps_ms": null,
+   "wrist_peak_240fps_ms": -20.8,
+   "shown_without_ball_240fps_ms": -41.7,
+   "ball_120fps_ms": -0.8,
+   "wrist_peak_120fps_ms": -20.8,
+   "shown_without_ball_120fps_ms": -37.5
+  },
+  {
+   "clip": "pp08_video_fb_16_fc",
+   "view": "home45-arm",
+   "labels": [
+    1129.0,
+    1129.0
+   ],
+   "ball_240fps_ms": -3.5,
+   "wrist_peak_240fps_ms": -25.0,
+   "shown_without_ball_240fps_ms": -45.8,
+   "ball_120fps_ms": -3.8,
+   "wrist_peak_120fps_ms": -29.2,
+   "shown_without_ball_120fps_ms": -45.8
+  },
+  {
+   "clip": "pp09_video_fb_04_fc",
+   "view": "home45-arm",
+   "labels": [
+    1221.0,
+    1222.0
+   ],
+   "ball_240fps_ms": 1.0,
+   "wrist_peak_240fps_ms": -14.6,
+   "shown_without_ball_240fps_ms": -35.4,
+   "ball_120fps_ms": 0.8,
+   "wrist_peak_120fps_ms": -6.2,
+   "shown_without_ball_120fps_ms": -22.9
+  },
+  {
+   "clip": "pp09_video_fb_06_fc",
+   "view": "home45-arm",
+   "labels": [
+    1123.0,
+    1123.0
+   ],
+   "ball_240fps_ms": -4.4,
+   "wrist_peak_240fps_ms": -16.7,
+   "shown_without_ball_240fps_ms": -37.5,
+   "ball_120fps_ms": -4.6,
+   "wrist_peak_120fps_ms": -12.5,
+   "shown_without_ball_120fps_ms": -29.2
+  },
+  {
+   "clip": "pp09_video_fb_07_fc",
+   "view": "home45-arm",
+   "labels": [
+    996.0,
+    996.0
+   ],
+   "ball_240fps_ms": 0.6,
+   "wrist_peak_240fps_ms": -20.8,
+   "shown_without_ball_240fps_ms": -41.7,
+   "ball_120fps_ms": -0.4,
+   "wrist_peak_120fps_ms": -16.7,
+   "shown_without_ball_120fps_ms": -33.3
+  },
+  {
+   "clip": "pp09_video_fb_10_fc",
+   "view": "home45-arm",
+   "labels": [
+    1054.0,
+    1054.0
+   ],
+   "ball_240fps_ms": 2.3,
+   "wrist_peak_240fps_ms": -16.7,
+   "shown_without_ball_240fps_ms": -37.5,
+   "ball_120fps_ms": 4.2,
+   "wrist_peak_120fps_ms": -16.7,
+   "shown_without_ball_120fps_ms": -33.3
+  },
+  {
+   "clip": "pp09_video_fb_12_fc",
+   "view": "home45-arm",
+   "labels": [
+    1031.0,
+    1031.0
+   ],
+   "ball_240fps_ms": 1.9,
+   "wrist_peak_240fps_ms": -16.7,
+   "shown_without_ball_240fps_ms": -37.5,
+   "ball_120fps_ms": 2.9,
+   "wrist_peak_120fps_ms": -12.5,
+   "shown_without_ball_120fps_ms": -29.2
+  },
+  {
+   "clip": "pp09_video_fb_16_fc",
+   "view": "home45-arm",
+   "labels": [
+    1112.0,
+    1113.0
+   ],
+   "ball_240fps_ms": 1.9,
+   "wrist_peak_240fps_ms": -22.9,
+   "shown_without_ball_240fps_ms": -43.8,
+   "ball_120fps_ms": 2.1,
+   "wrist_peak_120fps_ms": -22.9,
+   "shown_without_ball_120fps_ms": -39.6
+  },
+  {
+   "clip": "pp10_video_fb_01_fc",
+   "view": "home45-arm",
+   "labels": [
+    847.0,
+    847.0
+   ],
+   "ball_240fps_ms": -0.8,
+   "wrist_peak_240fps_ms": -20.8,
+   "shown_without_ball_240fps_ms": -41.7,
+   "ball_120fps_ms": -2.9,
+   "wrist_peak_120fps_ms": -20.8,
+   "shown_without_ball_120fps_ms": -37.5
+  },
+  {
+   "clip": "pp10_video_fb_03_fc",
+   "view": "home45-arm",
+   "labels": [
+    861.0,
+    861.0
+   ],
+   "ball_240fps_ms": -1.7,
+   "wrist_peak_240fps_ms": -16.7,
+   "shown_without_ball_240fps_ms": -37.5,
+   "ball_120fps_ms": -2.9,
+   "wrist_peak_120fps_ms": -12.5,
+   "shown_without_ball_120fps_ms": -29.2
+  },
+  {
+   "clip": "pp10_video_fb_04_fc",
+   "view": "home45-arm",
+   "labels": [
+    851.0,
+    852.0
+   ],
+   "ball_240fps_ms": 0.8,
+   "wrist_peak_240fps_ms": -18.8,
+   "shown_without_ball_240fps_ms": -39.6,
+   "ball_120fps_ms": 0.4,
+   "wrist_peak_120fps_ms": -14.6,
+   "shown_without_ball_120fps_ms": -31.2
+  },
+  {
+   "clip": "pp10_video_fb_06_fc",
+   "view": "home45-arm",
+   "labels": [
+    718.0,
+    719.0
+   ],
+   "ball_240fps_ms": -0.8,
+   "wrist_peak_240fps_ms": -18.8,
+   "shown_without_ball_240fps_ms": -39.6,
+   "ball_120fps_ms": -0.4,
+   "wrist_peak_120fps_ms": -14.6,
+   "shown_without_ball_120fps_ms": -31.2
+  },
+  {
+   "clip": "pp10_video_fb_10_fc",
+   "view": "home45-arm",
+   "labels": [
+    731.0,
+    732.0
+   ],
+   "ball_240fps_ms": -1.9,
+   "wrist_peak_240fps_ms": -18.8,
+   "shown_without_ball_240fps_ms": -39.6,
+   "ball_120fps_ms": -1.7,
+   "wrist_peak_120fps_ms": -14.6,
+   "shown_without_ball_120fps_ms": -31.2
+  },
+  {
+   "clip": "pp10_video_fb_11_fc",
+   "view": "home45-arm",
+   "labels": [
+    707.0,
+    707.0
+   ],
+   "ball_240fps_ms": -1.9,
+   "wrist_peak_240fps_ms": -20.8,
+   "shown_without_ball_240fps_ms": -41.7,
+   "ball_120fps_ms": -2.5,
+   "wrist_peak_120fps_ms": -16.7,
+   "shown_without_ball_120fps_ms": -33.3
+  },
+  {
+   "clip": "pp10_video_fb_12_fc",
+   "view": "home45-arm",
+   "labels": [
+    771.0,
+    772.0
+   ],
+   "ball_240fps_ms": 0.0,
+   "wrist_peak_240fps_ms": -18.8,
+   "shown_without_ball_240fps_ms": -39.6,
+   "ball_120fps_ms": -0.0,
+   "wrist_peak_120fps_ms": -14.6,
+   "shown_without_ball_120fps_ms": -31.2
+  },
+  {
+   "clip": "pp10_video_fb_14_fc",
+   "view": "home45-arm",
+   "labels": [
+    700.0,
+    701.0
+   ],
+   "ball_240fps_ms": -1.7,
+   "wrist_peak_240fps_ms": -18.8,
+   "shown_without_ball_240fps_ms": -39.6,
+   "ball_120fps_ms": -2.5,
+   "wrist_peak_120fps_ms": -18.8,
+   "shown_without_ball_120fps_ms": -35.4
+  },
+  {
+   "clip": "pp11_video_fb_04_fc",
+   "view": "home45-arm",
+   "labels": [
+    1050.0,
+    1050.0
+   ],
+   "ball_240fps_ms": -1.2,
+   "wrist_peak_240fps_ms": -20.8,
+   "shown_without_ball_240fps_ms": -41.7,
+   "ball_120fps_ms": -0.4,
+   "wrist_peak_120fps_ms": -20.8,
+   "shown_without_ball_120fps_ms": -37.5
+  },
+  {
+   "clip": "pp11_video_fb_15_fc",
+   "view": "home45-arm",
+   "labels": [
+    956.0,
+    956.0
+   ],
+   "ball_240fps_ms": 1.3,
+   "wrist_peak_240fps_ms": -16.7,
+   "shown_without_ball_240fps_ms": -37.5,
+   "ball_120fps_ms": 9.6,
+   "wrist_peak_120fps_ms": -16.7,
+   "shown_without_ball_120fps_ms": -33.3
+  }
+ ]
+}

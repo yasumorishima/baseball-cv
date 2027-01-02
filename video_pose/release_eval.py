@@ -19,6 +19,12 @@ RULES (committed before the ball was looked for in, or a release labelled on, an
 Limits fixed beforehand: the same 10 pitchers as in earlier checks, so nothing about other people; arm side only, no clip from the glove side; labels by Claude, not by a person; 2D wrists (no --body3d);
   a phone at 120 fps may have a longer exposure than these pictures.
 
+RESULT (run once, 2027-01-02): test 1 (240 fps) PASS, test 2 (120 fps) PASS. 55 clips judged by both (45 the same frame, 10 one frame apart), 7 left out.
+  240 fps: found 51 of 55, median absolute error 1.0 ms, largest 5.0 (wrist peak 20.8 and 25.0). 120 fps: found 53, median 0.8, 51 within 20 ms, two 48 and 60 ms early.
+  By the rule on crops, pp07_video_fb_13 (wrist peak after the throw, hand hidden, ball not found) counts as not found; `score` leaves it out instead. With it 51 and 53 of 56: same verdicts.
+  The misses and both early ones belong to one pitcher (pp08, white panels behind the hand: 3 of 7 found at 240 fps). Six clips of pp11 (bright ceiling) were judged by one labeller only.
+  Seen afterwards: without the ball, the release shown (wrist peak - RELEASE_OFFSET_MS) is 33-50 ms early from home45-arm at 240 fps, farther off than the peak itself (12-29); side-arm 4-17 ms.
+
 usage: python video_pose/release_eval.py detect|sheets|score --work W     # W holds pictures of people: never commit
   W/v/<clip>.mp4; labels W/labels_A.csv, _B.csv (case,release_frame,confidence,note)
 Output: data/output/video_pose/release_eval.json (numbers only).

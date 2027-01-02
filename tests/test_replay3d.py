@@ -303,6 +303,11 @@ def test_numbers_in_the_proof_are_those_of_the_result_files():
     assert f"{g['judged']}本中{round(g['within_50ms'] * g['judged'])}本" in text(P, "着地（グラブ側から）")
     b = result("ball_eval")["tud_test"]
     assert f"{b['found']}本" in text(P, "リリース（ボールから）") and f"{b['ball_release']['max_abs_ms'] / 1000}秒" in text(P, "リリース（ボールから）")
+    e = result("release_eval")
+    hi, lo = e["test_1_240fps"], e["test_2_120fps"]
+    assert hi["result"] == lo["result"] == "pass" and f"別の{e['judged']}本" in text(P, "リリース（ボールから）")
+    assert f"240コマ/秒で{hi['found']}本、ずれは最大{hi['ball']['max_abs_ms'] / 1000}秒" in text(P, "リリース（ボールから）") and f"120コマ/秒では{lo['found']}本" in text(P, "リリース（ボールから）")
+    assert all(x["views"]["side-arm"]["shown_without_ball"]["max_abs_ms"] / 1000 <= facts.WRIST_ERR for x in (hi, lo))
     w = result("model_wrist_eval")
     c = w["clear_throws"]
     assert not w["passed"] and f"{c['glove_side']['views']}本中{c['glove_side']['new']['within_50_ms']}本" in text(Q, "リリース（手の速さから）")

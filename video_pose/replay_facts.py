@@ -12,7 +12,7 @@ WRIST_FPS = 100                 # below this the release from the wrist is not u
 WRIST_ERR = 0.04                # s, release from the wrist and not from the ball, 100+ fps (TU Delft at most 0.029, the OBP throw 0.031 from the side)
 WRIST_ERR_SLOW = 0.10           # s, the same below 100 fps from the arm side (90 % of 38 views at 50 fps, model_wrist_eval.json)
 WRIST_ERR_HIDDEN = 0.20         # s, the same from the glove side
-BALL_ERR = 0.02                 # s, release from the ball (TU Delft at most 0.0125, the OBP throw 0.019 from the side; 0.048 from camera 20, diagonally behind)
+BALL_ERR = 0.02                 # s, release from the ball (TU Delft at most 0.0125, the OBP throw 0.019 from the side; 0.048 from camera 20, diagonally behind; 55 more clips: 240 fps at most 0.005, 120 fps 51 of 53 within 0.02, two 0.05-0.06 early, release_eval.json)
 LIFT_ERR = 0.15                 # front leg highest: from leg_lift_new_people.json (90 % within 0.12 s, rounded up to 0.05); kept with the rule of leg_lift_slow.json, which missed by 0.06 s at most
 
 
@@ -77,10 +77,10 @@ USE = {  # by name, or by (name, wrists_3d): what the number can be used for, be
     "前のひざ": f"グラブ側から撮ったときだけ出します。平均的な誤差が{KNEE_ERR}°になることがあります。",
     "着地（実際の動画）": f"{LANDING_ERR['side-arm']:.1f}秒ほどずれることがあります。横から撮ると早め、斜め前からは遅めに出やすいです。",
     "着地（グラブ側から）": f"{LANDING_ERR['side-glove']:.1f}秒ほどずれることがあります。",
-    "リリース（ボールから）": f"横から撮ったときは{BALL_ERR:.2f}秒ほどのずれで、画面の時刻の中ではいちばん確かです。斜め後ろからは0.05秒ずれた例があります。",
+    "リリース（ボールから）": f"横から撮ったときは{BALL_ERR:.2f}秒ほどのずれで、画面の時刻の中ではいちばん確かです。斜め後ろからと、手の後ろが白い壁のときは、0.05〜0.06秒ずれた例があります。",
     "ボールの向き": "飛び始めた向きの目安です。コースや変化量は分かりません。",
     "球速": "使えないので、出していません。",
-    "リリース（手の速さから）": f"撮り方で変わります。100コマ/秒以上で{WRIST_ERR:.2f}秒、それより少ないと{WRIST_ERR_SLOW:.1f}〜{WRIST_ERR_HIDDEN:.1f}秒ほどずれることがあります。",
+    "リリース（手の速さから）": f"撮り方で変わります。100コマ/秒以上なら横からで{WRIST_ERR:.2f}秒、斜め前からは0.05秒ほど早く出ます。それより少ないと{WRIST_ERR_SLOW:.1f}〜{WRIST_ERR_HIDDEN:.1f}秒ほどずれることがあります。",
     "投げる腕の左右": "まれに間違えます。オレンジの腕が、実際に投げた腕か確かめてください。",
     "腰の速さ・手の高さ": "使えないので、出していません。",
 }
@@ -120,8 +120,8 @@ def checks(pitch, ball, wrists_3d):
          "result": "8本中7本が0.05秒以内。残り1本は0.13秒早く出ました。"},
         LIFT_ROW]
     if ball:
-        rows += [{"key": "end", "name": "リリース（ボールから）", "kind": "pass", "label": "合格", "how": "試していない動画20本で、AIが付けた正解と比べました。基準は「16本以上で見つかり、手の速さから決めるより近い」。",
-                  "result": "18本で見つかり、ずれは真ん中の値で0、最大0.0125秒でした。別の1球を8台で撮ったときは7台で見つかり、6台は0.02秒以内、斜め後ろの1台は0.048秒ずれました。"},
+        rows += [{"key": "end", "name": "リリース（ボールから）", "kind": "pass", "label": "合格", "how": "試していない動画で、AIが付けた正解と2回比べました。1回目は20本、2回目は同じ10人の別の55本です。2回目の基準は「見つかるのが8割以上、その9割が0.02秒以内」など4つ。",
+                  "result": "1回目は18本で見つかり、ずれは最大0.0125秒。2回目は240コマ/秒で51本、ずれは最大0.005秒でした。120コマ/秒では53本で見つかり、2本が0.05〜0.06秒早く出ました（白い壁の前）。別の1球を8台で撮ったときは7台で見つかり、6台は0.02秒以内、斜め後ろの1台は0.048秒ずれました。"},
                  {"key": "ball", "name": "ボールの向き", "kind": "pass", "label": "合格", "how": "8台のカメラで撮った1球。基準は15°以内。", "result": "6台中4台で答えが決まり、3〜8°のずれでした。決まらないときは、ボールを描きません。"},
                  {"key": "ball", "name": "球速", "kind": "fail", "label": "不合格・表示なし", "how": "同じ1球。基準は「正解との差が15%以内」。", "result": "正解28.0 m/s に対し21.6〜34.6 m/s でした。画面には出していません。"}]
     elif wrists_3d:
