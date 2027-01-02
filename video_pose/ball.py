@@ -37,6 +37,7 @@ RELEASE_GAP = 0.17           # wrist to ball centre when the ball is seen to lea
 NEAR_GAP, NEAR_S = 0.07, 0.05  # leaves(): body heights beyond the closest point of ball and wrist, seconds of path back at most
 NEAR_V, NEAR_MIN = 16.0, 0.02  # below this speed in the picture (body heights per second) NEAR_GAP shrinks in proportion, down to NEAR_MIN
 TIP, TIP_GAP = 0.5, 0.06      # leaves(): finger tips = wrist + TIP x (elbow to wrist) in the picture; body heights beyond the closest point of ball and finger tips
+CARRY_S, CARRY_NEAR, CARRY_GAP = 0.06, 0.07, 0.075  # without_hand(): start of the path looked at (s), the ball comes at least this close to the finger tips, still carried while within this of its closest (both body heights)
 BEND_S, BEND_MIN, BEND_SIGMA = 0.10, 1.5, 3  # way_back(): part of the path used (s); a ball that comes towards the camera at least this fast (share of the distance per second) and clearly, in standard errors
 HELD_S, HELD_TOL, HELD_NEAR = 0.05, 0.02, 0.13  # last_held(): start of the path looked at (s), still as close as the closest (body heights), closer than this to the wrist
 
@@ -303,9 +304,37 @@ def last_held(tr, wrist, height_px, fps):
 
 
 def release(tr, wrist, peak, height_px, fps, elbow=None):
-    """Row of the release as it is given out: `leaves`, but not before the last picture in which the ball is still in the hand. A path that starts with pictures of the ball in the hand bends there, and the line through its first 50 ms then gives a release too early."""
+    """Row of the release as it is given out: `leaves`, but not before the last picture in which the ball is still in the hand. A path that starts with pictures of the ball in the hand bends there, and the line through its first 50 ms then gives a release too early:
+    with the elbow known those pictures are left out (without_hand)."""
     r, held = leaves(tr, wrist, peak, height_px, fps, elbow), last_held(tr, wrist, height_px, fps)
-    return r if r is None or held is None else max(r, held)
+    r = r if r is None or held is None else max(r, held)
+    return r if r is None or elbow is None else without_hand(tr, wrist, peak, height_px, fps, elbow, r)
+
+
+def without_hand(tr, wrist, peak, height_px, fps, elbow, r):
+    """`r`, or the release from the path without its first pictures, if the ball moves with the finger tips there. A picture is left out while the release from the pictures after it lies after it.
+    Not later than the moment at which the ball is seen to get away from the finger tips, else a slow ball would lose one flying picture after the other."""
+    rows, P = np.asarray(tr["rows"], float), np.asarray(tr["points"], float)
+    tips = wrist + TIP * (wrist - elbow)
+    d = np.linalg.norm(P - tips[np.clip(rows.astype(int), 0, len(wrist) - 1)], axis=1) / height_px
+    head = np.flatnonzero((rows <= rows[0] + CARRY_S * fps) & np.isfinite(d))
+    if len(head) < 2 or d[head].min() > CARRY_NEAR:
+        return r
+    speed = float(np.median(np.linalg.norm(np.diff(P, axis=0), axis=1) / np.diff(rows))) * fps / height_px
+    off = d[head].min() + max(NEAR_MIN, CARRY_GAP * min(1.0, speed / NEAR_V))
+    last = int(head[d[head] < off][-1])
+    away = np.inf
+    if last + 1 < len(rows) and d[last + 1] > d[last]:
+        away = rows[last] + (off - d[last]) / (d[last + 1] - d[last]) * (rows[last + 1] - rows[last])
+    k, x = 0, None
+    while k <= last + 1 and len(rows) - k > MIN_FRAMES:
+        x = leaves({"rows": rows[k:], "points": P[k:]}, wrist, peak, height_px, fps, elbow)
+        if x is None:
+            return r
+        if x <= rows[k]:
+            break
+        k += 1
+    return r if k == 0 else float(min(max(x, rows[k - 1]), away))
 
 
 def way_back(tr, fps):
