@@ -27,6 +27,8 @@ CORRECTION (2027-01-02): the clips of pp05-11 were run and first scored with the
   from 75-103 deg, i.e. side-arm. `view` now says so and `score` was run again: everything about the ball, the wrist peak and the marks is identical (none uses the view); only the release shown
   without a ball changed, from a median 40 ms early to 12.5 ms early. The sentence "33-50 ms early from diagonally in front" published for an hour was this mistake, not a fault of the offset.
 
+The numbers are those of ball.py at commit dff6eb0. The newer rules (ball_wall_eval.py) were made on these 55 clips: 55 found at 240 fps, 52 right and none wrong at 120.
+
 usage: python video_pose/release_eval.py detect|sheets|score --work W     # W holds pictures of people: never commit
   W/v/<clip>.mp4; labels W/labels_A.csv, _B.csv (case,release_frame,confidence,note)
 Output: data/output/video_pose/release_eval.json (numbers only).

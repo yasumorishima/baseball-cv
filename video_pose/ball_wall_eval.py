@@ -22,6 +22,11 @@ RULES (committed before the ball was looked for in any test clip; run once):
   Fewer than 40 judged = not done. Passed: in use; failed: ball.py goes back to dff6eb0.
 Limits fixed beforehand: one laboratory, arm side only; only three clips before the white wall; labels by Claude; at 120 fps the pictures are thinned, not filmed.
 
+RESULT (run once, 2027-01-02): PASS. 50 judged by both (45 the same frame, the rest one apart), pp04_video_fb_04 and _09 left out: the picture ends before the release.
+  240 fps: right 47 -> 49 of 50, largest error 51.5 -> 16.3 ms, one not found. 120 fps: right 45 -> 47, two not within 20 ms (32.5 and -21.7), one not found; none right before and wrong now.
+  Only three clips got better: pp08_video_fb_03 (51 ms early -> 1.5), pp11_video_fb_01 (not found -> 2.5 ms) and, at 120 fps, pp04_video_fb_08 (41 ms early -> not found). One moved from 0.8 to 5.4 ms, the others did not change,
+  so the test shows that nothing was broken, and the gain itself on these few. All TU Delft clips are used up for the ball now.
+
 usage: python video_pose/ball_wall_eval.py detect|sheets|score --work W     # W/v/<clip>.mp4, W/landing.json {clip: frame}; W holds pictures of people: never commit
 Output: data/output/video_pose/ball_wall_eval.json
 """

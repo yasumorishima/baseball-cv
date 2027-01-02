@@ -17,6 +17,8 @@ Pre-registered (2026-12-22, committed before the test step was run):
     Decision: the replay shows a speed (standard error <= SPEED_SE_MAX) only if every speed shown on these cameras is within 15 % of 28.0
     and at least 3 cameras show one. The ball's path is drawn if the direction is within 15 deg on every camera with a shown speed.
   Everything is reported whatever comes out. Nothing in ball.py is changed on the test results without saying so here.
+2027-01-02: ball.py got new rules (ball_wall_eval.py). The `obp` step run again with them is kept next to the first run (`obp_again_2027_01_02`): same decisions, direction 3-8 -> 3-10 deg, release 9-19 -> 5-19 ms on four
+  cameras, camera 20 still 48 ms. The 20 clips of `tud` were not run again.
 usage: python video_pose/ball_eval.py tud --clips <dir with the 20 mp4> --cands <dir with their .pkl>
        python video_pose/ball_eval.py obp --study ../pitching-pose-one-camera
 Output: data/output/video_pose/ball_eval.json (TU Delft CC BY-NC 4.0; OBP-derived CC BY-NC-SA 4.0). No image is stored.

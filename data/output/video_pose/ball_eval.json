@@ -290,5 +290,111 @@
     "residual_px": 1.7
    }
   }
+ },
+ "obp_again_2027_01_02": {
+  "why": "same cameras with the rules of ball_wall_eval.py; not a new test, these cameras were seen",
+  "truth": {
+   "frames": 39,
+   "last_frame": 1015,
+   "square_term": [
+    18.144,
+    0.414,
+    12.136
+   ],
+   "residual_cm": 0.53,
+   "speed_at_release_m_s": 29.4,
+   "mean_speed_m_s": 27.1,
+   "published_speed_m_s": 28.0,
+   "release_frame": 975
+  },
+  "development_cameras": [
+   17,
+   21
+  ],
+  "decision_show_speed": false,
+  "decision_draw_path": true,
+  "cameras": {
+   "15": {
+    "found": true,
+    "wrist_ms": -2.8,
+    "ball_ms": -5.1,
+    "frames": 94,
+    "speed_m_s": 26.5,
+    "speed_se": 0.2,
+    "shown": true,
+    "direction_error_deg": 9.7,
+    "residual_px": 3.5
+   },
+   "16": {
+    "found": false,
+    "wrist_ms": 11.1
+   },
+   "18": {
+    "found": true,
+    "wrist_ms": -25.0,
+    "ball_ms": 6.0,
+    "frames": 36,
+    "speed_m_s": 25.9,
+    "speed_se": 0.1,
+    "shown": true,
+    "direction_error_deg": 4.2,
+    "residual_px": 2.8
+   },
+   "19": {
+    "found": true,
+    "wrist_ms": 36.1,
+    "ball_ms": 11.5,
+    "frames": 27,
+    "speed_m_s": 33.7,
+    "speed_se": 0.1,
+    "shown": true,
+    "direction_error_deg": 3.4,
+    "residual_px": 1.8
+   },
+   "20": {
+    "found": true,
+    "wrist_ms": 16.7,
+    "ball_ms": 47.6,
+    "frames": 8,
+    "speed_m_s": 26.4,
+    "speed_se": 14.7,
+    "shown": false,
+    "direction_error_deg": 93.9,
+    "residual_px": 8.2
+   },
+   "22": {
+    "found": true,
+    "wrist_ms": -30.6,
+    "ball_ms": -19.0,
+    "frames": 42,
+    "speed_m_s": 23.0,
+    "speed_se": 0.1,
+    "shown": true,
+    "direction_error_deg": 8.2,
+    "residual_px": 5.7
+   },
+   "17": {
+    "found": true,
+    "wrist_ms": -27.8,
+    "ball_ms": 11.5,
+    "frames": 19,
+    "speed_m_s": 30.7,
+    "speed_se": 2.9,
+    "shown": true,
+    "direction_error_deg": 5.3,
+    "residual_px": 2.8
+   },
+   "21": {
+    "found": true,
+    "wrist_ms": -19.4,
+    "ball_ms": 1.1,
+    "frames": 20,
+    "speed_m_s": 31.5,
+    "speed_se": 0.5,
+    "shown": true,
+    "direction_error_deg": 8.2,
+    "residual_px": 1.7
+   }
+  }
  }
 }
