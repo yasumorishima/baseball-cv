@@ -334,6 +334,7 @@ The scripts and images stay in the repository because published articles link to
 - **ボール（`--ball`、スローモーション専用）:** 手を離れた後のボールを見つけ、リリースの瞬間をボールから決めます。
   試していない動画 20 本のうち 18 本で見つかり、ラベルとの差は中央値 0 ミリ秒、最大 12.5 ミリ秒でした（手の速さから決める方法は約 21 ミリ秒早い）。
   2027-01-02 に同じ 10 人の別の 55 本でも試し、合格しました。240 コマ/秒は 51 本で見つかり、差は最大 5 ミリ秒。120 コマ/秒は 53 本で見つかり、51 本が 20 ミリ秒以内、白い壁の前の 2 本は 50〜60 ミリ秒ほど早く出ました。
+  そこを直し、まだ使っていない 50 本で試して合格しました。20 ミリ秒以内は 240 コマ/秒で 50 本中 49 本、120 コマ/秒で 50 本中 47 本です。白い壁の前では、120 コマ/秒だとまだ見つからないことがあります。
   どれも投げる腕の側から撮った動画で、正解は AI 2 つが別々に付けたものです。スマホの動画とグラブ側では、まだ同じように確かめていません。
 - **球速は表示しません。** 正解 28 m/s に対し、カメラの位置によって 22〜35 m/s とばらつき、先に決めた合格の基準を外れました。
 - 腰や手の速さ、手の高さも正解と合わなかったので表示しません。
@@ -539,6 +540,17 @@ All misses at 240 fps and both early ones at 120 fps are one pitcher in front of
 comes after the throw (counted as not found it would be 51 and 53 of 56, same verdicts). Limits: lab video from the throwing-arm side, people already used in earlier checks, labels by Claude, sharp pictures; a phone at 120 fps may blur more.
 Corrected the same day: seven of the ten pitchers had been given the view `home45-arm`; measured, all clips are 75–103° from the throw, so `side-arm`. The table does not depend on it. Without a ball the release shown was a median 12.5 ms early (not 40, as first written here).
 
+**A ball before a white wall, or out of the picture after 3–5 frames: third test, passed, in use.** That pitcher stands near the edge of the picture, so his ball was seen too briefly for the rules, and faintly. Now a short path counts if the ball
+is leaving the picture, and only then a fainter ball is looked for. 50 clips never used for the ball (11 pitchers; rules committed first, 2cbdbc0, run once; `ball_wall_eval.py`, [numbers](data/output/video_pose/ball_wall_eval.json)):
+
+| 50 clips, within 20 ms | before | now | pass mark | largest error now |
+|---|---|---|---|---|
+| 240 fps | 47 | 49 | 95 % | 16 ms |
+| 120 fps | 45 | 47 | 85 % | 33 ms |
+
+No clip that was right is wrong now (one moved from 1 to 5 ms, the others did not change). The gain itself rests on few: of the three test clips before the white panels one was wrong before (51 ms) and is right now. On the 55 clips above, used to make the rules, 240 fps goes from 51 to 55 right; at 120 fps three of that
+pitcher's seven are still not found. If another thing moves like a ball and the ball is hidden, a wrong answer is still possible.
+
 **Release without a ball, a larger correction for this direction: failed, not used.** On those 55 clips the release comes 20.8 ms after the wrist's fastest moment, on motion capture 8.4 ms, and the tool uses 8.4. Trying 20.8 on an eleventh pitcher
 never tested before (pp01, 13 clips, 240 fps, filmed from the throwing-arm side; rules committed first, 78e2abc, run once; `release_offset_eval.py`, [numbers](data/output/video_pose/release_offset_eval.json)):
 
@@ -549,8 +561,8 @@ never tested before (pp01, 13 clips, 240 fps, filmed from the throwing-arm side;
 
 Either way every clip of this pitcher is within 12.5 ms, well inside the ±0.04 s stated on the replay page.
 
-On that throw the ball was found by 5 of the 6 cameras and the release was 9–19 ms off on four of them and 48 ms on the one behind the pitcher, so film from the side.
-At 60 and 30 fps other movements were taken for the ball (development clips), so it does not run there. A ball in front of a white wall or lamps is lost (1 of 19 development clips).
+On that throw the ball was found by 5 of the 6 cameras and the release was 9–19 ms off on four of them and 48 ms on the one behind the pitcher, so film from the side (run again with the present rules: 5–19 and 48 ms, direction 3–10°).
+At 60 and 30 fps other movements were taken for the ball (development clips), so it does not run there. A ball in front of lamps can be lost.
 
 ### Ball speed and movement (`pitch_flight.py`, `flight_ball.py`): not checked on real pitches yet
 From the ball's picture positions over the whole flight, one fixed camera **behind home plate** (4-6 m, 240 fps; not the side view used for

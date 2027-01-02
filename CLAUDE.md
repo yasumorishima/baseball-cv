@@ -195,6 +195,9 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   "front three-quarter" in this repo since 2026-12-03. Corrected everywhere, `score` rerun (ball results identical). So no real video from diagonally in front has been tested, except OBP camera 19. Lesson: measure the camera angle before giving a `--view` to a data set.
   Then `release_offset_eval.py` (side-arm, 100+ fps, -20.8 instead of -8.4 ms; rules 78e2abc, run once on pp01, 13 clips, a new person): FAILED (240 fps 8.3 -> 4.2 ms, 120 fps 4.2 = 4.2). NOT used. pp01 is sharp except fb_01 (the old note "out of focus" held for
   that one only). All TU Delft people are used up for the release now.
+  Same day (owner: yes, find the ball before the white wall; merge if it passes): cause = near the edge of the picture the ball is out after 3-5 frames, too short for the rules, and faint. `leaves_picture`, second difference 12 only for it, `FEW_EARLY_S`; `ball_wall_eval.py`
+  (rules 2cbdbc0, 50 judged clips of 11 pitchers, run once): PASS (within 20 ms at 240 fps 47 -> 49, at 120 fps 45 -> 47), in use. Say with it: only three clips changed for the better, one of them before the white wall. iPhone throw unchanged; OBP direction 3-8 -> 3-10 deg.
+  Lesson: my first version (fainter spots for every path) gave four wrong balls on OBP cameras 16 / 20, where the body hides the ball; TU Delft had shown nothing: try views where the ball is HIDDEN before committing rules. All TU Delft clips are used up for the ball.
   Traps: `score` takes 12 min (it reads every clip twice); `guide_replay.html` also holds the texts of `replay_facts.py`: make its `proof` again, not only the template.
 
 ## What this is
