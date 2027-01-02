@@ -313,8 +313,9 @@ def test_numbers_in_the_proof_are_those_of_the_result_files():
     assert n["result"] == "pass" and f"別の{n['judged']}本" in text(P, "リリース（ボールから）")
     for f in ("240fps", "120fps"):
         assert f"{f[:3]}コマ/秒で{n['judged']}本中{n[f]['new']['right']}本（最大{round(max(abs(r[f]['new']) for r in n['rows'] if r[f]['new'] is not None) / 1000, 4)}秒）" in text(P, "リリース（ボールから）")
-    z = result("ball_two_eval")
-    assert z["result"] == "pass" and "{scenes}場面のうち{right}で0.02秒以内、{wrong}つは誤り、{none}つは".format(scenes=z["scenes"]["2"]["scenes"], **z["scenes"]["2"]["new"]) in text(P, "リリース（ボールから）")
+    z = result("ball_body_eval")
+    two = z["by_scene"]["120 fps, ball in 2"]
+    assert z["result"] == "pass" and f"{two['scenes']}場面のうち{two['new']['right']}で0.02秒以内、{two['new']['false']}つは誤り、{two['new']['none']}は" in text(P, "リリース（ボールから）")
     y = result("ball_way_eval")
     assert y["result"] == "pass" and y["new"]["wrong"] == 0 and f"{y['clips']}本中{y['new']['right']}本が0.02秒以内（最大{y['new']['max_abs_ms'] / 1000}秒）、残り{y['clips'] - y['new']['found']}本" in text(P, "リリース（ボールから）")
     a = [round(r["direction_error_deg"]) for c, r in result("ball_eval")["obp_again_2027_01_02"]["cameras"].items() if c not in ("17", "21") and r.get("shown")]

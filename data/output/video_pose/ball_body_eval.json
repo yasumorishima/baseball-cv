@@ -1,0 +1,3981 @@
+{
+ "what": "A part of the thrower's body is not taken for the ball (ball.py: `on_body`).",
+ "answers": "[release from the ball - first frame with a gap between ball and fingers in ms, last point on the ball]; null = no ball found",
+ "source": "TU Delft fastball videos, CC BY-NC 4.0; edges cut by us",
+ "clips": 55,
+ "left_out": [
+  "pp04_video_fb_08_fc"
+ ],
+ "all": {
+  "scenes": 330,
+  "old": {
+   "right": 163,
+   "false": 80,
+   "false_but_within_20ms": 50,
+   "none": 87
+  },
+  "new": {
+   "right": 166,
+   "false": 5,
+   "false_but_within_20ms": 1,
+   "none": 159
+  },
+  "lost": 0
+ },
+ "by_scene": {
+  "120 fps, ball in 1": {
+   "scenes": 110,
+   "old": {
+    "right": 12,
+    "false": 56,
+    "false_but_within_20ms": 39,
+    "none": 42
+   },
+   "new": {
+    "right": 12,
+    "false": 4,
+    "false_but_within_20ms": 1,
+    "none": 94
+   },
+   "lost": 0
+  },
+  "120 fps, ball in 2": {
+   "scenes": 110,
+   "old": {
+    "right": 95,
+    "false": 9,
+    "false_but_within_20ms": 4,
+    "none": 6
+   },
+   "new": {
+    "right": 96,
+    "false": 1,
+    "false_but_within_20ms": 0,
+    "none": 13
+   },
+   "lost": 0
+  },
+  "240 fps, ball in 1": {
+   "scenes": 55,
+   "old": {
+    "right": 14,
+    "false": 11,
+    "false_but_within_20ms": 6,
+    "none": 30
+   },
+   "new": {
+    "right": 14,
+    "false": 0,
+    "false_but_within_20ms": 0,
+    "none": 41
+   },
+   "lost": 0
+  },
+  "240 fps, ball in 2": {
+   "scenes": 55,
+   "old": {
+    "right": 42,
+    "false": 4,
+    "false_but_within_20ms": 1,
+    "none": 9
+   },
+   "new": {
+    "right": 44,
+    "false": 0,
+    "false_but_within_20ms": 0,
+    "none": 11
+   },
+   "lost": 0
+  }
+ },
+ "marks": {
+  "1_quarter": true,
+  "2_false": true,
+  "3_lost": true
+ },
+ "result": "pass",
+ "rows": [
+  {
+   "clip": "pp02_video_fb_01_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    -0.8,
+    true
+   ],
+   "new": [
+    -0.8,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_01_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -0.6,
+    true
+   ],
+   "new": [
+    -0.6,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_01_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    -15.0,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp02_video_fb_01_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    6.2,
+    true
+   ],
+   "new": [
+    6.2,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_01_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    -6.3,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp02_video_fb_01_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    -0.0,
+    true
+   ],
+   "new": [
+    -0.0,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_02_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    -12.1,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp02_video_fb_02_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    0.6,
+    true
+   ],
+   "new": [
+    0.6,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_02_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    -10.4,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp02_video_fb_02_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    2.9,
+    true
+   ],
+   "new": [
+    2.9,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_02_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    -12.5,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp02_video_fb_02_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    -2.5,
+    true
+   ],
+   "new": [
+    -2.5,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_03_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    -1.0,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp02_video_fb_03_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    0.4,
+    true
+   ],
+   "new": [
+    0.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_03_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    44.6,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp02_video_fb_03_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    0.4,
+    true
+   ],
+   "new": [
+    0.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_03_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    -2.1,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp02_video_fb_03_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    0.8,
+    true
+   ],
+   "new": [
+    0.8,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_04_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    -10.0,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp02_video_fb_04_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    0.6,
+    true
+   ],
+   "new": [
+    0.6,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_04_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    48.7,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp02_video_fb_04_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -0.0,
+    true
+   ],
+   "new": [
+    -0.0,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_04_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    -10.8,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp02_video_fb_04_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    0.8,
+    true
+   ],
+   "new": [
+    0.8,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_07_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp02_video_fb_07_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    1.9,
+    true
+   ],
+   "new": [
+    1.9,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_07_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    -14.2,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp02_video_fb_07_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    1.7,
+    true
+   ],
+   "new": [
+    1.7,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_07_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    56.7,
+    false
+   ],
+   "new": [
+    56.7,
+    false
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_07_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    56.7,
+    false
+   ],
+   "new": [
+    56.7,
+    false
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_08_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    -3.5,
+    true
+   ],
+   "new": [
+    -3.5,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_08_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -3.3,
+    true
+   ],
+   "new": [
+    -3.3,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_08_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    12.1,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp02_video_fb_08_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -1.3,
+    true
+   ],
+   "new": [
+    -1.3,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_08_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    14.2,
+    false
+   ],
+   "new": [
+    24.2,
+    false
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_08_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    0.4,
+    true
+   ],
+   "new": [
+    0.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_09_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    0.2,
+    true
+   ],
+   "new": [
+    0.2,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_09_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    0.2,
+    true
+   ],
+   "new": [
+    0.2,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_09_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    0.4,
+    true
+   ],
+   "new": [
+    0.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_09_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    0.4,
+    true
+   ],
+   "new": [
+    0.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_09_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    5.8,
+    false
+   ],
+   "new": [
+    60.4,
+    false
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_09_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    0.4,
+    true
+   ],
+   "new": [
+    0.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_11_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    7.1,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp02_video_fb_11_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -1.0,
+    true
+   ],
+   "new": [
+    -1.0,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_11_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    9.2,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp02_video_fb_11_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -1.7,
+    true
+   ],
+   "new": [
+    -1.7,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_11_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    8.3,
+    false
+   ],
+   "new": [
+    8.3,
+    false
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_11_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    -0.0,
+    true
+   ],
+   "new": [
+    -0.0,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_12_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    32.1,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp02_video_fb_12_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -0.8,
+    true
+   ],
+   "new": [
+    -0.8,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_12_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    26.7,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp02_video_fb_12_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -2.5,
+    true
+   ],
+   "new": [
+    -2.5,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_12_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    -15.4,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp02_video_fb_12_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    -0.4,
+    true
+   ],
+   "new": [
+    -0.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_15_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    -0.4,
+    true
+   ],
+   "new": [
+    -0.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_15_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -0.2,
+    true
+   ],
+   "new": [
+    -0.2,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_15_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    6.7,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp02_video_fb_15_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -1.3,
+    true
+   ],
+   "new": [
+    -1.3,
+    true
+   ]
+  },
+  {
+   "clip": "pp02_video_fb_15_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    3.7,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp02_video_fb_15_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    -0.8,
+    true
+   ],
+   "new": [
+    -0.8,
+    true
+   ]
+  },
+  {
+   "clip": "pp04_video_fb_02_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    1.3,
+    true
+   ],
+   "new": [
+    1.3,
+    true
+   ]
+  },
+  {
+   "clip": "pp04_video_fb_02_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    1.0,
+    true
+   ],
+   "new": [
+    1.0,
+    true
+   ]
+  },
+  {
+   "clip": "pp04_video_fb_02_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    -26.7,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp04_video_fb_02_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    0.8,
+    true
+   ],
+   "new": [
+    0.8,
+    true
+   ]
+  },
+  {
+   "clip": "pp04_video_fb_02_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    0.8,
+    true
+   ],
+   "new": [
+    0.8,
+    true
+   ]
+  },
+  {
+   "clip": "pp04_video_fb_02_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    0.8,
+    true
+   ],
+   "new": [
+    0.8,
+    true
+   ]
+  },
+  {
+   "clip": "pp04_video_fb_03_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    1.9,
+    true
+   ],
+   "new": [
+    1.9,
+    true
+   ]
+  },
+  {
+   "clip": "pp04_video_fb_03_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    1.0,
+    true
+   ],
+   "new": [
+    1.0,
+    true
+   ]
+  },
+  {
+   "clip": "pp04_video_fb_03_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    0.8,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp04_video_fb_03_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    0.8,
+    true
+   ],
+   "new": [
+    0.8,
+    true
+   ]
+  },
+  {
+   "clip": "pp04_video_fb_03_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    11.7,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp04_video_fb_03_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    0.8,
+    true
+   ],
+   "new": [
+    0.8,
+    true
+   ]
+  },
+  {
+   "clip": "pp04_video_fb_07_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    -0.6,
+    true
+   ],
+   "new": [
+    -0.6,
+    true
+   ]
+  },
+  {
+   "clip": "pp04_video_fb_07_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -0.4,
+    true
+   ],
+   "new": [
+    -0.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp04_video_fb_07_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    14.2,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp04_video_fb_07_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -0.0,
+    true
+   ],
+   "new": [
+    -0.0,
+    true
+   ]
+  },
+  {
+   "clip": "pp04_video_fb_07_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    11.7,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp04_video_fb_07_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    -0.4,
+    true
+   ],
+   "new": [
+    -0.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp04_video_fb_13_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    -0.2,
+    true
+   ],
+   "new": [
+    -0.2,
+    true
+   ]
+  },
+  {
+   "clip": "pp04_video_fb_13_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -0.4,
+    true
+   ],
+   "new": [
+    -0.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp04_video_fb_13_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    69.2,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp04_video_fb_13_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -0.4,
+    true
+   ],
+   "new": [
+    -0.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp04_video_fb_13_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    -0.0,
+    true
+   ],
+   "new": [
+    -0.0,
+    true
+   ]
+  },
+  {
+   "clip": "pp04_video_fb_13_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    -0.0,
+    true
+   ],
+   "new": [
+    -0.0,
+    true
+   ]
+  },
+  {
+   "clip": "pp04_video_fb_14_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp04_video_fb_14_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -0.8,
+    true
+   ],
+   "new": [
+    -0.8,
+    true
+   ]
+  },
+  {
+   "clip": "pp04_video_fb_14_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp04_video_fb_14_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -1.7,
+    true
+   ],
+   "new": [
+    -1.7,
+    true
+   ]
+  },
+  {
+   "clip": "pp04_video_fb_14_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp04_video_fb_14_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    -0.8,
+    true
+   ],
+   "new": [
+    -0.8,
+    true
+   ]
+  },
+  {
+   "clip": "pp04_video_fb_15_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp04_video_fb_15_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    1.0,
+    true
+   ],
+   "new": [
+    1.0,
+    true
+   ]
+  },
+  {
+   "clip": "pp04_video_fb_15_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp04_video_fb_15_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    1.7,
+    true
+   ],
+   "new": [
+    1.7,
+    true
+   ]
+  },
+  {
+   "clip": "pp04_video_fb_15_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    97.5,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp04_video_fb_15_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    0.8,
+    true
+   ],
+   "new": [
+    0.8,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_02_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp06_video_fb_02_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -5.6,
+    true
+   ],
+   "new": [
+    -5.6,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_02_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    -1.3,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp06_video_fb_02_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -1.3,
+    true
+   ],
+   "new": [
+    -1.3,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_02_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp06_video_fb_02_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    -6.3,
+    true
+   ],
+   "new": [
+    -6.3,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_04_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp06_video_fb_04_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -2.1,
+    true
+   ],
+   "new": [
+    -2.1,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_04_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp06_video_fb_04_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -0.8,
+    true
+   ],
+   "new": [
+    -0.8,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_04_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    -2.9,
+    true
+   ],
+   "new": [
+    -2.9,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_04_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    -3.3,
+    true
+   ],
+   "new": [
+    -3.3,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_07_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp06_video_fb_07_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -1.2,
+    true
+   ],
+   "new": [
+    -1.2,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_07_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp06_video_fb_07_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -1.3,
+    true
+   ],
+   "new": [
+    -1.3,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_07_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    62.9,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp06_video_fb_07_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    -4.2,
+    true
+   ],
+   "new": [
+    -4.2,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_08_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp06_video_fb_08_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -2.1,
+    true
+   ],
+   "new": [
+    -2.1,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_08_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp06_video_fb_08_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -0.8,
+    true
+   ],
+   "new": [
+    -0.8,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_08_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    -13.3,
+    true
+   ],
+   "new": [
+    -13.3,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_08_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    2.5,
+    true
+   ],
+   "new": [
+    2.5,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_10_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp06_video_fb_10_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -1.5,
+    true
+   ],
+   "new": [
+    -1.5,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_10_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    -0.0,
+    true
+   ],
+   "new": [
+    -0.0,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_10_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -0.4,
+    true
+   ],
+   "new": [
+    -0.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_10_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp06_video_fb_10_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    -3.8,
+    true
+   ],
+   "new": [
+    -3.8,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_11_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    1.3,
+    true
+   ],
+   "new": [
+    1.3,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_11_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    0.4,
+    true
+   ],
+   "new": [
+    0.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_11_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp06_video_fb_11_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    1.2,
+    true
+   ],
+   "new": [
+    1.2,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_11_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    -1.7,
+    true
+   ],
+   "new": [
+    -1.7,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_11_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    -1.7,
+    true
+   ],
+   "new": [
+    -1.7,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_13_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    -2.9,
+    true
+   ],
+   "new": [
+    -2.9,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_13_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -3.1,
+    true
+   ],
+   "new": [
+    -3.1,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_13_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp06_video_fb_13_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -2.5,
+    true
+   ],
+   "new": [
+    -2.5,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_13_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    58.3,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp06_video_fb_13_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    -13.3,
+    true
+   ],
+   "new": [
+    -13.3,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_14_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    -3.3,
+    true
+   ],
+   "new": [
+    -3.3,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_14_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp06_video_fb_14_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp06_video_fb_14_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    3.7,
+    true
+   ],
+   "new": [
+    3.7,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_14_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp06_video_fb_14_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    -0.4,
+    true
+   ],
+   "new": [
+    -0.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_15_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    0.0,
+    true
+   ],
+   "new": [
+    0.0,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_15_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -0.8,
+    true
+   ],
+   "new": [
+    -0.8,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_15_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    67.5,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp06_video_fb_15_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    0.4,
+    true
+   ],
+   "new": [
+    0.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_15_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    -2.5,
+    true
+   ],
+   "new": [
+    -2.5,
+    true
+   ]
+  },
+  {
+   "clip": "pp06_video_fb_15_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    -2.5,
+    true
+   ],
+   "new": [
+    -2.5,
+    true
+   ]
+  },
+  {
+   "clip": "pp07_video_fb_01_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp07_video_fb_01_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp07_video_fb_01_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp07_video_fb_01_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -0.4,
+    true
+   ],
+   "new": [
+    -0.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp07_video_fb_01_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp07_video_fb_01_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp07_video_fb_02_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp07_video_fb_02_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    0.6,
+    true
+   ],
+   "new": [
+    0.6,
+    true
+   ]
+  },
+  {
+   "clip": "pp07_video_fb_02_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp07_video_fb_02_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -0.0,
+    true
+   ],
+   "new": [
+    -0.0,
+    true
+   ]
+  },
+  {
+   "clip": "pp07_video_fb_02_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    -15.4,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp07_video_fb_02_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    0.4,
+    true
+   ],
+   "new": [
+    0.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp07_video_fb_03_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp07_video_fb_03_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    1.0,
+    true
+   ],
+   "new": [
+    1.0,
+    true
+   ]
+  },
+  {
+   "clip": "pp07_video_fb_03_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    -10.8,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp07_video_fb_03_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    0.4,
+    true
+   ],
+   "new": [
+    0.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp07_video_fb_03_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    -22.9,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp07_video_fb_03_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    1.2,
+    true
+   ],
+   "new": [
+    1.2,
+    true
+   ]
+  },
+  {
+   "clip": "pp07_video_fb_05_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp07_video_fb_05_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    0.2,
+    true
+   ],
+   "new": [
+    0.2,
+    true
+   ]
+  },
+  {
+   "clip": "pp07_video_fb_05_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp07_video_fb_05_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    0.4,
+    true
+   ],
+   "new": [
+    0.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp07_video_fb_05_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    -20.0,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp07_video_fb_05_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    -0.4,
+    true
+   ],
+   "new": [
+    -0.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp07_video_fb_06_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp07_video_fb_06_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    0.0,
+    true
+   ],
+   "new": [
+    0.0,
+    true
+   ]
+  },
+  {
+   "clip": "pp07_video_fb_06_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp07_video_fb_06_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    0.4,
+    true
+   ],
+   "new": [
+    0.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp07_video_fb_06_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp07_video_fb_06_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    -0.4,
+    true
+   ],
+   "new": [
+    -0.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp07_video_fb_09_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp07_video_fb_09_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -1.7,
+    true
+   ],
+   "new": [
+    -1.7,
+    true
+   ]
+  },
+  {
+   "clip": "pp07_video_fb_09_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    12.1,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp07_video_fb_09_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -1.7,
+    true
+   ],
+   "new": [
+    -1.7,
+    true
+   ]
+  },
+  {
+   "clip": "pp07_video_fb_09_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp07_video_fb_09_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    -2.5,
+    true
+   ],
+   "new": [
+    -2.5,
+    true
+   ]
+  },
+  {
+   "clip": "pp07_video_fb_10_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    -0.8,
+    true
+   ],
+   "new": [
+    -0.8,
+    true
+   ]
+  },
+  {
+   "clip": "pp07_video_fb_10_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -0.2,
+    true
+   ],
+   "new": [
+    -0.2,
+    true
+   ]
+  },
+  {
+   "clip": "pp07_video_fb_10_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp07_video_fb_10_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -1.3,
+    true
+   ],
+   "new": [
+    -1.3,
+    true
+   ]
+  },
+  {
+   "clip": "pp07_video_fb_10_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp07_video_fb_10_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    -0.4,
+    true
+   ],
+   "new": [
+    -0.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp07_video_fb_11_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp07_video_fb_11_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    1.5,
+    true
+   ],
+   "new": [
+    1.5,
+    true
+   ]
+  },
+  {
+   "clip": "pp07_video_fb_11_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp07_video_fb_11_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    0.8,
+    true
+   ],
+   "new": [
+    0.8,
+    true
+   ]
+  },
+  {
+   "clip": "pp07_video_fb_11_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp07_video_fb_11_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    1.7,
+    true
+   ],
+   "new": [
+    1.7,
+    true
+   ]
+  },
+  {
+   "clip": "pp07_video_fb_12_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    -1.2,
+    true
+   ],
+   "new": [
+    -1.2,
+    true
+   ]
+  },
+  {
+   "clip": "pp07_video_fb_12_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -1.2,
+    true
+   ],
+   "new": [
+    -1.2,
+    true
+   ]
+  },
+  {
+   "clip": "pp07_video_fb_12_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp07_video_fb_12_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -1.7,
+    true
+   ],
+   "new": [
+    -1.7,
+    true
+   ]
+  },
+  {
+   "clip": "pp07_video_fb_12_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    -1.3,
+    true
+   ],
+   "new": [
+    -1.3,
+    true
+   ]
+  },
+  {
+   "clip": "pp07_video_fb_12_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    -1.3,
+    true
+   ],
+   "new": [
+    -1.3,
+    true
+   ]
+  },
+  {
+   "clip": "pp07_video_fb_14_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp07_video_fb_14_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    0.2,
+    true
+   ],
+   "new": [
+    0.2,
+    true
+   ]
+  },
+  {
+   "clip": "pp07_video_fb_14_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp07_video_fb_14_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -0.4,
+    true
+   ],
+   "new": [
+    -0.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp07_video_fb_14_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp07_video_fb_14_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    -0.0,
+    true
+   ],
+   "new": [
+    -0.0,
+    true
+   ]
+  },
+  {
+   "clip": "pp09_video_fb_04_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_04_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    0.4,
+    true
+   ],
+   "new": [
+    0.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp09_video_fb_04_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    -9.2,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_04_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    1.2,
+    true
+   ],
+   "new": [
+    1.2,
+    true
+   ]
+  },
+  {
+   "clip": "pp09_video_fb_04_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_04_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    2.9,
+    true
+   ],
+   "new": [
+    2.9,
+    true
+   ]
+  },
+  {
+   "clip": "pp09_video_fb_05_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_05_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    2.7,
+    true
+   ],
+   "new": [
+    2.7,
+    true
+   ]
+  },
+  {
+   "clip": "pp09_video_fb_05_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    -5.8,
+    true
+   ],
+   "new": [
+    -5.8,
+    true
+   ]
+  },
+  {
+   "clip": "pp09_video_fb_05_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -0.4,
+    true
+   ],
+   "new": [
+    -0.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp09_video_fb_05_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    7.1,
+    true
+   ],
+   "new": [
+    7.1,
+    true
+   ]
+  },
+  {
+   "clip": "pp09_video_fb_05_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    4.6,
+    true
+   ],
+   "new": [
+    4.6,
+    true
+   ]
+  },
+  {
+   "clip": "pp09_video_fb_06_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_06_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -4.0,
+    true
+   ],
+   "new": [
+    -4.0,
+    true
+   ]
+  },
+  {
+   "clip": "pp09_video_fb_06_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    -0.0,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_06_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -3.8,
+    true
+   ],
+   "new": [
+    -3.8,
+    true
+   ]
+  },
+  {
+   "clip": "pp09_video_fb_06_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_06_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    -5.4,
+    true
+   ],
+   "new": [
+    -5.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp09_video_fb_07_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    101.5,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_07_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_07_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    -15.8,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_07_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -15.8,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_07_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    1.2,
+    true
+   ],
+   "new": [
+    1.2,
+    true
+   ]
+  },
+  {
+   "clip": "pp09_video_fb_07_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    1.2,
+    true
+   ],
+   "new": [
+    1.2,
+    true
+   ]
+  },
+  {
+   "clip": "pp09_video_fb_09_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_09_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_09_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    -1.7,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_09_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -1.7,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_09_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    16.7,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_09_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    3.7,
+    true
+   ],
+   "new": [
+    3.7,
+    true
+   ]
+  },
+  {
+   "clip": "pp09_video_fb_10_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_10_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_10_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    0.8,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_10_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    1.2,
+    true
+   ],
+   "new": [
+    1.2,
+    true
+   ]
+  },
+  {
+   "clip": "pp09_video_fb_10_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    8.7,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_10_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    0.4,
+    true
+   ],
+   "new": [
+    0.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp09_video_fb_12_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    20.0,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_12_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    20.0,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_12_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    18.7,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_12_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    3.3,
+    true
+   ],
+   "new": [
+    3.3,
+    true
+   ]
+  },
+  {
+   "clip": "pp09_video_fb_12_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_12_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_14_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_14_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_14_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_14_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    2.5,
+    true
+   ],
+   "new": [
+    2.5,
+    true
+   ]
+  },
+  {
+   "clip": "pp09_video_fb_14_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    -6.7,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_14_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    -6.7,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_16_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_16_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    2.1,
+    true
+   ],
+   "new": [
+    2.1,
+    true
+   ]
+  },
+  {
+   "clip": "pp09_video_fb_16_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    17.9,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_16_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    2.1,
+    true
+   ],
+   "new": [
+    2.1,
+    true
+   ]
+  },
+  {
+   "clip": "pp09_video_fb_16_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    7.1,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp09_video_fb_16_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    -0.0,
+    true
+   ],
+   "new": [
+    -0.0,
+    true
+   ]
+  },
+  {
+   "clip": "pp10_video_fb_01_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_01_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    0.0,
+    true
+   ],
+   "new": [
+    0.0,
+    true
+   ]
+  },
+  {
+   "clip": "pp10_video_fb_01_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    2.1,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_01_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    1.2,
+    true
+   ],
+   "new": [
+    1.2,
+    true
+   ]
+  },
+  {
+   "clip": "pp10_video_fb_01_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_01_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    -0.4,
+    true
+   ],
+   "new": [
+    -0.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp10_video_fb_02_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    -57.3,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_02_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -57.3,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_02_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_02_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_02_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    -57.5,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_02_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    -57.5,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_03_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_03_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -0.2,
+    true
+   ],
+   "new": [
+    -0.2,
+    true
+   ]
+  },
+  {
+   "clip": "pp10_video_fb_03_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    22.9,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_03_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -3.3,
+    true
+   ],
+   "new": [
+    -3.3,
+    true
+   ]
+  },
+  {
+   "clip": "pp10_video_fb_03_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_03_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    -0.0,
+    true
+   ],
+   "new": [
+    -0.0,
+    true
+   ]
+  },
+  {
+   "clip": "pp10_video_fb_04_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    -88.1,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_04_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -88.1,
+    false
+   ],
+   "new": [
+    1.5,
+    true
+   ]
+  },
+  {
+   "clip": "pp10_video_fb_04_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_04_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_04_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_04_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    -6.3,
+    true
+   ],
+   "new": [
+    -6.3,
+    true
+   ]
+  },
+  {
+   "clip": "pp10_video_fb_05_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_05_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_05_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    21.7,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_05_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    21.7,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_05_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_05_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    2.9,
+    true
+   ],
+   "new": [
+    2.9,
+    true
+   ]
+  },
+  {
+   "clip": "pp10_video_fb_06_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    -87.3,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_06_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -87.3,
+    false
+   ],
+   "new": [
+    1.3,
+    true
+   ]
+  },
+  {
+   "clip": "pp10_video_fb_06_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    -87.1,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_06_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -87.1,
+    false
+   ],
+   "new": [
+    1.2,
+    true
+   ]
+  },
+  {
+   "clip": "pp10_video_fb_06_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_06_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    -7.5,
+    true
+   ],
+   "new": [
+    -7.5,
+    true
+   ]
+  },
+  {
+   "clip": "pp10_video_fb_07_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_07_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_07_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_07_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    2.1,
+    true
+   ],
+   "new": [
+    2.1,
+    true
+   ]
+  },
+  {
+   "clip": "pp10_video_fb_07_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_07_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_10_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    10.6,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_10_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    1.5,
+    true
+   ],
+   "new": [
+    1.5,
+    true
+   ]
+  },
+  {
+   "clip": "pp10_video_fb_10_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    16.7,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_10_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -0.4,
+    true
+   ],
+   "new": [
+    -0.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp10_video_fb_10_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    0.4,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_10_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    0.4,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_11_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_11_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_11_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    -87.1,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_11_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -87.1,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_11_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_11_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_12_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_12_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    1.5,
+    true
+   ],
+   "new": [
+    1.5,
+    true
+   ]
+  },
+  {
+   "clip": "pp10_video_fb_12_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": [
+    12.9,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_12_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    1.7,
+    true
+   ],
+   "new": [
+    1.7,
+    true
+   ]
+  },
+  {
+   "clip": "pp10_video_fb_12_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": [
+    25.4,
+    false
+   ],
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_12_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    -3.8,
+    true
+   ],
+   "new": [
+    -3.8,
+    true
+   ]
+  },
+  {
+   "clip": "pp10_video_fb_14_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_14_fc",
+   "fps": 240,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    0.4,
+    true
+   ],
+   "new": [
+    0.4,
+    true
+   ]
+  },
+  {
+   "clip": "pp10_video_fb_14_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_14_fc",
+   "fps": 120,
+   "start": 0,
+   "pictures": 2,
+   "old": [
+    -6.3,
+    true
+   ],
+   "new": [
+    -6.3,
+    true
+   ]
+  },
+  {
+   "clip": "pp10_video_fb_14_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 1,
+   "old": null,
+   "new": null
+  },
+  {
+   "clip": "pp10_video_fb_14_fc",
+   "fps": 120,
+   "start": 1,
+   "pictures": 2,
+   "old": [
+    0.4,
+    true
+   ],
+   "new": [
+    0.4,
+    true
+   ]
+  }
+ ]
+}

@@ -20,6 +20,7 @@ RULES (committed before the test; run once):
 
 RESULT (run once, 2027-01-02): PASS. 55 clips (pp04_video_fb_08 left out, no ball at 240 fps). N = 2: right 58 -> 99 of 110 (pp10, left-handed, only 14 of 22, the others 85 of 88), wrong 16 -> 5 = 4.5 % (mark 5 %, so narrowly; all five were wrong before, paths of three
   or more blobs); N = 1: right 46 -> 51, wrong 19 -> 18; whole pictures: 110 of 110 before and after. None lost. The iPhone throw is unchanged.
+  Counted by the time only: some "right" ones, most of them before the change or with one picture, were a part of the body at the right moment by luck (found afterwards, ball_body_eval.py; counted strictly, 95 of 110 with N = 2 and other cuts). "New" = commit 89cdac7.
   Open: when the ball is seen in ONE picture a part of the body is still taken for it in 18 of 110 scenes.
 
 usage: python video_pose/ball_two_eval.py --work W [W2 ...]     # folders of release_eval.py and ball_wall_eval.py (v/, out/); pictures of people: never commit

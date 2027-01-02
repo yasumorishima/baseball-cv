@@ -203,7 +203,8 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   Footage, searched by API: Zenodo, DataCite, Figshare (data and media), Europe PMC articles with videos; the TU Delft zip holds only the one camera. Nothing usable (Harvard Dataverse's API gave no answer). All 105 judged clips are used up at 240 and 120 fps: the next real test needs the owner's clip.
   Same day (owner: yes, balls seen in two pictures only; merge if it passes): `two_pictures`, `ball_two_eval.py` (rules 89cdac7, run once): PASS, in use. Scenes MADE by cutting the picture's side (always say so): right 58 -> 99 of 110, wrong 16 -> 5 (4.5 %, mark 5 %, narrowly), whole pictures 110 of 110
   both; pp10 only 14 of 22. Real gain: pp08 at 120 fps (development: 91 -> 97 of 98). Lesson: the first version took things behind the hand on OBP camera 16 (170-190 ms early); cutting the OBP pictures too showed it before the rules were committed. Cutting the picture also gives new test scenes when clips are used up.
-  Open: ball in ONE picture = a wrong answer in 18 of 110 made scenes (paths of body parts with three or more blobs, older rules).
+  Same day (owner: yes, body taken for the ball; merge if it passes): `on_body` (last point 0.15 body heights from every line of the skeleton; `search` / `find` get the keypoints), `ball_body_eval.py` (rules b161e80, run once): PASS, in use. 330 made scenes: false 80 -> 5, right 163 -> 166, lost 0. All five left: pp02.
+  Lesson: "right" had been counted by the TIME only; 50 of the 80 false answers were within 20 ms by luck. Count an answer only if it is also on the ball, so never quote "58 -> 99" or the one-picture counts of `ball_two_eval.json` without that. Other tools that call `ball.track` without `body` do not check it.
   Traps: `score` takes 12 min (it reads every clip twice); `guide_replay.html` also holds the texts of `replay_facts.py`: make its `proof` again, not only the template.
 
 ## What this is
