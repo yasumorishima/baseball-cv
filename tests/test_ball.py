@@ -79,6 +79,14 @@ def test_a_path_that_ends_on_the_skeleton_is_not_the_ball():
     assert ball.track(c, w, PEAK, H, FPS, body=body) is not None
 
 
+def test_below_100_fps_a_release_long_after_the_wrist_peak_is_refused():
+    assert ball.too_late(40 + 0.06 * 60, 40, 60.0) and not ball.too_late(40 + 0.04 * 60, 40, 60.0)
+    assert not ball.too_late(40 + 0.06 * 120, 40, 120.0)
+    thin = lambda first: {r: x for r, x in ((q // 4, x) for q, x in flying(v=10000.0, first=first, last=75).items() if q % 4 == 0)}
+    assert ball.track(thin(48), wrist()[::4], PEAK // 4, H, FPS / 4) is not None
+    assert ball.track(thin(48), wrist()[::4], PEAK // 4 - 3, H, FPS / 4) is None
+
+
 def test_a_path_the_hands_way_comes_before_a_longer_one_that_swings_back():
     leg = {r: np.array([[420 - 14.0 * (r - 42), 320 + 22.0 * (r - 42), 30, 60]]) for r in range(43, 70)}
     w = wrist()
@@ -114,5 +122,6 @@ def test_flight_recovers_speed_and_direction_from_one_camera(v):
     assert r["velocity"] == pytest.approx(v, abs=0.01) and r["residual_px"] < 1e-3
 
 
-def test_no_ball_is_looked_for_below_100_fps():
-    assert ball.find("missing.mp4", 0, None, "left", 10, 60.0) is None
+def test_no_ball_is_looked_for_at_30_fps_but_at_an_ordinary_60():
+    assert ball.find("missing.mp4", 0, None, "left", 10, 30.0) is None
+    assert ball.MIN_FPS < 59.94

@@ -21,7 +21,8 @@ HAND_NEAR = 0.22             # the path must come this close to the wrist, body 
 HAND_S = (-0.09, 0.09)       # ... within this time of the wrist-speed peak
 MIN_FRAMES = 3
 MIN_S, MIN_WAY = 0.020, 0.35  # shortest path accepted: seconds with a blob, body heights travelled
-MIN_FPS = 100                # below this the ball is seen in 2-4 frames and other things look like it (development clips thinned to 60 / 30 fps)
+MIN_FPS = 55                 # 60 fps phones write 59.94; 30 fps: the ball is seen once or twice at most
+SLOW_FPS, SLOW_LATE_S = 100, 0.05  # below this rate the ball is seen in 2-4 frames: believed only if it leaves the hand at most this long after the wrist-speed peak (real ones: 0.04)
 SPEED_CHANGE = 0.5           # largest change of the speed in the picture along the path (perspective, gravity), share of its mean
 AWAY = 0.35                  # the last point is at least this far from the wrist, body heights
 HOLES = 0.5                  # share of the frames of the path in which the blob is found
@@ -121,11 +122,15 @@ def two_pictures(cands, wrist, peak, H, fps, size, body=None):
                     continue
                 tr = {"rows": np.array([r, r + 1]), "points": np.array([p[:2], q[:2]]), "hands_way": True}
                 rel = release_time(tr, wrist, peak, H, fps)
-                if rel is None or not -FEW_EARLY_S * fps <= rel - peak or r - rel > OUT_LATE_S * fps + 1:
+                if rel is None or too_late(rel, peak, fps) or not -FEW_EARLY_S * fps <= rel - peak or r - rel > OUT_LATE_S * fps + 1:
                     continue
                 if (best is None or n > best[0]) and not on_body(r + 1, q[:2], body, H):
                     best = n, {**tr, "path": fit(tr["rows"] / fps, tr["points"])}
     return best and best[1]
+
+
+def too_late(rel, peak, fps):
+    return fps < SLOW_FPS and rel > peak + SLOW_LATE_S * fps
 
 
 def on_body(row, p, body, H):
@@ -210,7 +215,7 @@ def track(cands, wrist, peak, height_px, fps, size=None, out_only=False, body=No
             if not (out or not out_only and is_ball(A[m, 0].astype(int), P[m], wrist, H, fps)):
                 continue
             rel = release_time({"rows": A[m, 0], "points": P[m]}, wrist, peak, H, fps)
-            if rel is None or len(m) <= FEW and rel < peak - FEW_EARLY_S * fps:
+            if rel is None or too_late(rel, peak, fps) or len(m) <= FEW and rel < peak - FEW_EARLY_S * fps:
                 continue
             # a path that goes the hand's way (leaves_picture asks for that too) comes first, then the one that travels furthest
             s = out or same_way(P[m], wrist, peak, fps), float(np.linalg.norm(P[m[-1]] - P[m[0]])) * len(m) / (A[m[-1], 0] - A[m[0], 0] + 1)
