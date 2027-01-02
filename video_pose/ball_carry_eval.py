@@ -12,6 +12,8 @@ Test, on MADE ball paths as in ball_hand_eval.py (real arms, release moments and
 PASS if all hold (mean |error|, both frame rates together): 1. first seen 35 and 50 ms before the release: at most 0.6 of before; 2. first seen 5 ms after, 10 and 20 ms before: at most 0.5 ms worse; 3. first seen 35 and 50 ms before: no angle above 10 ms; 4. over all five starts no angle more than 4 ms worse (set at 4 after the 3.0 seen on `dev`); 5. no answer lost.
   Passed: used. Failed: ball.py goes back, the result is written down either way. Run once.
 
+RESULT (run once, 2027-01-02): PASSED. 173 pitches of 50 pitchers: first seen 35 and 50 ms before the release 11.2 -> 4.4 ms, the others 4.2 -> 4.4, largest angle 8.6 (-124 degrees), worst change +3.2 (-101 degrees), none lost.
+
 usage: python video_pose/ball_carry_eval.py --half test --cache DIR [--out FILE]   # DIR holds or gets OBP's pitching_landmarks.zip
 """
 import argparse
