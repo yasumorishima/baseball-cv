@@ -182,3 +182,22 @@ def test_a_ball_slow_in_the_picture_is_released_at_a_shorter_distance():
     assert ball.leaves(slow, w, 18, H, fps) == pytest.approx(22.0, abs=0.1)                            # 0.02 body heights = 8 px after row 20
     fast = {"rows": rows, "points": np.stack([500 + 30.0 * (rows - 20), np.full(18, 300.0)], -1)}      # 18 per second: the full distance
     assert ball.leaves(fast, w, 18, H, fps) == pytest.approx(20 + 28 / 30, abs=0.1)
+
+
+def test_a_ball_coming_towards_the_camera_is_followed_back_in_perspective():
+    fps, rows = 240, np.arange(22, 44)
+    way = lambda r: np.stack([500 + 900 * (np.asarray(r, float) - 20) / fps, 300 + 300 * (np.asarray(r, float) - 20) / fps], -1) / (1 - 4 * (np.asarray(r, float) - 20) / fps)[..., None]
+    back, _ = ball.way_back({"rows": rows, "points": way(rows)}, fps)
+    assert np.allclose(back(np.array([18.0, 20.0])), way([18, 20]), atol=0.5)
+    line = {"rows": rows, "points": np.stack([500 + 9.0 * (rows - 20), np.full(len(rows), 300.0)], -1)}      # across the picture: the line as before
+    assert np.allclose(ball.way_back(line, fps)[0](np.array([20.0])), [[500, 300]], atol=1e-6) and ball.way_back(line, fps)[1] == pytest.approx(9.0)
+
+
+def test_release_is_looked_for_at_the_finger_tips():
+    """The path passes the finger tips at row 20 and comes closest to the wrist later (camera diagonally in front)."""
+    fps, H = 240, 400.0
+    w, e = np.tile([500.0, 300.0], (60, 1)), np.tile([500.0, 400.0], (60, 1))      # finger tips at (500, 250)
+    rows = np.arange(22, 40)
+    tr = {"rows": rows, "points": np.stack([500 + 24.0 * (rows - 20), 250 + 12.0 * (rows - 20)], -1)}
+    assert ball.release(tr, w, 20, H, fps, e) == pytest.approx(20 + 24 / np.hypot(24, 12), abs=0.1)
+    assert ball.release(tr, w, 20, H, fps) > 21
