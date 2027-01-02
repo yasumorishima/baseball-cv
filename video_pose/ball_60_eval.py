@@ -16,6 +16,10 @@ RULES (committed before the test; run once):
   PASS if all hold: 1. sharp: right in at least 75 %; 2. sharp: false in at most 3 %; 3. blur: not on the ball or more than 35 ms off in at most 3 % (fixed after the development, where 4 blurred answers were on the ball and 20-26 ms off; how often it is found has no mark); 4. removed (sharp and blur together): an answer in at most 2 %.
   Passed: MIN_FPS = 55 is used. Failed: back to 100.
 
+RESULT (run once, 2027-01-02): FAILED mark 3 (8 of 220 = 3.6 %). ball.py is back to 100 fps and has no `too_late` any more: to run this again take commit f242aac.
+  Looked at afterwards: 4 of the 8 are body parts (belly, shin, shoe of the back leg), 4 are the ball itself: one of its four images in the mean, 0.12-0.15 body heights from the
+  mean moment but 0.01-0.04 from that image. The count stays as it was fixed.
+
 usage: python video_pose/ball_60_eval.py --work W [W2 ...]     # folders of release_eval.py and ball_wall_eval.py (v/, out/); pictures of people: never commit
 Output: data/output/video_pose/ball_60_eval.json
 """
