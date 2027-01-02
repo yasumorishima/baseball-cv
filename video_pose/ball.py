@@ -28,7 +28,7 @@ HOLES = 0.5                  # share of the frames of the path in which the blob
 OUT_WAY, OUT_HOLES, OUT_V, OUT_LATE_S, OUT_AWAY = 0.20, 0.75, 6.0, 0.015, 0.25  # a ball that leaves the picture: see leaves_picture
 FEW, FEW_EARLY_S = 3, 0.010    # so few frames are believed only if the ball does not leave the hand earlier than this before the wrist-speed peak
 SAME_WAY, SAME_WAY_S = 0.3, 0.02  # a path counts as going the hand's way if the cosine to the hand's movement, this long before to after its speed peak, is larger
-TWO_V, TWO_THICK, TWO_ANGLE, TWO_BLUR = (8.0, 24.0), (0.6, 1.9), 20.0, 1.15  # a ball seen in two pictures only: see two_pictures
+TWO_V, TWO_THICK, TWO_ANGLE, TWO_BLUR, TWO_AHEAD = (8.0, 24.0), (0.6, 1.9), 20.0, 1.15, 0.03  # a ball seen in two pictures only: see two_pictures
 RELEASE_GAP = 0.17           # wrist to ball centre when the ball is seen to leave the fingers, body heights
 
 
@@ -94,7 +94,7 @@ def leaves_picture(rows, P, wrist, peak, H, fps, size):
 
 def two_pictures(cands, wrist, peak, H, fps, size):
     """A ball that is out of the picture after two pictures. Two points always lie on a line, so the blobs themselves must look like a fast ball: both as thick as one, the streak along the path
-    and not longer than the way it can make while the shutter is open; otherwise as leaves_picture."""
+    and not longer than the way it can make while the shutter is open; it is ahead of the hand from the first one on; otherwise as leaves_picture."""
     b, k, best = BALL_OF_HEIGHT * H, max(1, int(round(0.02 * fps))), None
     for r in sorted(cands):
         if r + 1 not in cands or not peak - FEW_EARLY_S * fps <= r <= peak + HAND_S[1] * fps:
@@ -107,6 +107,8 @@ def two_pictures(cands, wrist, peak, H, fps, size):
                 n, out = np.linalg.norm(d), q[:2] + 1.5 * d
                 inside = (out >= 0).all() and (out < np.array(size)).all()
                 if inside or not TWO_V[0] * H <= n * fps <= TWO_V[1] * H or not d @ hand > 0.5 * n * np.linalg.norm(hand):
+                    continue
+                if not (p[:2] - wrist[min(r, len(wrist) - 1)]) @ d >= TWO_AHEAD * H * n:  # also when the wrist is not known there
                     continue
                 cut = (np.minimum(q[:2], np.array(size) - q[:2]) < q[3] / 2 + 2).any()  # the edge cuts the second one: its shape says nothing
                 whole = [p] if cut else [p, q]
