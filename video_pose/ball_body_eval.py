@@ -6,7 +6,8 @@ Found while looking: "right" had been counted by the TIME only. Many of those an
 Rule: the last point of the path is at least 0.15 body heights from every line of the skeleton in that picture. No difference between 0.10 and 0.17.
 Development (seen before the rules), 49 clips of pp01, pp03, pp05, pp08, pp11 at 120 fps, edge of the picture cut: right 428 -> 430 of 566 scenes, answers that are not the ball 63 -> 1.
   All 105 judged clips, at 240 and 120 fps: 104 and 104 right before and after; with the ball's spots taken out of the list an answer is given in 76 -> 2 of 210 (this includes the test pitchers, so it is not part of the test).
-OBP_LINE
+  OBP 8-camera throw at 360 / 120 fps, whole and with the picture cut 0.1-0.7 body heights beyond the hand (292 scenes): whole pictures unchanged; cut ones: 8 answers 28-101 ms off gone, 9 changed, 21 answers within 20 ms gone too (some by luck, some the real
+  ball close to the hand; not told apart). The one 48 ms late from camera 20 stays. iPhone throw unchanged.
 
 RULES (committed before the test; run once):
   Test: pp02, pp04, pp06, pp07, pp09, pp10, all judged clips with a ball at 240 fps. Scenes made by cutting the side of the picture so that the ball's centre is inside in N pictures after the labelled release: N = 1 and 2 at 120 fps (both starting
