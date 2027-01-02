@@ -126,8 +126,13 @@ def settle(W, V, lead, plant, fps):
     return W + np.stack([0 * dy, dy, 0 * dy], 1)[:, None], V + np.stack([0 * dy, dy, 0 * dy], 1)[:, None]
 
 
+DRAW_FRAMES, DRAW_S = 4, 0.04   # a ball seen in fewer pictures or for a shorter time has no usable direction (two points fit any direction with no error left; made-up throws: 90 % within 24-29 deg)
+
+
 def ball_path(b, J, W, scale, up, summary):
     """The ball in the page's world: position (m) = start + velocity * t + fall, t from the release; None if one camera does not fix it."""
+    if len(b["rows"]) < DRAW_FRAMES or (b["rows"][-1] - b["rows"][0]) / summary["fps"] < DRAW_S - 1e-3:
+        return None
     ev, arm = summary["events"], summary["active_arm"]
     end, hand = ev["release_or_contact"], 9 if arm == "left" else 10
     f = ball.flight(b, J[end, hand], up, float(b["release"]), summary["size"], summary["fps"], scale)

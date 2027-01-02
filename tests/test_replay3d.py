@@ -414,3 +414,10 @@ def test_published_sample_has_the_current_page_around_its_data():
     start, rest = rp.TEMPLATE.read_text(encoding="utf-8").split("/*THREE*/")
     before, after = rest.split("/*DATA*/null")
     assert html.startswith(start) and before in html and html.endswith(after)
+
+
+def test_a_ball_seen_in_two_or_three_pictures_is_not_drawn():
+    """Two points fit any direction without an error, so the standard error cannot refuse it."""
+    for fps, n in ((60.0, 3), (120.0, 2), (240.0, 8)):
+        b = {"rows": np.arange(20, 20 + n), "points": np.stack([600 + 30.0 * np.arange(n), np.full(n, 300.0)], 1), "release": 19.5}
+        assert rp.ball_path(b, None, None, None, None, {"fps": fps}) is None
