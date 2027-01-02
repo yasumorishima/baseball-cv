@@ -50,7 +50,7 @@ CUT, BEFORE, N = (-170, 130), 20, 48
 
 
 def view(clip):
-    return "side-arm" if clip[:4] in ("pp02", "pp03", "pp04") else "home45-arm"
+    return "side-arm"  # all 62: the camera stands 75-103 deg from the throw (until 2027-01-02 pp05-11 were called home45-arm by mistake, see CORRECTION)
 
 
 def soles():
