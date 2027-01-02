@@ -428,3 +428,9 @@ def test_the_page_states_the_failed_test_of_the_back_leg():
     text = json.dumps(facts.proof(True, True, True, "side-arm", []), ensure_ascii=False)
     assert d["result"] == "fail" and d["held"]["old"]["wrong"] == d["held"]["new"]["wrong"]
     assert f"{d['held']['scenes']}場面で{d['held']['new']['wrong']}回答え" in text
+
+
+def test_the_page_states_the_failed_test_of_the_first_point():
+    d = json.loads((Path(__file__).parents[1] / "data/output/video_pose/ball_first_point_eval.json").read_text())
+    text = json.dumps(facts.proof(True, True, True, "side-arm", []), ensure_ascii=False)
+    assert d["result"] == "fail" and f"直った映像は{d['better']}つ" in text and f"悪くなった映像が{d['worse']}つ、ボールを失った映像は{d['lost']}" in text

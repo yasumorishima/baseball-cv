@@ -31,6 +31,7 @@ SAME_WAY, SAME_WAY_S = 0.3, 0.02  # a path counts as going the hand's way if the
 TWO_V, TWO_THICK, TWO_ANGLE, TWO_BLUR, TWO_AHEAD = (8.0, 24.0), (0.6, 1.9), 20.0, 1.15, 0.03  # a ball seen in two pictures only: see two_pictures
 OFF_BODY = 0.15              # the last point is at least this far from the lines of the skeleton, body heights (an arm or a leg that swings past the hand stays on them)
 FOOT, FOOT_S = 0.25, 0.06    # the same round each ankle (the skeleton ends there, the shoe does not), but only this long after the wrist-speed peak: the back leg swings through 0.09-0.13 s after it, a ball thrown from below passes the foot within 0.03
+FROM_BODY = 0.10             # a path that starts this close to the lines of the skeleton, the forearms left out (body heights), has a point of the shirt or the leg before the ball's own: any other path comes first
 BONES = ((5, 7), (7, 9), (6, 8), (8, 10), (5, 6), (11, 12), (5, 11), (6, 12), (11, 13), (13, 15), (12, 14), (14, 16), (0, 5), (0, 6))
 RELEASE_GAP = 0.17           # wrist to ball centre when the ball is seen to leave the fingers, body heights
 
@@ -139,6 +140,17 @@ def on_body(row, p, body, H, late=False):
     return bool((np.linalg.norm(p - a - s[:, None] * d, axis=1) < OFF_BODY * H).any() or late and (np.linalg.norm(K[[15, 16]] - p, axis=1) < FOOT * H).any())
 
 
+def from_body(row, p, body, H):
+    """Does the path start on the thrower's trunk, head, legs or upper arms? A ball leaves the hand."""
+    if body is None:
+        return False
+    K = body[min(int(row), len(body) - 1)]
+    i, j = np.array([b for b in BONES if b not in ((7, 9), (8, 10))]).T
+    a, d = K[i], K[j] - K[i]
+    s = np.clip(((p - a) * d).sum(1) / np.maximum((d ** 2).sum(1), 1e-9), 0, 1)
+    return bool((np.linalg.norm(p - a - s[:, None] * d, axis=1) < FROM_BODY * H).any())
+
+
 def same_way(P, wrist, peak, fps):
     """Does the path go the way the hand goes at its fastest? The trunk and the legs swing back and down after the release and pass the hand too."""
     k = max(1, int(round(SAME_WAY_S * fps)))
@@ -213,14 +225,14 @@ def track(cands, wrist, peak, height_px, fps, size=None, out_only=False, body=No
             rel = release_time({"rows": A[m, 0], "points": P[m]}, wrist, peak, H, fps)
             if rel is None or len(m) <= FEW and rel < peak - FEW_EARLY_S * fps:
                 continue
-            # a path that goes the hand's way (leaves_picture asks for that too) comes first, then the one that travels furthest
-            s = out or same_way(P[m], wrist, peak, fps), float(np.linalg.norm(P[m[-1]] - P[m[0]])) * len(m) / (A[m[-1], 0] - A[m[0], 0] + 1)
+            # a path that goes the hand's way (leaves_picture asks for that too) comes first, then one that does not start on the body, then the one that travels furthest
+            s = out or same_way(P[m], wrist, peak, fps), not from_body(A[m[0], 0], P[m[0]], body, H), float(np.linalg.norm(P[m[-1]] - P[m[0]])) * len(m) / (A[m[-1], 0] - A[m[0], 0] + 1)
             if (best is None or s > best[0]) and not on_body(A[m[-1], 0], P[m[-1]], body, H, A[m[-1], 0] > peak + FOOT_S * fps):
                 best = (s, m)
     if best is None:
         return None
     m = best[1]
-    return {"rows": A[m, 0].astype(int), "points": P[m], "path": fit(t[m], P[m]), "hands_way": best[0][0]}
+    return {"rows": A[m, 0].astype(int), "points": P[m], "path": fit(t[m], P[m]), "hands_way": best[0][0], "from_body": not best[0][1]}
 
 
 def release_time(tr, wrist, peak, height_px, fps, gap=RELEASE_GAP):
@@ -237,14 +249,15 @@ def release_time(tr, wrist, peak, height_px, fps, gap=RELEASE_GAP):
 
 
 def search(frames, first, wrist, peak, height_px, fps, body=None):
-    """`track` on the pictures (frames[0] = row `first`). If the usual difference finds no path that goes the hand's way, the lower one is tried, then a ball seen in two pictures only, before any other path is taken."""
+    """`track` on the pictures (frames[0] = row `first`). If the usual difference finds no path that goes the hand's way and does not start on the body, the lower one is tried, then a ball seen in two pictures only, before any other path is taken."""
     other, size, seen = None, frames[0].shape[1::-1], []
     for diff in DIFF_MIN:
         seen.append(candidates(frames, first, height_px, fps, diff))
         tr = track(seen[-1], wrist, peak, height_px, fps, size, out_only=diff != DIFF_MIN[0], body=body)
-        if tr is not None and tr["hands_way"]:
+        if tr is not None and tr["hands_way"] and not tr["from_body"]:
             return tr
-        other = other or tr
+        if other is None or tr is not None and tr["hands_way"] > other["hands_way"]:
+            other = tr
     for c in seen:
         tr = two_pictures(c, wrist, peak, height_px, fps, size, body)
         if tr is not None:
