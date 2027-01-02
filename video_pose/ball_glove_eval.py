@@ -16,6 +16,7 @@ PASS if all hold, over all views counted: 1. nearer in at least 6 views; 2. furt
 
 RESULT (run once, 2027-01-02): PASSED. 28 of 37 movements judged, 51 views: nearer 11, further 1 (b3c1-0080-left, -9 -> -15 ms); glove side (29 views) mean 13.4 -> 12.9 ms, arm side 6.1 -> 4.8 ms; more than 20 ms late 6 -> 5, early 2 -> 2. Small: 39 of 51 views do not change.
   Looked at afterwards, before the merge: OBP at 360 fps, no camera worse (18: 6.0 -> 1.8 ms; 22 stays 19 ms EARLY); iPhone throw 1.5 ms earlier.
+  ball.py changed again the same day: to run this again take commit 139e3b9.
 
 usage: python video_pose/ball_glove_eval.py score --data ASPSET --cut C --answers A.json --labels A.csv B.csv [--out FILE]   # A.json = answers.json of ball_first_point_eval.py (video-pose-eval materials/aspset-510/results/ball_shadow/first_point), C = its cut videos' .json and .npz
 """

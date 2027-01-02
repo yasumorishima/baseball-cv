@@ -153,8 +153,8 @@ def test_a_ball_that_leaves_close_to_the_wrist_is_not_given_late():
     rows = np.arange(22, 30)
     tr = {"rows": rows, "points": np.stack([500 + 30.0 * (rows - 20), np.full(8, 300.0)], -1)}      # at the wrist in row 20
     assert ball.release_time(tr, w, 18, H, fps) == pytest.approx(22.27, abs=0.1)
-    assert ball.release(tr, w, 18, H, fps) == pytest.approx(20.93, abs=0.1)
-    far = {"rows": rows, "points": tr["points"] + [0, 0.12 * H]}                                     # passes the wrist far off: as before
+    assert ball.release(tr, w, 18, H, fps) == pytest.approx(20.53, abs=0.1)      # 9 body heights per second: 0.07 * 9 / 16 = 0.039 = 16 px
+    far = {"rows": rows, "points": tr["points"] + [0, 0.14 * H]}                                     # passes the wrist far off: as before
     assert ball.release(far, w, 18, H, fps) == ball.release_time(far, w, 18, H, fps)
     late = {"rows": rows + 7, "points": tr["points"] + [210.0, 0]}                                    # first seen 0.075 s after the closest point: as before
     assert ball.release(late, w, 18, H, fps) == ball.release_time(late, w, 18, H, fps)
@@ -171,3 +171,14 @@ def test_release_is_not_before_the_last_picture_with_the_ball_in_the_hand():
     flying = {"rows": rows[12:], "points": P[12:]}                                                    # first seen after the release: nothing changes
     assert ball.last_held(flying, w, H, fps) is None
     assert ball.release(flying, w, 15, H, fps) == ball.leaves(flying, w, 15, H, fps)
+
+
+def test_a_ball_slow_in_the_picture_is_released_at_a_shorter_distance():
+    """From behind the ball hardly moves in the picture: the full distance would be reached late."""
+    fps, H = 240, 400.0
+    w = np.tile([500.0, 300.0], (60, 1))
+    rows = np.arange(22, 40)
+    slow = {"rows": rows, "points": np.stack([500 + 4.0 * (rows - 20), np.full(18, 300.0)], -1)}       # 2.4 body heights per second
+    assert ball.leaves(slow, w, 18, H, fps) == pytest.approx(22.0, abs=0.1)                            # 0.02 body heights = 8 px after row 20
+    fast = {"rows": rows, "points": np.stack([500 + 30.0 * (rows - 20), np.full(18, 300.0)], -1)}      # 18 per second: the full distance
+    assert ball.leaves(fast, w, 18, H, fps) == pytest.approx(20 + 28 / 30, abs=0.1)
