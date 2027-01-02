@@ -12,6 +12,8 @@ PASS if all hold (mean |error|, both frame rates together, only paths that had a
   3. all 16 angles, same starts, together smaller than before and no single angle more than 1.5 ms worse; 4. paths that start 45 ms before the release, all 16 angles together: at most 1.0 ms worse; 5. no answer lost.
   Passed: used. Failed: ball.py goes back, the result is written down either way. Run once.
 
+RESULT (run once, 2027-01-02): PASSED. 173 pitches of 50 pitchers: 22.5 and 45 degrees 9.4 -> 6.2 ms, the three new angles 6.9 -> 4.8, all 16 angles 5.6 -> 4.6, no angle worse; paths from 45 ms before the release 12.3 -> 12.5; 35 answers more, none lost.
+
 usage: python video_pose/ball_front_eval.py --half test --cache DIR [--out FILE]   # DIR holds or gets OBP's pitching_landmarks.zip
 """
 import argparse

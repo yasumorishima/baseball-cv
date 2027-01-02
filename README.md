@@ -518,7 +518,7 @@ without the ball + the error of the release from the wrist: 0.04 s, below 100 fp
 python video_pose/video_pose.py --input my_pitch_240fps.mp4 --mode pitch --view side-glove --body3d --ball --tilt 5
 ```
 Fixed camera, 100+ real frames per second. No trained model: small moving blobs, and among them the fast, steady path that leaves the throwing hand;
-the release is where that path is 0.17 body heights from the wrist, or 0.07 (less for a ball that is slow in the picture) beyond its closest point to the wrist if that comes earlier (since 2027-01-02). Without such a path nothing is reported and the release stays the wrist-speed estimate.
+the release is where that path is 0.17 body heights from the wrist, or 0.07 (less for a ball that is slow in the picture) beyond its closest point to the wrist, or 0.06 beyond its closest point to the estimated finger tips, whichever comes first (since 2027-01-02). Without such a path nothing is reported and the release stays the wrist-speed estimate.
 Rules and pass marks were committed (4581160) before the test was run once (`ball_eval.py`, [numbers](data/output/video_pose/ball_eval.json)):
 
 | test | result | pass mark | |
@@ -600,6 +600,12 @@ the mean error goes from 14.5 to 2.0 ms from the glove side and from 14.7 to 8.8
 Real video (development, not a test): on 84 judged views of ASPset-510 (50 fps) 21 come nearer and 3 go further, mean 9.9 to 7.9 ms; on the 8-camera throw no camera changes for the worse by more than 0.1 ms; on TU Delft the mean error grows by 0.05 ms or less.
 Test on **made** ball paths over real motion-capture arms, 73 pitches not used before (rules committed first, a1ff3cd, run once; `ball_behind_eval.py`, [numbers](data/output/video_pose/ball_behind_eval.json)): from behind and diagonally behind on the glove side the mean error goes from 12.8 to 8.3 ms, from four camera angles in no earlier test from 9.2 to 6.0 ms, and no angle gets more than 0.1 ms worse.
 It does not test whether the ball is found from behind, where the body often hides it. Still late when the ball is first seen after the release: 12 ms from diagonally behind on the glove side, 10-14 ms from in front on the throwing-arm side.
+
+**Late release from diagonally in front (throwing-arm side): repair passed its test, in use (2027-01-02).** Two causes: a ball that comes towards the camera gets faster in the picture, so following it back along a straight line leads to a wrong place; and the path back passes the wrist only after the release.
+The path of such a ball is now followed back in perspective, and the release is also looked for at the finger tips (the line from elbow to wrist, made half as long again).
+Test on **made** ball paths over real motion-capture arms (173 pitches of 50 pitchers who were also in the two tests before; rules committed first, f12a90e, run once; `ball_front_eval.py`, [numbers](data/output/video_pose/ball_front_eval.json)): mean error at 22.5 and 45 degrees from home plate 9.4 to 6.2 ms, at three angles in no earlier run 6.9 to 4.8, over 16 angles 5.6 to 4.6, no answer lost.
+Real video (development, not a test): the one camera of the 8-camera throw that stands there goes from 8.1 to 6.7 ms; on ASPset-510 (50 fps) there is no gain (mean 7.9 ms before and now; 7 views nearer, 5 further); on TU Delft the mean error grows by 0.11 ms or less.
+Still left: about 20 ms early from home plate, from behind and from diagonally behind on the throwing-arm side when the path starts 45 ms before the release, with the ball in the hand (made paths; up to 1.2 ms worse than before); 10-11 ms late from behind on the glove side.
 
 The replay no longer draws a ball seen in fewer than four pictures or for less than 0.04 s: its direction is not usable (made-up throws: with two pictures 10 % are off by more than 22-29 deg). The release still uses it.
 
