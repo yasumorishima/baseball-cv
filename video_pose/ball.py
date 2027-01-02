@@ -12,7 +12,7 @@ import numpy as np
 BALL_OF_HEIGHT = 0.041       # 74 mm / 1.8 m
 THICK = (0.35, 2.6)          # blob thickness, in ball diameters
 LONG = 14.0                  # longest blur streak, in ball diameters
-DIFF_MIN = (18, 12)          # grey levels: the second only when the first finds no ball (a white ball before a white wall)
+DIFF_MIN = (18, 12)          # grey levels: the second only when the first finds no ball, and only for a ball that leaves the picture (a white ball before a white wall)
 LAG_S = 0.010                # frame distance of the difference (at least one frame)
 WINDOW_S = (-0.08, 0.30)     # searched, around the wrist-speed peak
 V_MIN, V_MAX = 3.0, 27.0     # slowest / fastest ball in the picture, body heights per second (27 = 48 m/s for 1.8 m)
@@ -109,8 +109,8 @@ def is_ball(rows, P, wrist, H, fps):
                 and np.linalg.norm(P[-1] - P[0]) >= MIN_WAY * H and not np.linalg.norm(P[-1] - w) < AWAY * H)
 
 
-def track(cands, wrist, peak, height_px, fps, size=None):
-    """The ball's path or None. wrist: (T, 2) smoothed throwing wrist, peak: row of its speed peak."""
+def track(cands, wrist, peak, height_px, fps, size=None, out_only=False):
+    """The ball's path or None. size: (width, height) of the picture, out_only: only a ball that leaves it. wrist: (T, 2) smoothed throwing wrist, peak: row of its speed peak."""
     H, rows = height_px, sorted(cands)
     pts = [(r, *p[:2]) for r in rows for p in cands[r]]
     if not pts:
@@ -145,7 +145,7 @@ def track(cands, wrist, peak, height_px, fps, size=None):
                     break
                 m = m2
             m = one_run(m, A[:, 0].astype(int), fps)
-            if len(m) < MIN_FRAMES or not (is_ball(A[m, 0].astype(int), P[m], wrist, H, fps) or leaves_picture(A[m, 0].astype(int), P[m], wrist, peak, H, fps, size)):
+            if len(m) < MIN_FRAMES or not (not out_only and is_ball(A[m, 0].astype(int), P[m], wrist, H, fps) or leaves_picture(A[m, 0].astype(int), P[m], wrist, peak, H, fps, size)):
                 continue
             rel = release_time({"rows": A[m, 0], "points": P[m]}, wrist, peak, H, fps)
             if rel is None or len(m) <= FEW and rel < peak - FEW_EARLY_S * fps:
@@ -175,7 +175,7 @@ def release_time(tr, wrist, peak, height_px, fps, gap=RELEASE_GAP):
 def search(frames, first, wrist, peak, height_px, fps):
     """`track` on the pictures (frames[0] = row `first`), with the lower difference if the usual one finds nothing."""
     for diff in DIFF_MIN:
-        tr = track(candidates(frames, first, height_px, fps, diff), wrist, peak, height_px, fps, frames[0].shape[1::-1])
+        tr = track(candidates(frames, first, height_px, fps, diff), wrist, peak, height_px, fps, frames[0].shape[1::-1], out_only=diff != DIFF_MIN[0])
         if tr is not None:
             return tr
     return None

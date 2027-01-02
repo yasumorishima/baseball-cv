@@ -36,6 +36,19 @@ def test_slow_backward_unconnected_or_too_short_paths_are_not_a_ball():
         assert ball.track(c, wrist(), PEAK, H, FPS) is None
 
 
+def test_a_short_path_counts_only_if_the_ball_leaves_the_picture():
+    c = flying(v=5000.0, first=46, last=53)  # last seen at x = 607, 21 px further in each frame
+    assert ball.track(c, wrist(), PEAK, H, FPS, (630, 720)) is not None
+    assert ball.track(c, wrist(), PEAK, H, FPS, (1280, 720)) is None
+    assert ball.track(flying(), wrist(), PEAK, H, FPS, (5000, 720), out_only=True) is None
+
+
+def test_three_frames_that_left_the_hand_long_before_the_wrist_peak_are_not_a_ball():
+    w = np.full((120, 2), 300.0)  # the hand stands still, the ball leaves it at row 44
+    c = {r: np.array([[300 + 75 * (r - REL), 300.0, 20, 30]]) for r in range(47, 50)}
+    assert ball.track(c, w, 45, 400.0, 120.0) is not None and ball.track(c, w, 50, 400.0, 120.0) is None
+
+
 def test_the_ball_is_chosen_among_body_blobs():
     c = {r: np.vstack([p, [[430 + 3 * (r - 48), 380 + 4 * (r - 48), 25, 60]]]) for r, p in flying().items()}
     assert np.allclose(ball.track(c, wrist(), PEAK, H, FPS)["points"][:, 1], 300)

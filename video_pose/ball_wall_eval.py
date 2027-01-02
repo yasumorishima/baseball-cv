@@ -1,15 +1,16 @@
 """The ball before a white wall and a ball that leaves the picture at once (ball.py: `leaves_picture`, second difference, `FEW_EARLY_S`): test on TU Delft clips never used for the ball.
 
 Why: on the 55 clips of release_eval.py the ball was missed at 240 fps in 4, all pp08, who throws before white panels and near the edge of the picture: the ball is seen for 3-5 frames and then is outside, too short for
-  `is_ball`, and it is faint. Changes: a short path counts if the next frame would be outside the picture and it starts at the hand; a lower difference (12 instead of 18 grey levels) only if nothing was found;
+  `is_ball`, and it is faint. Changes: a short path counts if the next frame would be outside the picture and it starts at the hand; a lower difference (12 instead of 18 grey levels) only if nothing was found, and only for such a path out of the picture;
   a path of 3 frames that would leave the hand more than 10 ms before the wrist-speed peak does not count (two such wrong answers at 120 fps, 48 and 60 ms early).
 Development, all seen before the rules: those 55 clips, 240 fps found 51 -> 55, largest error 5 -> 9 ms (one clip 1 -> 9); 120 fps right 51 -> 52, none wrong any more (was 2), still three of pp08 missed there.
   OBP 8-camera throw at 360 / 180 / 120 fps (all starting frames): nearer to the truth or equal in all but one of the changed runs (camera 19, 180 fps, same size), e.g. camera 17 at 120 fps 47 -> 17 ms; camera 20 at 360 fps still 48 ms off.
-  With the spots on the ball's path taken away an answer was still given in 13 -> 16 of the 55 clips at 240 fps and in about 30 at 120 (mostly rests of the ball and the hand): so an answer is no proof that a ball was seen.
+  With the spots on the ball's path taken away an answer was still given in 13 of the 55 clips at 240 fps and in 29 at 120, before and after the change (mostly rests of the ball and the hand): so an answer is no proof that a ball was seen.
+  First committed (aaaf65c) with the lower difference for every path: that gave four wrong answers, 40-143 ms off, on OBP cameras 16 and 20, where the body hides the ball. Changed before any test clip was searched.
 
 RULES (committed before the ball was looked for in any test clip; run once):
-  Test clips: every TU Delft fastball file (DOI 10.4121/17021966, CC BY-NC 4.0, 240 fps) in which no script of this repository had looked for the ball: 41 files of pp02-11 and the 13 of pp01 used in
-    release_offset_eval.py (fb_02-14), 54 in all. Left out: pp04_video_fb_01 and _06, whose release had been looked at. Most had been used for the landing (plant_eval.py), none for the ball. Ten of the eleven people are the development's; pp01 is new.
+  Test clips: every TU Delft fastball file (DOI 10.4121/17021966, CC BY-NC 4.0, 240 fps) in which no script of this repository had looked for the ball: 39 files of pp02-11 and the 13 of pp01 used in
+    release_offset_eval.py (fb_02-14), 52 in all. Left out: pp04_video_fb_01 and _06, whose release had been looked at, pp06_video_fb_05 and pp09_video_fb_01, which hold no throw. Most had been used for the landing (plant_eval.py), none for the ball. Ten of the eleven people are the development's; pp01 is new.
   Cut: 170 frames before to 130 after the landing (plant_eval.py's label, else by eye from thumbnails). video_pose.py --mode pitch --view side-arm --fps 240.
   Truth: as in release_eval.py: first frame with a visible gap between ball and fingers, two Claude subagents working alone without any estimate; left out if they differ by more than 3 frames or one cannot
     judge. pp01: the labels made for release_offset_eval.py.
@@ -46,12 +47,12 @@ OUT = Path("data/output/video_pose/ball_wall_eval.json")
 
 
 def detect(work):
-    """video_pose.py on every clip in landing.json, one at a time; waits for files and landings still to come (41 in all). Does not look for the ball."""
+    """video_pose.py on every clip in landing.json, one at a time; waits for files and landings still to come (39 in all). Does not look for the ball."""
     while True:
         land = json.loads(Path(work, "landing.json").read_text())
         left = [c for c in sorted(land) if not Path(work, "out", c, "summary.json").exists()]
         ready = [c for c in left if Path(work, "v", c + ".mp4").exists()]
-        if not left and len(land) >= 41:
+        if not left and len(land) >= 39:
             return
         if not ready:
             time.sleep(5)
