@@ -18,6 +18,10 @@ RULES (committed before the test; run once):
   PASS if all hold: 1. N = 2: right in at least 80 %; 2. N = 2: wrong in at most 5 % and not more than before; 3. N = 1: at most one wrong answer more than before; 4. whole picture: at most one right before and not now, no more wrong than before.
   Passed: stays in use. Failed: ball.py goes back to 6cddbde.
 
+RESULT (run once, 2027-01-02): PASS. 55 clips (pp04_video_fb_08 left out, no ball at 240 fps). N = 2: right 58 -> 99 of 110 (pp10, left-handed, only 14 of 22, the others 85 of 88), wrong 16 -> 5 = 4.5 % (mark 5 %, so narrowly; all five were wrong before, paths of three
+  or more blobs); N = 1: right 46 -> 51, wrong 19 -> 18; whole pictures: 110 of 110 before and after. None lost. The iPhone throw is unchanged.
+  Open: when the ball is seen in ONE picture a part of the body is still taken for it in 18 of 110 scenes.
+
 usage: python video_pose/ball_two_eval.py --work W [W2 ...]     # folders of release_eval.py and ball_wall_eval.py (v/, out/); pictures of people: never commit
 Output: data/output/video_pose/ball_two_eval.json
 """

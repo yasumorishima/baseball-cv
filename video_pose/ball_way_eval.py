@@ -16,6 +16,7 @@ RULES (committed before the test; run once):
 RESULT (run once, 2027-01-02): PASS. Right 93 -> 95 of 97, wrong 2 -> 0 (pp11_video_fb_01 77 ms late, pp05_video_fb_05 21 ms late before), largest error 77 -> 10 ms, two without an answer before and after (pp08_video_fb_03 and _15, white wall),
   none lost. Seven answers changed: five nearer, two further off (7 -> 9 and 1 -> 10 ms). The gain is one or two clips in a hundred; not shown on new pitchers.
   The OBP decisions and the iPhone throw are identical to those of 7344d03.
+  "New" = ball.py at commit e809c9f; since then ball_two_eval.py added balls seen in two pictures only.
 
 usage: python video_pose/ball_way_eval.py --work W [W2 ...]     # folders of release_eval.py and ball_wall_eval.py (v/, out/); pictures of people: never commit
 Output: data/output/video_pose/ball_way_eval.json
