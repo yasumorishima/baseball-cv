@@ -518,7 +518,7 @@ without the ball + the error of the release from the wrist: 0.04 s, below 100 fp
 python video_pose/video_pose.py --input my_pitch_240fps.mp4 --mode pitch --view side-glove --body3d --ball --tilt 5
 ```
 Fixed camera, 100+ real frames per second. No trained model: small moving blobs, and among them the fast, steady path that leaves the throwing hand;
-the release is where that path is 0.17 body heights from the wrist, or 0.07 beyond its closest point to the wrist if that comes earlier (since 2027-01-02). Without such a path nothing is reported and the release stays the wrist-speed estimate.
+the release is where that path is 0.17 body heights from the wrist, or 0.07 (less for a ball that is slow in the picture) beyond its closest point to the wrist if that comes earlier (since 2027-01-02). Without such a path nothing is reported and the release stays the wrist-speed estimate.
 Rules and pass marks were committed (4581160) before the test was run once (`ball_eval.py`, [numbers](data/output/video_pose/ball_eval.json)):
 
 | test | result | pass mark | |
@@ -595,6 +595,11 @@ and 5 of 29 views are still more than 20 ms late. Pictures 20 ms apart show the 
 Of 726 real paths with a known release only 5 change, all of the one 8-camera throw: four come nearer (camera 22 from 19 to 3 ms early), one goes from 3 to 6 ms late.
 Test on **made** paths, because no other real clip at 100+ fps shows this: real arm movements and ball speeds of 50 other motion-capture pitchers, the ball put in by calculation (rules committed first, d031087, run once; `ball_hand_eval.py`, [numbers](data/output/video_pose/ball_hand_eval.json)). With the ball seen 30 or 45 ms before the release
 the mean error goes from 14.5 to 2.0 ms from the glove side and from 14.7 to 8.8 ms over all eight cameras; without such pictures it stays the same (6.8 and 6.9 ms). Still wrong: from home plate, from behind and from diagonally behind on the arm side, a path seen from 45 ms before the release still gives it about 20 ms early.
+
+**Late release from behind: repair passed its test, in use (2027-01-02).** From behind the ball is slow in the picture, so the distance of 0.07 body heights was reached late. It now shrinks with the speed in the picture, down to 0.02.
+Real video (development, not a test): on 84 judged views of ASPset-510 (50 fps) 21 come nearer and 3 go further, mean 9.9 to 7.9 ms; on the 8-camera throw no camera changes for the worse by more than 0.1 ms; on TU Delft the mean error grows by 0.05 ms or less.
+Test on **made** ball paths over real motion-capture arms, 73 pitches not used before (rules committed first, a1ff3cd, run once; `ball_behind_eval.py`, [numbers](data/output/video_pose/ball_behind_eval.json)): from behind and diagonally behind on the glove side the mean error goes from 12.8 to 8.3 ms, from four camera angles in no earlier test from 9.2 to 6.0 ms, and no angle gets more than 0.1 ms worse.
+It does not test whether the ball is found from behind, where the body often hides it. Still late when the ball is first seen after the release: 12 ms from diagonally behind on the glove side, 10-14 ms from in front on the throwing-arm side.
 
 The replay no longer draws a ball seen in fewer than four pictures or for less than 0.04 s: its direction is not usable (made-up throws: with two pictures 10 % are off by more than 22-29 deg). The release still uses it.
 

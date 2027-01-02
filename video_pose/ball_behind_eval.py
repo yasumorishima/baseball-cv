@@ -11,6 +11,9 @@ Test, on MADE ball paths as in ball_hand_eval.py (real arms, release moments and
 PASS if all hold (mean |error|, both frame rates and both starts together): 1. 180 and -135 degrees: at most 0.75 of before; 2. the four angles never used: at most 0.85 of before; 3. all 16 angles together smaller than before, and no single angle more than 1.5 ms worse.
   Passed: used. Failed: ball.py goes back, the result is written down either way. Run once.
 
+RESULT (run once, 2027-01-02): PASSED. 73 pitches of 43 pitchers: 180 and -135 degrees 12.8 -> 8.3 ms, the four new angles 9.2 -> 6.0, all 16 angles 7.2 -> 5.5, worst angle +0.1.
+  The commit of the rules had one failing unit test (its made ball was slow in the picture, so its expected value changed); ball.py itself is unchanged since. Left: first seen 5 ms after the release, -135 and -157.5 degrees 12 ms, 22.5 and 45 degrees 10-14 ms late.
+
 usage: python video_pose/ball_behind_eval.py --half test --cache DIR [--out FILE]   # DIR holds or gets OBP's pitching_landmarks.zip
 """
 import argparse

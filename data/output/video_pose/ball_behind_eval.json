@@ -1,0 +1,416 @@
+{
+ "what": "Release from the ball when the camera stands behind the pitcher: does a distance that shrinks with the ball's speed in the picture help (ball.py: NEAR_V, NEAR_MIN)?",
+ "source": "OpenBiomechanics Project, CC BY-NC-SA 4.0; the ball is made by calculation",
+ "half": "test",
+ "pitches": 73,
+ "pitchers": 43,
+ "values": "mean |error| of the release in ms, [before, now]",
+ "behind_and_behind45_glove": [
+  12.8,
+  8.3
+ ],
+ "angles_never_used": [
+  9.2,
+  6.0
+ ],
+ "all_16_angles": [
+  7.2,
+  5.5
+ ],
+ "worst_angle": [
+  -22.5,
+  0.1
+ ],
+ "marks": {
+  "1_behind": true,
+  "2_new_angles": true,
+  "3_every_angle": true
+ },
+ "result": "pass",
+ "by_angle": {
+  "-157.5": {
+   "first seen 5 ms": {
+    "mean_abs": [
+     21.4,
+     11.8
+    ],
+    "median": [
+     21.6,
+     10.8
+    ],
+    "n": 146
+   },
+   "first seen -15 ms": {
+    "mean_abs": [
+     11.0,
+     10.5
+    ],
+    "median": [
+     9.4,
+     8.8
+    ],
+    "n": 146
+   }
+  },
+  "-135.0": {
+   "first seen 5 ms": {
+    "mean_abs": [
+     17.8,
+     12.1
+    ],
+    "median": [
+     18.1,
+     11.7
+    ],
+    "n": 146
+   },
+   "first seen -15 ms": {
+    "mean_abs": [
+     9.1,
+     9.0
+    ],
+    "median": [
+     8.8,
+     8.4
+    ],
+    "n": 146
+   }
+  },
+  "-112.5": {
+   "first seen 5 ms": {
+    "mean_abs": [
+     10.6,
+     9.2
+    ],
+    "median": [
+     10.5,
+     9.1
+    ],
+    "n": 146
+   },
+   "first seen -15 ms": {
+    "mean_abs": [
+     7.8,
+     7.7
+    ],
+    "median": [
+     7.6,
+     7.5
+    ],
+    "n": 146
+   }
+  },
+  "-90.0": {
+   "first seen 5 ms": {
+    "mean_abs": [
+     6.8,
+     6.8
+    ],
+    "median": [
+     6.8,
+     6.8
+    ],
+    "n": 146
+   },
+   "first seen -15 ms": {
+    "mean_abs": [
+     5.5,
+     5.5
+    ],
+    "median": [
+     5.5,
+     5.5
+    ],
+    "n": 146
+   }
+  },
+  "-67.5": {
+   "first seen 5 ms": {
+    "mean_abs": [
+     5.7,
+     5.7
+    ],
+    "median": [
+     5.7,
+     5.7
+    ],
+    "n": 146
+   },
+   "first seen -15 ms": {
+    "mean_abs": [
+     2.4,
+     2.4
+    ],
+    "median": [
+     2.1,
+     2.1
+    ],
+    "n": 146
+   }
+  },
+  "-45.0": {
+   "first seen 5 ms": {
+    "mean_abs": [
+     5.3,
+     5.3
+    ],
+    "median": [
+     5.3,
+     5.3
+    ],
+    "n": 146
+   },
+   "first seen -15 ms": {
+    "mean_abs": [
+     1.4,
+     1.4
+    ],
+    "median": [
+     -0.1,
+     -0.1
+    ],
+    "n": 146
+   }
+  },
+  "-22.5": {
+   "first seen 5 ms": {
+    "mean_abs": [
+     5.6,
+     5.6
+    ],
+    "median": [
+     5.7,
+     5.7
+    ],
+    "n": 146
+   },
+   "first seen -15 ms": {
+    "mean_abs": [
+     1.8,
+     1.9
+    ],
+    "median": [
+     -0.5,
+     -1.1
+    ],
+    "n": 146
+   }
+  },
+  "0.0": {
+   "first seen 5 ms": {
+    "mean_abs": [
+     3.5,
+     3.2
+    ],
+    "median": [
+     3.6,
+     -3.0
+    ],
+    "n": 146
+   },
+   "first seen -15 ms": {
+    "mean_abs": [
+     3.6,
+     2.9
+    ],
+    "median": [
+     3.5,
+     -3.0
+    ],
+    "n": 146
+   }
+  },
+  "22.5": {
+   "first seen 5 ms": {
+    "mean_abs": [
+     13.5,
+     13.5
+    ],
+    "median": [
+     11.0,
+     11.0
+    ],
+    "n": 139
+   },
+   "first seen -15 ms": {
+    "mean_abs": [
+     8.1,
+     8.1
+    ],
+    "median": [
+     7.5,
+     7.4
+    ],
+    "n": 146
+   }
+  },
+  "45.0": {
+   "first seen 5 ms": {
+    "mean_abs": [
+     10.1,
+     10.1
+    ],
+    "median": [
+     9.6,
+     9.6
+    ],
+    "n": 146
+   },
+   "first seen -15 ms": {
+    "mean_abs": [
+     5.8,
+     5.8
+    ],
+    "median": [
+     5.7,
+     5.7
+    ],
+    "n": 146
+   }
+  },
+  "67.5": {
+   "first seen 5 ms": {
+    "mean_abs": [
+     6.1,
+     6.1
+    ],
+    "median": [
+     6.2,
+     6.2
+    ],
+    "n": 146
+   },
+   "first seen -15 ms": {
+    "mean_abs": [
+     3.1,
+     3.1
+    ],
+    "median": [
+     2.9,
+     2.9
+    ],
+    "n": 146
+   }
+  },
+  "90.0": {
+   "first seen 5 ms": {
+    "mean_abs": [
+     3.0,
+     3.0
+    ],
+    "median": [
+     2.8,
+     2.8
+    ],
+    "n": 146
+   },
+   "first seen -15 ms": {
+    "mean_abs": [
+     2.3,
+     2.3
+    ],
+    "median": [
+     1.9,
+     1.9
+    ],
+    "n": 146
+   }
+  },
+  "112.5": {
+   "first seen 5 ms": {
+    "mean_abs": [
+     2.5,
+     1.9
+    ],
+    "median": [
+     1.7,
+     0.9
+    ],
+    "n": 146
+   },
+   "first seen -15 ms": {
+    "mean_abs": [
+     2.9,
+     2.3
+    ],
+    "median": [
+     2.4,
+     1.9
+    ],
+    "n": 146
+   }
+  },
+  "135.0": {
+   "first seen 5 ms": {
+    "mean_abs": [
+     5.3,
+     1.7
+    ],
+    "median": [
+     5.3,
+     -0.3
+    ],
+    "n": 146
+   },
+   "first seen -15 ms": {
+    "mean_abs": [
+     5.1,
+     1.7
+    ],
+    "median": [
+     5.2,
+     0.4
+    ],
+    "n": 146
+   }
+  },
+  "157.5": {
+   "first seen 5 ms": {
+    "mean_abs": [
+     10.0,
+     2.6
+    ],
+    "median": [
+     10.0,
+     0.3
+    ],
+    "n": 146
+   },
+   "first seen -15 ms": {
+    "mean_abs": [
+     7.7,
+     1.9
+    ],
+    "median": [
+     7.5,
+     1.4
+    ],
+    "n": 146
+   }
+  },
+  "180.0": {
+   "first seen 5 ms": {
+    "mean_abs": [
+     16.0,
+     6.6
+    ],
+    "median": [
+     15.5,
+     5.5
+    ],
+    "n": 146
+   },
+   "first seen -15 ms": {
+    "mean_abs": [
+     8.1,
+     5.5
+    ],
+    "median": [
+     7.8,
+     5.4
+    ],
+    "n": 146
+   }
+  }
+ }
+}

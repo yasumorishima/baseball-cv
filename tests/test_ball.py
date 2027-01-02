@@ -153,8 +153,8 @@ def test_a_ball_that_leaves_close_to_the_wrist_is_not_given_late():
     rows = np.arange(22, 30)
     tr = {"rows": rows, "points": np.stack([500 + 30.0 * (rows - 20), np.full(8, 300.0)], -1)}      # at the wrist in row 20
     assert ball.release_time(tr, w, 18, H, fps) == pytest.approx(22.27, abs=0.1)
-    assert ball.release(tr, w, 18, H, fps) == pytest.approx(20.93, abs=0.1)
-    far = {"rows": rows, "points": tr["points"] + [0, 0.12 * H]}                                     # passes the wrist far off: as before
+    assert ball.release(tr, w, 18, H, fps) == pytest.approx(20.53, abs=0.1)      # 9 body heights per second: 0.07 * 9 / 16 = 0.039 = 16 px
+    far = {"rows": rows, "points": tr["points"] + [0, 0.14 * H]}                                     # passes the wrist far off: as before
     assert ball.release(far, w, 18, H, fps) == ball.release_time(far, w, 18, H, fps)
     late = {"rows": rows + 7, "points": tr["points"] + [210.0, 0]}                                    # first seen 0.075 s after the closest point: as before
     assert ball.release(late, w, 18, H, fps) == ball.release_time(late, w, 18, H, fps)
