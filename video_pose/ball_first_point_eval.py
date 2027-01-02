@@ -16,6 +16,9 @@ RULES (committed before the test; run once):
   PASS if all hold: 1. lost in at most 1 view; 2. better in at least 8 views; 3. worse in at most a fifth of the views with better.
   Passed: stays in use. Otherwise ball.py goes back to f5ea671.
 
+RESULT (run once, 2027-01-02): FAILED mark 2: better in 6 views (mark 8), lost 0, worse 1. 52 of 2870 versions in 11 views changed; in the other 27 of the 38 views there was no other path to take. The judges agree on 65 of 66 first and 66 of 66 last points (each half of the pictures by its own pair;
+  long paths shown with their first three pictures and the last one). ball.py is back to f5ea671: to run this again take commit bd1d9fd.
+
 usage: python video_pose/ball_first_point_eval.py run --cut C --work W     # as in ball_shadow_eval.py
        python video_pose/ball_first_point_eval.py score --work W --judges A.csv B.csv     # lines "number,yes,no" = first, last
 Output: data/output/video_pose/ball_first_point_eval.json

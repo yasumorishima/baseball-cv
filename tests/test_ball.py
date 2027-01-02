@@ -126,21 +126,3 @@ def test_the_shoe_beyond_the_ankle_is_on_the_body():
         assert ball.on_body(0, np.array([0, 100 + dy * H]), K, H, late=True) is on
     assert not ball.on_body(0, np.array([0, 100 + 0.16 * H]), K, H)  # a ball thrown from below passes the foot right after the release
     assert not ball.on_body(0, np.array([0, -0.16 * H]), K, H, late=True)  # at the knee the usual width holds
-
-
-def test_a_point_on_the_trunk_is_not_the_start_but_one_at_the_forearm_may_be():
-    K = np.full((1, 17, 2), np.nan)
-    K[0, 5], K[0, 11], K[0, 7], K[0, 9] = (0, 0), (0, 200), (100, 0), (200, 0)
-    assert ball.from_body(0, np.array([0.05 * H, 100]), K, H)
-    assert not ball.from_body(0, np.array([0.15 * H, 100]), K, H)
-    assert not ball.from_body(0, np.array([190.0, 0]), K, H) and not ball.from_body(0, np.array([0, 100.0]), None, H)
-
-
-def test_from_body_path_is_used_only_if_there_is_no_other(monkeypatch):
-    bad, good = {"hands_way": True, "from_body": True, "n": 1}, {"hands_way": True, "from_body": False, "n": 2}
-    monkeypatch.setattr(ball, "candidates", lambda *a: {})
-    monkeypatch.setattr(ball, "two_pictures", lambda *a: None)
-    for answers, n in (((bad, good), 2), ((bad, None), 1), ((None, bad), 1), (({**good, "hands_way": False}, bad), 1)):
-        it = iter(answers)
-        monkeypatch.setattr(ball, "track", lambda *a, **k: next(it))
-        assert ball.search([np.zeros((4, 4, 3))], 0, None, 0, H, 100)["n"] == n
