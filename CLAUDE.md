@@ -198,6 +198,9 @@ Biomechanics of pitching and hitting from OpenBiomechanics Project motion-captur
   Same day (owner: yes, find the ball before the white wall; merge if it passes): cause = near the edge of the picture the ball is out after 3-5 frames, too short for the rules, and faint. `leaves_picture`, second difference 12 only for it, `FEW_EARLY_S`; `ball_wall_eval.py`
   (rules 2cbdbc0, 50 judged clips of 11 pitchers, run once): PASS (within 20 ms at 240 fps 47 -> 49, at 120 fps 45 -> 47), in use. Say with it: only three clips changed for the better, one of them before the white wall. iPhone throw unchanged; OBP direction 3-8 -> 3-10 deg.
   Lesson: my first version (fainter spots for every path) gave four wrong balls on OBP cameras 16 / 20, where the body hides the ball; TU Delft had shown nothing: try views where the ball is HIDDEN before committing rules. All TU Delft clips are used up for the ball.
+  Same day (owner: yes, why 120 fps misses + look for free footage): the ball was among the spots, a leg / the trunk swinging back was taken because it travels further. `same_way` (a path the hand's way comes first, others second), `ball_way_eval.py` (rules e809c9f, 97 clips at 120 fps from the second
+  picture on, run once): PASS (right 93 -> 95, wrong 2 -> 0), in use. Same throws as the development, so never say it is shown on new pitchers. Left: pp08 at 120 fps, the ball is in two pictures only. Forbidding the other paths lost right answers on OBP cameras 17 / 18.
+  Footage, searched by API: Zenodo, DataCite, Figshare (data and media), Europe PMC articles with videos; the TU Delft zip holds only the one camera. Nothing usable (Harvard Dataverse's API gave no answer). All 105 judged clips are used up at 240 and 120 fps: the next real test needs the owner's clip.
   Traps: `score` takes 12 min (it reads every clip twice); `guide_replay.html` also holds the texts of `replay_facts.py`: make its `proof` again, not only the template.
 
 ## What this is
