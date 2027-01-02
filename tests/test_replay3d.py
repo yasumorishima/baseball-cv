@@ -421,3 +421,10 @@ def test_a_ball_seen_in_two_or_three_pictures_is_not_drawn():
     for fps, n in ((60.0, 3), (120.0, 2), (240.0, 8)):
         b = {"rows": np.arange(20, 20 + n), "points": np.stack([600 + 30.0 * np.arange(n), np.full(n, 300.0)], 1), "release": 19.5}
         assert rp.ball_path(b, None, None, None, None, {"fps": fps}) is None
+
+
+def test_the_page_states_the_failed_test_of_the_back_leg():
+    d = json.loads((Path(__file__).parents[1] / "data/output/video_pose/ball_foot_eval.json").read_text())
+    text = json.dumps(facts.proof(True, True, True, "side-arm", []), ensure_ascii=False)
+    assert d["result"] == "fail" and d["held"]["old"]["wrong"] == d["held"]["new"]["wrong"]
+    assert f"{d['held']['scenes']}場面で{d['held']['new']['wrong']}回答え" in text

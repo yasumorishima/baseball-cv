@@ -573,10 +573,10 @@ false answers 80 → 5, right 163 → 166, none lost, no answer 87 → 159. On t
 35 ms off (mark 3 %), so the test failed. Looked at afterwards: four of the eight are the swinging back leg, four are the ball itself counted as missed because the mean shows it four times. The gain would be small here: the release from the wrist speed was
 within 20 ms in 217 of the 220 (90 % within 8 ms, from the ball 5 ms). So the ball is still looked for from 100 fps on.
 
-**The swinging back leg: cause found, repair failed its test, not used.** The five wrong answers left above (pitcher pp02) go along the back leg and end on the shoe, just beyond the skeleton, which ends at the ankle. Repair tried: from 0.06 s after the fastest hand the last
+**The swinging back leg: cause found; the repair failed its test and is in use all the same (owner's decision, 2027-01-02).** The five wrong answers left above (pitcher pp02) go along the back leg and end on the shoe, just beyond the skeleton, which ends at the ankle. Repair tried: from 0.06 s after the fastest hand the last
 point must also be 0.25 body heights from both ankles. On the clips used to make it (not a test; 4761 scenes of 104 clips at 240-60 fps) wrong answers 43 → 0, none of 2509 right ones lost; 8-camera throw (292 scenes) and iPhone throw unchanged. Test on other people (ASPset-510, CC0,
 50 fps; rules committed first, c19459b; `ball_foot_eval.py`, [numbers](data/output/video_pose/ball_foot_eval.json)): no ball lost in 13 whole and 26 cut views, but answers in 11 of 90 scenes meant to be without a flying ball (12 %, mark 5 %), with and without the repair.
-Looked at afterwards, one throw was sorted wrongly: a ball does fly there and 7 of the 11 are that ball; 4 are wrong (a shadow on the grass, an out-of-focus camera). The result stays failed.
+Looked at afterwards, one throw was sorted wrongly: a ball does fly there and 7 of the 11 are that ball; 4 are wrong (a shadow on the grass, an out-of-focus camera). The result stays failed. It is used because it lost no right answer in any of these checks; that it helps is shown only on the clips it was made from.
 
 The replay no longer draws a ball seen in fewer than four pictures or for less than 0.04 s: its direction is not usable (made-up throws: with two pictures 10 % are off by more than 22-29 deg). The release still uses it.
 
