@@ -17,6 +17,9 @@ RULES (committed before the test; run once):
   If 1 and 3 hold but not 2: "not shown" (nothing harmed, too few shadows to tell); that is not a pass.
   Passed: stays in use. Otherwise ball.py goes back to ba720fb.
 
+RESULT (run once, 2027-01-02): FAILED marks 2 and 3. gone_ball 0, gone_wrong 4 views (mark 5), came_wrong 1 (mark 4 / 5). Both judges gave the same answer for all 16 pictures. ball.py is back to ba720fb: to run this again take commit efbd0db.
+  The four: a shadow in two views of one football kick, empty grass beside a runner, a racket; for the racket the next answer was the racket again. So nothing right was lost, but shadows were rare: 23 of 2870 versions changed.
+
 usage: python video_pose/ball_shadow_eval.py run --cut C --work W     # C: cut videos + keypoints (glove_side_eval.cut, rows 35 before to 25 after the fastest wrist; people: never commit); W gets answers.json, key.json and the pictures to judge
        python video_pose/ball_shadow_eval.py score --work W --judges A.csv B.csv     # lines "number,yes" or "number,no"
 Output: data/output/video_pose/ball_shadow_eval.json

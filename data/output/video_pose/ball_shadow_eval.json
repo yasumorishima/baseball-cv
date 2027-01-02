@@ -1,0 +1,600 @@
+{
+ "what": "The thrower's shadow on the grass is not taken for the ball (ball.py: `on_ground`).",
+ "source": "ASPset-510, CC0, 50 fps; sides and ground cut by us",
+ "views": 287,
+ "versions": 2870,
+ "with_an_answer": {
+  "old": 651,
+  "new": 630
+ },
+ "versions_changed": 23,
+ "views_counted": {
+  "gone_ball": [],
+  "gone_wrong": [
+   "04ac-0074-left",
+   "04ac-0074-right",
+   "b3c1-0035-right",
+   "b8e1-0025-right"
+  ],
+  "came_wrong": [
+   "b3c1-0035-right"
+  ]
+ },
+ "gone_ball": 0,
+ "gone_wrong": 4,
+ "came_wrong": 1,
+ "judged": {
+  "paths": 16,
+  "judges_agree": 16,
+  "ball": 9
+ },
+ "marks": {
+  "1_gone_ball": true,
+  "2_gone_wrong": false,
+  "3_came_wrong": false
+ },
+ "result": "fail",
+ "changed": [
+  {
+   "view": "04ac-0074-left",
+   "side": null,
+   "feet_at_the_edge": false,
+   "old": [
+    [
+     38,
+     620.9,
+     418.4
+    ],
+    [
+     39,
+     637.3,
+     594.7
+    ],
+    [
+     40,
+     685.1,
+     776.4
+    ]
+   ],
+   "new": null
+  },
+  {
+   "view": "04ac-0074-left",
+   "side": null,
+   "feet_at_the_edge": true,
+   "old": [
+    [
+     38,
+     620.9,
+     418.4
+    ],
+    [
+     39,
+     637.3,
+     594.7
+    ],
+    [
+     40,
+     685.1,
+     776.4
+    ]
+   ],
+   "new": null
+  },
+  {
+   "view": "04ac-0074-left",
+   "side": 0.15,
+   "feet_at_the_edge": false,
+   "old": [
+    [
+     38,
+     620.9,
+     418.4
+    ],
+    [
+     39,
+     637.3,
+     594.7
+    ],
+    [
+     40,
+     685.1,
+     776.4
+    ]
+   ],
+   "new": null
+  },
+  {
+   "view": "04ac-0074-left",
+   "side": 0.15,
+   "feet_at_the_edge": true,
+   "old": [
+    [
+     38,
+     620.9,
+     418.4
+    ],
+    [
+     39,
+     637.3,
+     594.7
+    ],
+    [
+     40,
+     685.1,
+     776.4
+    ]
+   ],
+   "new": null
+  },
+  {
+   "view": "04ac-0074-left",
+   "side": 0.3,
+   "feet_at_the_edge": false,
+   "old": [
+    [
+     38,
+     620.9,
+     418.4
+    ],
+    [
+     39,
+     637.3,
+     594.7
+    ],
+    [
+     40,
+     685.1,
+     776.4
+    ]
+   ],
+   "new": null
+  },
+  {
+   "view": "04ac-0074-left",
+   "side": 0.3,
+   "feet_at_the_edge": true,
+   "old": [
+    [
+     38,
+     620.9,
+     418.4
+    ],
+    [
+     39,
+     637.3,
+     594.7
+    ],
+    [
+     40,
+     685.1,
+     776.4
+    ]
+   ],
+   "new": null
+  },
+  {
+   "view": "04ac-0074-left",
+   "side": 0.45,
+   "feet_at_the_edge": false,
+   "old": [
+    [
+     38,
+     620.9,
+     418.4
+    ],
+    [
+     39,
+     637.3,
+     594.7
+    ],
+    [
+     40,
+     685.1,
+     776.4
+    ]
+   ],
+   "new": null
+  },
+  {
+   "view": "04ac-0074-left",
+   "side": 0.45,
+   "feet_at_the_edge": true,
+   "old": [
+    [
+     38,
+     620.9,
+     418.4
+    ],
+    [
+     39,
+     637.3,
+     594.7
+    ],
+    [
+     40,
+     685.1,
+     776.4
+    ]
+   ],
+   "new": null
+  },
+  {
+   "view": "04ac-0074-left",
+   "side": 0.6,
+   "feet_at_the_edge": false,
+   "old": [
+    [
+     38,
+     620.9,
+     418.4
+    ],
+    [
+     39,
+     637.3,
+     594.7
+    ],
+    [
+     40,
+     685.1,
+     776.4
+    ]
+   ],
+   "new": null
+  },
+  {
+   "view": "04ac-0074-left",
+   "side": 0.6,
+   "feet_at_the_edge": true,
+   "old": [
+    [
+     38,
+     620.9,
+     418.4
+    ],
+    [
+     39,
+     637.3,
+     594.7
+    ],
+    [
+     40,
+     685.1,
+     776.4
+    ]
+   ],
+   "new": null
+  },
+  {
+   "view": "04ac-0074-right",
+   "side": null,
+   "feet_at_the_edge": false,
+   "old": [
+    [
+     36,
+     711.5,
+     287.1
+    ],
+    [
+     37,
+     758.9,
+     384.7
+    ],
+    [
+     39,
+     838.7,
+     566.7
+    ]
+   ],
+   "new": null
+  },
+  {
+   "view": "04ac-0074-right",
+   "side": null,
+   "feet_at_the_edge": true,
+   "old": [
+    [
+     36,
+     711.5,
+     287.1
+    ],
+    [
+     37,
+     758.9,
+     384.7
+    ],
+    [
+     39,
+     838.7,
+     566.7
+    ]
+   ],
+   "new": null
+  },
+  {
+   "view": "04ac-0074-right",
+   "side": 0.45,
+   "feet_at_the_edge": false,
+   "old": [
+    [
+     36,
+     711.5,
+     287.1
+    ],
+    [
+     37,
+     758.9,
+     384.7
+    ],
+    [
+     39,
+     838.7,
+     566.7
+    ]
+   ],
+   "new": null
+  },
+  {
+   "view": "04ac-0074-right",
+   "side": 0.45,
+   "feet_at_the_edge": true,
+   "old": [
+    [
+     36,
+     711.5,
+     287.1
+    ],
+    [
+     37,
+     758.9,
+     384.7
+    ],
+    [
+     39,
+     838.7,
+     566.7
+    ]
+   ],
+   "new": null
+  },
+  {
+   "view": "04ac-0074-right",
+   "side": 0.6,
+   "feet_at_the_edge": false,
+   "old": [
+    [
+     36,
+     711.5,
+     287.1
+    ],
+    [
+     37,
+     758.9,
+     384.7
+    ],
+    [
+     39,
+     838.7,
+     566.7
+    ]
+   ],
+   "new": null
+  },
+  {
+   "view": "04ac-0074-right",
+   "side": 0.6,
+   "feet_at_the_edge": true,
+   "old": [
+    [
+     36,
+     711.5,
+     287.1
+    ],
+    [
+     37,
+     758.9,
+     384.7
+    ],
+    [
+     39,
+     838.7,
+     566.7
+    ]
+   ],
+   "new": null
+  },
+  {
+   "view": "b3c1-0035-right",
+   "side": 0.15,
+   "feet_at_the_edge": false,
+   "old": [
+    [
+     43,
+     1062.5,
+     532.8
+    ],
+    [
+     44,
+     1075.0,
+     607.2
+    ],
+    [
+     45,
+     1091.2,
+     673.6
+    ]
+   ],
+   "new": [
+    [
+     43,
+     1062.5,
+     532.8
+    ],
+    [
+     44,
+     1084.1,
+     586.5
+    ],
+    [
+     45,
+     1096.8,
+     649.5
+    ]
+   ]
+  },
+  {
+   "view": "b3c1-0035-right",
+   "side": 0.15,
+   "feet_at_the_edge": true,
+   "old": [
+    [
+     43,
+     1062.5,
+     532.8
+    ],
+    [
+     44,
+     1075.0,
+     607.2
+    ],
+    [
+     45,
+     1091.2,
+     673.6
+    ]
+   ],
+   "new": [
+    [
+     43,
+     1062.5,
+     532.8
+    ],
+    [
+     44,
+     1084.1,
+     586.5
+    ],
+    [
+     45,
+     1096.8,
+     649.5
+    ]
+   ]
+  },
+  {
+   "view": "b8e1-0025-right",
+   "side": null,
+   "feet_at_the_edge": true,
+   "old": [
+    [
+     3,
+     765.9,
+     230.5
+    ],
+    [
+     4,
+     745.1,
+     327.9
+    ],
+    [
+     6,
+     687.2,
+     510.3
+    ]
+   ],
+   "new": null
+  },
+  {
+   "view": "b8e1-0025-right",
+   "side": 0.15,
+   "feet_at_the_edge": true,
+   "old": [
+    [
+     3,
+     803.3,
+     230.9
+    ],
+    [
+     4,
+     745.1,
+     327.9
+    ],
+    [
+     6,
+     644.0,
+     509.8
+    ]
+   ],
+   "new": null
+  },
+  {
+   "view": "b8e1-0025-right",
+   "side": 0.3,
+   "feet_at_the_edge": true,
+   "old": [
+    [
+     3,
+     765.9,
+     230.5
+    ],
+    [
+     4,
+     745.1,
+     327.9
+    ],
+    [
+     6,
+     687.2,
+     510.3
+    ]
+   ],
+   "new": null
+  },
+  {
+   "view": "b8e1-0025-right",
+   "side": 0.45,
+   "feet_at_the_edge": true,
+   "old": [
+    [
+     3,
+     765.9,
+     230.5
+    ],
+    [
+     4,
+     745.1,
+     327.9
+    ],
+    [
+     6,
+     687.2,
+     510.3
+    ]
+   ],
+   "new": null
+  },
+  {
+   "view": "b8e1-0025-right",
+   "side": 0.6,
+   "feet_at_the_edge": true,
+   "old": [
+    [
+     3,
+     765.9,
+     230.5
+    ],
+    [
+     4,
+     745.1,
+     327.9
+    ],
+    [
+     6,
+     687.2,
+     510.3
+    ]
+   ],
+   "new": null
+  }
+ ]
+}

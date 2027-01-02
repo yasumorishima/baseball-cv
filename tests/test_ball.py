@@ -126,15 +126,3 @@ def test_the_shoe_beyond_the_ankle_is_on_the_body():
         assert ball.on_body(0, np.array([0, 100 + dy * H]), K, H, late=True) is on
     assert not ball.on_body(0, np.array([0, 100 + 0.16 * H]), K, H)  # a ball thrown from below passes the foot right after the release
     assert not ball.on_body(0, np.array([0, -0.16 * H]), K, H, late=True)  # at the knee the usual width holds
-
-
-def test_a_shadow_at_the_feet_is_not_the_ball():
-    K = np.full((1, 17, 2), np.nan)
-    K[0, 15], K[0, 16] = (0, 90), (0, 100)
-    fall, high_hand, low_hand = np.array([[280, 100 - 0.8 * H], [300, 100]]), np.array([[0, 100 - H]]), np.array([[0, 100 - 0.2 * H]])
-    assert ball.on_ground(0, fall, high_hand, K, H, 0, 100)
-    assert not ball.on_ground(0, fall - [0, 0.25 * H], high_hand, K, H, 0, 100)
-    assert not ball.on_ground(0, fall, low_hand, K, H, 0, 100)  # thrown from below
-    assert not ball.on_ground(0, np.array([[100, 50], [300, 100]]), high_hand, K, H, 0, 100)  # a ball flies flatter
-    assert not ball.on_ground(20, fall, high_hand, K, H, 0, 100)  # 0.2 s later a ball may come down
-    assert not ball.on_ground(0, fall, high_hand, K * np.nan, H, 0, 100) and not ball.on_ground(0, fall, high_hand, None, H, 0, 100) and not ball.on_ground(0, fall, high_hand * np.nan, K, H, 0, 100)
