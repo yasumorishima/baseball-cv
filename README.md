@@ -568,6 +568,13 @@ Correction: these counts look at the time only. Some answers, most of them befor
 330 scenes with the ball in one or two pictures (120 and 240 fps, 55 clips of six pitchers not used for the rule, the same throws as in the test above with other cuts; rules committed first, b161e80; `ball_body_eval.py`, [numbers](data/output/video_pose/ball_body_eval.json)):
 false answers 80 → 5, right 163 → 166, none lost, no answer 87 → 159. On the 8-camera throw with cut pictures 8 answers 28-101 ms off disappear, but also 21 within 20 ms, some of them the real ball close to the hand.
 
+**60 fps (ordinary phone video): tried, failed, not used.** 240 fps clips thinned to every 4th picture, 220 scenes (55 clips of six pitchers, the same throws as above, never looked at with 60 fps before; rules committed first, f242aac;
+`ball_60_eval.py`, [numbers](data/output/video_pose/ball_60_eval.json)). Sharp pictures: within 20 ms 212, wrong 1, none 7. Mean of four pictures (a rough stand-in for a long shutter): 47 right, 162 none, and 8 = 3.6 % not on the ball or more than
+35 ms off (mark 3 %), so the test failed. Looked at afterwards: four of the eight are the swinging back leg, four are the ball itself counted as missed because the mean shows it four times. The gain would be small here: the release from the wrist speed was
+within 20 ms in 217 of the 220 (90 % within 8 ms, from the ball 5 ms). So the ball is still looked for from 100 fps on.
+
+The replay no longer draws a ball seen in fewer than four pictures or for less than 0.04 s: its direction is not usable (made-up throws: with two pictures 10 % are off by more than 22-29 deg). The release still uses it.
+
 **Release without a ball, a larger correction for this direction: failed, not used.** On those 55 clips the release comes 20.8 ms after the wrist's fastest moment, on motion capture 8.4 ms, and the tool uses 8.4. Trying 20.8 on an eleventh pitcher
 never tested before (pp01, 13 clips, 240 fps, filmed from the throwing-arm side; rules committed first, 78e2abc, run once; `release_offset_eval.py`, [numbers](data/output/video_pose/release_offset_eval.json)):
 
