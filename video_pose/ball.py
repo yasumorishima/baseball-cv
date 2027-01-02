@@ -3,7 +3,7 @@
 1. Moving blobs: pixels that differ from the frame a few ms before AND from the one a few ms after (so what the ball uncovers is not
    counted), joined into blobs, kept if as thick as a ball can be next to the person's height in the picture.
 2. The ball = the blobs, one per frame, on the path of near-constant velocity that is fast, passes the throwing hand around the
-   wrist-speed peak and goes away from it; the one that travels furthest. Without such a path nothing is reported.
+   wrist-speed peak and goes away from it; first those that go the way the hand goes, then the one that travels furthest. Without such a path nothing is reported.
 3. Release = the moment that path is RELEASE_GAP body heights from the wrist (a fitted time between frames).
 The camera must stand still. Constants were chosen on the development clips named in ball_eval.py.
 """
@@ -27,6 +27,7 @@ AWAY = 0.35                  # the last point is at least this far from the wris
 HOLES = 0.5                  # share of the frames of the path in which the blob is found
 OUT_WAY, OUT_HOLES, OUT_V, OUT_LATE_S, OUT_AWAY = 0.20, 0.75, 6.0, 0.015, 0.25  # a ball that leaves the picture: see leaves_picture
 FEW, FEW_EARLY_S = 3, 0.010    # so few frames are believed only if the ball does not leave the hand earlier than this before the wrist-speed peak
+SAME_WAY, SAME_WAY_S = 0.3, 0.02  # a path counts as going the hand's way if the cosine to the hand's movement, this long before to after its speed peak, is larger
 RELEASE_GAP = 0.17           # wrist to ball centre when the ball is seen to leave the fingers, body heights
 
 
@@ -90,6 +91,17 @@ def leaves_picture(rows, P, wrist, peak, H, fps, size):
                 and not np.linalg.norm(P[-1] - wrist[min(rows[-1], len(wrist) - 1)]) < OUT_AWAY * H)
 
 
+def same_way(P, wrist, peak, fps):
+    """Does the path go the way the hand goes at its fastest? The trunk and the legs swing back and down after the release and pass the hand too."""
+    k = max(1, int(round(SAME_WAY_S * fps)))
+    w = wrist[max(0, int(peak) - k):int(peak) + k + 1]
+    w = w[np.isfinite(w).all(1)]
+    if len(w) < 2:
+        return False
+    hand, v = w[-1] - w[0], P[-1] - P[0]
+    return bool(v @ hand > SAME_WAY * np.linalg.norm(v) * np.linalg.norm(hand))
+
+
 def one_run(m, rows, fps):
     """The longest part of the members without a long hole."""
     cut = np.flatnonzero(np.diff(rows[m]) > max(2, 0.03 * fps))
@@ -145,18 +157,22 @@ def track(cands, wrist, peak, height_px, fps, size=None, out_only=False):
                     break
                 m = m2
             m = one_run(m, A[:, 0].astype(int), fps)
-            if len(m) < MIN_FRAMES or not (not out_only and is_ball(A[m, 0].astype(int), P[m], wrist, H, fps) or leaves_picture(A[m, 0].astype(int), P[m], wrist, peak, H, fps, size)):
+            if len(m) < MIN_FRAMES:
+                continue
+            out = leaves_picture(A[m, 0].astype(int), P[m], wrist, peak, H, fps, size)
+            if not (out or not out_only and is_ball(A[m, 0].astype(int), P[m], wrist, H, fps)):
                 continue
             rel = release_time({"rows": A[m, 0], "points": P[m]}, wrist, peak, H, fps)
             if rel is None or len(m) <= FEW and rel < peak - FEW_EARLY_S * fps:
                 continue
-            s = float(np.linalg.norm(P[m[-1]] - P[m[0]])) * len(m) / (A[m[-1], 0] - A[m[0], 0] + 1)
+            # a path that goes the hand's way (leaves_picture asks for that too) comes first, then the one that travels furthest
+            s = out or same_way(P[m], wrist, peak, fps), float(np.linalg.norm(P[m[-1]] - P[m[0]])) * len(m) / (A[m[-1], 0] - A[m[0], 0] + 1)
             if best is None or s > best[0]:
                 best = (s, m)
     if best is None:
         return None
     m = best[1]
-    return {"rows": A[m, 0].astype(int), "points": P[m], "path": fit(t[m], P[m])}
+    return {"rows": A[m, 0].astype(int), "points": P[m], "path": fit(t[m], P[m]), "hands_way": best[0][0]}
 
 
 def release_time(tr, wrist, peak, height_px, fps, gap=RELEASE_GAP):
@@ -173,12 +189,14 @@ def release_time(tr, wrist, peak, height_px, fps, gap=RELEASE_GAP):
 
 
 def search(frames, first, wrist, peak, height_px, fps):
-    """`track` on the pictures (frames[0] = row `first`), with the lower difference if the usual one finds nothing."""
+    """`track` on the pictures (frames[0] = row `first`). If the usual difference finds no path that goes the hand's way, the lower one is tried before any other path is taken."""
+    other = None
     for diff in DIFF_MIN:
         tr = track(candidates(frames, first, height_px, fps, diff), wrist, peak, height_px, fps, frames[0].shape[1::-1], out_only=diff != DIFF_MIN[0])
-        if tr is not None:
+        if tr is not None and tr["hands_way"]:
             return tr
-    return None
+        other = other or tr
+    return other
 
 
 def find(video, first, Kf, arm, peak, fps):

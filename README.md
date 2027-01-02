@@ -334,7 +334,8 @@ The scripts and images stay in the repository because published articles link to
 - **ボール（`--ball`、スローモーション専用）:** 手を離れた後のボールを見つけ、リリースの瞬間をボールから決めます。
   試していない動画 20 本のうち 18 本で見つかり、ラベルとの差は中央値 0 ミリ秒、最大 12.5 ミリ秒でした（手の速さから決める方法は約 21 ミリ秒早い）。
   2027-01-02 に同じ 10 人の別の 55 本でも試し、合格しました。240 コマ/秒は 51 本で見つかり、差は最大 5 ミリ秒。120 コマ/秒は 53 本で見つかり、51 本が 20 ミリ秒以内、白い壁の前の 2 本は 50〜60 ミリ秒ほど早く出ました。
-  そこを直し、まだ使っていない 50 本で試して合格しました。20 ミリ秒以内は 240 コマ/秒で 50 本中 49 本、120 コマ/秒で 50 本中 47 本です。白い壁の前では、120 コマ/秒だとまだ見つからないことがあります。
+  そこを直し、まだ使っていない 50 本で試して合格しました。20 ミリ秒以内は 240 コマ/秒で 50 本中 49 本、120 コマ/秒で 50 本中 47 本です。
+  さらに、後ろへ振れる体の一部をボールと取り違えないように直しました。同じ投球の別のコマ 97 本で試すと、120 コマ/秒で正しいものが 93 本から 95 本に増え、誤りは 2 本から 0 本になりました。新しい投手ではまだ確かめていません。白い壁の前では、120 コマ/秒だとまだ見つからないことがあります。
   どれも投げる腕の側から撮った動画で、正解は AI 2 つが別々に付けたものです。スマホの動画とグラブ側では、まだ同じように確かめていません。
 - **球速は表示しません。** 正解 28 m/s に対し、カメラの位置によって 22〜35 m/s とばらつき、先に決めた合格の基準を外れました。
 - 腰や手の速さ、手の高さも正解と合わなかったので表示しません。
@@ -550,6 +551,10 @@ is leaving the picture, and only then a fainter ball is looked for. 50 clips nev
 
 No clip that was right is wrong now (one moved from 1 to 5 ms, the others did not change). The gain itself rests on few: of the three test clips before the white panels one was wrong before (51 ms) and is right now. On the 55 clips above, used to make the rules, 240 fps goes from 51 to 55 right; at 120 fps three of that
 pitcher's seven are still not found. If another thing moves like a ball and the ball is hidden, a wrong answer is still possible.
+
+**At 120 fps a leg or the trunk was sometimes taken for the ball: fourth test, passed, in use.** The ball was among the spots, but a part of the body that swings back and down after the release travelled further in the picture. Now a path that goes the way
+the hand goes comes first. Made on the 105 clips above at 240 fps and at 120 fps from the first picture on; tested once at 120 fps from the second picture on (97 clips, rules committed first, e809c9f; `ball_way_eval.py`, [numbers](data/output/video_pose/ball_way_eval.json)):
+within 20 ms 93 → 95 of 97, wrong answers 2 → 0, largest error 77 → 10 ms, two clips without an answer before and after (white panels, the ball is seen in two pictures only). These are other pictures of the **same throws**, so it is not shown on new pitchers.
 
 **Release without a ball, a larger correction for this direction: failed, not used.** On those 55 clips the release comes 20.8 ms after the wrist's fastest moment, on motion capture 8.4 ms, and the tool uses 8.4. Trying 20.8 on an eleventh pitcher
 never tested before (pp01, 13 clips, 240 fps, filmed from the throwing-arm side; rules committed first, 78e2abc, run once; `release_offset_eval.py`, [numbers](data/output/video_pose/release_offset_eval.json)):
