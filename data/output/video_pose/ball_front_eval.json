@@ -1,0 +1,634 @@
+{
+ "what": "Release from the ball when the camera stands diagonally in front on the throwing-arm side: do a path seen in perspective and the finger tips help (ball.py: way_back, TIP)?",
+ "source": "OpenBiomechanics Project, CC BY-NC-SA 4.0; the ball is made by calculation",
+ "half": "test",
+ "pitches": 173,
+ "pitchers": 50,
+ "values": "mean |error| of the release in ms, [before, now]",
+ "front_22.5_and_45": [
+  9.4,
+  6.2
+ ],
+ "angles_never_used": [
+  6.9,
+  4.8
+ ],
+ "all_16_angles": [
+  5.6,
+  4.6
+ ],
+ "worst_angle": [
+  90.0,
+  -0.0
+ ],
+ "first_seen_45_ms_before": [
+  12.3,
+  12.5
+ ],
+ "answers_lost": 0,
+ "answers_gained": 35,
+ "marks": {
+  "1_front": true,
+  "2_new_angles": true,
+  "3_every_angle": true,
+  "4_ball_in_hand": true,
+  "5_none_lost": true
+ },
+ "result": "pass",
+ "by_angle": {
+  "-157.5, first seen -45 ms": {
+   "mean_abs": [
+    9.0,
+    9.4
+   ],
+   "median": [
+    2.2,
+    2.2
+   ],
+   "n": 346
+  },
+  "-157.5, first seen -15 ms": {
+   "mean_abs": [
+    10.7,
+    9.5
+   ],
+   "median": [
+    9.1,
+    7.9
+   ],
+   "n": 346
+  },
+  "-157.5, first seen 5 ms": {
+   "mean_abs": [
+    12.1,
+    11.0
+   ],
+   "median": [
+    11.1,
+    10.6
+   ],
+   "n": 346
+  },
+  "-135.0, first seen -45 ms": {
+   "mean_abs": [
+    5.2,
+    5.2
+   ],
+   "median": [
+    5.1,
+    5.1
+   ],
+   "n": 346
+  },
+  "-135.0, first seen -15 ms": {
+   "mean_abs": [
+    8.9,
+    8.2
+   ],
+   "median": [
+    8.3,
+    7.7
+   ],
+   "n": 346
+  },
+  "-135.0, first seen 5 ms": {
+   "mean_abs": [
+    12.3,
+    9.9
+   ],
+   "median": [
+    11.8,
+    9.4
+   ],
+   "n": 346
+  },
+  "-112.5, first seen -45 ms": {
+   "mean_abs": [
+    2.7,
+    2.7
+   ],
+   "median": [
+    2.0,
+    2.0
+   ],
+   "n": 346
+  },
+  "-112.5, first seen -15 ms": {
+   "mean_abs": [
+    7.5,
+    7.2
+   ],
+   "median": [
+    7.4,
+    7.1
+   ],
+   "n": 346
+  },
+  "-112.5, first seen 5 ms": {
+   "mean_abs": [
+    9.4,
+    8.6
+   ],
+   "median": [
+    9.2,
+    8.2
+   ],
+   "n": 346
+  },
+  "-90.0, first seen -45 ms": {
+   "mean_abs": [
+    2.2,
+    2.2
+   ],
+   "median": [
+    -0.7,
+    -0.7
+   ],
+   "n": 346
+  },
+  "-90.0, first seen -15 ms": {
+   "mean_abs": [
+    5.6,
+    5.5
+   ],
+   "median": [
+    5.6,
+    5.5
+   ],
+   "n": 346
+  },
+  "-90.0, first seen 5 ms": {
+   "mean_abs": [
+    6.9,
+    6.9
+   ],
+   "median": [
+    6.9,
+    6.9
+   ],
+   "n": 346
+  },
+  "-67.5, first seen -45 ms": {
+   "mean_abs": [
+    6.6,
+    6.6
+   ],
+   "median": [
+    -6.2,
+    -6.2
+   ],
+   "n": 346
+  },
+  "-67.5, first seen -15 ms": {
+   "mean_abs": [
+    2.4,
+    2.9
+   ],
+   "median": [
+    2.2,
+    2.8
+   ],
+   "n": 346
+  },
+  "-67.5, first seen 5 ms": {
+   "mean_abs": [
+    5.7,
+    3.8
+   ],
+   "median": [
+    5.7,
+    3.8
+   ],
+   "n": 346
+  },
+  "-45.0, first seen -45 ms": {
+   "mean_abs": [
+    15.7,
+    15.8
+   ],
+   "median": [
+    -15.7,
+    -15.7
+   ],
+   "n": 346
+  },
+  "-45.0, first seen -15 ms": {
+   "mean_abs": [
+    1.4,
+    1.5
+   ],
+   "median": [
+    0.1,
+    0.7
+   ],
+   "n": 346
+  },
+  "-45.0, first seen 5 ms": {
+   "mean_abs": [
+    5.2,
+    2.1
+   ],
+   "median": [
+    5.2,
+    1.9
+   ],
+   "n": 346
+  },
+  "-22.5, first seen -45 ms": {
+   "mean_abs": [
+    20.4,
+    20.7
+   ],
+   "median": [
+    -20.5,
+    -21.1
+   ],
+   "n": 346
+  },
+  "-22.5, first seen -15 ms": {
+   "mean_abs": [
+    1.8,
+    1.9
+   ],
+   "median": [
+    -1.1,
+    -1.5
+   ],
+   "n": 346
+  },
+  "-22.5, first seen 5 ms": {
+   "mean_abs": [
+    5.6,
+    1.5
+   ],
+   "median": [
+    5.6,
+    0.8
+   ],
+   "n": 346
+  },
+  "0.0, first seen -45 ms": {
+   "mean_abs": [
+    21.4,
+    21.5
+   ],
+   "median": [
+    -21.6,
+    -21.7
+   ],
+   "n": 346
+  },
+  "0.0, first seen -15 ms": {
+   "mean_abs": [
+    2.6,
+    2.4
+   ],
+   "median": [
+    -2.4,
+    -2.1
+   ],
+   "n": 346
+  },
+  "0.0, first seen 5 ms": {
+   "mean_abs": [
+    3.1,
+    3.1
+   ],
+   "median": [
+    -2.9,
+    -3.1
+   ],
+   "n": 346
+  },
+  "11.25, first seen -15 ms": {
+   "mean_abs": [
+    3.2,
+    1.7
+   ],
+   "median": [
+    3.3,
+    0.6
+   ],
+   "n": 346
+  },
+  "11.25, first seen 5 ms": {
+   "mean_abs": [
+    6.2,
+    1.7
+   ],
+   "median": [
+    6.4,
+    -0.6
+   ],
+   "n": 340
+  },
+  "22.5, first seen -45 ms": {
+   "mean_abs": [
+    20.9,
+    21.6
+   ],
+   "median": [
+    -22.0,
+    -22.6
+   ],
+   "n": 346
+  },
+  "22.5, first seen -15 ms": {
+   "mean_abs": [
+    8.0,
+    5.2
+   ],
+   "median": [
+    7.5,
+    4.4
+   ],
+   "n": 346
+  },
+  "22.5, first seen 5 ms": {
+   "mean_abs": [
+    13.6,
+    6.4
+   ],
+   "median": [
+    11.6,
+    5.2
+   ],
+   "n": 320
+  },
+  "33.75, first seen -15 ms": {
+   "mean_abs": [
+    7.2,
+    6.4
+   ],
+   "median": [
+    7.0,
+    6.1
+   ],
+   "n": 346
+  },
+  "33.75, first seen 5 ms": {
+   "mean_abs": [
+    12.4,
+    8.3
+   ],
+   "median": [
+    11.3,
+    7.2
+   ],
+   "n": 343
+  },
+  "45.0, first seen -45 ms": {
+   "mean_abs": [
+    6.0,
+    6.1
+   ],
+   "median": [
+    -0.4,
+    -0.4
+   ],
+   "n": 346
+  },
+  "45.0, first seen -15 ms": {
+   "mean_abs": [
+    5.9,
+    5.9
+   ],
+   "median": [
+    5.9,
+    5.8
+   ],
+   "n": 346
+  },
+  "45.0, first seen 5 ms": {
+   "mean_abs": [
+    10.2,
+    7.3
+   ],
+   "median": [
+    9.9,
+    7.0
+   ],
+   "n": 346
+  },
+  "56.25, first seen -15 ms": {
+   "mean_abs": [
+    4.3,
+    4.8
+   ],
+   "median": [
+    4.2,
+    4.8
+   ],
+   "n": 346
+  },
+  "56.25, first seen 5 ms": {
+   "mean_abs": [
+    8.1,
+    5.8
+   ],
+   "median": [
+    8.0,
+    5.6
+   ],
+   "n": 346
+  },
+  "67.5, first seen -45 ms": {
+   "mean_abs": [
+    2.6,
+    2.6
+   ],
+   "median": [
+    -1.3,
+    -1.3
+   ],
+   "n": 346
+  },
+  "67.5, first seen -15 ms": {
+   "mean_abs": [
+    3.1,
+    3.6
+   ],
+   "median": [
+    2.9,
+    3.5
+   ],
+   "n": 346
+  },
+  "67.5, first seen 5 ms": {
+   "mean_abs": [
+    6.2,
+    4.5
+   ],
+   "median": [
+    6.1,
+    4.4
+   ],
+   "n": 346
+  },
+  "90.0, first seen -45 ms": {
+   "mean_abs": [
+    7.3,
+    7.3
+   ],
+   "median": [
+    -7.1,
+    -7.1
+   ],
+   "n": 346
+  },
+  "90.0, first seen -15 ms": {
+   "mean_abs": [
+    2.4,
+    2.3
+   ],
+   "median": [
+    2.1,
+    2.1
+   ],
+   "n": 346
+  },
+  "90.0, first seen 5 ms": {
+   "mean_abs": [
+    3.1,
+    3.1
+   ],
+   "median": [
+    2.9,
+    2.9
+   ],
+   "n": 346
+  },
+  "112.5, first seen -45 ms": {
+   "mean_abs": [
+    15.3,
+    15.4
+   ],
+   "median": [
+    -15.7,
+    -15.7
+   ],
+   "n": 346
+  },
+  "112.5, first seen -15 ms": {
+   "mean_abs": [
+    2.4,
+    2.3
+   ],
+   "median": [
+    2.0,
+    1.9
+   ],
+   "n": 346
+  },
+  "112.5, first seen 5 ms": {
+   "mean_abs": [
+    2.0,
+    1.9
+   ],
+   "median": [
+    1.3,
+    1.3
+   ],
+   "n": 346
+  },
+  "135.0, first seen -45 ms": {
+   "mean_abs": [
+    20.1,
+    20.3
+   ],
+   "median": [
+    -20.0,
+    -20.3
+   ],
+   "n": 346
+  },
+  "135.0, first seen -15 ms": {
+   "mean_abs": [
+    1.7,
+    1.6
+   ],
+   "median": [
+    0.6,
+    0.2
+   ],
+   "n": 346
+  },
+  "135.0, first seen 5 ms": {
+   "mean_abs": [
+    1.8,
+    1.8
+   ],
+   "median": [
+    -0.2,
+    -0.4
+   ],
+   "n": 346
+  },
+  "157.5, first seen -45 ms": {
+   "mean_abs": [
+    21.4,
+    21.8
+   ],
+   "median": [
+    -21.7,
+    -21.9
+   ],
+   "n": 346
+  },
+  "157.5, first seen -15 ms": {
+   "mean_abs": [
+    2.0,
+    1.8
+   ],
+   "median": [
+    1.2,
+    0.8
+   ],
+   "n": 346
+  },
+  "157.5, first seen 5 ms": {
+   "mean_abs": [
+    2.4,
+    2.4
+   ],
+   "median": [
+    -0.1,
+    -0.4
+   ],
+   "n": 346
+  },
+  "180.0, first seen -45 ms": {
+   "mean_abs": [
+    19.5,
+    20.7
+   ],
+   "median": [
+    -21.4,
+    -22.4
+   ],
+   "n": 346
+  },
+  "180.0, first seen -15 ms": {
+   "mean_abs": [
+    5.7,
+    4.9
+   ],
+   "median": [
+    5.4,
+    4.5
+   ],
+   "n": 346
+  },
+  "180.0, first seen 5 ms": {
+   "mean_abs": [
+    6.6,
+    6.0
+   ],
+   "median": [
+    5.3,
+    3.8
+   ],
+   "n": 346
+  }
+ }
+}

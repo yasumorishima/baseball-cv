@@ -36,6 +36,8 @@ BONES = ((5, 7), (7, 9), (6, 8), (8, 10), (5, 6), (11, 12), (5, 11), (6, 12), (1
 RELEASE_GAP = 0.17           # wrist to ball centre when the ball is seen to leave the fingers, body heights
 NEAR_GAP, NEAR_S = 0.07, 0.05  # leaves(): body heights beyond the closest point of ball and wrist, seconds of path back at most
 NEAR_V, NEAR_MIN = 16.0, 0.02  # below this speed in the picture (body heights per second) NEAR_GAP shrinks in proportion, down to NEAR_MIN
+TIP, TIP_GAP = 0.5, 0.06      # leaves(): finger tips = wrist + TIP x (elbow to wrist) in the picture; body heights beyond the closest point of ball and finger tips
+BEND_S, BEND_MIN, BEND_SIGMA = 0.10, 1.5, 3  # way_back(): part of the path used (s); a ball that comes towards the camera at least this fast (share of the distance per second) and clearly, in standard errors
 HELD_S, HELD_TOL, HELD_NEAR = 0.05, 0.02, 0.13  # last_held(): start of the path looked at (s), still as close as the closest (body heights), closer than this to the wrist
 
 
@@ -286,7 +288,7 @@ def find(video, first, Kf, arm, peak, fps):
     tr = search(frames, a, wrist, peak, H, fps, Kf)
     if tr is None:
         return None
-    return {"rows": tr["rows"], "points": tr["points"], "release": release(tr, wrist, peak, H, fps)}
+    return {"rows": tr["rows"], "points": tr["points"], "release": release(tr, wrist, peak, H, fps, Kf[:, 7 if arm == "left" else 8])}
 
 
 def last_held(tr, wrist, height_px, fps):
@@ -300,31 +302,64 @@ def last_held(tr, wrist, height_px, fps):
     return float(rows[k[-1]]) if len(k) and k[-1] > 0 else None
 
 
-def release(tr, wrist, peak, height_px, fps):
+def release(tr, wrist, peak, height_px, fps, elbow=None):
     """Row of the release as it is given out: `leaves`, but not before the last picture in which the ball is still in the hand. A path that starts with pictures of the ball in the hand bends there, and the line through its first 50 ms then gives a release too early."""
-    r, held = leaves(tr, wrist, peak, height_px, fps), last_held(tr, wrist, height_px, fps)
+    r, held = leaves(tr, wrist, peak, height_px, fps, elbow), last_held(tr, wrist, height_px, fps)
     return r if r is None or held is None else max(r, held)
 
 
-def leaves(tr, wrist, peak, height_px, fps):
-    """Row where the path, followed back as a line, leaves the wrist. release_time waits for RELEASE_GAP, which fits a camera at the side of the arm. From the glove side the ball starts close to the wrist in the picture and the hand follows it, so that distance is reached too late:
-    there, NEAR_GAP (less for a ball that is slow in the picture, as from behind: NEAR_V) more than where the path back comes closest to the wrist. Only if the ball was seen within NEAR_S of that moment (a longer way back is not exact enough)."""
-    late = release_time(tr, wrist, peak, height_px, fps)
-    first = float(tr["rows"][0])
+def way_back(tr, fps):
+    """(the path as a function of the row, its speed in the picture in px per row). A line through the first 50 ms; for a ball that clearly comes towards the camera x = (a + b t) / (1 + c t), c < 0, which is a constant speed seen in perspective:
+    such a ball gets faster in the picture, and a line leads back to a wrong place."""
+    rows, P = np.asarray(tr["rows"], float), np.asarray(tr["points"], float)
     head = slice(0, max(MIN_FRAMES, int(0.05 * fps)))
-    c = np.polyfit(tr["rows"][head], tr["points"][head], 1)
+    line = np.polyfit(rows[head], P[head], 1)
+    straight = (lambda x: at(line, x)), float(np.linalg.norm(line[0]))
+    t = (rows - rows[0]) / fps
+    m = t <= BEND_S
+    if m.sum() < 5:
+        return straight
+    t, Q = t[m], P[m] - P[0]
+    o, z, w = np.ones_like(t), np.zeros_like(t), np.ones_like(t)
+    for _ in range(3):
+        A = np.r_[np.c_[o, t, z, z, -t * Q[:, 0]] * w[:, None], np.c_[z, z, o, t, -t * Q[:, 1]] * w[:, None]]
+        y = np.r_[Q[:, 0] * w, Q[:, 1] * w]
+        p = np.linalg.lstsq(A, y, rcond=None)[0]
+        w = 1 / np.maximum(0.2, 1 + p[4] * t)
+    try:
+        se = np.sqrt(np.sum((A @ p - y) ** 2) / (len(y) - 5) * np.linalg.inv(A.T @ A)[4, 4])
+    except np.linalg.LinAlgError:
+        return straight
+    if not (p[4] < -BEND_MIN and -p[4] > BEND_SIGMA * se):
+        return straight
+    def bent(x):
+        u = (np.asarray(x, float) - rows[0]) / fps
+        return P[0] + np.stack([p[0] + p[1] * u, p[2] + p[3] * u], -1) / np.maximum(0.05, 1 + p[4] * u)[..., None]
+    return bent, float(np.linalg.norm(bent(rows[0] + 1) - bent(rows[0])))
+
+
+def leaves(tr, wrist, peak, height_px, fps, elbow=None):
+    """Row where the path, followed back, leaves the hand: the earliest of three. RELEASE_GAP from the wrist fits a camera at the side of the arm. From the glove side the ball starts close to the wrist in the picture and the hand follows it, so that distance is reached too late:
+    there, NEAR_GAP (less for a ball that is slow in the picture, as from behind: NEAR_V) more than where the path back comes closest to the wrist. From diagonally in front the ball flies back past the wrist, and the closest point itself is late:
+    with the elbow known, TIP_GAP more than where it comes closest to the finger tips. The last two only if the ball was seen within NEAR_S of that moment (a longer way back is not exact enough)."""
+    way, speed = way_back(tr, fps)
+    first = float(tr["rows"][0])
     x = np.arange(max(0.0, peak + HAND_S[0] * fps), min(len(wrist) - 1.0, first + 0.02 * fps), 0.05)
-    if late is None or not len(x):
-        return late
-    w = np.stack([np.interp(x, np.arange(len(wrist)), wrist[:, i]) for i in (0, 1)], -1)
-    d = np.linalg.norm(at(c, x) - w, axis=1) / height_px
-    if not np.isfinite(d).any():
-        return late
-    near = int(np.nanargmin(d))
-    gap = max(NEAR_MIN, NEAR_GAP * min(1.0, float(np.linalg.norm(c[0])) * fps / height_px / NEAR_V))
-    if d[near] + gap >= RELEASE_GAP or first - x[near] > NEAR_S * fps:
-        return late
-    return min(late, float(x[np.flatnonzero(d < d[near] + gap)[-1]]))
+    if not len(x):
+        return None
+    slow = min(1.0, speed * fps / height_px / NEAR_V)
+    dist = lambda q: np.linalg.norm(way(x) - np.stack([np.interp(x, np.arange(len(q)), q[:, i]) for i in (0, 1)], -1), axis=1) / height_px
+    d = dist(wrist)
+    far = np.flatnonzero(d < RELEASE_GAP)
+    if not len(far):
+        return None
+    out = [float(x[far[-1]])]
+    for d, gap, limit in [(d, max(NEAR_MIN, NEAR_GAP * slow), RELEASE_GAP)] + ([] if elbow is None else [(dist(wrist + TIP * (wrist - elbow)), max(NEAR_MIN, TIP_GAP * slow), 0.08 + TIP_GAP)]):
+        if np.isfinite(d).any():
+            near = int(np.nanargmin(d))
+            if d[near] + gap < limit and first - x[near] <= NEAR_S * fps:
+                out.append(float(x[np.flatnonzero(d < d[near] + gap)[-1]]))
+    return min(out)
 
 
 # ---------------- 3D ----------------
