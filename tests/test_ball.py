@@ -67,6 +67,18 @@ def test_a_ball_seen_in_two_pictures_only_must_look_like_one():
     assert see(two(first=(w0[0] - 0.1 * H, w0[1])), (int(w0[0] + 40), 720)) is None  # starts behind the hand
 
 
+def test_a_path_that_ends_on_the_skeleton_is_not_the_ball():
+    w, c = wrist(), flying()
+    body = np.full((120, 17, 2), np.nan)
+    assert ball.track(c, w, PEAK, H, FPS, body=body) is not None  # joints not known: not checked
+    end = ball.track(c, w, PEAK, H, FPS)["points"][-1]
+    body[:, 14], body[:, 16] = end + [0, -60], end + [0, 60]
+    assert ball.track(c, w, PEAK, H, FPS, body=body) is None
+    body[:, 14] += [0, 200]
+    body[:, 16] += [0, 200]
+    assert ball.track(c, w, PEAK, H, FPS, body=body) is not None
+
+
 def test_a_path_the_hands_way_comes_before_a_longer_one_that_swings_back():
     leg = {r: np.array([[420 - 14.0 * (r - 42), 320 + 22.0 * (r - 42), 30, 60]]) for r in range(43, 70)}
     w = wrist()

@@ -29,6 +29,8 @@ OUT_WAY, OUT_HOLES, OUT_V, OUT_LATE_S, OUT_AWAY = 0.20, 0.75, 6.0, 0.015, 0.25  
 FEW, FEW_EARLY_S = 3, 0.010    # so few frames are believed only if the ball does not leave the hand earlier than this before the wrist-speed peak
 SAME_WAY, SAME_WAY_S = 0.3, 0.02  # a path counts as going the hand's way if the cosine to the hand's movement, this long before to after its speed peak, is larger
 TWO_V, TWO_THICK, TWO_ANGLE, TWO_BLUR, TWO_AHEAD = (8.0, 24.0), (0.6, 1.9), 20.0, 1.15, 0.03  # a ball seen in two pictures only: see two_pictures
+OFF_BODY = 0.15              # the last point is at least this far from the lines of the skeleton, body heights (an arm or a leg that swings past the hand stays on them)
+BONES = ((5, 7), (7, 9), (6, 8), (8, 10), (5, 6), (11, 12), (5, 11), (6, 12), (11, 13), (13, 15), (12, 14), (14, 16), (0, 5), (0, 6))
 RELEASE_GAP = 0.17           # wrist to ball centre when the ball is seen to leave the fingers, body heights
 
 
@@ -92,7 +94,7 @@ def leaves_picture(rows, P, wrist, peak, H, fps, size):
                 and not np.linalg.norm(P[-1] - wrist[min(rows[-1], len(wrist) - 1)]) < OUT_AWAY * H)
 
 
-def two_pictures(cands, wrist, peak, H, fps, size):
+def two_pictures(cands, wrist, peak, H, fps, size, body=None):
     """A ball that is out of the picture after two pictures. Two points always lie on a line, so the blobs themselves must look like a fast ball: both as thick as one, the streak along the path
     and not longer than the way it can make while the shutter is open; it is ahead of the hand from the first one on; otherwise as leaves_picture."""
     b, k, best = BALL_OF_HEIGHT * H, max(1, int(round(0.02 * fps))), None
@@ -121,9 +123,19 @@ def two_pictures(cands, wrist, peak, H, fps, size):
                 rel = release_time(tr, wrist, peak, H, fps)
                 if rel is None or not -FEW_EARLY_S * fps <= rel - peak or r - rel > OUT_LATE_S * fps + 1:
                     continue
-                if best is None or n > best[0]:
+                if (best is None or n > best[0]) and not on_body(r + 1, q[:2], body, H):
                     best = n, {**tr, "path": fit(tr["rows"] / fps, tr["points"])}
     return best and best[1]
+
+
+def on_body(row, p, body, H):
+    """Is the point on the thrower's own skeleton in that picture? body: (T, 17, 2) or None (not checked); joints that are not known are left out."""
+    if body is None:
+        return False
+    K = body[min(int(row), len(body) - 1)]
+    a, d = K[[i for i, _ in BONES]], K[[j for _, j in BONES]] - K[[i for i, _ in BONES]]
+    s = np.clip(((p - a) * d).sum(1) / np.maximum((d ** 2).sum(1), 1e-9), 0, 1)
+    return bool((np.linalg.norm(p - a - s[:, None] * d, axis=1) < OFF_BODY * H).any())
 
 
 def same_way(P, wrist, peak, fps):
@@ -156,7 +168,7 @@ def is_ball(rows, P, wrist, H, fps):
                 and np.linalg.norm(P[-1] - P[0]) >= MIN_WAY * H and not np.linalg.norm(P[-1] - w) < AWAY * H)
 
 
-def track(cands, wrist, peak, height_px, fps, size=None, out_only=False):
+def track(cands, wrist, peak, height_px, fps, size=None, out_only=False, body=None):
     """The ball's path or None. size: (width, height) of the picture, out_only: only a ball that leaves it. wrist: (T, 2) smoothed throwing wrist, peak: row of its speed peak."""
     H, rows = height_px, sorted(cands)
     pts = [(r, *p[:2]) for r in rows for p in cands[r]]
@@ -202,7 +214,7 @@ def track(cands, wrist, peak, height_px, fps, size=None, out_only=False):
                 continue
             # a path that goes the hand's way (leaves_picture asks for that too) comes first, then the one that travels furthest
             s = out or same_way(P[m], wrist, peak, fps), float(np.linalg.norm(P[m[-1]] - P[m[0]])) * len(m) / (A[m[-1], 0] - A[m[0], 0] + 1)
-            if best is None or s > best[0]:
+            if (best is None or s > best[0]) and not on_body(A[m[-1], 0], P[m[-1]], body, H):
                 best = (s, m)
     if best is None:
         return None
@@ -223,17 +235,17 @@ def release_time(tr, wrist, peak, height_px, fps, gap=RELEASE_GAP):
     return float(x[far[-1]]) if len(far) else None
 
 
-def search(frames, first, wrist, peak, height_px, fps):
+def search(frames, first, wrist, peak, height_px, fps, body=None):
     """`track` on the pictures (frames[0] = row `first`). If the usual difference finds no path that goes the hand's way, the lower one is tried, then a ball seen in two pictures only, before any other path is taken."""
     other, size, seen = None, frames[0].shape[1::-1], []
     for diff in DIFF_MIN:
         seen.append(candidates(frames, first, height_px, fps, diff))
-        tr = track(seen[-1], wrist, peak, height_px, fps, size, out_only=diff != DIFF_MIN[0])
+        tr = track(seen[-1], wrist, peak, height_px, fps, size, out_only=diff != DIFF_MIN[0], body=body)
         if tr is not None and tr["hands_way"]:
             return tr
         other = other or tr
     for c in seen:
-        tr = two_pictures(c, wrist, peak, height_px, fps, size)
+        tr = two_pictures(c, wrist, peak, height_px, fps, size, body)
         if tr is not None:
             return tr
     return other
@@ -254,7 +266,7 @@ def find(video, first, Kf, arm, peak, fps):
     frames = list(vp.read_frames(cap, first + a, first + b))
     cap.release()
     H, wrist = body_height_px(Kf), Kf[:, 9 if arm == "left" else 10]
-    tr = search(frames, a, wrist, peak, H, fps)
+    tr = search(frames, a, wrist, peak, H, fps, Kf)
     if tr is None:
         return None
     return {"rows": tr["rows"], "points": tr["points"], "release": release_time(tr, wrist, peak, H, fps)}
