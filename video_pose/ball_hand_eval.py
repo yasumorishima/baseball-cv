@@ -37,7 +37,7 @@ REACH, NOISE, LAST_MS = 0.17, 0.004, 110
 JOINTS = ["wrist_jc", "hand_jc", "rear_ankle_jc", "lead_ankle_jc", "rear_hip", "lead_hip"]
 
 
-def load(cache, half):
+def load(cache, half, skip=0):
     import pandas as pd
     from build_speed_features import RAW, release_csv
     d = release_csv("pitching_landmarks", Path(cache), ["session_pitch", "time", "BR_time"] + [f"{k}_{a}" for k in JOINTS for a in "xyz"])
@@ -46,13 +46,15 @@ def load(cache, half):
     people = sorted(m.user.unique())
     keep, out, n = set(people[0::2] if half == "dev" else people[1::2]), [], {}
     for s, g in d.groupby("session_pitch", sort=False):
-        if s not in m.index or hand.get(s) not in ("R", "L") or m.user[s] not in keep or not np.isfinite(g.BR_time.iloc[0]) or n.get(m.user[s], 0) >= 2:
+        if s not in m.index or hand.get(s) not in ("R", "L") or m.user[s] not in keep or not np.isfinite(g.BR_time.iloc[0]) or n.get(m.user[s], 0) >= skip + 2:
             continue
         X = {k: g[[f"{k}_{a}" for a in "xyz"]].values for k in JOINTS}
         i = int(np.argmin(abs(g.time.values - g.BR_time.iloc[0])))
         if i < 40 or i > len(g) - 30 or not np.isfinite(X["wrist_jc"][i - 40:i + 30]).all() or not np.isfinite(X["hand_jc"][i - 40:i + 1]).all():
             continue
         n[m.user[s]] = n.get(m.user[s], 0) + 1
+        if n[m.user[s]] <= skip:
+            continue
         out.append({"user": int(m.user[s]), "hand": hand[s], "t": g.time.values, "BR": float(g.BR_time.iloc[0]), "speed": m.pitch_speed_mph[s] * 0.44704, "height": m.session_height_m[s], **X})
     return out
 

@@ -171,3 +171,14 @@ def test_release_is_not_before_the_last_picture_with_the_ball_in_the_hand():
     flying = {"rows": rows[12:], "points": P[12:]}                                                    # first seen after the release: nothing changes
     assert ball.last_held(flying, w, H, fps) is None
     assert ball.release(flying, w, 15, H, fps) == ball.leaves(flying, w, 15, H, fps)
+
+
+def test_a_ball_slow_in_the_picture_is_released_at_a_shorter_distance():
+    """From behind the ball hardly moves in the picture: the full distance would be reached late."""
+    fps, H = 240, 400.0
+    w = np.tile([500.0, 300.0], (60, 1))
+    rows = np.arange(22, 40)
+    slow = {"rows": rows, "points": np.stack([500 + 4.0 * (rows - 20), np.full(18, 300.0)], -1)}       # 2.4 body heights per second
+    assert ball.leaves(slow, w, 18, H, fps) == pytest.approx(22.0, abs=0.1)                            # 0.02 body heights = 8 px after row 20
+    fast = {"rows": rows, "points": np.stack([500 + 30.0 * (rows - 20), np.full(18, 300.0)], -1)}      # 18 per second: the full distance
+    assert ball.leaves(fast, w, 18, H, fps) == pytest.approx(20 + 28 / 30, abs=0.1)

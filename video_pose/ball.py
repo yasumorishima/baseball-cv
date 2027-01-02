@@ -35,6 +35,7 @@ FROM_BODY = 0.10             # a path that starts this close to the lines of the
 BONES = ((5, 7), (7, 9), (6, 8), (8, 10), (5, 6), (11, 12), (5, 11), (6, 12), (11, 13), (13, 15), (12, 14), (14, 16), (0, 5), (0, 6))
 RELEASE_GAP = 0.17           # wrist to ball centre when the ball is seen to leave the fingers, body heights
 NEAR_GAP, NEAR_S = 0.07, 0.05  # leaves(): body heights beyond the closest point of ball and wrist, seconds of path back at most
+NEAR_V, NEAR_MIN = 16.0, 0.02  # below this speed in the picture (body heights per second) NEAR_GAP shrinks in proportion, down to NEAR_MIN
 HELD_S, HELD_TOL, HELD_NEAR = 0.05, 0.02, 0.13  # last_held(): start of the path looked at (s), still as close as the closest (body heights), closer than this to the wrist
 
 
@@ -307,7 +308,7 @@ def release(tr, wrist, peak, height_px, fps):
 
 def leaves(tr, wrist, peak, height_px, fps):
     """Row where the path, followed back as a line, leaves the wrist. release_time waits for RELEASE_GAP, which fits a camera at the side of the arm. From the glove side the ball starts close to the wrist in the picture and the hand follows it, so that distance is reached too late:
-    there, NEAR_GAP more than where the path back comes closest to the wrist. Only if the ball was seen within NEAR_S of that moment (a longer way back is not exact enough)."""
+    there, NEAR_GAP (less for a ball that is slow in the picture, as from behind: NEAR_V) more than where the path back comes closest to the wrist. Only if the ball was seen within NEAR_S of that moment (a longer way back is not exact enough)."""
     late = release_time(tr, wrist, peak, height_px, fps)
     first = float(tr["rows"][0])
     head = slice(0, max(MIN_FRAMES, int(0.05 * fps)))
@@ -320,9 +321,10 @@ def leaves(tr, wrist, peak, height_px, fps):
     if not np.isfinite(d).any():
         return late
     near = int(np.nanargmin(d))
-    if d[near] + NEAR_GAP >= RELEASE_GAP or first - x[near] > NEAR_S * fps:
+    gap = max(NEAR_MIN, NEAR_GAP * min(1.0, float(np.linalg.norm(c[0])) * fps / height_px / NEAR_V))
+    if d[near] + gap >= RELEASE_GAP or first - x[near] > NEAR_S * fps:
         return late
-    return min(late, float(x[np.flatnonzero(d < d[near] + NEAR_GAP)[-1]]))
+    return min(late, float(x[np.flatnonzero(d < d[near] + gap)[-1]]))
 
 
 # ---------------- 3D ----------------
